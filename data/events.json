@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T23:30:39.949Z",
+  "updatedAt": "2026-12-14T12:41:14.300Z",
   "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
@@ -4432,6 +4432,36 @@
       "time": "未公布",
       "title": "2026 SBS Gayo Daejeon — IVE 出演 Day 1",
       "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "id": "auto-berriz-cal-6b1f49f07cf2033aa3c8369c",
+      "star": "IVE",
+      "title": "2026 MBC 가요대제전 : 샤라웃",
+      "date": "2026-12-31",
+      "time": "20:50 KST",
+      "location": "待确认（见来源链接）",
+      "scope": "全球",
+      "city": "待确认",
+      "category": "Kpop",
+      "tags": [
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（Berriz 日历），未经人工核实，时间与场地以来源链接为准。",
+      "address": "待确认（见来源链接）",
+      "route": [
+        "时间与场地待官方公布，见来源链接"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "vote_url": "https://www.mubeat.tv/",
+      "guide": {
+        "checklist": [
+          "以来源链接的官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      }
     },
     {
       "id": "auto-berriz-cal-6b16146202675887c25a5186",
