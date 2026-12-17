@@ -23,10 +23,15 @@
 //          绝不编造。自动抓到的条目标记 tags: ["自动抓取", "待核实"]。
 //          签售会单独处理：标题/正文含 fansign/签售等词时，打上「签售会」标签，并从正文认出
 //          承办平台（Starship Square / YES24 / Ktown4u 等）记到 platform 字段，网站详情页展示。
-// 失败策略：任何一个来源失败都只记日志、跳过该来源，绝不让整个脚本退出报错，
-//          最差情况下只用人工文件也能产出合法的 events.json。
-
-import { readFile, writeFile, rename } from 'node:fs/promises';
+// 來源失敗與合法零筆分開記錄；發布失敗由工作流中止。
+import { readFile } from 'node:fs/promises';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { publish } from './publish-events.mjs';
+const source = new AsyncLocalStorage();
+function rows(value) {
+  if (!Array.isArray(value)) throw Error('BAD_RESPONSE');
+  return value;
+}
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -110,7 +115,14 @@ const MONTHS = {
 };
 
 function log(...args) { console.log('[fetch-events]', ...args); }
-function warn(...args) { console.warn('[fetch-events][warn]', ...args); }
+function warn(...args) {
+  const entry = source.getStore();
+  if (entry) {
+    entry.errors.push(String(args[0]).split(/[：，]/)[0].slice(0, 80));
+    return;
+  }
+  console.warn('[fetch-events][warn]', ...args);
+}
 
 function stripTags(s) {
   return (s || '')
@@ -289,7 +301,7 @@ async function fetchJson(url, options, timeoutMs = 20000) {
 async function fetchX(state) {
   if (!X_BEARER_TOKEN) {
     log('X：无 X_BEARER_TOKEN，跳过。');
-    return [];
+    return null;
   }
   const out = [];
   try {
@@ -310,7 +322,7 @@ async function fetchX(state) {
     if (state.xSinceId) url += `&since_id=${encodeURIComponent(state.xSinceId)}`;
     const data = await fetchJson(url, { headers });
     if (data.errors) warn('X：API 返回错误：', JSON.stringify(data.errors).slice(0, 300));
-    const tweets = (data.data || []).slice().reverse(); // 从旧到新处理
+    const tweets = rows(data.data ?? (data.meta?.result_count === 0 ? [] : null)).slice().reverse(); // 从旧到新处理
     let maxId = state.xSinceId;
     for (const tw of tweets) {
       if (maxId === null || BigInt(tw.id) > BigInt(maxId)) maxId = tw.id;
@@ -407,7 +419,7 @@ async function fetchStarship() {
       'query Query($category: String, $page: Int, $pageSize: Int) { listBoard(category: $category, page: $page, pageSize: $pageSize) { boards { id title date } totalCount } }',
       { category: 'notice', page: 1, pageSize: 20 },
     );
-    const boards = (list.data && list.data.listBoard && list.data.listBoard.boards) || [];
+    const boards = rows(list.errors ? null : list.data?.listBoard?.boards);
     const now = new Date();
     for (const b of boards) {
       if (!/ive|아이브/i.test(b.title || '')) continue;
@@ -452,7 +464,7 @@ async function fetchStarship() {
 async function fetchYouTube() {
   if (!YOUTUBE_API_KEY) {
     log('YouTube：无 YOUTUBE_API_KEY，跳过。');
-    return [];
+    return null;
   }
   const out = [];
   try {
@@ -469,13 +481,14 @@ async function fetchYouTube() {
     const res = await fetch(
       `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&type=video&order=date&maxResults=10&key=${YOUTUBE_API_KEY}`,
     );
+    if (!res.ok) throw Error("YOUTUBE_HTTP");
     const data = await res.json();
     if (data.error) {
       warn('YouTube API 返回错误：', data.error.message || JSON.stringify(data.error));
       return [];
     }
     const now = new Date();
-    for (const item of data.items || []) {
+    for (const item of rows(data.items)) {
       const s = item.snippet || {};
       const published = new Date(s.publishedAt || now);
       // 只看最近 30 天的视频，避免把旧视频翻出来当新行程。
@@ -515,13 +528,13 @@ async function fetchYouTube() {
 async function fetchInstagram(state) {
   if (!APIFY_TOKEN) {
     log('IG：无 APIFY_TOKEN，跳过。');
-    return [];
+    return null;
   }
   const now = Date.now();
   const last = state.igLastCheck ? new Date(state.igLastCheck).getTime() : 0;
   if (now - last < IG_CHECK_INTERVAL_HOURS * 3600 * 1000) {
     log(`IG：距上次检查不足 ${IG_CHECK_INTERVAL_HOURS} 小时，跳过（控费）。`);
-    return [];
+    return null;
   }
   const out = [];
   try {
@@ -562,7 +575,7 @@ async function fetchInstagram(state) {
       {}, 30000,
     );
     const ref = new Date();
-    for (const it of Array.isArray(items) ? items : []) {
+    for (const it of rows(items)) {
       const caption = it.caption || '';
       const text = `${caption}`;
       if (!hasScheduleKeyword(text)) continue;
@@ -611,7 +624,7 @@ async function fetchBerrizNotices() {
       'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
     };
     const list = await fetchJson(`${BERRIZ_API}/community/${BERRIZ_COMMUNITY_ID}/notices`, { headers });
-    const contents = (list.data && list.data.contents) || [];
+    const contents = rows(list.data?.contents);
     const now = new Date();
     for (const n of contents) {
       const title = (n.title || '').trim();
@@ -691,7 +704,7 @@ async function fetchBerrizCalendar() {
       let data;
       try {
         const j = await fetchJson(`${BERRIZ_API}/calendar/schedule?communityId=${BERRIZ_COMMUNITY_ID}&year=${yy}&month=${mm}&timeZone=Asia%2FSeoul&languageCode=en`, { headers });
-        data = j.data || [];
+        data = rows(j.data);
       } catch (e) { warn(`Berriz 日历 ${yy}-${mm} 读取失败，跳过：`, e.message); continue; }
       for (const e of data) {
         if (!e || seen.has(e.id)) continue;
@@ -755,6 +768,8 @@ async function fetchIveJapan() {
     const res = await fetch(IVEJP_NEWS_URL, { headers, signal: AbortSignal.timeout(20000) });
     if (!res.ok) { warn(`IVE 日本官网 NEWS 返回 HTTP ${res.status}，跳过。`); return []; }
     const listHtml = await res.text();
+    // 空殼或非官網回應不能當作成功的空清單。
+    if (!listHtml.includes('IVE JAPAN OFFICIAL SITE') || !listHtml.includes('entry_list')) throw Error('BAD_JP_LIST');
     const now = new Date();
     const today = now.toISOString().slice(0, 10);
     const items = [];
@@ -901,69 +916,68 @@ function dedupe(curated, auto) {
   return result;
 }
 
-async function readState() {
-  try {
-    const raw = JSON.parse(await readFile(STATE_PATH, 'utf-8'));
-    return {
-      xUserId: raw.xUserId || null,
-      xSinceId: raw.xSinceId || null,
-      igLastCheck: raw.igLastCheck || null,
-    };
-  } catch {
-    return { xUserId: null, xSinceId: null, igLastCheck: null };
-  }
+function validate(list, label) {
+  if (!Array.isArray(list) || !list.every(validEvent) ||
+      new Set(list.map(e => e.id)).size !== list.length) throw Error(label);
 }
 
-async function writeState(state) {
-  const payload = {
-    note: '抓取状态文件：X 的 since_id 与已解析用户 ID、IG 上次检查时间存在这里，随仓库提交，Actions 每次运行靠它接着上次继续拉。不要手动改（除非想重拉：把 xSinceId 清空、igLastCheck 清空即可）。',
-    ...state,
-    updatedAt: new Date().toISOString(),
-  };
-  const tmp = STATE_PATH + '.tmp';
-  await writeFile(tmp, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
-  await rename(tmp, STATE_PATH);
-}
-
-async function main() {
-  let curated = [];
-  try {
-    const raw = JSON.parse(await readFile(CURATED_PATH, 'utf-8'));
-    curated = Array.isArray(raw.events) ? raw.events : [];
-    log(`人工文件：${curated.length} 条。`);
-  } catch (e) {
-    warn('读 curated-events.json 失败（文件不存在或格式错误），只用自动来源：', e.message);
+async function build(previous, state) {
+  validate(previous.events, 'INVALID_PREVIOUS');
+  for (const key of ['xUserId', 'xSinceId', 'igLastCheck']) {
+    if (state[key] != null && typeof state[key] !== 'string') throw Error('INVALID_CURSOR');
   }
-
-  const state = await readState();
-
-  // 每个来源独立开关：缺 token/key 就跳过，互不影响。
-  const results = await Promise.allSettled([
-    fetchX(state),
-    fetchIveSite(),
-    fetchStarship(),
-    fetchYouTube(),
-    fetchInstagram(state),
-    fetchBerrizNotices(),
-    fetchBerrizCalendar(),
-    fetchIveJapan(),
-  ]);
+  let curated;
+  try {
+    curated = JSON.parse(await readFile(CURATED_PATH, 'utf8')).events;
+  } catch (error) {
+    throw Error(error.code === 'ENOENT' ? 'MISSING_CURATED' : 'UNREADABLE_CURATED');
+  }
+  validate(curated, 'INVALID_CURATED');
+  log('curated', curated.length);
+  if (!curated.length && previous.events.some(e => !e.id.startsWith('auto-')))
+    throw Error('CURATED_EMPTY');
   const autoEvents = [];
+  const report = {};
+  const providers = { fetchX, fetchIveSite, fetchStarship, fetchYouTube,
+    fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan };
+  // 各來源只在完整成功時推進自己的游標。部分讀取失敗的批次不採用。
+  const results = await Promise.all(Object.entries(providers).map(async ([name, fn]) => {
+    const entry = report[name] = { errors: [] };
+    const draft = { ...state };
+    try {
+      const items = await source.run(entry, () => fn(draft));
+      if (items === null) { entry.status = 'skipped'; return; }
+      if (entry.errors.length || !items.every(validEvent)) throw Error();
+      entry.status = items.length ? 'ok' : 'empty';
+      entry.count = items.length;
+      return { name, items, draft };
+    } catch {
+      if (!entry.errors.length) entry.errors.push('INVALID_BATCH');
+      entry.status = 'failed';
+    }
+  }));
   for (const r of results) {
-    if (r.status === 'fulfilled' && Array.isArray(r.value)) autoEvents.push(...r.value);
-    else if (r.status === 'rejected') warn('某个来源异常退出：', r.reason && r.reason.message);
+    if (!r) continue;
+    autoEvents.push(...r.items);
+    if (r.name === 'fetchX') {
+      state.xUserId = r.draft.xUserId ?? null;
+      state.xSinceId = r.draft.xSinceId ?? null;
+    }
+    if (r.name === 'fetchInstagram') state.igLastCheck = r.draft.igLastCheck ?? null;
   }
-
-  // Fail-safe：某源本次失败/限流时，它以前抓到的自动条目不能整批消失。
-  // 把现有 events.json 里的自动条目作为最低优先级垫底（人工 > 本次新抓 > 旧自动）。
-  let previousAuto = [];
-  try {
-    const prev = JSON.parse(await readFile(OUTPUT_PATH, 'utf-8'));
-    previousAuto = (Array.isArray(prev.events) ? prev.events : [])
-      .filter((e) => e && typeof e.id === 'string' && e.id.startsWith('auto-'));
-  } catch { /* 没有旧文件就不用垫底 */ }
-  const merged = dedupe(curated, [...autoEvents, ...previousAuto]);
-  if (merged.length < curated.length) throw new Error('合并结果少于人工条目，拒绝写入');
+  log('sources', JSON.stringify(report));
+  const sources = Object.values(report);
+  if (!sources.some(s => s.count !== undefined)) throw Error('ALL_FAILED');
+  const merged = dedupe(curated, autoEvents);
+  if (!merged.length && previous.events.length) throw Error('EMPTY_REPLACEMENT');
+  // 增量來源的零筆回應不能視作刪除通知。
+  const ids = new Set(merged.map(e => e.id));
+  for (const e of previous.events)
+    if (!ids.has(e.id) && (e.id.startsWith('auto-') || sources.some(s => s.status === 'failed')))
+      merged.push(e);
+  validate(merged, 'INVALID_OUTPUT');
+  merged.sort((a,b) => a.date.localeCompare(b.date));
+  state.sources = report;
 
   const payload = {
     updatedAt: new Date().toISOString(),
@@ -971,16 +985,10 @@ async function main() {
     stars: ['IVE'],
     events: merged,
   };
-  const tmp = OUTPUT_PATH + '.tmp';
-  await writeFile(tmp, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
-  await rename(tmp, OUTPUT_PATH);
-  await writeState(state);
-  log(`完成：共 ${merged.length} 条（人工 ${curated.length} 条，自动新增 ${merged.length - curated.length} 条），已写入 data/events.json。`);
+  return payload;
 }
 
-main().catch((e) => {
-  // 最后一道防线：即使合并失败也不要让 Action 报错中断，
-  // 保持上一次的 events.json 不变，下次再跑。
-  console.error('[fetch-events][error]', e);
-  process.exit(0);
+publish(OUTPUT_PATH, STATE_PATH, build).catch(error => {
+  console.error('[fetch-events][error]', error.code || (error instanceof SyntaxError ? 'INVALID_JSON' : error.message));
+  process.exitCode = 1;
 });
