@@ -1961,18 +1961,18 @@ function countdownText(ev, now){
     if(diff <= 0) return '';
     const mins = Math.floor(diff/60000);
     const days = Math.floor(mins/1440), hrs = Math.floor(mins%1440/60), m = mins%60;
-    return days ? `還有 ${days} 天 ${hrs} 小時` : hrs ? `還有 ${hrs} 小時 ${m} 分鐘` : `還有 ${m} 分鐘`;
+    return days ? `距見面 ${days} 天 ${hrs} 小時` : hrs ? `距見面 ${hrs} 小時 ${m} 分鐘` : `距見面 ${m} 分鐘`;
   }
   // 時間未公布：只數日曆天（以中國日期為準），不假裝知道時刻。
   const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
   const t = parseSafeDate(today);
   const days = Math.round((Date.UTC(st.date.y,st.date.m-1,st.date.d) - Date.UTC(t.y,t.m-1,t.d))/86400000);
-  return days > 0 ? `還有 ${days} 天` : days === 0 ? '就是今天' : '';
+  return days > 0 ? `距見面 ${days} 天` : days === 0 ? '今天見面' : '';
 }
 function dualTimeText(ev){
   const st = parseEventStart(ev);
   if(!st || st.ts == null) return '';
-  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(st.ts);
+  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(st.ts);
   return `首爾 ${f('Asia/Seoul')} · 中國 ${f('Asia/Shanghai')}`;
 }
 function eventCountdownHtml(ev){
