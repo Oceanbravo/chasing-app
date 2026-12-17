@@ -295,6 +295,9 @@ input,select,textarea{font-family:inherit}
 .ev-rel-item span{font-size:11px;color:var(--text-3)}
 .ev-rel-go{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0}
 .ev-place svg{width:14px;height:14px;color:var(--text-3)}
+.ev-countdown{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;border-radius:12px;background:var(--accent-soft)}
+.ev-countdown b{color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
+.ev-countdown span{color:var(--text-2);font-size:12px}
 .ev-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -1933,6 +1936,104 @@ function venueSearch(ev){
   return '<a class="sec-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query='+
     encodeURIComponent([name,city,country].filter(Boolean).join(' '))+'">按場館名稱搜尋</a>';
 }
+
+/* ---------- 倒數計時 · 雙時區 · 加入日曆 ----------
+   只解析寫明時區的單一時間（KST/JST = UTC+9、HKT = UTC+8），例如
+   「19:30 · KST」「20:50 KST」「18:00（KST）」。其餘寫法（多日、開場/開演、
+   區間、當地時間、CST 等）一律按時間未公布處理，絕不猜時區、不編時間。 */
+function parseEventStart(ev){
+  const d = parseSafeDate(ev && ev.date);
+  if(!d) return null;
+  const m = typeof ev.time === 'string' &&
+    ev.time.trim().match(/^(\d{1,2}):(\d{2})\s*(?:·\s*|[（(]\s*)?(KST|JST|HKT)\s*[）)]?$/);
+  if(!m) return { date:d, ts:null };
+  const hh = Number(m[1]), mm = Number(m[2]);
+  if(hh > 23 || mm > 59) return { date:d, ts:null };
+  const offset = m[3] === 'HKT' ? 8 : 9;
+  return { date:d, ts:Date.UTC(d.y, d.m-1, d.d, hh-offset, mm), tz:m[3] };
+}
+function countdownText(ev, now){
+  const st = parseEventStart(ev);
+  if(!st) return '';
+  now = now == null ? Date.now() : now;
+  if(st.ts != null){
+    const diff = st.ts - now;
+    if(diff <= 0) return '';
+    const mins = Math.floor(diff/60000);
+    const days = Math.floor(mins/1440), hrs = Math.floor(mins%1440/60), m = mins%60;
+    return days ? `還有 ${days} 天 ${hrs} 小時` : hrs ? `還有 ${hrs} 小時 ${m} 分鐘` : `還有 ${m} 分鐘`;
+  }
+  // 時間未公布：只數日曆天（以中國日期為準），不假裝知道時刻。
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const t = parseSafeDate(today);
+  const days = Math.round((Date.UTC(st.date.y,st.date.m-1,st.date.d) - Date.UTC(t.y,t.m-1,t.d))/86400000);
+  return days > 0 ? `還有 ${days} 天` : days === 0 ? '就是今天' : '';
+}
+function dualTimeText(ev){
+  const st = parseEventStart(ev);
+  if(!st || st.ts == null) return '';
+  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(st.ts);
+  return `首爾 ${f('Asia/Seoul')} · 中國 ${f('Asia/Shanghai')}`;
+}
+function eventCountdownHtml(ev){
+  const cd = countdownText(ev);
+  if(!cd) return '';
+  const dual = dualTimeText(ev);
+  return `<div class="ev-countdown"><b data-countdown-id="${escapeHtml(ev.id)}">${escapeHtml(cd)}</b>${dual ? `<span>${escapeHtml(dual)}</span>` : `<span>${ev.time && ev.time!=='未公布' ? '時間見上方' : '時間未公布'}</span>`}</div>`;
+}
+function icsEscape(v){ return String(v == null ? '' : v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function buildEventICS(ev, now){
+  const st = parseEventStart(ev);
+  if(!st) return '';
+  const stamp = new Date(now == null ? Date.now() : now).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CHASING//Schedule//ZH','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:' + icsEscape(ev.id) + '@chasing', 'DTSTAMP:' + stamp];
+  if(st.ts != null){
+    lines.push('DTSTART:' + new Date(st.ts).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'));
+  }else{
+    lines.push('DTSTART;VALUE=DATE:' + safeDateSep(ev.date,'').replace(/-/g,''));
+  }
+  lines.push('SUMMARY:' + icsEscape(ev.title));
+  const loc = [ev.location, ev.city].filter(v=>typeof v==='string' && v.trim()).join(' · ');
+  if(loc) lines.push('LOCATION:' + icsEscape(loc));
+  const desc = [ev.desc, ev.time ? '原始時間：' + ev.time : '', /^https:\/\//i.test(ev.ticket_url||'') ? ev.ticket_url : '']
+    .filter(v=>typeof v==='string' && v.trim()).join('\n');
+  if(desc) lines.push('DESCRIPTION:' + icsEscape(desc));
+  for(const [trigger,label] of [['-P1D','明天'],['-PT3H','3 小時後']]){
+    lines.push('BEGIN:VALARM','TRIGGER:'+trigger,'ACTION:DISPLAY','DESCRIPTION:'+icsEscape(label+'：'+(ev.title||'')),'END:VALARM');
+  }
+  lines.push('END:VEVENT','END:VCALENDAR');
+  return lines.join('\r\n') + '\r\n';
+}
+function downloadEventICS(id){
+  const ev = ChasingDatabase.events.find(e=>e.id===id) || (typeof saved !== 'undefined' && saved.get(id));
+  const ics = ev && buildEventICS(ev);
+  if(!ics){ toast('這場活動暫時無法加入日曆'); return; }
+  const url = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'CHASING-' + String(ev.id).replace(/[^\w-]+/g,'_') + '.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  toast('日曆檔案已下載，打開即可加入');
+}
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingCalendarDelegated){
+  window.__chasingCalendarDelegated = true;
+  document.addEventListener('click', function(e){
+    const el = e.target && e.target.closest ? e.target.closest('[data-add-calendar]') : null;
+    if(el) downloadEventICS(el.getAttribute('data-add-calendar'));
+  });
+  // 分鐘級更新倒數文字，不重渲染整頁。
+  setInterval(function(){
+    document.querySelectorAll('[data-countdown-id]').forEach(function(el){
+      const ev = window.ChasingDatabase?.events?.find(x=>x.id===el.getAttribute('data-countdown-id'));
+      if(ev) el.textContent = countdownText(ev);
+    });
+  }, 60000);
+}
+
 function renderEvents(keepPage=false){
   if(!keepPage) visibleCount=20;
   const only=document.getElementById('favoritesOnly').checked;
@@ -2006,8 +2107,10 @@ function renderEvents(keepPage=false){
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
         ${escapeHtml(ev.location || '待核')}
       </div>
+      ${eventCountdownHtml(ev)}
       <div class="ev-actions">
         <button class="btn btn-primary" data-open-detail="${escapeHtml(ev.id)}">查看攻略</button>
+        <button class="btn btn-ghost" data-add-calendar="${escapeHtml(ev.id)}">加入日曆</button>
         ${eventEntry(ev)}
         <button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${saved.has(ev.id)?'取消收藏':'本機收藏'}</button>
       </div>
@@ -2080,6 +2183,7 @@ function openDetail(id){
 
     <div class="detail-title">${escapeHtml(ev.title)}</div>
     <div class="kv"><b>時間</b><span>${fmtDate(ev.date)} · ${escapeHtml(ev.time || '未公布')}</span></div>
+    ${eventCountdownHtml(ev)}
     <div class="kv"><b>場館</b><span>${escapeHtml(ev.location || '待核')}${escapeHtml(ev.city ? ' · ' + ev.city : '')}</span></div>
     <div class="kv"><b>活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
     <div class="kv"><b>類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
@@ -2104,7 +2208,8 @@ function openDetail(id){
     ${chk ? `<div class="detail-list ok"><h5>入場必備清單</h5><ul>${chk}</ul></div>` : ''}
     ${sec ? `<div class="detail-list warn"><h5>安全與防騙提示</h5><ul>${sec}</ul></div>` : ''}
 
-    <div style="display:flex;gap:10px;padding-top:14px;border-top:1px solid var(--border)">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border)">
+      <button class="btn btn-primary" data-add-calendar="${escapeHtml(ev.id)}">加入日曆</button>
       ${eventEntry(ev)}
     </div>`;
   openModal('detailModal');
