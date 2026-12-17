@@ -1718,6 +1718,10 @@ function openModal(id, silent){
 }
 function closeModal(id){
   document.getElementById(id).classList.remove('show');
+  if(id === 'detailModal' && typeof location !== 'undefined' && /^#event=/.test(location.hash)){
+    __chasingHashOpened = '';
+    try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(_){}
+  }
   if(!document.querySelector('.overlay.show')) document.body.style.overflow = document.body.dataset.prevOverflow || '';
 }
 /* ---------- 发布表单：打开 / 类型切换 ---------- */
@@ -2034,6 +2038,108 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
   }, 60000);
 }
 
+/* ---------- 搜尋別名 + 分享深鏈（2026-12-17） ----------
+   自寫輕量實現，不引 CDN：中國大陸可達性與離線 PWA 都不受第三方影響。
+   別名組按線上真實資料實際出現的詞建（資料以簡體為主），簡繁/韓/英/日互通。 */
+const SEARCH_ALIASES = [
+  ['安俞真','俞真','yujin','유진','ユジン'],
+  ['张元英','張員瑛','元英','員瑛','wonyoung','원영','ウォニョン'],
+  ['秋天','gaeul','가을','ガウル'],
+  ['rei','怜','憐','레이','レイ','直井怜','直井憐'],
+  ['liz','栗子','리즈','リズ','金志垣'],
+  ['李瑞','leeseo','이서','イソ','李贤瑞','李賢瑞'],
+  ['安可','encore','앙코르','アンコール'],
+  ['签售','簽售','签售会','簽售會','팬사인회','サイン会','fansign'],
+  ['演唱会','演唱會','콘서트','concert','ライブ'],
+  ['巡演','world tour','tour','월드투어'],
+  ['粉丝见面会','粉絲見面會','见面会','見面會','팬미팅','fanmeeting','fan meeting'],
+  ['快闪','快閃','快闪店','快閃店','팝업','popup','pop-up'],
+  ['打歌','打歌舞台','歌谣','歌謠','가요'],
+  ['颁奖','頒獎','颁奖礼','頒獎禮','시상식','awards'],
+  ['音乐节','音樂節','페스티벌','festival'],
+  ['首尔','首爾','서울','seoul','ソウル'],
+  ['台北','臺北','타이베이','taipei'],
+  ['香港','홍콩','hongkong','hong kong'],
+  ['大阪','오사카','osaka'],
+  ['东京','東京','도쿄','tokyo'],
+  ['澳门','澳門','마카오','macau','macao'],
+  ['上海','상하이','shanghai'],
+  ['广州','廣州','광저우','guangzhou'],
+  ['仁川','인천','incheon'],
+  ['高阳','高陽','고양','goyang'],
+  ['线上','線上','온라인','online'],
+  ['韩国','韓國','한국','korea']
+];
+function searchNorm(v){ return String(v==null?'':v).toLowerCase().replace(/[\s\-_·・〈〉《》()（）\[\]【】]/g,''); }
+function expandSearchTerm(term){
+  const t = searchNorm(term);
+  if(!t) return [];
+  const out = new Set([t]);
+  for(const group of SEARCH_ALIASES){
+    const norm = group.map(searchNorm);
+    // 完全相同、或輸入是別名的前段/別名包含輸入（如「安俞」→安俞真）、或輸入包含別名
+    if(norm.some(a => a === t || (t.length >= 2 && a.includes(t)) || (a.length >= 2 && t.includes(a))))
+      norm.forEach(a => out.add(a));
+  }
+  return [...out];
+}
+function eventSearchText(ev){
+  return searchNorm([ev.title, ev.star, ev.location, ev.city, ev.scope, ev.region, ev.desc,
+    ev.address, ev.platform, ev.category, ev.date, ev.time,
+    Array.isArray(ev.tags) ? ev.tags.join('|') : ''].filter(Boolean).join('|')); // | 防跨欄位拼出假詞（如 ENCORE+IVE）
+}
+function eventMatchesSearch(ev, kw){
+  const terms = String(kw||'').trim().split(/\s+/).filter(Boolean);
+  if(!terms.length) return true;
+  const text = eventSearchText(ev);
+  return terms.every(term => expandSearchTerm(term).some(a => text.includes(a)));
+}
+function parseEventHash(hash){
+  const m = /^#event=(.+)$/.exec(String(hash||''));
+  if(!m) return '';
+  try{ return decodeURIComponent(m[1]); }catch(_){ return ''; }
+}
+function eventShareUrl(id, base){
+  const b = String(base || (typeof location !== 'undefined' ? location.href : '')).split('#')[0];
+  return b + '#event=' + encodeURIComponent(id);
+}
+function eventShareText(ev, url){
+  return [ev.title, ev.date, ev.location].filter(Boolean).join(' · ') + '\n' + url;
+}
+async function shareEvent(id){
+  const ev = ChasingDatabase.events.find(e=>e.id===id) || (typeof saved !== 'undefined' && saved.get(id));
+  if(!ev){ toast('找不到該行程'); return; }
+  const url = eventShareUrl(ev.id);
+  const text = eventShareText(ev, url);
+  if(navigator.share){
+    try{ await navigator.share({ title: ev.title || 'CHASING', text: text, url: url }); return; }
+    catch(err){ if(err && err.name === 'AbortError') return; }
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('連結已複製，貼給朋友即可');
+    return;
+  }catch(_){}
+  window.prompt('複製這條連結分享：', url);
+}
+let __chasingHashOpened = '';
+function openEventFromHash(){
+  const id = parseEventHash(typeof location !== 'undefined' ? location.hash : '');
+  if(!id || id === __chasingHashOpened) return;
+  const ev = (window.ChasingDatabase?.events || []).find(e=>e.id===id);
+  if(!ev) return; // 資料未到或 id 不存在：正常顯示首頁，資料到後會再試
+  __chasingHashOpened = id;
+  openDetail(id);
+}
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingShareDelegated){
+  window.__chasingShareDelegated = true;
+  document.addEventListener('click', function(e){
+    const el = e.target && e.target.closest ? e.target.closest('[data-share-event]') : null;
+    if(el) shareEvent(el.getAttribute('data-share-event'));
+  });
+  window.addEventListener('hashchange', function(){ __chasingHashOpened = ''; openEventFromHash(); });
+}
+
 function renderEvents(keepPage=false){
   if(!keepPage) visibleCount=20;
   const only=document.getElementById('favoritesOnly').checked;
@@ -2052,7 +2158,7 @@ function renderEvents(keepPage=false){
   if(state.filterStars.length) list = list.filter(e => state.filterStars.includes(e.star));
   if(state.filterType) list = list.filter(e => (Array.isArray(e.tags)?e.tags:[]).includes(state.filterType));
   if(scope) list = list.filter(e => (e.scope || e.region) === scope);
-  if(kw) list = list.filter(e => (e.title+e.star+e.location).toLowerCase().includes(kw));
+  if(kw) list = list.filter(e => eventMatchesSearch(e, kw));
   const timeRange = document.getElementById('filterTime')?.value || '';
   if(timeRange){
     const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
@@ -2085,7 +2191,7 @@ function renderEvents(keepPage=false){
     // 離線且完全沒有行程資料（無快取、無本地資料）時顯示離線空狀態，
     // 而不是一般的「沒有符合條件」；其餘情況保持原有文案不變。
     var offlineNoData = !navigator.onLine && !getEventsCachedAt() && !ChasingDatabase.events.length;
-    wrap.innerHTML = `<div class="panel"><div class="empty">${offlineNoData ? '離線且無快取行程，請連線後再試。' : '沒有符合條件的行程。'}</div></div>`;
+    wrap.innerHTML = `<div class="panel"><div class="empty">${offlineNoData ? '離線且無快取行程，請連線後再試。' : (kw ? '沒有找到「' + escapeHtml(kw) + '」相關行程，試試成員名、城市或「簽售」「安可」。' : '沒有符合條件的行程。')}</div></div>`;
     return;
   }
   wrap.innerHTML = list.map(ev => {
@@ -2111,6 +2217,7 @@ function renderEvents(keepPage=false){
       <div class="ev-actions">
         <button class="btn btn-primary" data-open-detail="${escapeHtml(ev.id)}">查看攻略</button>
         <button class="btn btn-ghost" data-add-calendar="${escapeHtml(ev.id)}">加入日曆</button>
+        <button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}">分享</button>
         ${eventEntry(ev)}
         <button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${saved.has(ev.id)?'取消收藏':'本機收藏'}</button>
       </div>
@@ -2210,6 +2317,7 @@ function openDetail(id){
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border)">
       <button class="btn btn-primary" data-add-calendar="${escapeHtml(ev.id)}">加入日曆</button>
+      <button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}">分享</button>
       ${eventEntry(ev)}
     </div>`;
   openModal('detailModal');
@@ -3331,6 +3439,7 @@ function loadSharedEvents(){
       if(!state.dbCorruptLocked) saveDatabase();
       try{ localStorage.setItem(EVENTS_CACHE_AT_KEY, new Date().toISOString()); }catch(_){}
       updateOfflineBar();
+      try{ openEventFromHash(); }catch(_){}
       var c = document.getElementById('asideSyncCount'); if(c) c.textContent = data.events.length;
       var t = document.getElementById('asideLastSync');
       if(t) t.textContent = '共享資料' + (data.updatedAt ? ' · ' + String(data.updatedAt).slice(0, 10) : '');
@@ -3438,6 +3547,7 @@ function init(){
 
   // 共享行程：每小时由 GitHub Actions 更新，读到就替换本地行程，读不到保持本地数据。
   loadSharedEvents();
+  try{ openEventFromHash(); }catch(_){}
 
   // 離線提示（D015）：啟動時先按目前連線狀態顯示一次；之後監聽連線變化與回到前景。
   // online：恢復網路後重新抓取 events.json 並更新畫面與快取時間；
