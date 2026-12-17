@@ -2,7 +2,7 @@
 // 每小时由 GitHub Actions 运行一次，输出 data/events.json。
 // 只用 Node 内置功能，不装任何依赖包。
 //
-// 数据源（最终清单，共 7 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
+// 数据源（最终清单，共 8 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
 //   1. X（付费，按量）：IVE 官方 X 账号 @IVEstarship 的新帖，$0.005/条，用 since_id 只拉新帖。
 //   2. IVE 官网（免费）：抓官网公告/行程页 HTML。本环境无法直接访问该站，
 //      未能核实其行程页结构——模块按通用文本解析写，抓不到就记日志跳过，见 SETUP.md。
@@ -728,6 +728,95 @@ async function fetchBerrizCalendar() {
 
 // ================= 合并与输出 =================
 // 跨语言标题去重：同一行程在人工文件里是中文标题（如“Mnet《M Countdown》打歌舞台”），
+// ================= 来源 8：IVE 日本官方网站（免费，无需登录） =================
+// IVE JAPAN OFFICIAL SITE（Amuse）NEWS 公开列表：
+//   https://ive-official.jp/mob/news/newsLis.php?site=DIVE
+// SCHEDULE 页更新滞后（2026-12-18 实测最新停在数月前），故以 NEWS 为准。
+// 只看 INFO（跳过 FANCLUB 会员内容）、标题含行程词、90 天内的公告详情。
+// 保守解析：只收「●YYYY年M月D日」这类明确实施日期行，并配对紧随其后的
+// 「会場：【城市】场馆」行；应募截止、注意事项里的日期一律不收，绝不猜。
+// 一条公告多个日期 = 多个条目。失败只记日志跳过，不影响其他来源。
+const IVEJP_NEWS_URL = 'https://ive-official.jp/mob/news/newsLis.php?site=DIVE';
+const IVEJP_KEYWORDS = ['イベント', '公演', 'ライブ', '出演', '開催', 'サイン', 'ファンミーティング', '発売記念', 'コンサート', '特典会', '握手', '撮影会'];
+
+function htmlLines(html) {
+  const t = (html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<br[^>]*>/gi, '\n')
+    .replace(/<\/(p|div|li|h\d|td|tr)>/gi, '\n');
+  return stripTags(t.replace(/\n/g, '\u0001')).split('\u0001').map((l) => l.trim()).filter(Boolean);
+}
+
+async function fetchIveJapan() {
+  const out = [];
+  const headers = { 'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)' };
+  try {
+    const res = await fetch(IVEJP_NEWS_URL, { headers, signal: AbortSignal.timeout(20000) });
+    if (!res.ok) { warn(`IVE 日本官网 NEWS 返回 HTTP ${res.status}，跳过。`); return []; }
+    const listHtml = await res.text();
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const items = [];
+    const seenCd = new Set();
+    for (const m of listHtml.matchAll(/href="([^"]*newsShw\.php[^"]*cd=(OF\d+)[^"]*)"[^>]*>([\s\S]{0,400}?)<\/a>/g)) {
+      const cd = m[2];
+      if (seenCd.has(cd)) continue;
+      seenCd.add(cd);
+      const text = stripTags(m[3]);
+      if (!/\bINFO\b/.test(text)) continue; // FANCLUB 会员内容不碰
+      const dm = text.match(/(\d{4})\.(\d{2})\.(\d{2})/);
+      const pub = dm ? new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3])) : now;
+      if (now - pub > 90 * 24 * 3600 * 1000) continue;
+      const title = text.replace(/^(NEW\s+)?INFO\s+\d{4}\.\d{2}\.\d{2}\s*/, '').trim();
+      if (!IVEJP_KEYWORDS.some((k) => title.includes(k))) continue;
+      items.push({ cd, title });
+    }
+    for (const it of items.slice(0, 8)) { // 礼貌上限：每次最多 8 个详情页
+      let lines;
+      try {
+        const r = await fetch(`https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=${it.cd}`,
+          { headers, signal: AbortSignal.timeout(20000) });
+        if (!r.ok) { warn(`IVE 日本官网 ${it.cd} HTTP ${r.status}，跳过。`); continue; }
+        lines = htmlLines(await r.text());
+      } catch (e) { warn(`IVE 日本官网 ${it.cd} 详情失败，跳过：`, e.message); continue; }
+      const seenHere = new Set();
+      for (let i = 0; i < lines.length; i++) {
+        // 形态 A：「●YYYY年M月D日」实施日期行；形态 B：行首「YYYY年M月D日(曜)【城市】场馆」
+        // （応募期間/抽選結果発表 等带前缀的行两种形态都匹配不上）
+        const m = lines[i].match(/^[●■◆・]?\s*(\d{4})年(\d{1,2})月(\d{1,2})日/);
+        const inline = lines[i].match(/^[●■◆・]?\s*\d{4}年\d{1,2}月\d{1,2}日\s*\([^)]\)\s*【([^】]+)】\s*(.+)/);
+        if (!m || (!/^[●■◆]/.test(lines[i]) && !inline)) continue;
+        const date = toISO(+m[1], +m[2], +m[3]);
+        if (!date || date < today) continue; // 只收今天起的
+        if (seenHere.has(date)) continue; // 同一公告同日期只收一条
+        seenHere.add(date);
+        // 紧随其后 3 行内找会場
+        let venueHint = inline ? [inline[1], inline[2].trim().slice(0, 60), '亚洲'] : null;
+        for (let j = i + 1; !venueHint && j < Math.min(i + 4, lines.length); j++) {
+          const v = lines[j].match(/会場[：:]\s*(?:【([^】]+)】)?\s*(.+)/);
+          if (v) { venueHint = [v[1] || '日本', v[2].trim().slice(0, 60), '亚洲']; break; }
+          if (/^[●■◆]/.test(lines[j])) break;
+        }
+        out.push(makeAutoEvent({
+          id: `auto-ivejp-${it.cd}-${date}`,
+          star: 'IVE',
+          title: it.title,
+          date,
+          sourceUrl: `https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=${it.cd}`,
+          venueHint,
+          sourceLabel: 'IVE 日本官方网站',
+          rawText: `${it.title} ${lines[i]}`,
+        }));
+      }
+    }
+    log(`IVE 日本官网：${items.length} 条相关公告中新增 ${out.length} 条候选。`);
+  } catch (e) {
+    warn('IVE 日本官网抓取失败，跳过：', e.message);
+  }
+  return out;
+}
+
 // 在 Berriz 日历里是韩文标题（如“Mnet <엠카운트다운>”），归一化前缀比对不上，需用拉丁
 // token 交集判断。token 取标题里的拉丁/数字词（≥3 字符），去掉通用词；交集占较小一方
 // token 集的一半以上才算同一条。日期相差 ≤1 天才比（全日程条目在人工文件里的日期可能
@@ -764,6 +853,9 @@ function titleTypeGroups(s) {
   return groups;
 }
 function tokenClash(a, b) {
+  // 日本官网日期是公告明写的实施日期，不存在全日程差一天问题；
+  // 同名连场（如 1/16 東京、1/17 大阪）不能被差一天规则误杀。
+  if (a.date !== b.date && String(a.id).startsWith('auto-ivejp-') && String(b.id).startsWith('auto-ivejp-')) return false;
   const da = new Date(a.date + 'T00:00:00Z'), db = new Date(b.date + 'T00:00:00Z');
   const dayDiff = Math.abs((da - db) / 86400000);
   if (dayDiff > 1) return false;
@@ -854,6 +946,7 @@ async function main() {
     fetchInstagram(state),
     fetchBerrizNotices(),
     fetchBerrizCalendar(),
+    fetchIveJapan(),
   ]);
   const autoEvents = [];
   for (const r of results) {
@@ -861,11 +954,20 @@ async function main() {
     else if (r.status === 'rejected') warn('某个来源异常退出：', r.reason && r.reason.message);
   }
 
-  const merged = dedupe(curated, autoEvents);
+  // Fail-safe：某源本次失败/限流时，它以前抓到的自动条目不能整批消失。
+  // 把现有 events.json 里的自动条目作为最低优先级垫底（人工 > 本次新抓 > 旧自动）。
+  let previousAuto = [];
+  try {
+    const prev = JSON.parse(await readFile(OUTPUT_PATH, 'utf-8'));
+    previousAuto = (Array.isArray(prev.events) ? prev.events : [])
+      .filter((e) => e && typeof e.id === 'string' && e.id.startsWith('auto-'));
+  } catch { /* 没有旧文件就不用垫底 */ }
+  const merged = dedupe(curated, [...autoEvents, ...previousAuto]);
+  if (merged.length < curated.length) throw new Error('合并结果少于人工条目，拒绝写入');
 
   const payload = {
     updatedAt: new Date().toISOString(),
-    source: 'CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。',
+    source: 'CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历 / IVE 日本官方网站）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。',
     stars: ['IVE'],
     events: merged,
   };

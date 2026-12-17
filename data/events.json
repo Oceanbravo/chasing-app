@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-17T03:02:05.958Z",
-  "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
+  "updatedAt": "2026-12-17T16:21:34.060Z",
+  "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历 / IVE 日本官方网站）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
   ],
@@ -4374,6 +4374,36 @@
       }
     },
     {
+      "id": "auto-ivejp-OF10447-2026-12-19",
+      "star": "IVE",
+      "title": "IVE EP<Looks Can Kill>発売記念 シリアルナンバー応募抽選スペシャルイベント12月実施会場でのCD購入特典決定！",
+      "date": "2026-12-19",
+      "time": "未公布",
+      "location": "有明セントラルタワーホール＆カンファレンス ホールB",
+      "scope": "亚洲",
+      "city": "東京",
+      "category": "Kpop",
+      "tags": [
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（IVE 日本官方网站），未经人工核实，时间与场地以来源链接为准。",
+      "address": "有明セントラルタワーホール＆カンファレンス ホールB",
+      "route": [
+        "时间与场地待官方公布，见来源链接"
+      ],
+      "ticket_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10447",
+      "vote_url": "https://www.mubeat.tv/",
+      "guide": {
+        "checklist": [
+          "以来源链接的官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      }
+    },
+    {
       "address": "Starship Square / 各大零售商",
       "category": "Kpop",
       "city": "线上",
@@ -4516,6 +4546,66 @@
         "时间与场地待官方公布，见来源链接"
       ],
       "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "vote_url": "https://www.mubeat.tv/",
+      "guide": {
+        "checklist": [
+          "以来源链接的官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      }
+    },
+    {
+      "id": "auto-ivejp-OF10443-2027-01-16",
+      "star": "IVE",
+      "title": "IVE EP<Looks Can Kill>発売記念 シリアルナンバー応募抽選特典詳細決定！",
+      "date": "2027-01-16",
+      "time": "未公布",
+      "location": "東京ポートシティ竹芝 ポートホール",
+      "scope": "亚洲",
+      "city": "東京",
+      "category": "Kpop",
+      "tags": [
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（IVE 日本官方网站），未经人工核实，时间与场地以来源链接为准。",
+      "address": "東京ポートシティ竹芝 ポートホール",
+      "route": [
+        "时间与场地待官方公布，见来源链接"
+      ],
+      "ticket_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443",
+      "vote_url": "https://www.mubeat.tv/",
+      "guide": {
+        "checklist": [
+          "以来源链接的官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      }
+    },
+    {
+      "id": "auto-ivejp-OF10443-2027-01-17",
+      "star": "IVE",
+      "title": "IVE EP<Looks Can Kill>発売記念 シリアルナンバー応募抽選特典詳細決定！",
+      "date": "2027-01-17",
+      "time": "未公布",
+      "location": "梅田クリスタルホール",
+      "scope": "亚洲",
+      "city": "大阪",
+      "category": "Kpop",
+      "tags": [
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（IVE 日本官方网站），未经人工核实，时间与场地以来源链接为准。",
+      "address": "梅田クリスタルホール",
+      "route": [
+        "时间与场地待官方公布，见来源链接"
+      ],
+      "ticket_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443",
       "vote_url": "https://www.mubeat.tv/",
       "guide": {
         "checklist": [
