@@ -298,6 +298,13 @@ input,select,textarea{font-family:inherit}
 .ev-countdown{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;border-radius:12px;background:var(--accent-soft)}
 .ev-countdown b{color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
 .ev-countdown span{color:var(--text-2);font-size:12px}
+.ev-ticket{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;border-radius:12px;background:rgba(239,90,90,.10);border:1px solid rgba(239,90,90,.35)}
+.ev-ticket b{color:var(--danger);font-size:14px;font-variant-numeric:tabular-nums}
+.ev-ticket span{color:var(--text-2);font-size:12px}
+.ev-ticket .btn{height:30px;font-size:12px;padding:0 11px;margin-left:auto}
+.ticket-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px;padding:13px 16px;border-radius:14px;background:rgba(239,90,90,.10);border:1px solid rgba(239,90,90,.4);cursor:pointer}
+.ticket-banner b{color:var(--danger);font-size:14.5px;font-variant-numeric:tabular-nums}
+.ticket-banner span{color:var(--text-2);font-size:12.5px}
 .ev-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -1001,6 +1008,8 @@ input,select,textarea{font-family:inherit}
             <p class="hero-tag">Chase your star, go beyond</p>
           </div>
         </div>
+
+        <div id="ticketBanner"></div>
 
         <div class="chips" id="starChips"></div>
 
@@ -2038,6 +2047,135 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
   }, 60000);
 }
 
+
+/* ---------- 開票倒計時（2026-12-18） ----------
+   開票/截止節點在 data/tickets.json，一條對應一場活動的一個節點；
+   只錄有實據的確切時刻，沒有就沒有，絕不編。檔案缺失/損壞時
+   TICKET_NODES 保持空陣列：網站照常，只是沒有開票條，絕不白屏。 */
+let TICKET_NODES = [];
+function applyTickets(data){
+  if(!data || !Array.isArray(data.tickets)) return false;
+  TICKET_NODES = data.tickets.filter(function(n){
+    return n && typeof n.id === 'string' && typeof n.eventId === 'string' &&
+      typeof n.type === 'string' && Number.isFinite(Date.parse(n.at));
+  });
+  return true;
+}
+function ticketTs(node){ return Date.parse(node && node.at); }
+function ticketState(node, now){
+  const ts = ticketTs(node);
+  if(!Number.isFinite(ts)) return '';
+  now = now == null ? Date.now() : now;
+  const diff = ts - now;
+  if(diff > 0 && diff <= 14*86400000) return 'upcoming';
+  if(diff <= 0 && diff >= -86400000) return 'onsale';
+  return '';
+}
+function ticketCountdownText(node, now){
+  now = now == null ? Date.now() : now;
+  const state = ticketState(node, now);
+  if(state === 'onsale') return '🎫 ' + node.type + '已開售';
+  if(state !== 'upcoming') return '';
+  const mins = Math.floor((ticketTs(node) - now)/60000);
+  const days = Math.floor(mins/1440), hrs = Math.floor(mins%1440/60), m = mins%60;
+  const left = days ? days + ' 天 ' + hrs + ' 小時' : hrs ? hrs + ' 小時 ' + m + ' 分鐘' : m + ' 分鐘';
+  return '🎫 ' + node.type + '倒計時 ' + left;
+}
+function ticketDualTime(node){
+  const ts = ticketTs(node);
+  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(ts);
+  return '首爾 ' + f('Asia/Seoul') + ' · 中國 ' + f('Asia/Shanghai');
+}
+function ticketNodesFor(ev, now){
+  return TICKET_NODES.filter(n => ev && n.eventId === ev.id && ticketState(n, now));
+}
+function ticketHtml(ev, now){
+  return ticketNodesFor(ev, now).map(function(n){
+    const meta = [ticketDualTime(n), n.platform].filter(Boolean).join(' · ');
+    return '<div class="ev-ticket"><b data-ticket-countdown="' + escapeHtml(n.id) + '">' +
+      escapeHtml(ticketCountdownText(n, now)) + '</b><span>' + escapeHtml(meta) + '</span>' +
+      (ticketState(n, now) === 'upcoming'
+        ? '<button class="btn btn-ghost" data-ticket-calendar="' + escapeHtml(n.id) + '">開票提醒</button>' : '') +
+      '</div>';
+  }).join('');
+}
+function buildTicketICS(node, ev, now){
+  const ts = ticketTs(node);
+  if(!Number.isFinite(ts) || !ev) return '';
+  const stamp = new Date(now == null ? Date.now() : now).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const title = '【開票】' + node.type + '：' + (ev.title || '');
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CHASING//Tickets//ZH','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:' + icsEscape(node.id) + '@chasing', 'DTSTAMP:' + stamp,
+    'DTSTART:' + new Date(ts).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),
+    'SUMMARY:' + icsEscape(title)];
+  const desc = [node.platform ? '票務平台：' + node.platform : '', '這是開票時間，不是演出時間。',
+    /^https:\/\//i.test(node.url||'') ? node.url : '', node.source || '']
+    .filter(v=>typeof v==='string' && v.trim()).join('\n');
+  if(desc) lines.push('DESCRIPTION:' + icsEscape(desc));
+  for(const [trigger,label] of [['-PT30M','30 分鐘後開票'],['-PT5M','5 分鐘後開票']]){
+    lines.push('BEGIN:VALARM','TRIGGER:'+trigger,'ACTION:DISPLAY','DESCRIPTION:'+icsEscape(label+'：'+title),'END:VALARM');
+  }
+  lines.push('END:VEVENT','END:VCALENDAR');
+  return lines.join('\r\n') + '\r\n';
+}
+function downloadTicketICS(id){
+  const node = TICKET_NODES.find(n=>n.id===id);
+  const ev = node && ChasingDatabase.events.find(e=>e.id===node.eventId);
+  const ics = node && buildTicketICS(node, ev);
+  if(!ics){ toast('這個開票節點暫時無法加入日曆'); return; }
+  const url = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'CHASING-ticket-' + String(node.id).replace(/[^\w-]+/g,'_') + '.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  toast('開票提醒已下載，打開即可加入日曆');
+}
+function renderTicketBanner(now){
+  const wrap = document.getElementById('ticketBanner');
+  if(!wrap) return;
+  now = now == null ? Date.now() : now;
+  const soon = TICKET_NODES
+    .filter(n => ticketTs(n) - now > 0 && ticketTs(n) - now <= 48*3600000)
+    .sort((a,b)=>ticketTs(a)-ticketTs(b));
+  if(!soon.length){ wrap.innerHTML = ''; return; }
+  const n = soon[0];
+  const same = soon.filter(x => ticketTs(x) === ticketTs(n) && x.type === n.type);
+  const ev = ChasingDatabase.events.find(e=>e.id===n.eventId);
+  if(!ev){ wrap.innerHTML = ''; return; }
+  wrap.innerHTML = '<div class="ticket-banner" data-open-detail="' + escapeHtml(ev.id) + '">' +
+    '<b data-ticket-countdown="' + escapeHtml(n.id) + '">' + escapeHtml(ticketCountdownText(n, now)) + '</b>' +
+    '<span>' + escapeHtml(ev.title) + (same.length > 1 ? '（共 ' + same.length + ' 場同一時間）' : '') +
+    ' · ' + escapeHtml(ticketDualTime(n)) + (n.platform ? ' · ' + escapeHtml(n.platform) : '') + ' →</span></div>';
+}
+function loadTickets(){
+  return fetch('data/tickets.json', { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw Error('tickets.json ' + r.status); return r.json(); })
+    .then(function(data){
+      if(!applyTickets(data)) throw Error('tickets.json 格式不對');
+      try{ renderEvents(true); renderTicketBanner(); }catch(_){}
+      return true;
+    })
+    .catch(function(err){ console.warn('CHASING 開票資料載入失敗，不顯示開票條：', err && err.message); return false; });
+}
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingTicketDelegated){
+  window.__chasingTicketDelegated = true;
+  document.addEventListener('click', function(e){
+    const el = e.target && e.target.closest ? e.target.closest('[data-ticket-calendar]') : null;
+    if(el){ e.stopPropagation(); downloadTicketICS(el.getAttribute('data-ticket-calendar')); }
+  });
+  // 分鐘級更新開票倒數與橫幅，不重渲染整頁。
+  setInterval(function(){
+    document.querySelectorAll('[data-ticket-countdown]').forEach(function(el){
+      const n = TICKET_NODES.find(x=>x.id===el.getAttribute('data-ticket-countdown'));
+      if(n) el.textContent = ticketCountdownText(n);
+    });
+    try{ renderTicketBanner(); }catch(_){}
+  }, 60000);
+}
+
 /* ---------- 搜尋別名 + 分享深鏈（2026-12-17） ----------
    自寫輕量實現，不引 CDN：中國大陸可達性與離線 PWA 都不受第三方影響。
    別名組按線上真實資料實際出現的詞建（資料以簡體為主），簡繁/韓/英/日互通。 */
@@ -2156,6 +2294,7 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
 }
 
 function renderEvents(keepPage=false){
+  try{ renderTicketBanner(); }catch(_){} // 行程/開票資料誰先到都刷一次橫幅
   if(!keepPage) visibleCount=20;
   const only=document.getElementById('favoritesOnly').checked;
   const current=new Set(ChasingDatabase.events.map(e=>e.id));
@@ -2228,6 +2367,7 @@ function renderEvents(keepPage=false){
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
         ${escapeHtml(ev.location || '待核')}
       </div>
+      ${ticketHtml(ev)}
       ${eventCountdownHtml(ev)}
       <div class="ev-actions">
         <button class="btn btn-primary" data-open-detail="${escapeHtml(ev.id)}">查看攻略</button>
@@ -2305,7 +2445,8 @@ function openDetail(id){
 
     <div class="detail-title">${escapeHtml(ev.title)}</div>
     <div class="kv"><b>時間</b><span>${fmtDate(ev.date)} · ${escapeHtml(ev.time || '未公布')}</span></div>
-    ${eventCountdownHtml(ev)}
+    ${ticketHtml(ev)}
+      ${eventCountdownHtml(ev)}
     <div class="kv"><b>場館</b><span>${escapeHtml(ev.location || '待核')}${escapeHtml(ev.city ? ' · ' + ev.city : '')}</span></div>
     <div class="kv"><b>活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
     <div class="kv"><b>類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
@@ -3562,6 +3703,7 @@ function init(){
 
   // 共享行程：每小时由 GitHub Actions 更新，读到就替换本地行程，读不到保持本地数据。
   loadTextPacks();
+  loadTickets();
   loadSharedEvents();
   try{ openEventFromHash(); }catch(_){}
 

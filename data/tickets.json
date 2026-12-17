@@ -1,0 +1,36 @@
+{
+  "note": "開票/截止節點。只錄有實據的確切時刻；at 用 ISO 8601 帶時區偏移。url 只寫確切官方票務連結，沒有就留空。",
+  "updatedAt": "2026-12-18",
+  "tickets": [
+    {
+      "id": "ive-encore-public-0129",
+      "eventId": "ive-encore-0129",
+      "type": "公售",
+      "at": "2026-12-18T20:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "platform": "Melon Ticket",
+      "url": "",
+      "source": "活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"
+    },
+    {
+      "id": "ive-encore-public-0130",
+      "eventId": "ive-encore-0130",
+      "type": "公售",
+      "at": "2026-12-18T20:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "platform": "Melon Ticket",
+      "url": "",
+      "source": "活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"
+    },
+    {
+      "id": "ive-encore-public-0131",
+      "eventId": "ive-encore-0131",
+      "type": "公售",
+      "at": "2026-12-18T20:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "platform": "Melon Ticket",
+      "url": "",
+      "source": "活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"
+    }
+  ]
+}
