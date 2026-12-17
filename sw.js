@@ -1,4 +1,7 @@
-const CACHE_NAME = 'chasing-v2';
+// 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
+// 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
+// 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
+const CACHE_NAME = 'chasing-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,9 +33,23 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // 私人／敏感請求顯式排除，絕不進入公共快取（D015 資料隔離）。
+  // 現有的同源檢查已擋掉跨域 Supabase 請求，這裡再加一道防線：同源路徑若帶有
+  // auth／token／supabase 等字樣、屬於私人 API（/api/），或請求帶有 Authorization
+  // 標頭，一律不攔截、不快取，直接放行給網路處理。私人訊息、Auth 憑證及其他
+  // 帳號敏感資料永遠不寫入 Service Worker 快取。
+  if (
+    req.headers.has('Authorization') ||
+    url.pathname.startsWith('/api/') ||
+    /(^|[/._?&=-])(supabase|auth|token|password|session|private)([/._?&=-]|$)/i.test(url.pathname + ' ' + url.search)
+  ) return;
+
   if (url.origin !== self.location.origin) return;
 
-  // 页面与共享行程优先从网络获取，离线时使用最近缓存。
+  // 頁面與共享行程優先從網路獲取，離線時使用最近快取。
+  // 注意：快取時間不在 SW 記錄，由頁面在 localStorage（chasing-events-cached-at）
+  // 記錄上次成功抓到 events.json 的時間並顯示給使用者。
   if (req.mode === 'navigate' || url.pathname.endsWith('/data/events.json')) {
     const isHome = req.mode === 'navigate' &&
       (url.pathname === new URL('./', self.registration.scope).pathname ||
@@ -40,6 +57,14 @@ self.addEventListener('fetch', (event) => {
     const cacheRequest = isHome ? './index.html' : req;
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      // 標識網路失敗時的舊回應，避免頁面誤將快取時間刷新。
+      async function fallback(failure) {
+        const cached = await cache.match(cacheRequest);
+        if (!cached || isHome) return cached || failure;
+        const headers = new Headers(cached.headers);
+        headers.set('X-Chasing-Stale','1');
+        return new Response(cached.body, { headers });
+      }
       try {
         const response = await fetch(req, { cache: 'no-cache' });
         if (response.ok) {
@@ -47,15 +72,16 @@ self.addEventListener('fetch', (event) => {
           return response;
         }
         if (response.status < 500) return response;
-        return (await cache.match(cacheRequest)) || response;
+        return fallback(response);
       } catch {
-        return (await cache.match(cacheRequest)) || Response.error();
+        return fallback(Response.error());
       }
     })());
     return;
   }
 
-  // 静态资源优先读缓存。
+  // 靜態資源優先讀快取。能走到這裡的只剩同源公開靜態資源：
+  // 私人請求已在上方顯式排除，跨域請求亦已放行，絕不會被寫入快取。
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
