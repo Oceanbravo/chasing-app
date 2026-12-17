@@ -1,13 +1,13 @@
 {
   "name": "CHASING",
   "short_name": "CHASING",
-  "lang": "zh-CN",
+  "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#567ACE",
   "background_color": "#1b1c26",
-  "description": "偶像的真实行程，粉丝知道如何见面。",
+  "description": "偶像行程與參與資訊；未核實來源會明確標示待核。",
   "icons": [
     {
       "src": "icons/icon-192.png",
