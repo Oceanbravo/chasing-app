@@ -2041,35 +2041,50 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
 /* ---------- 搜尋別名 + 分享深鏈（2026-12-17） ----------
    自寫輕量實現，不引 CDN：中國大陸可達性與離線 PWA 都不受第三方影響。
    別名組按線上真實資料實際出現的詞建（資料以簡體為主），簡繁/韓/英/日互通。 */
-const SEARCH_ALIASES = [
-  ['安俞真','俞真','yujin','유진','ユジン'],
-  ['张元英','張員瑛','元英','員瑛','wonyoung','원영','ウォニョン'],
-  ['秋天','gaeul','가을','ガウル'],
-  ['rei','怜','憐','레이','レイ','直井怜','直井憐'],
-  ['liz','栗子','리즈','リズ','金志垣'],
-  ['李瑞','leeseo','이서','イソ','李贤瑞','李賢瑞'],
-  ['安可','encore','앙코르','アンコール'],
-  ['签售','簽售','签售会','簽售會','팬사인회','サイン会','fansign'],
-  ['演唱会','演唱會','콘서트','concert','ライブ'],
-  ['巡演','world tour','tour','월드투어'],
-  ['粉丝见面会','粉絲見面會','见面会','見面會','팬미팅','fanmeeting','fan meeting'],
-  ['快闪','快閃','快闪店','快閃店','팝업','popup','pop-up'],
-  ['打歌','打歌舞台','歌谣','歌謠','가요'],
-  ['颁奖','頒獎','颁奖礼','頒獎禮','시상식','awards'],
-  ['音乐节','音樂節','페스티벌','festival'],
-  ['首尔','首爾','서울','seoul','ソウル'],
-  ['台北','臺北','타이베이','taipei'],
-  ['香港','홍콩','hongkong','hong kong'],
-  ['大阪','오사카','osaka'],
-  ['东京','東京','도쿄','tokyo'],
-  ['澳门','澳門','마카오','macau','macao'],
-  ['上海','상하이','shanghai'],
-  ['广州','廣州','광저우','guangzhou'],
-  ['仁川','인천','incheon'],
-  ['高阳','高陽','고양','goyang'],
-  ['线上','線上','온라인','online'],
-  ['韩国','韓國','한국','korea']
-];
+/* 文字包（2026-12-18）：成員/別名/團資料全在 data/groups.json，
+   加一個團 = 在 groups 陣列加一條記錄，程式碼不用改。
+   包載入失敗時 SEARCH_ALIASES 保持空陣列：列表照常顯示，搜尋降級為普通子串匹配，絕不白屏。 */
+let SEARCH_ALIASES = [];
+function aliasesFromPacks(data){
+  const out = [];
+  if(!data || typeof data !== 'object') return out;
+  const push = (a) => { if(Array.isArray(a) && a.length && a.every(x => typeof x === 'string' && x)) out.push(a); };
+  const common = (data.common && typeof data.common === 'object') ? data.common : {};
+  (Array.isArray(common.typeAliases) ? common.typeAliases : []).forEach(push);
+  (Array.isArray(common.cityAliases) ? common.cityAliases : []).forEach(push);
+  (Array.isArray(data.groups) ? data.groups : []).forEach(function(g){
+    if(!g || typeof g !== 'object') return;
+    push(g.aliases);
+    (Array.isArray(g.members) ? g.members : []).forEach(function(m){ if(m && typeof m === 'object') push(m.aliases); });
+  });
+  return out;
+}
+function applyTextPacks(data){
+  const aliases = aliasesFromPacks(data);
+  if(!aliases.length) return false;
+  SEARCH_ALIASES = aliases;
+  // 團卡片資料以包為準覆蓋同名團（顏色/bio/連結）；包裡沒有的團保持原樣
+  try{
+    (Array.isArray(data.groups) ? data.groups : []).forEach(function(g){
+      if(!g || !g.name || typeof ChasingDatabase === 'undefined') return;
+      let s = ChasingDatabase.stars.find(x => x.name === g.name);
+      if(!s){ s = { id:'pack-' + (g.id || g.name), name:g.name }; ChasingDatabase.stars.push(s); }
+      ['initials','color','category','region','bio','fanclub'].forEach(k => { if(g[k]) s[k] = g[k]; });
+      if(g.links){ if(g.links.ticket) s.ticket_url = g.links.ticket; if(g.links.vote) s.vote_url = g.links.vote; }
+    });
+  }catch(_){}
+  return true;
+}
+function loadTextPacks(){
+  return fetch('data/groups.json', { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw Error('groups.json ' + r.status); return r.json(); })
+    .then(function(data){
+      if(!applyTextPacks(data)) throw Error('groups.json 格式不對');
+      try{ renderStars(); renderFilterOptions(); renderChips(); renderEvents(true); }catch(_){}
+      return true;
+    })
+    .catch(function(err){ console.warn('CHASING 文字包載入失敗，搜尋降級為普通匹配：', err && err.message); return false; });
+}
 function searchNorm(v){ return String(v==null?'':v).toLowerCase().replace(/[\s\-_·・〈〉《》()（）\[\]【】]/g,''); }
 function expandSearchTerm(term){
   const t = searchNorm(term);
@@ -3546,6 +3561,7 @@ function init(){
   })();
 
   // 共享行程：每小时由 GitHub Actions 更新，读到就替换本地行程，读不到保持本地数据。
+  loadTextPacks();
   loadSharedEvents();
   try{ openEventFromHash(); }catch(_){}
 

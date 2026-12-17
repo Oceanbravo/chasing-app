@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v3';
+const CACHE_NAME = 'chasing-v4'; // v4：新增 data/groups.json 文字包，網路優先
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -50,7 +50,7 @@ self.addEventListener('fetch', (event) => {
   // 頁面與共享行程優先從網路獲取，離線時使用最近快取。
   // 注意：快取時間不在 SW 記錄，由頁面在 localStorage（chasing-events-cached-at）
   // 記錄上次成功抓到 events.json 的時間並顯示給使用者。
-  if (req.mode === 'navigate' || url.pathname.endsWith('/data/events.json')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/data/events.json') || url.pathname.endsWith('/data/groups.json')) {
     const isHome = req.mode === 'navigate' &&
       (url.pathname === new URL('./', self.registration.scope).pathname ||
        url.pathname === new URL('index.html', self.registration.scope).pathname);
