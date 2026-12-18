@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v6'; // 票務僅使用網路
+const CACHE_NAME = 'chasing-v7'; // UI V2：R04 CSS/JS/hero 加入核心快取，舊 chasing-v6 由 activate 清除；票務仍僅使用網路
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,10 @@ const CORE_ASSETS = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './icons/icon-512-maskable.png',
+  './assets/r04.css',
+  './assets/r04-integration.js',
+  './assets/r04-home-hero.jpg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -914,6 +914,7 @@ input,select,textarea{font-family:inherit}
   #toastBox{right:12px;left:12px;bottom:72px}
 }
 </style>
+<link rel="stylesheet" href="assets/r04.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#567ACE">
 <meta name="mobile-web-app-capable" content="yes">
@@ -984,17 +985,19 @@ input,select,textarea{font-family:inherit}
   <!-- ============ MAIN ============ -->
   <div class="main">
     <header class="topbar">
-      <button class="icon-btn menu-btn" onclick="toggleSidebar(true)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <div class="crumbs">
-        <b id="crumbNow">發現行程</b>
-      </div>
+      <a class="r04-wordmark" href="#home" onclick="event.preventDefault();switchPage('discover')">CHASING</a>
+      <nav class="r04-global-nav" aria-label="主要導覽">
+        <button class="active" data-r04-route="discover" onclick="switchPage('discover')">HOME</button>
+        <button data-r04-route="lineup" onclick="switchPage('lineup')">LINEUP</button>
+        <button data-r04-route="calendar" onclick="switchPage('calendar')">MULTITRACK</button>
+        <button data-r04-route="spots" onclick="switchPage('spots')">SPOTS</button>
+        <button data-r04-route="profile" onclick="switchPage('profile')">MY PLAN</button>
+      </nav>
+      <div class="crumbs"><b id="crumbNow">HOME</b></div>
       <div class="topbar-right">
-        <button class="icon-btn" onclick="toggleThemeQuick()" title="切換深淺色">
+        <button class="icon-btn" onclick="toggleThemeQuick()" title="切換深淺色" aria-label="切換深淺色">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>
-        <!-- Stage-1：收件箱未啟用，入口 DOM 與焦點一併移除。 -->
       </div>
     </header>
 
@@ -1002,14 +1005,18 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 發現行程 ---------- -->
       <section class="page active" id="page-discover">
-        <div class="hero">
+        <div class="r04-pagehead">
+          <div class="folio">00 / FIELD NOTES · REAL DATA</div>
+        </div>
+        <div class="hero" aria-label="CHASING editorial hero">
           <div class="hero-inner">
-            <div class="hero-logo wordmark">CHASING</div>
-            <p class="hero-tag">Chase your star, go beyond</p>
+            <div class="r04-hero-top"><span>K-POP → OFFLINE → MEETING</span><span>R04 / LIVE DATA</span></div>
+            <div class="r04-hero-copy"><span class="eyebrow">CHASING · HOW TO MEET</span><h1>How to meet.</h1><p>從真實公開行程出發，把資訊、場館與參與方式帶到線下。</p></div>
           </div>
         </div>
 
         <div id="ticketBanner"></div>
+        <div id="r04Upcoming" class="r04-upcoming" aria-live="polite"></div>
 
         <div class="chips" id="starChips"></div>
 
@@ -1078,9 +1085,25 @@ input,select,textarea{font-family:inherit}
         </div>
       </section>
 
-      <!-- ---------- 行程日曆 ---------- -->
+      <!-- ---------- LINEUP / generated only from current formal events ---------- -->
+      <section class="page" id="page-lineup">
+        <div class="r04-pagehead"><div class="folio">01 / ARTIST INDEX · LIVE DATA</div><h1>ON THE BILL</h1><p class="standfirst">只有正式行程資料中實際出現的藝人會列在這裡。</p><p class="subline">藝人名錄與活動篩選沿用正式資料、搜尋別名及原有詳情／收藏邏輯。</p></div>
+        <div id="r04LineupArtist"></div>
+        <div class="r04-filterline"><input id="r04LineupSearch" type="search" placeholder="搜尋藝人、活動或場館" aria-label="搜尋藝人活動"><select id="r04LineupType" aria-label="依活動類型篩選"><option value="">全部活動類型</option></select><span id="r04LineupCount" class="toolbar-hint"></span></div>
+        <div id="r04LineupEvents" class="r04-event-list"></div>
+      </section>
+
+      <!-- ---------- SPOTS / derived only from event and verified venue data ---------- -->
+      <section class="page" id="page-spots">
+        <div class="r04-pagehead"><div class="folio">03 / SPATIAL INDEX · LIVE DATA</div><h1>SPOTS</h1><p class="standfirst">地點來自正式行程與已核實場館資料；不以猜測座標填補空缺。</p><p class="subline">地圖搜尋使用原始場館文字；只有既有逐館證據才提供導航能力。</p></div>
+        <div class="r04-spot-layout"><div><div class="r04-map-schematic" aria-label="場館位置的示意網格，非比例地圖"><svg viewBox="0 0 800 420" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 90 C120 130 220 50 330 92 S560 135 820 62M-20 210 C150 165 250 260 390 195 S620 180 820 240M-20 330 C120 285 230 350 385 300 S650 330 820 275" fill="none" stroke="#c7cbd3" stroke-width="2"/><path d="M30 0L170 420M340 0L250 420M570 0L680 420" fill="none" stroke="#e0e2e7" stroke-width="1.5"/></svg><span class="r04-map-label">SPOTS / DATA-BOUND · NOT TO SCALE</span></div><div class="r04-origin-note">示意圖只作版面索引，非地理底圖。搜尋與導航按鈕只在來源場館足夠明確、且通過既有驗證時顯示。</div><form id="r04MapSearchForm" class="r04-filterline"><input id="r04MapSearch" type="search" placeholder="輸入場館名稱搜尋地圖" aria-label="輸入場館名稱搜尋地圖"><button class="btn btn-primary" type="submit">搜尋地圖 ↗</button></form></div><div><div class="r04-filterline"><input id="r04SpotSearch" type="search" placeholder="搜尋正式行程中的地點" aria-label="搜尋地點"><span id="r04SpotCount" class="toolbar-hint"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div></div>
+      </section>
+
+      <!-- ---------- MULTITRACK + existing month calendar ---------- -->
       <section class="page" id="page-calendar">
-        <div class="sec-head"><h2>行程日曆</h2><button class="sec-link" onclick="switchPage('discover')">返回列表 →</button></div>
+        <div class="r04-pagehead"><div class="folio">02 / MULTITRACK · ACTUAL SOURCE TIMES</div><h1>MULTITRACK</h1><p class="standfirst">時間點來自正式資料；未知時區與時長不會被推算。</p><p class="subline">下面保留原有日曆；此時間軸只畫可安全解析的單一時間點，子場次詳情在 HOW TO MEET。</p></div>
+        <div id="r04TimelinePanel"></div>
+        <div class="sec-head"><h2>完整行程日曆</h2><button class="sec-link" onclick="switchPage('discover')">返回 HOME →</button></div>
         <div class="cal-wrap">
           <div class="chips" id="calStarChips" style="margin-bottom:10px"></div>
           <div class="cal-head">
@@ -1207,6 +1230,8 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 我的 ---------- -->
       <section class="page" id="page-profile">
+        <div class="r04-pagehead"><div class="folio">04 / MY PLAN · LOCAL ONLY</div><h1>MY PLAN</h1><p class="standfirst">本機收藏、歷史快照與設定只留在這台裝置。</p><p class="subline">收藏與歷史資料使用既有 LocalStorage 結構；本頁不加入登入、推播或社交功能。</p></div>
+        <section class="panel"><div class="panel-head"><div><h3>已收藏行程</h3><p>已保存項目以原始 ID／完整快照顯示；舊版本標記為歷史快照。</p></div><span id="r04PlanCount" class="badge" style="margin:0">0</span></div><div id="r04PlanList" class="r04-plan-list"></div></section>
         <div class="sec-head"><h2>本機設定</h2></div>
 
         <div class="panel">
@@ -1428,19 +1453,13 @@ input,select,textarea{font-family:inherit}
 <div id="toastBox"></div>
 <div class="scrim" id="scrim" onclick="toggleSidebar(false)"></div>
 
-<nav class="tabbar">
-  <div class="tabbar-in">
-    <button class="active" data-tab="discover" onclick="switchPage('discover')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>行程
-    </button>
-    <button data-tab="calendar" onclick="switchPage('calendar')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>日曆
-    </button>
-    <button data-tab="profile" onclick="switchPage('profile')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>我的
-    </button>
-  </div>
-</nav>
+<nav class="tabbar" aria-label="手機主要導覽"><div class="tabbar-in">
+  <button class="active" data-tab="discover" onclick="switchPage('discover')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h18M5 7h14M7 17h10"/></svg>HOME</button>
+  <button data-tab="lineup" onclick="switchPage('lineup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16M4 12h12M4 19h9"/></svg>LINEUP</button>
+  <button data-tab="calendar" onclick="switchPage('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4v16M4 12h16M20 4v16M8 8h8M8 16h8"/></svg>MULTITRACK</button>
+  <button data-tab="spots" onclick="switchPage('spots')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>SPOTS</button>
+  <button data-tab="profile" onclick="switchPage('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>MY PLAN</button>
+</div></nav>
 
 <script>
 /* =====================================================================
@@ -1755,8 +1774,10 @@ function openPostModal(kind, star){
 /* ---------- 页面切换 ---------- */
 const PAGE_TITLES = { discover:'發現行程', calendar:'行程日曆', vote:'公告 · 票務 · 投票', ugc:'FanHub', profile:'本機設定' };
 function switchPage(page){
+  const target=document.getElementById('page-'+page);
+  if(!target) return; // 未知路由：保持目前頁面，不拋錯、不清空
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById('page-'+page).classList.add('active');
+  target.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
   document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===page));
   document.getElementById('crumbNow').textContent = PAGE_TITLES[page] || '';
@@ -1801,7 +1822,7 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
     const el = e.target && e.target.closest ? e.target.closest('[data-open-detail]') : null;
     const fav=e.target.closest?.('[data-save]');
     if(fav) toggleSaved(fav.dataset.save);
-    if(el) openDetail(el.getAttribute('data-open-detail'));
+    if(el) openDetail(el.getAttribute('data-open-detail'), el.getAttribute('data-snapshot') === '1');
   });
 }
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingStarDelegated){
@@ -2076,9 +2097,11 @@ function buildEventICS(ev, now){
   return lines.join('\r\n') + '\r\n';
 }
 // 收藏模式保留同 ID 的舊版本，詳情、分享及匯出均以該版本為準。
-function selectedEvent(id){
+function selectedEvent(id, preferSnapshot){
   const current=ChasingDatabase.events.find(e=>e.id===id);
   const old=saved.get(id);
+  // MY PLAN 明確要求快照時（data-snapshot="1"），不論「只看收藏」是否勾選都用收藏時原文。
+  if(old && preferSnapshot) return old;
   if(old && document.getElementById('favoritesOnly').checked && JSON.stringify(old)!==JSON.stringify(current)) return old;
   return current || old;
 }
@@ -2517,8 +2540,8 @@ function kopisFacts(ev){
     '<div class="kv"><b>'+name+'</b><span>'+escapeHtml(value)+'</span></div>').join('')+
     '<small>출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr) · PF309127 · 核對 '+escapeHtml(String(k.verifiedAt).slice(0,10))+'</small></div>';
 }
-function openDetail(id){
-  const ev=selectedEvent(id);
+function openDetail(id, preferSnapshot){
+  const ev=selectedEvent(id, preferSnapshot);
   const active=ChasingDatabase.events.includes(ev);
   if(!ev){ toast('找不到該行程'); return; }
   const star = ChasingDatabase.stars.find(s => s.name === ev.star) || { color:'#567ACE', initials:'CH', bio:'資料來源核對中', fanclub:'粉絲團' };
@@ -3849,6 +3872,7 @@ function init(){
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
+<script src="assets/r04-integration.js"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
