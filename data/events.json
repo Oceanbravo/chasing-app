@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T12:21:30.856Z",
+  "updatedAt": "2026-12-18T13:07:51.988Z",
   "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历 / IVE 日本官方网站）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
@@ -4387,16 +4387,20 @@
         "序號抽選"
       ],
       "desc": "共四場，請依中選項目報到。公告未標明時區，抽選額滿可能提前結束。",
-      "address": "有明セントラルタワーホール＆カンファレンス ホールB",
+      "address": "東京都江東区有明3-7-18 有明セントラルタワー4F，ホールB",
       "route": [],
       "ticket_url": "https://mg.withlive-app.com/event/lottery/ive_looks_can_kill",
       "vote_url": "https://www.mubeat.tv/",
       "guide": {
         "checklist": [
-          "中選憑證及本人證件"
+          "指定附照片證件 1 件，護照無地址須另備 1 件；或備至少 2 件官方證件。健康保險證不適用。",
+          "附照片證件須載地址；若使用多件官方證件，其中一件須載出生日期。",
+          "用中選帳號登入 WithLIVE Meet&Greet，在 Chrome 或 Safari 開啟電子票。",
+          "須在各場報到時段內完成本人認證，逾指定時間不能參加。"
         ],
         "security": [
-          "請勿私下購買中選資格"
+          "請勿私下購買中選資格",
+          "場地不寄存大件行李，請勿攜帶行李箱。"
         ]
       },
       "sessions": [
@@ -4421,8 +4425,8 @@
           "note": "報到 15:40-16:10 · 抽選截止 2026-12-06 23:59"
         }
       ],
-      "eligibility": "持指定商品序號的 WithLIVE Meet&Greet 會員，限中選本人參加。",
-      "steps": "在 WithLIVE 選擇日期和會場，輸入序號抽選。中選後攜帶本人證件報到。",
+      "eligibility": "日本國內限定，限持指定商品序號並中選的 WithLIVE 會員本人。6 歲以上每人須有中選資格，不得轉讓。",
+      "steps": "以免費會員帳號選日期及場館，輸入指定商品序號。② 每次 2 點，其他每次 1 點。",
       "deadline": "①② 2026-12-06 23:59；③ 12/19 14:10；④ 12/19 14:50",
       "official_url": "https://ive-official.jp/mob/news/newsShw.php?cd=OF10446&site=DIVE"
     },
@@ -4599,7 +4603,8 @@
       "vote_url": "https://www.mubeat.tv/",
       "guide": {
         "checklist": [
-          "中選憑證及本人證件"
+          "指定附照片證件 1 件，護照無地址須另備 1 件；或備至少 2 件官方證件。健康保險證不適用。",
+          "集合、報到、電子票細節及場館完整地址待官方確認。"
         ],
         "security": [
           "請勿私下購買中選資格"
@@ -4627,8 +4632,8 @@
           "note": "報到時間待官方確認 · 抽選截止 當日時刻待官方確認"
         }
       ],
-      "eligibility": "持指定商品序號的 WithLIVE Meet&Greet 會員，限中選本人參加。",
-      "steps": "在 WithLIVE 選擇日期和會場，輸入序號抽選。中選後攜帶本人證件報到。",
+      "eligibility": "日本國內限定，限持指定商品序號並中選的 WithLIVE 會員本人。6 歲以上每人須有中選資格，不得轉讓。",
+      "steps": "以免費會員帳號選日期及場館，輸入指定商品序號。② 每次 2 點，其他每次 1 點。",
       "deadline": "①② 2027-01-05 23:59；③④ 活動當日，時刻待官方確認",
       "official_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443"
     },
@@ -4652,7 +4657,8 @@
       "vote_url": "https://www.mubeat.tv/",
       "guide": {
         "checklist": [
-          "中選憑證及本人證件"
+          "指定附照片證件 1 件，護照無地址須另備 1 件；或備至少 2 件官方證件。健康保險證不適用。",
+          "集合、報到、電子票細節及場館完整地址待官方確認。"
         ],
         "security": [
           "請勿私下購買中選資格"
@@ -4680,8 +4686,8 @@
           "note": "報到時間待官方確認 · 抽選截止 當日時刻待官方確認"
         }
       ],
-      "eligibility": "持指定商品序號的 WithLIVE Meet&Greet 會員，限中選本人參加。",
-      "steps": "在 WithLIVE 選擇日期和會場，輸入序號抽選。中選後攜帶本人證件報到。",
+      "eligibility": "日本國內限定，限持指定商品序號並中選的 WithLIVE 會員本人。6 歲以上每人須有中選資格，不得轉讓。",
+      "steps": "以免費會員帳號選日期及場館，輸入指定商品序號。② 每次 2 點，其他每次 1 點。",
       "deadline": "①② 2027-01-05 23:59；③④ 活動當日，時刻待官方確認",
       "official_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443"
     },
@@ -4693,8 +4699,7 @@
       "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
-          "护照原件",
-          "Melon Ticket 实名购票"
+          "實名購票。全球站購票者須持護照至票亭領票，購票姓名須與護照完全一致。"
         ],
         "security": [
           "不要购买二手转让票",
@@ -4742,8 +4747,7 @@
       "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
-          "护照原件",
-          "Melon Ticket 实名购票"
+          "實名購票。全球站購票者須持護照至票亭領票，購票姓名須與護照完全一致。"
         ],
         "security": [
           "不要购买二手转让票",
@@ -4791,8 +4795,7 @@
       "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
-          "护照原件",
-          "Melon Ticket 实名购票"
+          "實名購票。全球站購票者須持護照至票亭領票，購票姓名須與護照完全一致。"
         ],
         "security": [
           "不要购买二手转让票",

@@ -1932,17 +1932,24 @@ function resetEventFilters(){
 // 只有獨立核准的逐活動證據可升級標籤；不信任載荷自行宣告的身份。
 const entryEvidence = new Map(), venueEvidence = new Map(), admitted = new Map();
 // LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
-const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"3ca8956b1d973bb55d99c0255faa7600fbb3b552bbeccc9f6b4c46c14b45f35d","ive-sbs-1224":"84a35d89c91d5bf1513b306c76451d83fa58d90b0ff72ddce909fc860a72de9f","auto-ivejp-OF10443-2027-01-16":"ec999b96e093120e87a5d2d770eac853b58b237ae67d58cb992bb3980c61787c","auto-ivejp-OF10443-2027-01-17":"d7f1d84125f404d83d3fb61caea201e26a496f68b7e3a0bf906e5aece52b3fd5","ive-encore-0129":"99ed06051623a7ff4420c1ad61b8bda8a929563c1abab80ee787e9dd3f133036","ive-encore-0130":"e10e602a752a3f5c93de8ed7da4987787008ca763df0379ed1b9356c44936e4e","ive-encore-0131":"c69f8ff04a94b8d2961c802004ec5c4218dc16167b794695b51a03c1e9dac9e2"};
+const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"e3c404082ee8cb87e37a76cfd42bd94f556e0b6c6cf267c75a2bd26a7178e860","ive-sbs-1224":"84a35d89c91d5bf1513b306c76451d83fa58d90b0ff72ddce909fc860a72de9f","auto-ivejp-OF10443-2027-01-16":"89e812ff7679d55150d493efcd33f238e60a7f35ec483c99dc17d7c9ac9d5d1d","auto-ivejp-OF10443-2027-01-17":"ece3e525a7648a9741fdc714df2b7589ec7f73f9ceacbac380195fd4795249cf","ive-encore-0129":"91964d9a40522ba237544f53e8fc263fc3bff78dedd81e44693036b0614d209c","ive-encore-0130":"0f2a413ac2dc968f3588374961c6f63c6e6b51893e1c4e32a720a361f1d08370","ive-encore-0131":"2559eced5e353594b7dc24486220dbd21075269fe85faab96d0205e9eab971c4"};
 const melonNotice='https://ticket.melon.com/csoon/detail.htm?csoonId=13340';
+// 舊版僅用於合法歷史快照；離線與線上各自驗完整活動摘要。
+const previousEncoreDigests={"ive-encore-0129":"99ed06051623a7ff4420c1ad61b8bda8a929563c1abab80ee787e9dd3f133036","ive-encore-0130":"e10e602a752a3f5c93de8ed7da4987787008ca763df0379ed1b9356c44936e4e","ive-encore-0131":"c69f8ff04a94b8d2961c802004ec5c4218dc16167b794695b51a03c1e9dac9e2"};
+const approvedKopisVersions=new Set();
 let verifiedEvents = new Map();
-async function matchEvents(events){
+async function matchEvents(events,history=false){
   const result=new Map();
   if(!globalThis.crypto?.subtle) return result;
   for(const ev of events){
     if(!Object.hasOwn(eventDigests,ev.id)) continue;
     const raw=JSON.stringify(ev);
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
-    if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')===eventDigests[ev.id]) result.set(ev,raw);
+    const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    if(digest===eventDigests[ev.id] || (history && digest===previousEncoreDigests[ev.id])){
+      result.set(ev,raw);
+      if(ev.kopis) approvedKopisVersions.add(raw);
+    }
   }
   return result;
 }
@@ -1972,7 +1979,7 @@ function eventEntry(ev){
     // 僅使用完整活動摘要吻合的官方深鏈，公告與參與入口分開。
     const link=(url,label)=>'<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+label+' ↗</a>';
     if(ev.id==='ive-sbs-1224') return link(ev.official_url,'SBS 官方公告');
-    if(ev.id.startsWith('auto-ivejp-')) return link(ev.official_url,'日本官方公告')+link(ev.ticket_url,'WithLIVE 抽選入口');
+    if(ev.id.startsWith('auto-ivejp-')) return link(ev.official_url,'日本官方公告')+link(ev.ticket_url,'WithLIVE 抽選入口')+(ev.id.includes('OF10447')?link('https://mg.withlive-app.com/offline_events','WithLIVE 電子票'):'');
     return link(ev.ticket_url,'Melon Ticket 官方售票')+link(ev.official_url,'Melon 官方公售公告 13340');
   }
   if(!ev || typeof ev !== 'object') return '<span>官方入口待核</span>';
@@ -2111,7 +2118,7 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
    TICKET_NODES 保持空陣列：網站照常，只是沒有開票條，絕不白屏。 */
 let TICKET_NODES = [];
 // 只接受已核對的三筆原始節點，公告只證明公售起點，不代表庫存。
-const reviewedTickets={"note":"開票/截止節點。只錄有實據的確切時刻；at 用 ISO 8601 帶時區偏移。url 只寫確切官方票務連結，沒有就留空。","updatedAt":"2026-12-18","tickets":[{"id":"ive-encore-public-0129","eventId":"ive-encore-0129","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"","source":"活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"},{"id":"ive-encore-public-0130","eventId":"ive-encore-0130","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"","source":"活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"},{"id":"ive-encore-public-0131","eventId":"ive-encore-0131","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"","source":"活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"}]};
+const reviewedTickets={"note":"開票/截止節點。只錄有實據的確切時刻；at 用 ISO 8601 帶時區偏移。url 只寫確切官方票務連結，沒有就留空。","updatedAt":"2026-12-18","tickets":[{"id":"ive-encore-public-0129","eventId":"ive-encore-0129","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"https://ticket.melon.com/performance/index.htm?prodId=214368","source":"Melon 公售公告 13340、售票頁 214368"},{"id":"ive-encore-public-0130","eventId":"ive-encore-0130","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"https://ticket.melon.com/performance/index.htm?prodId=214368","source":"Melon 公售公告 13340、售票頁 214368"},{"id":"ive-encore-public-0131","eventId":"ive-encore-0131","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"https://ticket.melon.com/performance/index.htm?prodId=214368","source":"Melon 公售公告 13340、售票頁 214368"}]};
 function applyTickets(data){
   TICKET_NODES=[];
   if(JSON.stringify(data)!==JSON.stringify(reviewedTickets)) return false;
@@ -2498,13 +2505,14 @@ function renderStage1FiveQuestions(ev){
 }
 // 資料隨活動快照保存。沒有逐筆核實的版本，不補入後來的票務資料。
 function kopisFacts(ev){
+  if(!ev || !approvedKopisVersions.has(JSON.stringify(ev))) return "";
   const k=ev.kopis;
   if(!k || k.mt20id!=='PF309127' || k.mt10id!=='FC001247' || ev.star!=='IVE' ||
      !/^ive-encore-01(29|30|31)$/.test(ev.id) || ev.date!=='2027-01-'+ev.id.slice(-2) ||
      ev.location!=='KSPO DOME' || k.url!==ev.ticket_url ||
      k.url!=='https://ticket.melon.com/performance/index.htm?prodId=214368' ||
      ev.cancelled || ev.postponed || (ev.status && ev.status!=='scheduled')) return '';
-  const rows=[['場館',k.venue],['地址',k.address],['票價',k.prices],['年齡限制',k.age+'（入場規定以售票方為準）'],['售票平台',k.seller]];
+  const rows=[['場館',k.venue],['地址',k.address],['票價',k.prices],['年齡限制',k.age+'（以售票方入場規定為準）'],['售票平台',k.seller]];
   return '<div class="kv-box" data-kopis="PF309127">'+rows.map(([name,value])=>
     '<div class="kv"><b>'+name+'</b><span>'+escapeHtml(value)+'</span></div>').join('')+
     '<small>출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr) · PF309127 · 核對 '+escapeHtml(String(k.verifiedAt).slice(0,10))+'</small></div>';
@@ -2533,10 +2541,11 @@ function openDetail(id){
 
     <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
     <div class="kv"><b>時間</b><span>${fmtDate(ev.date)} · ${escapeHtml(displayText(ev.time || '未公布'))}</span></div>
+    ${ev.id==="auto-ivejp-OF10447-2026-12-19" && ev.address && ev.address!==ev.location ? `<div class="kv"><b>地址</b><span>${escapeHtml(ev.address)}</span></div>` : ""}
     ${sessionsHtml(ev)}
     ${ticketHtml(ev)}
       ${eventCountdownHtml(ev)}
-    ${kopisFacts(ev) || `<div class="kv"><b>場館</b><span>${escapeHtml(displayText(ev.location || '待核'))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>`}
+    ${kopisFacts(ev) || `<div data-venue-fallback class="kv"><b>場館</b><span>${escapeHtml(displayText(ev.location || '待核'))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>`}
     <div class="kv"><b>活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
     <div class="kv"><b>類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
     ${ev.platform ? `<div class="kv"><b>簽售平台</b><span>${escapeHtml(ev.platform)}</span></div>` : ''}
@@ -2565,6 +2574,14 @@ function openDetail(id){
       <button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}">分享</button>
       ${eventEntry(ev)}
     </div>`;
+  // 快取或快照可能比網路更早開啟。驗證後只更新原先那一個詳情節點。
+  const fallback=document.querySelector('#detailBody [data-venue-fallback]');
+  if(fallback && ev.kopis){
+    matchEvents([ev],!active || !navigator.onLine).then(()=>{
+      const facts=kopisFacts(ev);
+      if(facts && fallback.isConnected) fallback.outerHTML=facts;
+    }).catch(()=>{});
+  }
   openModal('detailModal');
 }
 
