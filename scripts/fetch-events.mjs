@@ -889,7 +889,7 @@ function tokenClash(a, b) {
   return true;
 }
 
-function dedupe(curated, auto) {
+export function dedupe(curated, auto) {
   const seen = new Set();
   const result = [];
   for (const ev of curated) {
@@ -988,6 +988,8 @@ async function build(previous, state) {
   return payload;
 }
 
+// 匯入去重函式不啟動任何正式來源。
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
 publish(OUTPUT_PATH, STATE_PATH, build).catch(error => {
   console.error('[fetch-events][error]', error.code || (error instanceof SyntaxError ? 'INVALID_JSON' : error.message));
   process.exitCode = 1;
