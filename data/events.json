@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T16:21:34.060Z",
+  "updatedAt": "2026-12-18T13:07:51.988Z",
   "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历 / IVE 日本官方网站）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
@@ -4376,32 +4376,59 @@
     {
       "id": "auto-ivejp-OF10447-2026-12-19",
       "star": "IVE",
-      "title": "IVE EP<Looks Can Kill>発売記念 シリアルナンバー応募抽選スペシャルイベント12月実施会場でのCD購入特典決定！",
+      "title": "IVE《Looks Can Kill》序號抽選活動 · 東京",
       "date": "2026-12-19",
-      "time": "未公布",
+      "time": "14:00 起（時區待確認）",
       "location": "有明セントラルタワーホール＆カンファレンス ホールB",
       "scope": "亚洲",
       "city": "東京",
       "category": "Kpop",
       "tags": [
-        "自动抓取",
-        "待核实"
+        "序號抽選"
       ],
-      "desc": "自动抓取（IVE 日本官方网站），未经人工核实，时间与场地以来源链接为准。",
-      "address": "有明セントラルタワーホール＆カンファレンス ホールB",
-      "route": [
-        "时间与场地待官方公布，见来源链接"
-      ],
-      "ticket_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10447",
+      "desc": "共四場，請依中選項目報到。公告未標明時區，抽選額滿可能提前結束。",
+      "address": "東京都江東区有明3-7-18 有明セントラルタワー4F，ホールB",
+      "route": [],
+      "ticket_url": "https://mg.withlive-app.com/event/lottery/ive_looks_can_kill",
       "vote_url": "https://www.mubeat.tv/",
       "guide": {
         "checklist": [
-          "以来源链接的官方口径为准"
+          "指定附照片證件 1 件，護照無地址須另備 1 件；或備至少 2 件官方證件。健康保險證不適用。",
+          "附照片證件須載地址；若使用多件官方證件，其中一件須載出生日期。",
+          "用中選帳號登入 WithLIVE Meet&Greet，在 Chrome 或 Safari 開啟電子票。",
+          "須在各場報到時段內完成本人認證，逾指定時間不能參加。"
         ],
         "security": [
-          "不要向陌生人转账购买，警惕假票"
+          "請勿私下購買中選資格",
+          "場地不寄存大件行李，請勿攜帶行李箱。"
         ]
-      }
+      },
+      "sessions": [
+        {
+          "label": "① 指定成員個別雙人攝影會",
+          "start_time": "14:00",
+          "note": "報到 13:00-14:00 · 抽選截止 2026-12-06 23:59"
+        },
+        {
+          "label": "③ 隨機成員個別簽名會",
+          "start_time": "14:40",
+          "note": "報到 14:10-14:40 · 抽選截止 當日 14:10"
+        },
+        {
+          "label": "④ 全員明信片交遞會",
+          "start_time": "15:30",
+          "note": "報到 14:50-15:30 · 抽選截止 當日 14:50"
+        },
+        {
+          "label": "② 全員簽名會",
+          "start_time": "16:10",
+          "note": "報到 15:40-16:10 · 抽選截止 2026-12-06 23:59"
+        }
+      ],
+      "eligibility": "日本國內限定，限持指定商品序號並中選的 WithLIVE 會員本人。6 歲以上每人須有中選資格，不得轉讓。",
+      "steps": "以免費會員帳號選日期及場館，輸入指定商品序號。② 每次 2 點，其他每次 1 點。",
+      "deadline": "①② 2026-12-06 23:59；③ 12/19 14:10；④ 12/19 14:50",
+      "official_url": "https://ive-official.jp/mob/news/newsShw.php?cd=OF10446&site=DIVE"
     },
     {
       "address": "Starship Square / 各大零售商",
@@ -4436,32 +4463,32 @@
     {
       "address": "KINTEX，京畿道高阳市一山",
       "category": "Kpop",
-      "city": "高阳",
+      "city": "高陽",
       "date": "2026-12-24",
-      "desc": "IVE 登台 2026 SBS 歌谣大战第一日演出；安俞真担任当日 MC（与 TXT 然竣、RIIZE 成灿共同主持）。",
+      "desc": "IVE 參演 SBS 歌謠大戰首日舞台，安俞真擔任主持。",
       "guide": {
         "checklist": [
-          "关注 SBS 官方公告等时间公布"
+          "留意 SBS 入場公告"
         ],
         "security": [
-          "年末舞台不设公开售票渠道，谨防假票"
+          "勿向陌生人匯款"
         ]
       },
       "id": "ive-sbs-1224",
-      "location": "KINTEX",
-      "route": [
-        "具体开演时间待官方公布"
-      ],
+      "location": "KINTEX 第 1 展示場 2、3、4 館",
+      "route": [],
       "scope": "韩国",
       "star": "IVE",
       "tags": [
         "年末舞台",
         "已官宣"
       ],
-      "ticket_url": "https://global.topstarnews.net/en/articleView.html?idxno=16284807",
-      "time": "未公布",
+      "ticket_url": "",
+      "time": "16:30 · KST",
       "title": "2026 SBS Gayo Daejeon — IVE 出演 Day 1",
-      "vote_url": "https://www.mubeat.tv/"
+      "vote_url": "https://www.mubeat.tv/",
+      "official_url": "https://ent.sbs.co.kr/news/article.do?article_id=E10010326109",
+      "steps": "公開申請方式及入口待官方確認"
     },
     {
       "id": "auto-berriz-2997",
@@ -4559,7 +4586,7 @@
     {
       "id": "auto-ivejp-OF10443-2027-01-16",
       "star": "IVE",
-      "title": "IVE EP<Looks Can Kill>発売記念 シリアルナンバー応募抽選特典詳細決定！",
+      "title": "IVE《Looks Can Kill》序號抽選活動 · 東京",
       "date": "2027-01-16",
       "time": "未公布",
       "location": "東京ポートシティ竹芝 ポートホール",
@@ -4567,29 +4594,53 @@
       "city": "東京",
       "category": "Kpop",
       "tags": [
-        "自动抓取",
-        "待核实"
+        "序號抽選"
       ],
-      "desc": "自动抓取（IVE 日本官方网站），未经人工核实，时间与场地以来源链接为准。",
+      "desc": "共四場，請依中選項目報到。公告未標明時區，抽選額滿可能提前結束。",
       "address": "東京ポートシティ竹芝 ポートホール",
-      "route": [
-        "时间与场地待官方公布，见来源链接"
-      ],
-      "ticket_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443",
+      "route": [],
+      "ticket_url": "https://mg.withlive-app.com/event/lottery/ive_looks_can_kill",
       "vote_url": "https://www.mubeat.tv/",
       "guide": {
         "checklist": [
-          "以来源链接的官方口径为准"
+          "指定附照片證件 1 件，護照無地址須另備 1 件；或備至少 2 件官方證件。健康保險證不適用。",
+          "集合、報到、電子票細節及場館完整地址待官方確認。"
         ],
         "security": [
-          "不要向陌生人转账购买，警惕假票"
+          "請勿私下購買中選資格"
         ]
-      }
+      },
+      "sessions": [
+        {
+          "label": "① 指定成員個別雙人攝影會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 2027-01-05 23:59"
+        },
+        {
+          "label": "② 全員簽名會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 2027-01-05 23:59"
+        },
+        {
+          "label": "③ 隨機成員個別簽名會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 當日時刻待官方確認"
+        },
+        {
+          "label": "④ 全員明信片交遞會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 當日時刻待官方確認"
+        }
+      ],
+      "eligibility": "日本國內限定，限持指定商品序號並中選的 WithLIVE 會員本人。6 歲以上每人須有中選資格，不得轉讓。",
+      "steps": "以免費會員帳號選日期及場館，輸入指定商品序號。② 每次 2 點，其他每次 1 點。",
+      "deadline": "①② 2027-01-05 23:59；③④ 活動當日，時刻待官方確認",
+      "official_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443"
     },
     {
       "id": "auto-ivejp-OF10443-2027-01-17",
       "star": "IVE",
-      "title": "IVE EP<Looks Can Kill>発売記念 シリアルナンバー応募抽選特典詳細決定！",
+      "title": "IVE《Looks Can Kill》序號抽選活動 · 大阪",
       "date": "2027-01-17",
       "time": "未公布",
       "location": "梅田クリスタルホール",
@@ -4597,35 +4648,58 @@
       "city": "大阪",
       "category": "Kpop",
       "tags": [
-        "自动抓取",
-        "待核实"
+        "序號抽選"
       ],
-      "desc": "自动抓取（IVE 日本官方网站），未经人工核实，时间与场地以来源链接为准。",
+      "desc": "共四場，請依中選項目報到。公告未標明時區，抽選額滿可能提前結束。",
       "address": "梅田クリスタルホール",
-      "route": [
-        "时间与场地待官方公布，见来源链接"
-      ],
-      "ticket_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443",
+      "route": [],
+      "ticket_url": "https://mg.withlive-app.com/event/lottery/ive_looks_can_kill",
       "vote_url": "https://www.mubeat.tv/",
       "guide": {
         "checklist": [
-          "以来源链接的官方口径为准"
+          "指定附照片證件 1 件，護照無地址須另備 1 件；或備至少 2 件官方證件。健康保險證不適用。",
+          "集合、報到、電子票細節及場館完整地址待官方確認。"
         ],
         "security": [
-          "不要向陌生人转账购买，警惕假票"
+          "請勿私下購買中選資格"
         ]
-      }
+      },
+      "sessions": [
+        {
+          "label": "① 指定成員個別雙人攝影會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 2027-01-05 23:59"
+        },
+        {
+          "label": "② 全員簽名會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 2027-01-05 23:59"
+        },
+        {
+          "label": "③ 隨機成員個別簽名會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 當日時刻待官方確認"
+        },
+        {
+          "label": "④ 全員明信片交遞會",
+          "start_time": null,
+          "note": "報到時間待官方確認 · 抽選截止 當日時刻待官方確認"
+        }
+      ],
+      "eligibility": "日本國內限定，限持指定商品序號並中選的 WithLIVE 會員本人。6 歲以上每人須有中選資格，不得轉讓。",
+      "steps": "以免費會員帳號選日期及場館，輸入指定商品序號。② 每次 2 點，其他每次 1 點。",
+      "deadline": "①② 2027-01-05 23:59；③④ 活動當日，時刻待官方確認",
+      "official_url": "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443"
     },
     {
       "address": "首尔特别市松坡区奥林匹克路 424",
       "category": "Kpop",
       "city": "首尔",
       "date": "2027-01-29",
-      "desc": "IVE 第二次世界巡演首尔安可场第一场。粉丝俱乐部预售 12 月 16 日（韩国）/ 17 日（全球）20:00 KST，公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 开卖。",
+      "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
-          "护照原件",
-          "Melon Ticket 实名购票"
+          "實名購票。全球站購票者須持護照至票亭領票，購票姓名須與護照完全一致。"
         ],
         "security": [
           "不要购买二手转让票",
@@ -4644,21 +4718,36 @@
         "已官宣",
         "实名制"
       ],
-      "ticket_url": "https://www.instagram.com/p/Df8mlgtPHlX/",
+      "ticket_url": "https://ticket.melon.com/performance/index.htm?prodId=214368",
       "time": "19:30 · KST",
       "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉ENCORE",
-      "vote_url": "https://www.mubeat.tv/"
+      "vote_url": "https://www.mubeat.tv/",
+      "official_url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13340",
+      "eligibility": "實名購票，入場證件須相符。每人每場限兩張，含預售。",
+      "steps": "於 Melon Ticket 選擇場次購票。公售自 2026-12-18 20:00 KST 起，餘票以官方為準。",
+      "deadline": "公售截止時間待官方確認",
+      "kopis": {
+        "mt20id": "PF309127",
+        "mt10id": "FC001247",
+        "verifiedAt": "2026-12-18T11:43:12.098672+00:00",
+        "updatedate": "2026-12-17 15:00:03.100782",
+        "venue": "올림픽공원 · KSPO DOME",
+        "address": "서울특별시 송파구 올림픽로 424 올림픽공원 (방이동)",
+        "age": "7 歲以上",
+        "prices": "VIP 198,000 韓元，一般席及視野受限席 154,000 韓元",
+        "seller": "Melon Ticket",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
+      }
     },
     {
       "address": "首尔特别市松坡区奥林匹克路 424",
       "category": "Kpop",
       "city": "首尔",
       "date": "2027-01-30",
-      "desc": "IVE 第二次世界巡演首尔安可场第二场。粉丝俱乐部预售 12 月 16 日（韩国）/ 17 日（全球）20:00 KST，公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 开卖。",
+      "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
-          "护照原件",
-          "Melon Ticket 实名购票"
+          "實名購票。全球站購票者須持護照至票亭領票，購票姓名須與護照完全一致。"
         ],
         "security": [
           "不要购买二手转让票",
@@ -4677,21 +4766,36 @@
         "已官宣",
         "实名制"
       ],
-      "ticket_url": "https://www.instagram.com/p/Df8mlgtPHlX/",
+      "ticket_url": "https://ticket.melon.com/performance/index.htm?prodId=214368",
       "time": "18:00 · KST",
       "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉ENCORE",
-      "vote_url": "https://www.mubeat.tv/"
+      "vote_url": "https://www.mubeat.tv/",
+      "official_url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13340",
+      "eligibility": "實名購票，入場證件須相符。每人每場限兩張，含預售。",
+      "steps": "於 Melon Ticket 選擇場次購票。公售自 2026-12-18 20:00 KST 起，餘票以官方為準。",
+      "deadline": "公售截止時間待官方確認",
+      "kopis": {
+        "mt20id": "PF309127",
+        "mt10id": "FC001247",
+        "verifiedAt": "2026-12-18T11:43:12.098672+00:00",
+        "updatedate": "2026-12-17 15:00:03.100782",
+        "venue": "올림픽공원 · KSPO DOME",
+        "address": "서울특별시 송파구 올림픽로 424 올림픽공원 (방이동)",
+        "age": "7 歲以上",
+        "prices": "VIP 198,000 韓元，一般席及視野受限席 154,000 韓元",
+        "seller": "Melon Ticket",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
+      }
     },
     {
       "address": "首尔特别市松坡区奥林匹克路 424",
       "category": "Kpop",
       "city": "首尔",
       "date": "2027-01-31",
-      "desc": "IVE 第二次世界巡演首尔安可场第三场。粉丝俱乐部预售 12 月 16 日（韩国）/ 17 日（全球）20:00 KST，公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 开卖。",
+      "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
-          "护照原件",
-          "Melon Ticket 实名购票"
+          "實名購票。全球站購票者須持護照至票亭領票，購票姓名須與護照完全一致。"
         ],
         "security": [
           "不要购买二手转让票",
@@ -4710,10 +4814,26 @@
         "已官宣",
         "实名制"
       ],
-      "ticket_url": "https://www.instagram.com/p/Df8mlgtPHlX/",
+      "ticket_url": "https://ticket.melon.com/performance/index.htm?prodId=214368",
       "time": "16:00 · KST",
       "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉ENCORE",
-      "vote_url": "https://www.mubeat.tv/"
+      "vote_url": "https://www.mubeat.tv/",
+      "official_url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13340",
+      "eligibility": "實名購票，入場證件須相符。每人每場限兩張，含預售。",
+      "steps": "於 Melon Ticket 選擇場次購票。公售自 2026-12-18 20:00 KST 起，餘票以官方為準。",
+      "deadline": "公售截止時間待官方確認",
+      "kopis": {
+        "mt20id": "PF309127",
+        "mt10id": "FC001247",
+        "verifiedAt": "2026-12-18T11:43:12.098672+00:00",
+        "updatedate": "2026-12-17 15:00:03.100782",
+        "venue": "올림픽공원 · KSPO DOME",
+        "address": "서울특별시 송파구 올림픽로 424 올림픽공원 (방이동)",
+        "age": "7 歲以上",
+        "prices": "VIP 198,000 韓元，一般席及視野受限席 154,000 韓元",
+        "seller": "Melon Ticket",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
+      }
     }
   ]
 }
