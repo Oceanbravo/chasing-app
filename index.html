@@ -1931,8 +1931,8 @@ function resetEventFilters(){
 // 僅提供已識別的 HTTPS 網域；來源與購票不得混稱。
 // 只有獨立核准的逐活動證據可升級標籤；不信任載荷自行宣告的身份。
 const entryEvidence = new Map(), venueEvidence = new Map(), admitted = new Map();
-// InstaBox c9306fb5 與 PM 公告 13340。完整活動版本不符即不使用關聯。
-const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"04d055073888edabf6929ffac60d42b05acadc0deaa2e5a479323e3732474114","auto-ivejp-OF10443-2027-01-16":"16a50a297337cb792182a5746395210889440825aa6d38e4175a8f9e64e985a7","auto-ivejp-OF10443-2027-01-17":"54c106cfd9f5a2f8f3d10e702ea51b99dbb864e8988d14221a13a222c523e9f1","ive-encore-0129":"01fd79f438d4e77209348ddd60ab2d0464efc4bdc1d1621567368f2ed412a3b3","ive-encore-0130":"d42410287e07630bf4afffdeae6a09a766c9ff8accbe6a8bfeaf576769293e9d","ive-encore-0131":"aa446a1523a272f50c678217473e3c42d81c7664c38e70f9dcba2a96bd913073"};
+// LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
+const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"3ca8956b1d973bb55d99c0255faa7600fbb3b552bbeccc9f6b4c46c14b45f35d","ive-sbs-1224":"84a35d89c91d5bf1513b306c76451d83fa58d90b0ff72ddce909fc860a72de9f","auto-ivejp-OF10443-2027-01-16":"ec999b96e093120e87a5d2d770eac853b58b237ae67d58cb992bb3980c61787c","auto-ivejp-OF10443-2027-01-17":"d7f1d84125f404d83d3fb61caea201e26a496f68b7e3a0bf906e5aece52b3fd5","ive-encore-0129":"936607a25a07c9f9f792e80a7a66bc560620473391f2ac6180d9107d76e9898f","ive-encore-0130":"5a3276f082e60491ea2ab6edf266441b9f17c5c46de561420f343a2f96b68404","ive-encore-0131":"dd9d6c62354de6b0168b56442a9929ddf5dc2a5693e42ad8d595ed8335726766"};
 const melonNotice='https://ticket.melon.com/csoon/detail.htm?csoonId=13340';
 let verifiedEvents = new Map();
 async function matchEvents(events){
@@ -1949,11 +1949,31 @@ async function matchEvents(events){
 function liveProof(ev){
   return !!ev && navigator.onLine && verifiedEvents.get(ev)===JSON.stringify(ev) && ChasingDatabase.events.includes(ev);
 }
+/* 時間文案與子場次 */
+function officialTimeLabel(ev){
+  const t = ev && typeof ev.time === 'string' ? ev.time.trim() : '';
+  if(!t || /未公|待|未知|TBA|TBD|미정|未定/i.test(t)) return '待確認';
+  return /(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s|$|[（(·])/.test(t) ? t : '待確認';
+}
+function sessionsHtml(ev){
+  /* 子場次只在詳情列出；活動計數仍是 events.length，主活動算 1，不重複計數。 */
+  const list = ev && Array.isArray(ev.sessions) ? ev.sessions.filter(x => x && typeof x === 'object') : [];
+  if(!list.length) return '';
+  const rows = list.map(x => {
+    const when = [x.date && x.date !== ev.date ? fmtDate(x.date) : '',
+      officialTimeLabel({ time: x.start_time })].filter(Boolean).join(' · ');
+    return '<li>' + escapeHtml([x.label, when, x.note].filter(Boolean).join(' · ')) + '</li>';
+  }).join('');
+  return '<div class="detail-list ok"><h5>子場次</h5><ul>' + rows + '</ul></div>';
+}
+
 function eventEntry(ev){
   if(liveProof(ev)){
-    const jp=ev.id.startsWith('auto-ivejp-');
-    const label=jp?(ev.id.includes('10447')?'日本官網 CD 購買特典（活動時間待核實）':'日本官網公告（待核實）'):'Melon 官方公售公告 13340';
-    return '<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(jp?ev.ticket_url:melonNotice)+'">'+label+' ↗</a>';
+    // 僅使用完整活動摘要吻合的官方深鏈，公告與參與入口分開。
+    const link=(url,label)=>'<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+label+' ↗</a>';
+    if(ev.id==='ive-sbs-1224') return link(ev.official_url,'SBS 官方公告');
+    if(ev.id.startsWith('auto-ivejp-')) return link(ev.official_url,'日本官方公告')+link(ev.ticket_url,'WithLIVE 抽選入口');
+    return link(ev.ticket_url,'Melon Ticket 官方售票')+link(ev.official_url,'Melon 官方公售公告 13340');
   }
   if(!ev || typeof ev !== 'object') return '<span>官方入口待核</span>';
   for(const link of [ev.official_url,ev.ticket_url,ev.sourceUrl]){
@@ -2039,7 +2059,7 @@ function buildEventICS(ev, now){
   lines.push('SUMMARY:' + icsEscape(ev.title));
   const loc = [ev.location, ev.city].filter(v=>typeof v==='string' && v.trim()).join(' · ');
   if(loc) lines.push('LOCATION:' + icsEscape(loc));
-  const desc = [displayText(ev.desc), ev.time ? '原始時間：' + ev.time : '', liveProof(ev)&&ev.id.startsWith('ive-encore-')?melonNotice:/^https:\/\//i.test(ev.ticket_url||'') ? ev.ticket_url : '']
+  const desc = [displayText(ev.desc), ev.time ? '原始時間：' + ev.time : '', liveProof(ev)?(ev.ticket_url||ev.official_url):Object.hasOwn(eventDigests,ev.id)?'':/^https:\/\//i.test(ev.ticket_url||'') ? ev.ticket_url : '']
     .filter(v=>typeof v==='string' && v.trim()).join('\n');
   if(desc) lines.push('DESCRIPTION:' + icsEscape(desc));
   for(const [trigger,label] of [['-P1D','明天'],['-PT3H','3 小時後']]){
@@ -2432,7 +2452,7 @@ function renderEvents(keepPage=false){
         <button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${saved.has(ev.id)?'取消收藏':'本機收藏'}</button>
       </div>
       <div class="ev-foot">
-        ${!ChasingDatabase.events.includes(ev)?'歷史快照':String(ev.id || '').startsWith('auto-')?'自動擷取 · 待人工核實':'活動資料'}
+        ${!ChasingDatabase.events.includes(ev)?'歷史快照':liveProof(ev)?'官方來源 · 人工整理':Object.hasOwn(eventDigests,ev.id)?'活動資料':String(ev.id || '').startsWith('auto-')?'自動擷取 · 待人工核實':'活動資料'}
         <button class="report" onclick="openReportModal()">安全提示</button>
       </div>
     </article>`;
@@ -2500,6 +2520,7 @@ function openDetail(id){
 
     <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
     <div class="kv"><b>時間</b><span>${fmtDate(ev.date)} · ${escapeHtml(displayText(ev.time || '未公布'))}</span></div>
+    ${sessionsHtml(ev)}
     ${ticketHtml(ev)}
       ${eventCountdownHtml(ev)}
     <div class="kv"><b>場館</b><span>${escapeHtml(displayText(ev.location || '待核'))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>
