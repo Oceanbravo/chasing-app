@@ -1932,7 +1932,7 @@ function resetEventFilters(){
 // 只有獨立核准的逐活動證據可升級標籤；不信任載荷自行宣告的身份。
 const entryEvidence = new Map(), venueEvidence = new Map(), admitted = new Map();
 // LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
-const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"3ca8956b1d973bb55d99c0255faa7600fbb3b552bbeccc9f6b4c46c14b45f35d","ive-sbs-1224":"84a35d89c91d5bf1513b306c76451d83fa58d90b0ff72ddce909fc860a72de9f","auto-ivejp-OF10443-2027-01-16":"ec999b96e093120e87a5d2d770eac853b58b237ae67d58cb992bb3980c61787c","auto-ivejp-OF10443-2027-01-17":"d7f1d84125f404d83d3fb61caea201e26a496f68b7e3a0bf906e5aece52b3fd5","ive-encore-0129":"936607a25a07c9f9f792e80a7a66bc560620473391f2ac6180d9107d76e9898f","ive-encore-0130":"5a3276f082e60491ea2ab6edf266441b9f17c5c46de561420f343a2f96b68404","ive-encore-0131":"dd9d6c62354de6b0168b56442a9929ddf5dc2a5693e42ad8d595ed8335726766"};
+const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"3ca8956b1d973bb55d99c0255faa7600fbb3b552bbeccc9f6b4c46c14b45f35d","ive-sbs-1224":"84a35d89c91d5bf1513b306c76451d83fa58d90b0ff72ddce909fc860a72de9f","auto-ivejp-OF10443-2027-01-16":"ec999b96e093120e87a5d2d770eac853b58b237ae67d58cb992bb3980c61787c","auto-ivejp-OF10443-2027-01-17":"d7f1d84125f404d83d3fb61caea201e26a496f68b7e3a0bf906e5aece52b3fd5","ive-encore-0129":"99ed06051623a7ff4420c1ad61b8bda8a929563c1abab80ee787e9dd3f133036","ive-encore-0130":"e10e602a752a3f5c93de8ed7da4987787008ca763df0379ed1b9356c44936e4e","ive-encore-0131":"c69f8ff04a94b8d2961c802004ec5c4218dc16167b794695b51a03c1e9dac9e2"};
 const melonNotice='https://ticket.melon.com/csoon/detail.htm?csoonId=13340';
 let verifiedEvents = new Map();
 async function matchEvents(events){
@@ -2496,6 +2496,19 @@ function renderStage1FiveQuestions(ev){
     <div class="kv"><b>何時截止？</b><span>${qDeadline}</span></div>
   </div>`;
 }
+// 資料隨活動快照保存。沒有逐筆核實的版本，不補入後來的票務資料。
+function kopisFacts(ev){
+  const k=ev.kopis;
+  if(!k || k.mt20id!=='PF309127' || k.mt10id!=='FC001247' || ev.star!=='IVE' ||
+     !/^ive-encore-01(29|30|31)$/.test(ev.id) || ev.date!=='2027-01-'+ev.id.slice(-2) ||
+     ev.location!=='KSPO DOME' || k.url!==ev.ticket_url ||
+     k.url!=='https://ticket.melon.com/performance/index.htm?prodId=214368' ||
+     ev.cancelled || ev.postponed || (ev.status && ev.status!=='scheduled')) return '';
+  const rows=[['場館',k.venue],['地址',k.address],['票價',k.prices],['年齡限制',k.age+'（入場規定以售票方為準）'],['售票平台',k.seller]];
+  return '<div class="kv-box" data-kopis="PF309127">'+rows.map(([name,value])=>
+    '<div class="kv"><b>'+name+'</b><span>'+escapeHtml(value)+'</span></div>').join('')+
+    '<small>출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr) · PF309127 · 核對 '+escapeHtml(String(k.verifiedAt).slice(0,10))+'</small></div>';
+}
 function openDetail(id){
   const ev=selectedEvent(id);
   const active=ChasingDatabase.events.includes(ev);
@@ -2523,7 +2536,7 @@ function openDetail(id){
     ${sessionsHtml(ev)}
     ${ticketHtml(ev)}
       ${eventCountdownHtml(ev)}
-    <div class="kv"><b>場館</b><span>${escapeHtml(displayText(ev.location || '待核'))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>
+    ${kopisFacts(ev) || `<div class="kv"><b>場館</b><span>${escapeHtml(displayText(ev.location || '待核'))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>`}
     <div class="kv"><b>活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
     <div class="kv"><b>類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
     ${ev.platform ? `<div class="kv"><b>簽售平台</b><span>${escapeHtml(ev.platform)}</span></div>` : ''}

@@ -55,15 +55,8 @@ export async function preview(batch,prior){
   const marker='<div class="event-list" id="eventList">';
   if(!html.includes(marker))throw Error('VIEW_MISSING');
   const section='<section id="kopis"><h2>KOPIS · 隔離預覽</h2><p>'+source+'</p><p>演出期間不代表每天演出。含可能重複及待核實項目。</p>'+[...byId.values()].map(k=>card(k,base.filter(e=>linked(k,e)))).join('')+'</section>';
-  // 只在預覽頁的現行詳情追加來源事實，不改舊收藏或主資料摘要。
-  const target="  openModal('detailModal');";
-  if(!html.includes(target)) throw Error('DETAIL_MISSING');
-  const extra=Object.fromEntries(base.flatMap(e=>{
-    const k=[...byId.values()].find(v=>linked(v,e));
-    return k?[[e.id,'KOPIS · '+k.mt20id+' ｜ '+k.pcseguidance+' ｜ '+k.prfage+' ｜ '+source]]:[];
-  }));
-  const snippet='  if(active){const info=('+JSON.stringify(extra).replaceAll('<','\\u003c')+')[ev.id];if(typeof info==="string"){const el=document.createElement("p");el.textContent=info;document.getElementById("detailBody").append(el);}}';
-  await writeFile(join(dir,'index.html'),html.replace(target,()=>snippet+target).replace(marker,()=>section+marker));
+  // 詳情已由主頁依活動版本渲染，避免重複注入。
+  await writeFile(join(dir,'index.html'),html.replace(marker,()=>section+marker));
   return {dir,added:added.map(e=>e.id),duplicates,review,hits:Object.fromEntries(['IVE','aespa','TWICE'].map(a=>[a,['past','future'].map(t=>batch.records.filter(k=>k.artists.includes(a)&&k.periods.includes(t)).length)]))};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

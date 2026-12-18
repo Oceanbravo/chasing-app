@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T10:39:50.162Z",
+  "updatedAt": "2026-12-18T12:21:30.856Z",
   "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历 / IVE 日本官方网站）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
@@ -4690,7 +4690,7 @@
       "category": "Kpop",
       "city": "首尔",
       "date": "2027-01-29",
-      "desc": "IVE 首爾安可演唱會。VIP 198,000 韓元，一般席 154,000 韓元。公售僅限預售後剩餘座位，可能無票。",
+      "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
           "护照原件",
@@ -4720,14 +4720,26 @@
       "official_url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13340",
       "eligibility": "實名購票，入場證件須相符。每人每場限兩張，含預售。",
       "steps": "於 Melon Ticket 選擇場次購票。公售自 2026-12-18 20:00 KST 起，餘票以官方為準。",
-      "deadline": "公售截止時間待官方確認"
+      "deadline": "公售截止時間待官方確認",
+      "kopis": {
+        "mt20id": "PF309127",
+        "mt10id": "FC001247",
+        "verifiedAt": "2026-12-18T11:43:12.098672+00:00",
+        "updatedate": "2026-12-17 15:00:03.100782",
+        "venue": "올림픽공원 · KSPO DOME",
+        "address": "서울특별시 송파구 올림픽로 424 올림픽공원 (방이동)",
+        "age": "7 歲以上",
+        "prices": "VIP 198,000 韓元，一般席及視野受限席 154,000 韓元",
+        "seller": "Melon Ticket",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
+      }
     },
     {
       "address": "首尔特别市松坡区奥林匹克路 424",
       "category": "Kpop",
       "city": "首尔",
       "date": "2027-01-30",
-      "desc": "IVE 首爾安可演唱會。VIP 198,000 韓元，一般席 154,000 韓元。公售僅限預售後剩餘座位，可能無票。",
+      "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
           "护照原件",
@@ -4757,14 +4769,26 @@
       "official_url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13340",
       "eligibility": "實名購票，入場證件須相符。每人每場限兩張，含預售。",
       "steps": "於 Melon Ticket 選擇場次購票。公售自 2026-12-18 20:00 KST 起，餘票以官方為準。",
-      "deadline": "公售截止時間待官方確認"
+      "deadline": "公售截止時間待官方確認",
+      "kopis": {
+        "mt20id": "PF309127",
+        "mt10id": "FC001247",
+        "verifiedAt": "2026-12-18T11:43:12.098672+00:00",
+        "updatedate": "2026-12-17 15:00:03.100782",
+        "venue": "올림픽공원 · KSPO DOME",
+        "address": "서울특별시 송파구 올림픽로 424 올림픽공원 (방이동)",
+        "age": "7 歲以上",
+        "prices": "VIP 198,000 韓元，一般席及視野受限席 154,000 韓元",
+        "seller": "Melon Ticket",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
+      }
     },
     {
       "address": "首尔特别市松坡区奥林匹克路 424",
       "category": "Kpop",
       "city": "首尔",
       "date": "2027-01-31",
-      "desc": "IVE 首爾安可演唱會。VIP 198,000 韓元，一般席 154,000 韓元。公售僅限預售後剩餘座位，可能無票。",
+      "desc": "IVE 首爾安可演唱會。公售僅限預售後剩餘座位，可能無票。",
       "guide": {
         "checklist": [
           "护照原件",
@@ -4794,7 +4818,19 @@
       "official_url": "https://ticket.melon.com/csoon/detail.htm?csoonId=13340",
       "eligibility": "實名購票，入場證件須相符。每人每場限兩張，含預售。",
       "steps": "於 Melon Ticket 選擇場次購票。公售自 2026-12-18 20:00 KST 起，餘票以官方為準。",
-      "deadline": "公售截止時間待官方確認"
+      "deadline": "公售截止時間待官方確認",
+      "kopis": {
+        "mt20id": "PF309127",
+        "mt10id": "FC001247",
+        "verifiedAt": "2026-12-18T11:43:12.098672+00:00",
+        "updatedate": "2026-12-17 15:00:03.100782",
+        "venue": "올림픽공원 · KSPO DOME",
+        "address": "서울특별시 송파구 올림픽로 424 올림픽공원 (방이동)",
+        "age": "7 歲以上",
+        "prices": "VIP 198,000 韓元，一般席及視野受限席 154,000 韓元",
+        "seller": "Melon Ticket",
+        "url": "https://ticket.melon.com/performance/index.htm?prodId=214368"
+      }
     }
   ]
 }

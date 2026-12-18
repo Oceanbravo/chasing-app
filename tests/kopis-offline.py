@@ -25,3 +25,18 @@ print('PASS 時窗、名稱邊界、XML 拒絕、分頁、增量參數')
 assert k.cast_artists('이현서, 김가을, 안유진, 나오이 레이, 장원영, 김지원')=={'IVE'}
 assert not k.cast_artists('김지원, 안유진')
 print('PASS 團體出演者本名與同名反例')
+# 節慶標題沒有團名也應查出演者。別名只計一次。
+festival=k.parse(b'<dbs><db><prfnm>Countdown</prfnm></db></dbs>')[0]
+assert k.needs_detail(festival,'prffest','future')
+for group,total in [('IVE',6),('aespa',4),('TWICE',9)]:
+    rows=k.MEMBERS[group]
+    assert len(rows)==total
+    roster=', '.join(r.split('|')[0] for r in rows)
+    assert k.confirmed('Festival','Festival',roster)=={group}
+    assert k.confirmed('Festival','Festival',group)=={group}
+    assert not k.confirmed('Tribute','Tribute',group)
+    assert not k.confirmed('Festival','Festival',rows[0].replace('|',','))
+    assert not k.confirmed(group,group,'')
+assert not k.confirmed('Festival','Festival','LIVE, DIVE, TWICEly')
+assert k.confirmed('Festival','Festival','아이브, 에스파, 트와이스')==set(k.ART)
+print('PASS 無團名節慶、19 人、同人別名、翻唱及否定反例')
