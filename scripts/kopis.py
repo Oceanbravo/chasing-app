@@ -22,6 +22,15 @@ def artists(text):
     text = unicodedata.normalize('NFKC',text)
     return {a for a,pattern in ART.items() if re.search(r'(?<![^\W_])(?:'+pattern+r')(?![^\W_])',text,re.I)}
 
+def cast_artists(text):
+    # KOPIS 常以成員本名列出演員。要求至少三名不同成員完整匹配，
+    # 並在 collect 另與列表及詳情團名取交集，單人同名不算。
+    found=artists(text)
+    members={re.sub(r'\s+','',s) for s in re.split(r'[,;/、]',text)}
+    if len(members & {'이현서','김가을','안유진','나오이레이','장원영','김지원'})>=3:
+        found.add('IVE')
+    return found
+
 def windows(start):
     # 首尾均計算，共九十天。
     for offset in range(0,90,31):
@@ -124,7 +133,7 @@ def collect(key,today,after=None):
             counts[period+'_'+path]=len(found)
     for code,row in candidates.items():
         x=detail(key,'pblprfr','mt20id',code)
-        names=artists(val(x,'prfnm')) & artists(val(x,'prfcast')) & artists(val(row,'prfnm'))
+        names=artists(val(x,'prfnm')) & cast_artists(val(x,'prfcast')) & artists(val(row,'prfnm'))
         if not names or re.search('tribute|cover|커버|헌정',val(x,'prfnm'),re.I):
             continue
         fields='mt20id prfnm prfpdfrom prfpdto prfcast dtguidance prfage pcseguidance fcltynm updatedate prfstate mt10id'

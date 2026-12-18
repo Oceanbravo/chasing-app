@@ -21,3 +21,7 @@ k.request=page
 assert len(list(k.pages(None,'prffest',today,today,'20261217')))==101
 assert [x['cpage'] for x in calls]==[1,2] and all(x['afterdate']=='20261217' for x in calls)
 print('PASS 時窗、名稱邊界、XML 拒絕、分頁、增量參數')
+# 成員本名不要求含團名，單人同名不可通過。
+assert k.cast_artists('이현서, 김가을, 안유진, 나오이 레이, 장원영, 김지원')=={'IVE'}
+assert not k.cast_artists('김지원, 안유진')
+print('PASS 團體出演者本名與同名反例')
