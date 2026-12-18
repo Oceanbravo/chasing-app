@@ -1772,10 +1772,17 @@ function toggleSwitch(el){ el.classList.toggle('on'); }
 
 /* ---------- 侧边栏明星 ---------- */
 /* （A02-R02）renderStars 安全渲染：s.name/initials/color 跳脫與白名單，移除內聯 JS 字串拼接 */
+// 文字包不代表已開放其他藝人。只轉換顯示文字，保留原始比對鍵和日文。
+function visibleStars(){return ChasingDatabase.stars.filter(s=>s.name==='IVE');}
+const displayWords = {"不参加":"不參加","不在来源内":"不在來源內","不提前公开":"不提前公開","不是见面活动":"不是見面活動","不要向陌生人转账购买":"不要向陌生人轉賬購買","不要购买二手转让票":"不要購買二手轉讓票","不要购买所谓":"不要購買所謂","不要购买非官方渠道的所谓":"不要購買非官方渠道的所謂","不要购买非官方渠道的门票":"不要購買非官方渠道的門票","不要轻信代购":"不要輕信代購","不要轻信收费代订":"不要輕信收費代訂","与":"與","与池昌旭共同主持":"與池昌旭共同主持","与爱宝乐园合作的":"與愛寶樂園合作的","与粉丝一起听新歌":"與粉絲一起聽新歌","与粉丝互动":"與粉絲互動","专辑将于":"專輯將於","东京":"東京","东京站":"東京站","东京都新宿区霞丘町":"東京都新宿區霞丘町","东大门设计广场":"東大門設計廣場","两场":"兩場","两场演出均在":"兩場演出均在","个别分销写":"個別分銷寫","中国时间":"中國時間","为":"為","为正规":"為正規","主题内容":"主題內容","主题活动开幕":"主題活動開幕","举行":"舉行","于":"於","亚洲":"亞洲","亨元共同担任":"亨元共同擔任","京畿道高阳市一山":"京畿道高陽市一山","京畿道龙仁市爱宝乐园":"京畿道龍仁市愛寶樂園","人工条目优先":"人工條目優先","人工核实文件":"人工覈實文件","人气歌谣":"人氣歌謠","仁川中区永宗岛":"仁川中區永宗島","仅通过":"僅通過","以园区官方指引为准":"以園區官方指引為準","以官方公告为准":"以官方公告為準","以官方公告的入场与直播指引为准":"以官方公告的入場與直播指引為準","以官方公告的入场指引为准":"以官方公告的入場指引為準","以官方公告的展出时间为准":"以官方公告的展出時間為準","以官方公告的录制安排为准":"以官方公告的錄制安排為準","以官方公告的播出安排为准":"以官方公告的播出安排為準","以官方公告的播出时间为准":"以官方公告的播出時間為準","以官方公告的演出安排为准":"以官方公告的演出安排為準","以官方公告的演出时间为准":"以官方公告的演出時間為準","以官方公告的现场安排为准":"以官方公告的現場安排為準","以官方渠道购票为准":"以官方渠道購票為準","以官方渠道购票入园":"以官方渠道購票入園","以官方渠道购票参观":"以官方渠道購票參觀","以展方公告的开放时间为准":"以展方公告的開放時間為準","以展方官方指引为准":"以展方官方指引為準","以当日为准":"以當日為準","以承办平台公告为准":"以承辦平台公告為準","以来源链接的官方口径为准":"以來源鏈接的官方口徑為準","以爱宝乐园与":"以愛寶樂園與","以球队与":"以球隊與","企划的首支单曲":"企划的首支單曲","伊斯坦布尔":"伊斯坦布爾","会展中心":"會展中心","伤心的咸味":"傷心的咸味","先行曲公开":"先行曲公開","先行曲发布":"先行曲發佈","先行曲已于":"先行曲已於","入围":"入圍","全炫茂计划":"全炫茂計劃","全球独家直播":"全球獨家直播","公开":"公開","公开厅":"公開廳","公开行程":"公開行程","共享行程数据":"共享行程數據","关注":"關注","具体入场时间以官方公告为准":"具體入場時間以官方公告為準","具体开演时间待官方公布":"具體開演時間待官方公佈","内部名额":"內部名額","出席大邱世界大师田径锦标赛开幕式庆祝演唱会":"出席大邱世界大師田徑錦標賽開幕式慶祝演唱會","出道五周年直播":"出道五週年直播","出道五周年纪念直播":"出道五週年紀念直播","分钟":"分鐘","剧集":"劇集","加勒比湾":"加勒比灣","加勒比湾水上乐园":"加勒比灣水上樂園","勿信付费代投":"勿信付費代投","北京时间":"北京時間","北京时间公开":"北京時間公開","单日指定席票":"單日指定席票","原创剧":"原創劇","参与":"參與","参与投票":"參與投票","发售":"發售","发售日以多家零售商一致口径为准":"發售日以多家零售商一致口徑為準","发售纪念签售会":"發售紀念簽售會","发售纪念视频通话签售会":"發售紀念視頻通話簽售會","可通过":"可通過","号出口":"號出口","号线":"號線","号铺":"號鋪","合并而成":"合併而成","听歌会":"聽歌會","周五":"週五","周末剧":"週末劇","周边发售":"周邊發售","团体不参与演出":"團體不參與演出","国内最后一次":"國內最後一次","土耳其伊斯坦布尔":"土耳其伊斯坦布爾","地铁":"地鐵","墨尔本":"墨爾本","墨尔本站":"墨爾本站","多为骗局":"多為騙局","多伦多":"多倫多","多伦多站":"多倫多站","大奖":"大獎","大邱世界大师田径锦标赛开幕式庆祝演唱会":"大邱世界大師田徑錦標賽開幕式慶祝演唱會","奥克兰":"奧克蘭","奥克兰站":"奧克蘭站","奥斯汀":"奧斯汀","奥斯汀站":"奧斯汀站","奥林匹克公园站":"奧林匹克公園站","媒体展":"媒體展","安俞真与张元英的媒体展":"安俞真與張元英的媒體展","安俞真为":"安俞真為","安俞真担任当日":"安俞真擔任當日","安俞真献唱":"安俞真獻唱","官方公告的安排为准":"官方公告的安排為準","官方公告的开放安排为准":"官方公告的開放安排為準","官方公告等时间公布":"官方公告等時間公佈","官方指引为准":"官方指引為準","官方渠道购票":"官方渠道購票","官网":"官網","官网公告":"官網公告","实名制":"實名制","实名购票":"實名購票","宣传":"宣傳","将于":"將於","届":"屆","届金唱片大奖":"屆金唱片大獎","展览":"展覽","已于":"已於","帕赛":"帕賽","带英文字幕":"帶英文字幕","平台为":"平台為","年历":"年歷","年周边套装":"年周邊套裝","年末舞台不设公开售票渠道":"年末舞台不設公開售票渠道","并获":"並獲","广州":"廣州","开卖":"開賣","开启":"開啓","开启预售":"開啓預售","开场":"開場","开始":"開始","开幕":"開幕","开幕式":"開幕式","开幕式演出时间尚未公布":"開幕式演出時間尚未公佈","开幕式现场":"開幕式現場","开演":"開演","张元英":"張元英","张元英与金载沅共同担任当日":"張元英與金載沅共同擔任當日","张元英为纽约大都会队对阵洛杉矶道奇队的比赛开球":"張元英為紐約大都會隊對陣洛杉磯道奇隊的比賽開球","张元英担任主持":"張元英擔任主持","张元英纽约大都会队开球":"張元英紐約大都會隊開球","张元英连续第六年担任":"張元英連續第六年擔任","当地时间":"當地時間","待核实":"待覈實","待确认":"待確認","快船队主场比赛现场":"快船隊主場比賽現場","快船队比赛":"快船隊比賽","快闪店":"快閃店","快闪店不设门票代抢":"快閃店不設門票代搶","快闪店开幕":"快閃店開幕","快闪店现场舞台":"快閃店現場舞台","总决赛":"總決賽","惊人的星期六":"驚人的星期六","成灿共同主持":"成燦共同主持","我的挑剔经理":"我的挑剔經理","户外免费观赏":"戶外免費觀賞","户外区域":"戶外區域","打开":"打開","打歌现场票":"打歌現場票","打歌舞台不设公开入场":"打歌舞台不設公開入場","承办平台":"承辦平台","投票免费":"投票免費","护照原件":"護照原件","担任":"擔任","拜托了冰箱":"拜託了冰箱","新馆公开厅":"新館公開廳","无需到场":"無需到場","日公开":"日公開","日历":"日曆","日双版本同步公开":"日雙版本同步公開","日另设现场舞台":"日另設現場舞台","日在伊斯坦布尔举行":"日在伊斯坦布爾舉行","日开始":"日開始","日本国立竞技场":"日本國立競技場","日本官方网站":"日本官方網站","日正式发售":"日正式發售","时间与场地以来源链接为准":"時間與場地以來源鏈接為準","时间与场地待官方公布":"時間與場地待官方公佈","最佳女团":"最佳女團","最后的胜者":"最後的勝者","月実施会場":"月実施會場","未公布":"未公佈","未经人工核实":"未經人工覈實","未能说出口的话":"未能說出口的話","楼":"樓","歌谣大战第一日演出":"歌謠大戰第一日演出","正式发售":"正式發售","正规":"正規","死亡游戏":"死亡遊戲","每小时由":"每小時由","毛骨悚然的恋爱":"毛骨悚然的戀愛","水木剧":"水木劇","没有这两个的官方账号":"沒有這兩個的官方賬號","洛杉矶":"洛杉磯","洛杉矶站":"洛杉磯站","洛杉矶英格尔伍德":"洛杉磯英格爾伍德","活动有机会获得":"活動有機會獲得","混音版发售":"混音版發售","混音版音源公开":"混音版音源公開","温哥华":"溫哥華","温哥华站":"溫哥華站","演出顺序不提前公布":"演出順序不提前公佈","演出顺序当日公布":"演出順序當日公佈","演唱会":"演唱會","演唱首支个人":"演唱首支個人","澳门":"澳門","澳门站":"澳門站","灯光秀":"燈光秀","灯光秀在":"燈光秀在","灯光秀推出":"燈光秀推出","炊事兵传奇":"炊事兵傳奇","爱宝乐园":"愛寶樂園","版本专辑":"版本專輯","特别版":"特別版","特辑舞台":"特輯舞台","献唱":"獻唱","现场名额":"現場名額","现场演出":"現場演出","现场舞台":"現場舞台","现场舞台在":"現場舞台在","现场舞台需提前报名抽选":"現場舞台需提前報名抽選","现场观览票":"現場觀覽票","现身":"現身","现身首尔圣水洞":"現身首爾聖水洞","电视播出":"電視播出","留意主办方":"留意主辦方","登村洞公开厅":"登村洞公開廳","登陆香港":"登陸香港","的入场安排公告":"的入場安排公告","直播于":"直播於","社区":"社區","社区播出":"社區播出","社长之耳是驴耳朵":"社長之耳是驢耳朵","秘书珍":"秘書珍","税込":"稅込","端同日上线":"端同日上線","第一轮投票":"第一輪投票","第一轮正式投票":"第一輪正式投票","第二场另设线上直播":"第二場另設線上直播","第二场设线上直播":"第二場設線上直播","第二次世界巡演首尔安可场第一场":"第二次世界巡演首爾安可場第一場","第二次世界巡演首尔安可场第三场":"第二次世界巡演首爾安可場第三場","第二次世界巡演首尔安可场第二场":"第二次世界巡演首爾安可場第二場","第四次粉丝演唱会":"第四次粉絲演唱會","签售会":"簽售會","签售会以承办平台公告的参加方式为准":"簽售會以承辦平台公告的參加方式為準","粉丝俱乐部预售":"粉絲俱樂部預售","粉丝演唱会":"粉絲演唱會","粉丝见面会":"粉絲見面會","红毯":"紅毯","纽瓦克":"紐瓦克","纽瓦克站":"紐瓦克站","纽约":"紐約","纽约皇后区花旗球场":"紐約皇后區花旗球場","线上":"線上","线上发售":"線上發售","线上听歌会":"線上聽歌會","线上投票":"線上投票","线上播出":"線上播出","线上直播":"線上直播","线上聊天活动":"線上聊天活動","线下以官方公告的入场指引为准":"線下以官方公告的入場指引為準","线下快闪店在":"線下快閃店在","综艺":"綜藝","美国":"美國","聊天活动":"聊天活動","联名快闪店":"聯名快閃店","自动抓取":"自動抓取","自动更新":"自動更新","英格尔伍德":"英格爾伍德","获":"獲","营业时间":"營業時間","蒙特利尔":"蒙特利爾","蒙特利尔站":"蒙特利爾站","西雅图":"西雅圖","西雅图站":"西雅圖站","见来源链接":"見來源鏈接","见面名额":"見面名額","观看直播":"觀看直播","警惕倒卖签售名额":"警惕倒賣簽售名額","警惕假货与非官方代购":"警惕假貨與非官方代購","警惕非官方代订":"警惕非官方代訂","警惕非官方链接":"警惕非官方鏈接","警惕高价二手票与假票":"警惕高價二手票與假票","警惕黄牛与假票":"警惕黃牛與假票","认准官方商城与授权零售商":"認准官方商城與授權零售商","认准官方投票入口":"認准官方投票入口","请勿购买二手票":"請勿購買二手票","谨防假票":"謹防假票","谨防要求私下汇款的票商":"謹防要求私下匯款的票商","辑":"輯","这是":"這是","这是商品发售":"這是商品發售","这是快闪店":"這是快閃店","通过官方渠道收听与购买":"通過官方渠道收聽與購買","通过官方渠道观看":"通過官方渠道觀看","通过官方渠道购买":"通過官方渠道購買","通过官方渠道购票与观看":"通過官方渠道購票與觀看","通过承办平台官方渠道参与":"通過承辦平台官方渠道參與","都是骗局":"都是騙局","门票已售罄":"門票已售罄","青岛":"青島","韩":"韓","韩国":"韓國","音乐中心":"音樂中心","音乐节":"音樂節","音乐谈话节目":"音樂談話節目","音乐银行":"音樂銀行","音源公开":"音源公開","音源已在各大平台上线":"音源已在各大平台上線","颁奖礼":"頒獎禮","预售":"預售","预售期":"預售期","预定":"預定","首尔":"首爾","首尔中区":"首爾中區","首尔九老区高尺天空巨蛋":"首爾九老區高尺天空巨蛋","首尔永登浦区汝矣岛":"首爾永登浦區汝矣島","首尔江西区登村洞":"首爾江西區登村洞","首尔特别市城东区圣水洞":"首爾特別市城東區聖水洞","首尔特别市松坡区奥林匹克路":"首爾特別市松坡區奧林匹克路","首尔麻浦区上岩洞":"首爾麻浦區上岩洞","首演与":"首演與","香港快闪店":"香港快閃店","马尼拉":"馬尼拉","马尼拉站":"馬尼拉站","高阳":"高陽","高雄国家体育场":"高雄國家體育場","龙仁":"龍仁"};
+function displayText(v){
+  if(typeof v!=='string'||/[ぁ-ヿ]/.test(v)) return v;
+  return v==='未公布'?'待官方確認':v.replace(/[一-鿿]+/g,w=>displayWords[w]||w);
+}
 function renderStars(){
-  document.getElementById('starCountLabel').textContent = ChasingDatabase.stars.length;
+  document.getElementById('starCountLabel').textContent = visibleStars().length;
   const list = document.getElementById('starList');
-  list.innerHTML = ChasingDatabase.stars.map(s => `
+  list.innerHTML = visibleStars().map(s => `
     <button class="star-row ${state.filterStars.includes(s.name)?'active':''}" data-pick-star="${escapeHtml(s.name)}">
       <span class="avatar" style="background:${safeColor(s.color)}">${escapeHtml(s.initials)}</span>
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.name)}</span>
@@ -1830,18 +1837,18 @@ function starChip(s, stay){
 function renderChips(){
   const box = document.getElementById('starChips');
   if(box){
-    const list = ChasingDatabase.stars.slice(0, 4);
+    const list = visibleStars().slice(0, 4);
     let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">全部</button>`;
     html += list.map(s => starChip(s, false)).join('');
-    if(ChasingDatabase.stars.length > 4){
-      html += `<button class="chip plain dashed" onclick="toast('側邊欄可查看全部 ${ChasingDatabase.stars.length} 位關注藝人')">+ 更多</button>`;
+    if(visibleStars().length > 4){
+      html += `<button class="chip plain dashed" onclick="toast('側邊欄可查看全部 ${visibleStars().length} 位關注藝人')">+ 更多</button>`;
     }
     box.innerHTML = html;
   }
   const cal = document.getElementById('calStarChips');
   if(cal){
     let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">全部</button>`;
-    html += ChasingDatabase.stars.map(s => starChip(s, true)).join('');
+    html += visibleStars().map(s => starChip(s, true)).join('');
     cal.innerHTML = html;
   }
 }
@@ -1872,7 +1879,7 @@ function pickType(t){
 /* ---------- 筛选下拉 ---------- */
 function renderFilterOptions(){
   const sel = document.getElementById('filterStar');
-  sel.innerHTML = `<option value="">全部藝人</option>` + ChasingDatabase.stars.map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+  sel.innerHTML = `<option value="">全部藝人</option>` + visibleStars().map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
   sel.value = state.filterStars.length === 1 ? state.filterStars[0] : '';
 }
 
@@ -1924,7 +1931,30 @@ function resetEventFilters(){
 // 僅提供已識別的 HTTPS 網域；來源與購票不得混稱。
 // 只有獨立核准的逐活動證據可升級標籤；不信任載荷自行宣告的身份。
 const entryEvidence = new Map(), venueEvidence = new Map(), admitted = new Map();
+// InstaBox c9306fb5 與 PM 公告 13340。完整活動版本不符即不使用關聯。
+const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"04d055073888edabf6929ffac60d42b05acadc0deaa2e5a479323e3732474114","auto-ivejp-OF10443-2027-01-16":"16a50a297337cb792182a5746395210889440825aa6d38e4175a8f9e64e985a7","auto-ivejp-OF10443-2027-01-17":"54c106cfd9f5a2f8f3d10e702ea51b99dbb864e8988d14221a13a222c523e9f1","ive-encore-0129":"01fd79f438d4e77209348ddd60ab2d0464efc4bdc1d1621567368f2ed412a3b3","ive-encore-0130":"d42410287e07630bf4afffdeae6a09a766c9ff8accbe6a8bfeaf576769293e9d","ive-encore-0131":"aa446a1523a272f50c678217473e3c42d81c7664c38e70f9dcba2a96bd913073"};
+const melonNotice='https://ticket.melon.com/csoon/detail.htm?csoonId=13340';
+let verifiedEvents = new Map();
+async function matchEvents(events){
+  const result=new Map();
+  if(!globalThis.crypto?.subtle) return result;
+  for(const ev of events){
+    if(!Object.hasOwn(eventDigests,ev.id)) continue;
+    const raw=JSON.stringify(ev);
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+    if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')===eventDigests[ev.id]) result.set(ev,raw);
+  }
+  return result;
+}
+function liveProof(ev){
+  return !!ev && navigator.onLine && verifiedEvents.get(ev)===JSON.stringify(ev) && ChasingDatabase.events.includes(ev);
+}
 function eventEntry(ev){
+  if(liveProof(ev)){
+    const jp=ev.id.startsWith('auto-ivejp-');
+    const label=jp?(ev.id.includes('10447')?'日本官網 CD 購買特典（活動時間待核實）':'日本官網公告（待核實）'):'Melon 官方公售公告 13340';
+    return '<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(jp?ev.ticket_url:melonNotice)+'">'+label+' ↗</a>';
+  }
   if(!ev || typeof ev !== 'object') return '<span>官方入口待核</span>';
   for(const link of [ev.official_url,ev.ticket_url,ev.sourceUrl]){
     if(typeof link!=='string' || safeUrl(link)==='#' || !/^https:\/\//i.test(link)) continue;
@@ -1985,7 +2015,7 @@ function countdownText(ev, now){
 function dualTimeText(ev){
   const st = parseEventStart(ev);
   if(!st || st.ts == null) return '';
-  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(st.ts);
+  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(st.ts);
   return `首爾 ${f('Asia/Seoul')} · 中國 ${f('Asia/Shanghai')}`;
 }
 function eventCountdownHtml(ev){
@@ -2009,7 +2039,7 @@ function buildEventICS(ev, now){
   lines.push('SUMMARY:' + icsEscape(ev.title));
   const loc = [ev.location, ev.city].filter(v=>typeof v==='string' && v.trim()).join(' · ');
   if(loc) lines.push('LOCATION:' + icsEscape(loc));
-  const desc = [ev.desc, ev.time ? '原始時間：' + ev.time : '', /^https:\/\//i.test(ev.ticket_url||'') ? ev.ticket_url : '']
+  const desc = [displayText(ev.desc), ev.time ? '原始時間：' + ev.time : '', liveProof(ev)&&ev.id.startsWith('ive-encore-')?melonNotice:/^https:\/\//i.test(ev.ticket_url||'') ? ev.ticket_url : '']
     .filter(v=>typeof v==='string' && v.trim()).join('\n');
   if(desc) lines.push('DESCRIPTION:' + icsEscape(desc));
   for(const [trigger,label] of [['-P1D','明天'],['-PT3H','3 小時後']]){
@@ -2018,8 +2048,15 @@ function buildEventICS(ev, now){
   lines.push('END:VEVENT','END:VCALENDAR');
   return lines.join('\r\n') + '\r\n';
 }
+// 收藏模式保留同 ID 的舊版本，詳情、分享及匯出均以該版本為準。
+function selectedEvent(id){
+  const current=ChasingDatabase.events.find(e=>e.id===id);
+  const old=saved.get(id);
+  if(old && document.getElementById('favoritesOnly').checked && JSON.stringify(old)!==JSON.stringify(current)) return old;
+  return current || old;
+}
 function downloadEventICS(id){
-  const ev = ChasingDatabase.events.find(e=>e.id===id) || (typeof saved !== 'undefined' && saved.get(id));
+  const ev = selectedEvent(id);
   const ics = ev && buildEventICS(ev);
   if(!ics){ toast('這場活動暫時無法加入日曆'); return; }
   const url = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
@@ -2053,14 +2090,23 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
    只錄有實據的確切時刻，沒有就沒有，絕不編。檔案缺失/損壞時
    TICKET_NODES 保持空陣列：網站照常，只是沒有開票條，絕不白屏。 */
 let TICKET_NODES = [];
+// 只接受已核對的三筆原始節點，公告只證明公售起點，不代表庫存。
+const reviewedTickets={"note":"開票/截止節點。只錄有實據的確切時刻；at 用 ISO 8601 帶時區偏移。url 只寫確切官方票務連結，沒有就留空。","updatedAt":"2026-12-18","tickets":[{"id":"ive-encore-public-0129","eventId":"ive-encore-0129","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"","source":"活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"},{"id":"ive-encore-public-0130","eventId":"ive-encore-0130","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"","source":"活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"},{"id":"ive-encore-public-0131","eventId":"ive-encore-0131","type":"公售","at":"2026-12-18T20:00:00+09:00","timezone":"Asia/Seoul","platform":"Melon Ticket","url":"","source":"活動說明原文：公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 開賣。"}]};
 function applyTickets(data){
-  if(!data || !Array.isArray(data.tickets)) return false;
-  TICKET_NODES = data.tickets.filter(function(n){
-    return n && typeof n.id === 'string' && typeof n.eventId === 'string' &&
-      typeof n.type === 'string' && Number.isFinite(Date.parse(n.at));
-  });
+  TICKET_NODES=[];
+  if(JSON.stringify(data)!==JSON.stringify(reviewedTickets)) return false;
+  TICKET_NODES=data.tickets.map(n=>Object.freeze({...n,url:melonNotice,source:'Melon 官方公告 13340'}));
   return true;
 }
+function validNode(n,now){
+  return n && ticketState(n,now) && liveProof(ChasingDatabase.events.find(e=>e.id===n.eventId));
+}
+// 離線、刷新和失效時同時清除已打開詳情的舊節點。
+function clearProof(){
+  verifiedEvents.clear();
+  document.querySelectorAll('[data-live-proof],.ev-ticket,.ticket-banner').forEach(el=>el.remove());
+}
+window.addEventListener('offline',()=>{clearProof(); TICKET_NODES=[];});
 function ticketTs(node){ return Date.parse(node && node.at); }
 function ticketState(node, now){
   const ts = ticketTs(node);
@@ -2068,26 +2114,26 @@ function ticketState(node, now){
   now = now == null ? Date.now() : now;
   const diff = ts - now;
   if(diff > 0 && diff <= 14*86400000) return 'upcoming';
-  if(diff <= 0 && diff >= -86400000) return 'onsale';
+  if(diff <= 0 && diff > -86400000) return 'onsale';
   return '';
 }
 function ticketCountdownText(node, now){
   now = now == null ? Date.now() : now;
   const state = ticketState(node, now);
-  if(state === 'onsale') return '🎫 ' + node.type + '已開售';
+  if(state === 'onsale') return '公售時段已開始，餘票以官方為準（僅售預售後剩餘座位，可能無票）';
   if(state !== 'upcoming') return '';
   const mins = Math.floor((ticketTs(node) - now)/60000);
   const days = Math.floor(mins/1440), hrs = Math.floor(mins%1440/60), m = mins%60;
   const left = days ? days + ' 天 ' + hrs + ' 小時' : hrs ? hrs + ' 小時 ' + m + ' 分鐘' : m + ' 分鐘';
-  return '🎫 ' + node.type + '倒計時 ' + left;
+  return '🎫 ' + node.type + '倒數 ' + left + '（僅售預售後剩餘座位，可能無票）';
 }
 function ticketDualTime(node){
   const ts = ticketTs(node);
-  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(ts);
+  const f = tz => new Intl.DateTimeFormat('zh-Hant',{timeZone:tz,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(ts);
   return '首爾 ' + f('Asia/Seoul') + ' · 中國 ' + f('Asia/Shanghai');
 }
 function ticketNodesFor(ev, now){
-  return TICKET_NODES.filter(n => ev && n.eventId === ev.id && ticketState(n, now));
+  return TICKET_NODES.filter(n => liveProof(ev) && n.eventId === ev.id && ticketState(n, now));
 }
 function ticketHtml(ev, now){
   return ticketNodesFor(ev, now).map(function(n){
@@ -2100,6 +2146,7 @@ function ticketHtml(ev, now){
   }).join('');
 }
 function buildTicketICS(node, ev, now){
+  if(!ticketNodesFor(ev,now).includes(node)||ticketState(node,now)!=='upcoming') return '';
   const ts = ticketTs(node);
   if(!Number.isFinite(ts) || !ev) return '';
   const stamp = new Date(now == null ? Date.now() : now).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
@@ -2136,9 +2183,10 @@ function downloadTicketICS(id){
 function renderTicketBanner(now){
   const wrap = document.getElementById('ticketBanner');
   if(!wrap) return;
+  if(document.getElementById("favoritesOnly").checked){ wrap.innerHTML="";return; }
   now = now == null ? Date.now() : now;
   const soon = TICKET_NODES
-    .filter(n => ticketTs(n) - now > 0 && ticketTs(n) - now <= 48*3600000)
+    .filter(n => validNode(n,now) && ticketTs(n) - now <= 48*3600000)
     .sort((a,b)=>ticketTs(a)-ticketTs(b));
   if(!soon.length){ wrap.innerHTML = ''; return; }
   const n = soon[0];
@@ -2147,13 +2195,18 @@ function renderTicketBanner(now){
   if(!ev){ wrap.innerHTML = ''; return; }
   wrap.innerHTML = '<div class="ticket-banner" data-open-detail="' + escapeHtml(ev.id) + '">' +
     '<b data-ticket-countdown="' + escapeHtml(n.id) + '">' + escapeHtml(ticketCountdownText(n, now)) + '</b>' +
-    '<span>' + escapeHtml(ev.title) + (same.length > 1 ? '（共 ' + same.length + ' 場同一時間）' : '') +
+    '<span>' + escapeHtml(displayText(ev.title)) + (same.length > 1 ? '（共 ' + same.length + ' 場同一時間）' : '') +
     ' · ' + escapeHtml(ticketDualTime(n)) + (n.platform ? ' · ' + escapeHtml(n.platform) : '') + ' →</span></div>';
 }
+let ticketRequest=0;
 function loadTickets(){
+  const seq=++ticketRequest;
+  TICKET_NODES=[];
+  document.querySelectorAll('.ev-ticket,.ticket-banner').forEach(el=>el.remove());
   return fetch('data/tickets.json', { cache:'no-store' })
-    .then(function(r){ if(!r.ok) throw Error('tickets.json ' + r.status); return r.json(); })
+    .then(function(r){ if(!r.ok || !navigator.onLine || r.headers.has('X-Chasing-Stale')) throw Error('tickets.json ' + r.status); return r.json(); })
     .then(function(data){
+      if(seq!==ticketRequest || !navigator.onLine) return false;
       if(!applyTickets(data)) throw Error('tickets.json 格式不對');
       try{ renderEvents(true); renderTicketBanner(); }catch(_){}
       return true;
@@ -2170,7 +2223,9 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
   setInterval(function(){
     document.querySelectorAll('[data-ticket-countdown]').forEach(function(el){
       const n = TICKET_NODES.find(x=>x.id===el.getAttribute('data-ticket-countdown'));
-      if(n) el.textContent = ticketCountdownText(n);
+      if(!validNode(n)){el.closest('.ev-ticket,.ticket-banner')?.remove();return;}
+      if(ticketState(n)!=='upcoming') el.closest('.ev-ticket')?.querySelector('button')?.remove();
+      el.textContent = ticketCountdownText(n);
     });
     try{ renderTicketBanner(); }catch(_){}
   }, 60000);
@@ -2260,7 +2315,7 @@ function eventShareText(ev, url){
   return [ev.title, ev.date, ev.location].filter(Boolean).join(' · ') + '\n' + url;
 }
 async function shareEvent(id){
-  const ev = ChasingDatabase.events.find(e=>e.id===id) || (typeof saved !== 'undefined' && saved.get(id));
+  const ev = selectedEvent(id);
   if(!ev){ toast('找不到該行程'); return; }
   const url = eventShareUrl(ev.id);
   const text = eventShareText(ev, url);
@@ -2298,7 +2353,7 @@ function renderEvents(keepPage=false){
   if(!keepPage) visibleCount=20;
   const only=document.getElementById('favoritesOnly').checked;
   const current=new Set(ChasingDatabase.events.map(e=>e.id));
-  const pool=ChasingDatabase.events.filter(e=>!only || saved.has(e.id));
+  const pool=ChasingDatabase.events.filter(e=>!only || saved.has(e.id)).map(e=>only?selectedEvent(e.id):e);
   if(only) for(const [id,item] of saved) if(item && !current.has(id)) pool.push(item);
   const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const scope = document.getElementById('filterScope')?.value || '';
@@ -2332,8 +2387,8 @@ function renderEvents(keepPage=false){
   }
 
   var se = document.getElementById('statEvents'); if(se) se.textContent = list.length;
-  var sf = document.getElementById('statFollow'); if(sf) sf.textContent = ChasingDatabase.stars.length;
-  var ss = document.getElementById('statSync'); if(ss) ss.textContent = `${ChasingDatabase.events.length}/${ChasingDatabase.stars.length + ChasingDatabase.events.length}`;
+  var sf = document.getElementById('statFollow'); if(sf) sf.textContent = visibleStars().length;
+  var ss = document.getElementById('statSync'); if(ss) ss.textContent = `${ChasingDatabase.events.length}/${visibleStars().length + ChasingDatabase.events.length}`;
 
   const wrap = document.getElementById('eventList');
   // 完成所有篩選後才切頁，確保末頁命中也能出現在第一頁。
@@ -2357,15 +2412,15 @@ function renderEvents(keepPage=false){
         <span class="avatar lg" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
         <div class="ev-meta">
           <span class="name">${escapeHtml(ev.star)}</span>
-          <span class="time">${escapeHtml(safeDateSep(ev.date, '.'))} · ${escapeHtml(ev.time || '未公布')}</span>
+          <span class="time">${escapeHtml(safeDateSep(ev.date, '.'))} · ${escapeHtml(displayText(ev.time || '未公布'))}</span>
         </div>
         <div class="ev-date"><b>${md.day}</b><span>${md.month} 月</span></div>
       </div>
-      <h3 data-open-detail="${escapeHtml(ev.id)}">${escapeHtml(ev.title)}</h3>
+      <h3 data-open-detail="${escapeHtml(ev.id)}">${escapeHtml(displayText(ev.title))}</h3>
       <div class="tags">${tags}<span class="tag">${escapeHtml(eventLabel(ev.scope || ev.region || '全球'))}</span></div>
       <div class="ev-place">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        ${escapeHtml(ev.location || '待核')}
+        ${escapeHtml(displayText(ev.location || '待核'))}
       </div>
       ${ticketHtml(ev)}
       ${eventCountdownHtml(ev)}
@@ -2377,7 +2432,7 @@ function renderEvents(keepPage=false){
         <button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${saved.has(ev.id)?'取消收藏':'本機收藏'}</button>
       </div>
       <div class="ev-foot">
-        ${!current.has(ev.id)?'歷史快照':String(ev.id || '').startsWith('auto-')?'自動擷取 · 待人工核實':'活動資料'}
+        ${!ChasingDatabase.events.includes(ev)?'歷史快照':String(ev.id || '').startsWith('auto-')?'自動擷取 · 待人工核實':'活動資料'}
         <button class="report" onclick="openReportModal()">安全提示</button>
       </div>
     </article>`;
@@ -2405,9 +2460,9 @@ function renderStage1FiveQuestions(ev){
   const sup=valid?x:{};
   // 補充資料未准入時，五問只用主資料（歷史快照即保存值），缺漏就寫待官方確認，正常詳情照常渲染。
   const primaryText = v => typeof v === 'string' && v.trim() ? v.trim() : '';
-  const qWhen = ev.date ? (fmtDate(ev.date) + (primaryText(ev.time) ? " " + escapeHtml(ev.time) : "")) : "待官方確認";
+  const qWhen = ev.date ? (fmtDate(ev.date) + (primaryText(ev.time) ? " " + escapeHtml(displayText(ev.time)) : "")) : "待官方確認";
   const loc = primaryText(ev.location) || primaryText(ev.venue);
-  const qWhere = loc ? escapeHtml(loc) + (primaryText(ev.city) ? "（" + escapeHtml(ev.city) + "）" : "") : "待官方確認";
+  const qWhere = loc ? escapeHtml(displayText(loc)) + (primaryText(ev.city) ? "（" + escapeHtml(displayText(ev.city)) + "）" : "") : "待官方確認";
   const qWho = escapeHtml(sup.eligibility || primaryText(ev.eligibility) || "待官方確認");
   const stepText = Array.isArray(ev.steps) ? ev.steps.filter(v => typeof v === 'string' && v.trim()).join(" → ") : primaryText(ev.steps);
   const qHow = escapeHtml(sup.howToJoin || stepText || "待官方確認");
@@ -2422,15 +2477,15 @@ function renderStage1FiveQuestions(ev){
   </div>`;
 }
 function openDetail(id){
-  const active = ChasingDatabase.events.find(e => e.id === id);
-  const ev = active || saved.get(id);
+  const ev=selectedEvent(id);
+  const active=ChasingDatabase.events.includes(ev);
   if(!ev){ toast('找不到該行程'); return; }
   const star = ChasingDatabase.stars.find(s => s.name === ev.star) || { color:'#567ACE', initials:'CH', bio:'資料來源核對中', fanclub:'粉絲團' };
   document.getElementById('detailTitle').textContent = active?'行程詳情':'歷史快照 · 非目前行程';
 
-  const chk = (ev.guide?.checklist||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
-  const sec = (ev.guide?.security||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
-  const routes = (ev.route||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join('');
+  const chk = (ev.guide?.checklist||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
+  const sec = (ev.guide?.security||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
+  const routes = (ev.route||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
   const scope = ev.scope || ev.region || '全球';
   // 未提供逐館證據時僅搜尋，不用城市或同名場館代替。
   const spot=typeof ev.location === 'string' ? venueEvidence.get(ev.location) : null;
@@ -2443,11 +2498,11 @@ function openDetail(id){
       <div><h4>${escapeHtml(ev.star)}</h4><p>${escapeHtml(star.bio || '資料來源核對中')}${star.fanclub ? ' · 粉絲團 ' + escapeHtml(star.fanclub) : ''}</p></div>
     </div>
 
-    <div class="detail-title">${escapeHtml(ev.title)}</div>
-    <div class="kv"><b>時間</b><span>${fmtDate(ev.date)} · ${escapeHtml(ev.time || '未公布')}</span></div>
+    <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
+    <div class="kv"><b>時間</b><span>${fmtDate(ev.date)} · ${escapeHtml(displayText(ev.time || '未公布'))}</span></div>
     ${ticketHtml(ev)}
       ${eventCountdownHtml(ev)}
-    <div class="kv"><b>場館</b><span>${escapeHtml(ev.location || '待核')}${escapeHtml(ev.city ? ' · ' + ev.city : '')}</span></div>
+    <div class="kv"><b>場館</b><span>${escapeHtml(displayText(ev.location || '待核'))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>
     <div class="kv"><b>活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
     <div class="kv"><b>類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
     ${ev.platform ? `<div class="kv"><b>簽售平台</b><span>${escapeHtml(ev.platform)}</span></div>` : ''}
@@ -2467,7 +2522,7 @@ function openDetail(id){
     </div>
     ${geo && routes ? `<div class="detail-list ok"><h5>到場交通指引</h5><ul>${routes}</ul></div>` : ''}
 
-    <div class="detail-desc"><b style="color:var(--text)">行程說明與防偽提示：</b><br>${escapeHtml(ev.desc)}</div>
+    <div class="detail-desc"><b style="color:var(--text)">行程說明與防偽提示：</b><br>${escapeHtml(displayText(ev.desc))}</div>
     ${chk ? `<div class="detail-list ok"><h5>入場必備清單</h5><ul>${chk}</ul></div>` : ''}
     ${sec ? `<div class="detail-list warn"><h5>安全與防騙提示</h5><ul>${sec}</ul></div>` : ''}
 
@@ -2519,8 +2574,8 @@ function miniCard(ev){
   return `<div class="cal-mini" data-open-detail="${escapeHtml(ev.id)}">
     <span class="avatar" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
     <div style="min-width:0">
-      <b>${escapeHtml(ev.star)} · ${escapeHtml(ev.title)}</b>
-      <span>${fmtDate(ev.date)} · ${escapeHtml(ev.time || '未公布')} · ${escapeHtml(ev.location || '待核')}</span>
+      <b>${escapeHtml(ev.star)} · ${escapeHtml(displayText(ev.title))}</b>
+      <span>${fmtDate(ev.date)} · ${escapeHtml(displayText(ev.time || '未公布'))} · ${escapeHtml(displayText(ev.location || '待核'))}</span>
     </div>
   </div>`;
 }
@@ -3564,12 +3619,14 @@ const SHARED_EVENTS_URL = 'data/events.json';
 let sharedRequest=0;
 function loadSharedEvents(){
   const request=++sharedRequest;
+  clearProof();
+  loadTickets();
   const notice=document.getElementById('scheduleNotice');
   notice.hidden=false;
   notice.textContent='正在載入行程…';
   return fetch(SHARED_EVENTS_URL, { cache: 'no-store' })
     .then(function(res){ if(!res.ok || !navigator.onLine || res.headers?.has('X-Chasing-Stale')) throw Error(); return res.json(); })
-    .then(function(data){
+    .then(async function(data){
       if(request!==sharedRequest || !data || !Array.isArray(data.events)) return false;
       var seenIds = new Set();
       for(var i = 0; i < data.events.length; i++){
@@ -3580,13 +3637,16 @@ function loadSharedEvents(){
         }
         seenIds.add(ev.id);
       }
+      const proofs=await matchEvents(data.events).catch(()=>new Map());
+      if(request!==sharedRequest || !navigator.onLine) return false;
+      verifiedEvents=proofs;
       var prevEvents = ChasingDatabase.events;
       ChasingDatabase.events = data.events;
       try{
         renderEvents();
         renderCalendar();
       }catch(renderErr){
-        ChasingDatabase.events = prevEvents;
+        clearProof(); ChasingDatabase.events = prevEvents;
         try{ renderEvents(); renderCalendar(); }catch(_){}
         return false;
       }
@@ -3703,7 +3763,6 @@ function init(){
 
   // 共享行程：每小时由 GitHub Actions 更新，读到就替换本地行程，读不到保持本地数据。
   loadTextPacks();
-  loadTickets();
   loadSharedEvents();
   try{ openEventFromHash(); }catch(_){}
 
