@@ -1,0 +1,20 @@
+/* 場外粉絲物料：品牌色 #567ACE 只作狀態錨點，卡片克制；發完／取消變暗但保留可讀。 */
+.fan-spots{margin:12px 0 14px}
+.fan-spots h5{margin:0 0 8px;font-size:13.5px}
+.fan-spot{border:1px solid var(--border);border-radius:14px;padding:12px;margin:0 0 8px;background:var(--surface)}
+.fan-spot-dim{opacity:.55}
+.fan-spot-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fan-spot-head b{font-size:14px;overflow-wrap:anywhere}
+.fan-spot-badge{border:1px solid #567ACE;color:#567ACE;border-radius:999px;padding:1px 8px;font-size:11.5px;white-space:nowrap}
+.fan-spot[data-fan-spot-status="located"] .fan-spot-badge:first-of-type{background:#567ACE;color:#fff}
+.fan-spot-badge-soft{border-color:var(--border);color:var(--muted)}
+.fan-spot-badge-warn{border-color:var(--border);color:var(--muted)}
+.fan-spot-publisher{color:var(--muted);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
+.fan-spot-meta,.fan-spot-conditions,.fan-spot-place{font-size:13px;margin-top:5px;overflow-wrap:anywhere}
+.fan-spot-place{font-weight:600}
+.fan-spot-conditions{color:var(--muted)}
+.fan-spot-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.fan-spot-foot .btn{height:32px;font-size:12px;padding:0 12px;display:inline-flex;align-items:center}
+.fan-spot-foot small{color:var(--muted)}
+.fan-spots-empty{border:1px dashed var(--border);border-radius:14px;padding:14px;color:var(--muted);font-size:13px;line-height:1.6}
+.fan-spots-note{color:var(--muted);font-size:11.5px;line-height:1.5;margin:6px 0 0}

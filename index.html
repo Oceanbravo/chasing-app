@@ -2,7 +2,7 @@
 <html lang="zh-Hant" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CHASING</title>
 <style>
 /* ============ Design tokens ============ */
@@ -917,6 +917,8 @@ input,select,textarea{font-family:inherit}
 <link rel="stylesheet" href="assets/r04.css">
 <link rel="stylesheet" href="assets/ui-v2-coordination.css">
 <link rel="stylesheet" href="assets/venue-map.css">
+<link rel="stylesheet" href="assets/fan-spots.css">
+<link rel="stylesheet" href="assets/layout.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#567ACE">
 <meta name="mobile-web-app-capable" content="yes">
@@ -950,38 +952,50 @@ input,select,textarea{font-family:inherit}
 
     <div class="bot-hint">自動擷取公開行程 · 已同步 <span id="syncCount">0</span> 次</div>
 
-    <div>
-      <div class="nav-label">看行程</div>
+    <nav aria-label="主要導覽" data-ui-aria="主要導覽">
       <div class="nav">
         <button class="nav-item active" data-page="discover" onclick="switchPage('discover')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
-          發現行程
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+          <span data-ui-text="首頁">首頁</span>
+        </button>
+        <button class="nav-item" data-page="lineup" onclick="switchPage('lineup')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 14.8c1.9.8 3 2.4 3 5.2"/></svg>
+          <span data-ui-text="藝人">藝人</span>
         </button>
         <button class="nav-item" data-page="calendar" onclick="switchPage('calendar')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
-          行程日曆
+          <span data-ui-text="時間軸">時間軸</span>
         </button>
-        <!-- Stage-1：投票／票務頁未啟用，不保留可見或可聚焦入口。 -->
-      </div>
-    </div>
-    <!-- Stage-1：FanHub 未啟用，不保留可見或可聚焦入口。 -->
-
-    <div>
-      <div class="nav-label">我的</div>
-      <div class="nav">
+        <button class="nav-item" data-page="spots" onclick="switchPage('spots')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+          <span data-ui-text="場館">場館</span>
+        </button>
+        <button class="nav-item" data-page="fanhub" onclick="switchPage('fanhub')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg>
+          <span data-ui-text="FanHub 物料">FanHub 物料</span>
+        </button>
         <button class="nav-item" data-page="profile" onclick="switchPage('profile')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-          本機設定
+          <span data-ui-text="我的計畫">我的計畫</span>
         </button>
       </div>
-    </div>
+    </nav>
 
     <div>
       <div class="nav-label" style="display:flex;justify-content:space-between;align-items:center">
-        <span>我的關注 <span id="starCountLabel" style="color:rgba(255,255,255,.6)"></span></span>
-        <button onclick="switchPage('discover')" style="color:rgba(255,255,255,.5);font-size:15px;line-height:1">+</button>
+        <span>我的關注 <span id="starCountLabel"></span></span>
+        <button onclick="switchPage('discover')" style="color:var(--text-3);font-size:15px;line-height:1">+</button>
       </div>
       <div class="star-list" id="starList"></div>
+    </div>
+
+    <div class="sidebar-settings">
+      <div class="nav">
+        <button class="nav-item" data-page="settings" onclick="switchPage('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+          <span data-ui-text="設定">設定</span>
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -1227,11 +1241,23 @@ input,select,textarea{font-family:inherit}
         </div>
       </section>
 
+      <!-- ---------- FanHub：場外粉絲物料彙總（2026-12-21 新頁；舊 #page-ugc 假後端維持停用） ---------- -->
+      <section class="page" id="page-fanhub">
+        <div class="r04-pagehead"><div class="folio">05 / FAN GOODS</div><h1>FanHub</h1></div>
+        <p class="fanhub-intro" data-ui-text="粉絲提前預告的場外物料都在這裡：先看發什麼、怎麼領，具體地點多數當日才公布。">粉絲提前預告的場外物料都在這裡：先看發什麼、怎麼領，具體地點多數當日才公布。</p>
+        <div class="fanhub-how"><b data-ui-text="怎麼投稿">怎麼投稿</b> · <span data-ui-text="投稿渠道準備中，暫時由編輯人工整理公開帖文。">投稿渠道準備中，暫時由編輯人工整理公開帖文。</span> <span data-ui-text="只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。">只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。</span></div>
+        <div id="fanhubList"></div>
+      </section>
+
       <!-- ---------- 我的 ---------- -->
       <section class="page" id="page-profile">
         <div class="r04-pagehead ui-v2-plan-head">
           <div><div class="folio">04 / LOCAL</div><h1 data-ui-text="我的計畫">我的計畫</h1></div>
-          <button class="btn btn-ghost" onclick="switchPage('settings')" data-ui-text="設定">設定</button>
+        </div>
+        <div class="plan-links">
+          <button onclick="switchPage('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span data-ui-text="設定">設定</span></button>
+          <button onclick="switchPage('lineup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 14.8c1.9.8 3 2.4 3 5.2"/></svg><span data-ui-text="藝人名錄">藝人名錄</span></button>
+          <button onclick="switchPage('fanhub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg><span data-ui-text="FanHub 物料">FanHub 物料</span></button>
         </div>
         <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
         <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title" data-ui-text="已收藏行程">已收藏行程</h2><div id="r04PlanList" class="r04-plan-list"></div></section>
@@ -1474,12 +1500,12 @@ input,select,textarea{font-family:inherit}
 <div id="toastBox"></div>
 <div class="scrim" id="scrim" onclick="toggleSidebar(false)"></div>
 
-<nav class="tabbar" aria-label="手機主要導覽"><div class="tabbar-in">
-  <button class="active" data-tab="discover" onclick="switchPage('discover')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h18M5 7h14M7 17h10"/></svg>HOME</button>
-  <button data-tab="lineup" onclick="switchPage('lineup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16M4 12h12M4 19h9"/></svg>LINEUP</button>
-  <button data-tab="calendar" onclick="switchPage('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4v16M4 12h16M20 4v16M8 8h8M8 16h8"/></svg>MULTITRACK</button>
-  <button data-tab="spots" onclick="switchPage('spots')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>SPOTS</button>
-  <button data-tab="profile" onclick="switchPage('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>MY PLAN</button>
+<nav class="tabbar" aria-label="手機主要導覽" data-ui-aria="主要導覽"><div class="tabbar-in">
+  <button class="active" data-tab="discover" onclick="switchPage('discover')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span data-ui-text="首頁">首頁</span></button>
+  <button class="" data-tab="calendar" onclick="switchPage('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-ui-text="時間軸">時間軸</span></button>
+  <button class="" data-tab="spots" onclick="switchPage('spots')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-ui-text="場館">場館</span></button>
+  <button class="" data-tab="fanhub" onclick="switchPage('fanhub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg><span data-ui-text="FanHub">FanHub</span></button>
+  <button class="" data-tab="profile" onclick="switchPage('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span data-ui-text="我的">我的</span></button>
 </div></nav>
 
 <script>
@@ -1802,7 +1828,7 @@ function switchPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   target.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
-  document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===page));
+  document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===(page==='settings'||page==='lineup'?'profile':page)));
   document.getElementById('crumbNow').textContent = uiT(PAGE_TITLES[page] || '');
   toggleSidebar(false);
   if(page === 'calendar') renderCalendar();
@@ -2593,7 +2619,7 @@ function openDetail(id, preferSnapshot){
           <span data-ui-text="場館位置待核實，暫不提供確定地圖導航與到場交通指引。">場館位置待核實，暫不提供確定地圖導航與到場交通指引。</span>${venueSearch(ev)}
         </div>
     </div>
-
+    <div data-fan-spots-host></div>
     </details>
     ${sessionsHtml(ev)}
     <details class="ui-v2-detail-fold"><summary data-ui-text="活動說明與安全提示">活動說明與安全提示</summary>
@@ -2619,6 +2645,7 @@ function openDetail(id, preferSnapshot){
   openModal('detailModal');
   const currentEvent=ChasingDatabase.events.find(e=>e.id===ev.id);
   if(currentEvent) window.ChasingVenueMap?.mountDetail(currentEvent, document.querySelector('#detailBody [data-venue-map-host]'));
+  if(currentEvent) window.ChasingFanSpots?.mountDetail(currentEvent, document.querySelector('#detailBody [data-fan-spots-host]')); // 只對現行活動，快照不掛物料
 }
 
 /* ---------- 日历 ---------- */
@@ -3906,6 +3933,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/r04-integration.js"></script>
 <script src="assets/ui-v2-coordination.js"></script>
 <script src="assets/venue-map.js"></script>
+<script src="assets/fan-spots.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
@@ -3915,7 +3943,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function () 
 (function(){
   window.STAGE1_MVP = true;
   // 真實路由守衛：攔截 switchPage('ugc') / switchPage('vote') 回退 discover
-  var DISABLED_PAGES = { ugc:1, vote:1, fanhub:1, messages:1, claims:1, credit:1, login:1 };
+  var DISABLED_PAGES = { ugc:1, vote:1, messages:1, claims:1, credit:1, login:1 }; // fanhub 2026-12-21 起為真頁（物料彙總），舊 ugc 假後端仍停用
   if(typeof window.switchPage === "function"){
     var _origSwitchPage = window.switchPage;
     window.switchPage = function(page){
