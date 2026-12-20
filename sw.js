@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v10'; // UI V2 R03 版型及純前端接入元件；票務與私人請求策略不變
+const CACHE_NAME = 'chasing-v11'; // 創始人限定簽核 aespa／NAYEON 接線（catalog 更新）；票務與私人請求策略不變
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
   // RC2 離線藝人索引，私人請求仍排除。
-  './assets/catalog.mjs','./data-layer/adapter.mjs','./data-layer/multi-artist.mjs','./data-layer/registry.mjs',
+  './assets/catalog.mjs','./assets/founder-approved.mjs','./data-layer/adapter.mjs','./data-layer/multi-artist.mjs','./data-layer/registry.mjs',
   './assets/r04.css',
   './assets/r04-integration.js',
   './assets/r04-home-hero.jpg',
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
   // 開票節點不允許離線回退。
-  if (url.pathname.endsWith('/data/tickets.json')) { event.respondWith(fetch(req,{cache:'no-store'})); return; }
+  if (url.pathname.endsWith('/data/tickets.json') || url.pathname.endsWith('/data/founder-approved.json')) { event.respondWith(fetch(req,{cache:'no-store'})); return; }
 
   // 頁面與共享行程優先從網路獲取，離線時使用最近快取。
   // 注意：快取時間不在 SW 記錄，由頁面在 localStorage（chasing-events-cached-at）

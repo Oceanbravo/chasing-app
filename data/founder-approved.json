@@ -1,0 +1,210 @@
+{
+  "decisionId": "FOUNDER-20261220-AESPA-NAYEON",
+  "decidedBy": "founder",
+  "decidedAt": "2026-12-20T17:11:00+08:00",
+  "scope": "public",
+  "note": "創始人 2026-12-20 17:11 限定簽核，僅此 2 筆上公開站：aespa 日本一般先行抽選與 NAYEON 東京ミート＆グリート。手工自撰客觀事實加官方深鏈，不轉載正文、圖片或會員內容；一切以官方為準。其餘 PENDING 與 ALLOW 台帳不變，KBS 不在內，MCP 仍 NO-GO。事實核實時點 2026-12-19（私有證據 1d417703）。官方未明示時區者不換算。",
+  "events": [
+    {
+      "eventId": "aespa-japan-dome-2027-general",
+      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN",
+      "artistIds": [
+        "aespa"
+      ],
+      "memberIds": [],
+      "status": "scheduled",
+      "dateStart": "2027-03-06",
+      "dateEnd": "2027-04-04",
+      "sessions": [
+        {
+          "sessionId": "aespa-japan-dome-2027-20270306",
+          "date": "2027-03-06",
+          "startTime": "18:30",
+          "timezone": null,
+          "venue": "東京ドーム",
+          "city": "東京",
+          "label": "東京ドーム（東京）",
+          "note": "開場 16:30／開演 18:30 · 官方未明示時區"
+        },
+        {
+          "sessionId": "aespa-japan-dome-2027-20270307",
+          "date": "2027-03-07",
+          "startTime": "16:00",
+          "timezone": null,
+          "venue": "東京ドーム",
+          "city": "東京",
+          "label": "東京ドーム（東京）",
+          "note": "開場 14:00／開演 16:00 · 官方未明示時區"
+        },
+        {
+          "sessionId": "aespa-japan-dome-2027-20270403",
+          "date": "2027-04-03",
+          "startTime": "18:30",
+          "timezone": null,
+          "venue": "京セラドーム大阪",
+          "city": "大阪",
+          "label": "京セラドーム大阪（大阪）",
+          "note": "開場 16:30／開演 18:30 · 官方未明示時區"
+        },
+        {
+          "sessionId": "aespa-japan-dome-2027-20270404",
+          "date": "2027-04-04",
+          "startTime": "16:00",
+          "timezone": null,
+          "venue": "京セラドーム大阪",
+          "city": "大阪",
+          "label": "京セラドーム大阪（大阪）",
+          "note": "開場 14:00／開演 16:00 · 官方未明示時區"
+        }
+      ],
+      "venue": "東京ドーム",
+      "city": "東京",
+      "admission": "ALLOW",
+      "admissionProof": {
+        "decisionId": "FOUNDER-20261220-AESPA-NAYEON",
+        "decidedBy": "founder",
+        "decidedAt": "2026-12-20T17:11:00+08:00",
+        "scope": "public"
+      },
+      "sources": [
+        {
+          "sourceId": "aespa-official-jp",
+          "nativeId": "dometour2027-general",
+          "url": "https://aespa-official.jp/news/dometour2027-general/",
+          "retrievedAt": "2026-12-19T18:41:00+08:00"
+        }
+      ],
+      "legacy": {
+        "id": "aespa-japan-dome-2027-general",
+        "star": "aespa",
+        "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN",
+        "date": "2027-03-06",
+        "time": "18:30 開演（官方未明示時區）",
+        "location": "東京ドーム",
+        "city": "東京",
+        "scope": "亚洲",
+        "category": "Kpop",
+        "tags": [
+          "演唱会",
+          "已官宣"
+        ],
+        "desc": "aespa 日本巨蛋巡演共四場：2027-03-06 東京ドーム（東京）開場 16:30／開演 18:30；2027-03-07 東京ドーム（東京）開場 14:00／開演 16:00；2027-04-03 京セラドーム大阪（大阪）開場 16:30／開演 18:30；2027-04-04 京セラドーム大阪（大阪）開場 14:00／開演 16:00。各場時刻官方未明示時區，本站不換算，時刻亦可能變更。一般先行受付（抽選，非先到先得）期間為 2026-12-08 18:00 至 2026-12-20 23:59，官方未明示時區。全席指定每張 14,800 日圓（含稅），另加系統費每張 1,000 日圓；每人每場限申請一次、最多 4 張。僅手機電子票，每張票需一台對應設備。官方公告：https://aespa-official.jp/news/dometour2027-general/ ；一切以官方為準。",
+        "address": "",
+        "route": [],
+        "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip",
+        "vote_url": "",
+        "official_url": "https://aespa-official.jp/news/dometour2027-general/",
+        "platform": "ticket board",
+        "eligibility": "申請人須免費註冊 ticket board 會員，受分配者亦須免費註冊；同行者可非會員。申請人與受分配者本人須來場，票券不可轉讓。3 歲以上收費、3 歲未滿不可入場。公告未明寫申請人的其他條件，日本電話／SMS 認證、地址、證件及海外居住者可否申請均未核實，請以 ticket board 受付頁為準。本輪不屬 premium 升級對象；含部分不易觀看區域。",
+        "steps": "四場：2027-03-06 東京ドーム（東京）開場 16:30／開演 18:30；2027-03-07 東京ドーム（東京）開場 14:00／開演 16:00；2027-04-03 京セラドーム大阪（大阪）開場 16:30／開演 18:30；2027-04-04 京セラドーム大阪（大阪）開場 14:00／開演 16:00（官方未明示時區）。於一般先行抽選入口 https://ticket.tickebo.jp/sn/aespa_dome2027_ip 免費註冊 ticket board 後申請，每人每場最多 4 張。當落發表與入金期間官方公告未列，請留意受付頁。申請期結束後或購入後不受理變更、取消與退款。",
+        "deadline": "一般先行抽選至 2026-12-20 23:59（官方未明示時區，不換算）",
+        "sessions": [
+          {
+            "label": "東京ドーム（東京）",
+            "date": "2027-03-06",
+            "start_time": "18:30",
+            "note": "開場 16:30／開演 18:30 · 官方未明示時區"
+          },
+          {
+            "label": "東京ドーム（東京）",
+            "date": "2027-03-07",
+            "start_time": "16:00",
+            "note": "開場 14:00／開演 16:00 · 官方未明示時區"
+          },
+          {
+            "label": "京セラドーム大阪（大阪）",
+            "date": "2027-04-03",
+            "start_time": "18:30",
+            "note": "開場 16:30／開演 18:30 · 官方未明示時區"
+          },
+          {
+            "label": "京セラドーム大阪（大阪）",
+            "date": "2027-04-04",
+            "start_time": "16:00",
+            "note": "開場 14:00／開演 16:00 · 官方未明示時區"
+          }
+        ],
+        "guide": {
+          "checklist": [
+            "申請前先確認 ticket board 註冊與本人來場要求",
+            "每張電子票需一台對應設備"
+          ],
+          "security": [
+            "勿向陌生人匯款或購買不可轉讓的票券"
+          ]
+        }
+      }
+    },
+    {
+      "eventId": "nayeon-mg-tokyo-20270123",
+      "title": "TWICE NAYEON 發售紀念ミート＆グリート（東京）",
+      "artistIds": [],
+      "memberIds": [
+        "twice-nayeon"
+      ],
+      "status": "scheduled",
+      "dateStart": "2027-01-23",
+      "dateEnd": null,
+      "sessions": [],
+      "venue": "東京都内某所",
+      "city": "東京",
+      "admission": "ALLOW",
+      "admissionProof": {
+        "decisionId": "FOUNDER-20261220-AESPA-NAYEON",
+        "decidedBy": "founder",
+        "decidedAt": "2026-12-20T17:11:00+08:00",
+        "scope": "public"
+      },
+      "sources": [
+        {
+          "sourceId": "twice-japan-official",
+          "nativeId": "2059",
+          "url": "https://www.twicejapan.com/news/detail/2059",
+          "retrievedAt": "2026-12-19T18:40:00+08:00"
+        },
+        {
+          "sourceId": "twice-japan-official",
+          "nativeId": "2065",
+          "url": "https://www.twicejapan.com/news/detail/2065",
+          "retrievedAt": "2026-12-19T18:40:00+08:00"
+        }
+      ],
+      "legacy": {
+        "id": "nayeon-mg-tokyo-20270123",
+        "star": "TWICE",
+        "title": "TWICE NAYEON 發售紀念ミート＆グリート（東京）",
+        "date": "2027-01-23",
+        "time": "未公布",
+        "location": "東京都内某所",
+        "city": "東京",
+        "scope": "亚洲",
+        "category": "Kpop",
+        "tags": [
+          "粉丝见面会",
+          "序號抽選",
+          "已官宣"
+        ],
+        "desc": "NAYEON 個人活動（非 TWICE 全團出演）：2027-01-23 於東京都内某所舉行，確切地點、各場次時間與順序僅通知當選者。名額：姓名／暱稱記載簽名會 50 名、簽名會 50 名、雙人攝影會 30 名（以參加者自己的手機拍攝）、送別會 200 名。對象商品為 NAYEON SINGLE『NA-sty』（兩版本各 ¥2,640 含稅，2 張套裝 ¥5,280），限 ONCE JAPAN OFFICIAL SHOP 與 JYP JAPAN ONLINE STORE，數量有限，庫存以官方為準。官方公告：https://www.twicejapan.com/news/detail/2059 ；問答：https://www.twicejapan.com/news/detail/2065 。",
+        "address": "",
+        "route": [],
+        "ticket_url": "https://mg.withlive-app.com/event/lottery/na_sty",
+        "vote_url": "",
+        "official_url": "https://www.twicejapan.com/news/detail/2059",
+        "platform": "WithLIVE",
+        "eligibility": "不需歌迷會（FC）會員，非會員亦可預約購買；店舖帳號要求以各店為準。序號按購買張數發放，一號一獎不可重用，兩店序號統一抽選。日本地址／電話、海外配送、證件本人確認、年齡、同行與轉讓等要求官方公開頁未核實，不保證海外可參加，請導向官方確認。",
+        "steps": "先於對象店購買並完成入金：JYP JAPAN ONLINE STORE https://jypj-store.com/collections/twice-music 或 ONCE JAPAN OFFICIAL SHOP https://store.plusmember.jp/oncejapan/ 。取得序號後到 WithLIVE 登記入口 https://mg.withlive-app.com/event/lottery/na_sty 登記抽選。注意：ONCE 第二回（2026-12-01 至 12-20 訂單）序號 2026-12-23 傍晚後才陸續發出，而登記 2026-12-25 18:00 截止且不延期，時間很緊。JYP 店序號於入金後在我的頁面訂單履歷確認。當選案內 2027-01-12（預定）。",
+        "deadline": "購買至 2026-12-20 23:59 且須入金済（下單未付款不算；官方未明示時區，不換算）；序號登記至 2026-12-25 18:00，任何理由不延期",
+        "guide": {
+          "checklist": [
+            "購買後確認已入金済",
+            "留意序號發放時間並在 2026-12-25 18:00 前完成登記",
+            "庫存以官方為準"
+          ],
+          "security": [
+            "勿向陌生人匯款或購買來路不明的序號"
+          ]
+        }
+      }
+    }
+  ]
+}
