@@ -45,7 +45,7 @@ t('桌面底欄隱藏／手機側邊欄隱藏',css.includes('.tabbar{display:non
 // FanHub 真頁，舊假後端不復活
 t('page-fanhub 存在＋彙總容器',html.includes('id="page-fanhub"')&&html.includes('id="fanhubList"'));
 const hubSec=html.split('id="page-fanhub"')[1].split('</section>')[0];
-t('投稿純文字、無死按鈕',hubSec.includes('投稿渠道準備中')&&!hubSec.includes('<button'));
+t('投稿真按鈕（GitHub 渠道明示需帳號）',hubSec.includes('data-fanhub-submit=""')&&hubSec.includes('需 GitHub 帳號')&&!hubSec.includes('投稿渠道準備中'));
 t('fanhub 路由已解封',!html.includes('fanhub:1'));
 t('舊 ugc/vote 仍停用',html.includes('ugc:1, vote:1')&&html.includes('#page-ugc, #page-vote'));
 t('無 data-view=fanhub（會被 Stage-1 CSS 隱藏）',!html.includes('data-view="fanhub"')||html.split('data-view="fanhub"').length===2);
@@ -80,6 +80,6 @@ t('未知 eventId 不串場',L.fanHubRows([{...base,eventId:'nope'}],all,NOW).ev
 // 四語＋SW
 for(const k of ['FanHub 物料','我的','這場還沒有物料點。','怎麼投稿','{count} 筆物料'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v14＋layout.css CORE',sw.includes("'chasing-v14'")&&sw.includes('./assets/layout.css'));
+t('SW v15＋layout.css CORE',sw.includes("'chasing-v15'")&&sw.includes('./assets/layout.css'));
 t('157 筆保留',all.length===157,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

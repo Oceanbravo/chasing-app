@@ -22,6 +22,14 @@
       const ok=s&&typeof s==='object'&&
         typeof s.id==='string'&&s.id.trim()&&!seen.has(s.id)&&
         typeof s.eventId==='string'&&s.eventId.trim()&&
+        // 活動級（日期未定，如安可三場哪一天未公布）：eventIds 須含 eventId、≥2 且唯一；
+        // dateTbd=true 時 date/startsAt/endsAt 必須為空（絕不編日期），並須給 expiresAt 下架時刻。
+        (s.eventIds==null||(Array.isArray(s.eventIds)&&s.eventIds.length>=2&&
+          s.eventIds.every(x=>typeof x==='string'&&x.trim())&&new Set(s.eventIds).size===s.eventIds.length&&
+          s.eventIds.includes(s.eventId)))&&
+        (s.dateTbd==null||typeof s.dateTbd==='boolean')&&
+        (s.dateTbd!==true||(Array.isArray(s.eventIds)&&s.date==null&&s.startsAt==null&&s.endsAt==null&&fanSpotInstantOk(s.expiresAt)))&&
+        (s.expiresAt==null||fanSpotInstantOk(s.expiresAt))&&optStr(s.note)&&
         optStr(s.sessionId)&&(s.date==null||fanSpotDateOk(s.date))&&
         typeof s.publisher==='string'&&s.publisher.trim()&&
         fanSpotHttps(s.sourceUrl)&&
@@ -57,6 +65,7 @@
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
   function fanSpotExpired(s,ev,now){
+    if(s.expiresAt)return (now instanceof Date?now:new Date(now)).getTime()>Date.parse(s.expiresAt);
     if(s.endsAt)return (now instanceof Date?now:new Date(now)).getTime()>Date.parse(s.endsAt);
     // 無 endsAt：物料所屬場次日（date）優先；多日活動未填 date 用最後一場；單日用活動日。
     // 顯示到該日當天為止，翌日（活動日+1）自動下架。
@@ -71,8 +80,8 @@
     return spots.filter(s=>
       // 未知 eventId 只丟該筆、不用整份陪葬：events 管線每小時更新／founder 檔抓取失敗時，
       // 不該讓其他場的物料一起消失。策展錯字由 tests/test-fan-spots.mjs 對真檔嚴查。
-      (!knownEventIds||knownEventIds.has(s.eventId))&&
-      s.eventId===ev.id&&
+      (!knownEventIds||knownEventIds.has(ev.id))&&
+      (s.eventId===ev.id||(Array.isArray(s.eventIds)&&s.eventIds.includes(ev.id)))&&
       (!s.date||dates.includes(s.date))&& // 場次日對不上活動＝該筆不顯示
       !fanSpotExpired(s,ev,now))
       .sort((a,b)=>rank[a.status]-rank[b.status]||
@@ -83,10 +92,10 @@
     // 'cards'｜'empty'｜'hidden'。過去活動一律 hidden（155 筆舊行程不掛空殼）；
     // 空態只給未來且地點具體的活動（線上／待確認／某所不掛）；已有策展物料則照顯示。
     const dates=fanSpotEventDates(ev);
-    if(!dates.length||fanSpotLocalToday(now)>dates[dates.length-1])return {kind:'hidden',spots:[]};
+    if(!dates.length||fanSpotLocalToday(now)>dates[dates.length-1])return {kind:'hidden',spots:[],eventId:ev&&ev.id};
     const list=fanSpotsForEventFrom(spots,ev,now,knownEventIds);
-    if(list.length)return {kind:'cards',spots:list};
-    return fanSpotFuzzyPlace(ev.location)?{kind:'hidden',spots:[]}:{kind:'empty',spots:[]};
+    if(list.length)return {kind:'cards',spots:list,eventId:ev.id};
+    return fanSpotFuzzyPlace(ev.location)?{kind:'hidden',spots:[],eventId:ev.id}:{kind:'empty',spots:[],eventId:ev.id};
   }
   function fanSpotTimeText(s){
     // 按原文顯示當地時刻（自帶偏移），不換算時區
@@ -102,7 +111,7 @@
   function fanSpotCardHtml(s,esc,t){
     const badge={announced:'預告中',located:'地點已公布',soldout:'已發完',cancelled:'已取消'}[s.status];
     const dim=s.status==='soldout'||s.status==='cancelled';
-    const when=fanSpotTimeText(s);
+    const when=s.dateTbd?t('日期待站子公告'):fanSpotTimeText(s);
     const place=s.status==='announced'
       ?`<div class="fan-spot-place" data-ui-text="地點當日公布，請留意原帖更新。">${esc(t('地點當日公布，請留意原帖更新。'))}</div>`
       :(s.placeText?`<div class="fan-spot-place">${esc(s.placeText)}</div>`:'');
@@ -114,6 +123,7 @@
         ${s.verified?'':`<span class="fan-spot-badge fan-spot-badge-warn" data-ui-text="未核實">${esc(t('未核實'))}</span>`}</div>
       <div class="fan-spot-publisher">${esc(s.publisher)}</div>
       ${meta.length?`<div class="fan-spot-meta">${meta.map(x=>esc(x)).join(' · ')}</div>`:''}
+      ${s.note?`<div class="fan-spot-note">${esc(s.note)}</div>`:''}
       ${s.conditions?`<div class="fan-spot-conditions"><b data-ui-text="領取條件">${esc(t('領取條件'))}</b> ${esc(s.conditions)}</div>`:''}
       ${place}
       <div class="fan-spot-foot"><a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc(s.sourceUrl)}" data-ui-text="查看原帖 ↗">${esc(t('查看原帖 ↗'))}</a>
@@ -124,10 +134,11 @@
     if(!state||state.kind==='hidden')return '';
     const body=state.kind==='cards'?state.spots.map(s=>fanSpotCardHtml(s,esc,t)).join('')
       :`<div class="fan-spots-empty"><span data-ui-text="這場還沒有場外物料預告。">${esc(t('這場還沒有場外物料預告。'))}</span>
-         <span data-ui-text="投稿渠道準備中，暫時由編輯人工整理公開帖文。">${esc(t('投稿渠道準備中，暫時由編輯人工整理公開帖文。'))}</span></div>`;
+         <span data-ui-text="看到公開預告帖？歡迎投稿，審核後展示。">${esc(t('看到公開預告帖？歡迎投稿，審核後展示。'))}</span></div>`;
     return `<section class="fan-spots" data-fan-spots="${esc(state.kind)}">
       <h5 data-ui-text="場外粉絲物料">${esc(t('場外粉絲物料'))}</h5>
       ${body}
+      ${state.eventId?`<button type="button" class="btn btn-ghost fanhub-submit-btn" data-fanhub-submit="${esc(state.eventId)}" data-ui-text="投稿這場的物料">投稿這場的物料</button>`:''}
       <p class="fan-spots-note" data-ui-text="只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。">${esc(t('只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。'))}</p>
     </section>`;
   }
@@ -156,7 +167,8 @@
         <div class="fanhub-event-head"><div class="fanhub-date">${esc(when)}</div>
         <div><h3><button data-open-detail="${esc(ev.id)}">${esc(d(ev.title||''))} <span aria-hidden="true">›</span></button></h3>
         <div class="fanhub-meta">${esc(meta)}</div></div></div>
-        ${body}</article>`;
+        ${body}
+        <button type="button" class="btn btn-ghost fanhub-submit-btn" data-fanhub-submit="${esc(ev.id)}" data-ui-text="投稿這場的物料">投稿這場的物料</button></article>`;
     }).join('')
       + `<p class="fan-spots-note" data-ui-text="只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。">${esc(t('只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。'))}</p>`;
   }
@@ -201,6 +213,6 @@
   }
   window.addEventListener('chasing-language-change',()=>{
     if(document.getElementById('page-fanhub')?.classList.contains('active'))mountHub();});
-  window.ChasingFanSpots={load,mountDetail,mountHub};
+  window.ChasingFanSpots={load,mountDetail,mountHub,futureRows:()=>fanHubRows([],window.ChasingDatabase?.events||[],new Date())};
   load(); // 小檔平行載入，開詳情時通常已到
 })();

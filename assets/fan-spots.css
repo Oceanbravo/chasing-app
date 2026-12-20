@@ -18,3 +18,15 @@
 .fan-spot-foot small{color:var(--muted)}
 .fan-spots-empty{border:1px dashed var(--border);border-radius:14px;padding:14px;color:var(--muted);font-size:13px;line-height:1.6}
 .fan-spots-note{color:var(--muted);font-size:11.5px;line-height:1.5;margin:6px 0 0}
+
+.fan-spot-note{font-size:13px;margin-top:5px;overflow-wrap:anywhere;color:var(--text-2)}
+.fanhub-submit-main{min-height:46px;padding:0 20px;font-size:15px;font-weight:700;background:#567ACE;border-color:#567ACE;color:#fff}
+.fanhub-submit-btn{min-height:40px;margin:4px 0 12px;color:#567ACE;border-color:#567ACE;font-weight:650}
+.fanhub-form label{display:block;font-size:13px;font-weight:650;margin:12px 0 0}
+.fanhub-form input,.fanhub-form select,.fanhub-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:44px;padding:9px 10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:15px}
+.fanhub-form textarea{min-height:0}
+.fanhub-form-note{color:var(--muted);font-size:12.5px;line-height:1.6}
+.fanhub-form-error{color:#c0392b;font-size:13px;font-weight:650}
+.fanhub-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fanhub-form-actions .btn{min-height:46px;padding:0 16px;font-weight:700}
+.fanhub-form-actions .btn-primary{background:#567ACE;border-color:#567ACE;color:#fff}
