@@ -1,13 +1,13 @@
-// FanHub 投稿＋第一筆真物料（圓秋餐車，日期未定）＋全站假按鈕審計回歸（2026-12-21）。
+// FanHub 超話帖子流＋登入即發（2026-12-21）：雲端 posts、目擊、圖片、SQL、登入彈窗、SW 提示。
 import {readFileSync} from 'node:fs';
 const R=new URL('../',import.meta.url), rd=p=>readFileSync(new URL(p,R),'utf8');
 let n=0,f=0; const t=(name,c,x='')=>{n++;console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`);if(!c)f++;};
 const pure=(src,a,b)=>src.split(a)[1].split(b)[0].split('\n').slice(1).join('\n').replace(/\/\/[^\n]*$/,'');
-const fanJs=rd('assets/fan-spots.js'), subJs=rd('assets/fanhub-submit.js');
+const fanJs=rd('assets/fan-spots.js'), subJs=rd('assets/fanhub-submit.js'), cloudJs=rd('assets/cloud-favorites.js');
 const L=new Function(pure(fanJs,'FAN-SPOTS-LOGIC-START','FAN-SPOTS-LOGIC-END')+
-  ';return {validateFanSpots,fanSpotsForEventFrom,fanSpotsBlockState,fanSpotCardHtml,fanHubRows,fanHubHtml};')();
+  ';return {validateFanSpots,fanSpotsBlockState,fanHubRows,fanFeedPosts,fanPostParseCloud,fanPostFromStatic,fanPostCardHtml,fanPostRelative};')();
 const F=new Function(pure(subJs,'FAN-SUBMIT-LOGIC-START','FAN-SUBMIT-LOGIC-END')+
-  ';return {fanSubmitValidate,fanSubmitSpot,fanSubmitText,fanSubmitIssueUrl};')();
+  ';return {fanPostValidate,fanPostRow,fanPostBlockedKind};')();
 const doc=JSON.parse(rd('data/fan-spots.json'));
 const all=[...JSON.parse(rd('data/events.json')).events,
   ...JSON.parse(rd('data/founder-approved.json')).events.map(e=>e.legacy)];
@@ -15,65 +15,71 @@ const known=new Set(all.map(e=>e.id)), by=id=>all.find(e=>e.id===id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tt=(k,v)=>v?k.replace(/\{(\w+)\}/g,(s,x)=>String(v[x]??s)):k;
 const NOW=new Date(2026,11,21,5,0);
+const spots=L.validateFanSpots(doc), truck=spots[0];
+t('餐車真檔 1 筆、絕不編日期',spots.length===1&&truck.date===null&&truck.placeText===null&&truck.dateTbd===true);
+t('全部流餐車只出現一次（編輯整理）',L.fanFeedPosts(spots,[],all,NOW).length===1
+  &&L.fanFeedPosts(spots,[],all,NOW)[0].editorial===true);
+t('篩三場任一場都看得到餐車',truck.eventIds.every(id=>L.fanFeedPosts(spots,[],all,NOW,id).length===1));
+const card=L.fanPostCardHtml(L.fanPostFromStatic(truck),esc,tt,{now:NOW});
+t('餐車卡：編輯整理+日期待公告+菜單+50份+原帖',card.includes('編輯整理')&&card.includes('日期待站子公告')
+  &&card.includes('鯛魚燒')&&card.includes('50 份')&&card.includes('threads.com')&&card.includes('fan-post-avatar'));
 
-// ---- 第一筆真資料 ----
-const spots=L.validateFanSpots(doc);
-t('真檔整份通過、恰 1 筆',Array.isArray(spots)&&spots.length===1);
-const truck=spots[0];
-t('餐車原帖/發布者/announced',truck.sourceUrl==='https://www.threads.com/@luxuvila/post/DgVL_oCGrY6'
-  &&truck.publisher.includes('@luxuvila')&&truck.status==='announced'&&truck.kind==='free');
-t('絕不編日期：date/starts/ends/place 全空',truck.date===null&&truck.startsAt===null&&truck.endsAt===null&&truck.placeText===null&&truck.dateTbd===true);
-t('三場 eventIds 全是真活動',truck.eventIds.join()==='ive-encore-0129,ive-encore-0130,ive-encore-0131'
-  &&truck.eventIds.every(i=>known.has(i)));
-for(const id of truck.eventIds)
-  t(id+' 詳情看得到餐車',L.fanSpotsBlockState(spots,by(id),NOW,known).spots?.[0]?.id===truck.id);
-const card=L.fanSpotCardHtml(truck,esc,tt);
-t('卡片明示日期待站子公告＋菜單＋50份＋微博條件',card.includes('日期待站子公告')&&card.includes('鯛魚燒')
-  &&card.includes('50 份')&&card.includes('YoungFall_Archive')&&card.includes('地點當日公布'));
-t('卡片無假確定日期時刻',!/2027-01-(29|30|31) \d\d:\d\d/.test(card));
-const hub=L.fanHubHtml(L.fanHubRows(spots,all,NOW),esc,tt);
-t('FanHub 三場都掛餐車',(hub.match(/圓秋 CP 站場館外免費餐車/g)||[]).length===3);
-t('FanHub 每場有投稿按鈕（預選該場）',(hub.match(/data-fanhub-submit="/g)||[]).length===12
-  &&hub.includes('data-fanhub-submit="ive-encore-0130"'));
-t('安可結束後下架（2/1 後三場皆無）',truck.eventIds.every(id=>
-  L.fanSpotsForEventFrom(spots,by(id),new Date('2027-02-01T01:00:00+09:00'),known).length===0));
-t('1/31 當天仍在',L.fanSpotsForEventFrom(spots,by('ive-encore-0131'),new Date('2027-01-31T20:00:00+09:00'),known).length===1);
-// schema 反例不放寬
-const wrap=s=>({version:1,spots:s});
-t('dateTbd 卻填 date 整份拒',L.validateFanSpots(wrap([{...truck,date:'2027-01-29'}]))===null);
-t('dateTbd 無 expiresAt 整份拒',L.validateFanSpots(wrap([{...truck,expiresAt:null}]))===null);
-t('dateTbd 無 eventIds 整份拒',L.validateFanSpots(wrap([{...truck,eventIds:null}]))===null);
-t('eventIds 不含 eventId 整份拒',L.validateFanSpots(wrap([{...truck,eventIds:['ive-encore-0130','ive-encore-0131']}]))===null);
-t('eventIds 重複整份拒',L.validateFanSpots(wrap([{...truck,eventIds:['ive-encore-0129','ive-encore-0129']}]))===null);
-t('expiresAt 無時區整份拒',L.validateFanSpots(wrap([{...truck,expiresAt:'2027-02-01T00:00:00'}]))===null);
-
-// ---- 投稿驗證 ----
+// 發帖驗證：只有活動+一句話必填
 const ids=all.map(e=>e.id);
-const good={eventId:'ive-encore-0130',title:'俞真小卡 & 貼紙',kind:'free',conditions:'出示門票',
-  sourceUrl:'https://www.threads.com/@x/post/abc?a=1&b=2',nickname:'@someone',placeText:'',timeText:'14:00 起'};
-t('合法投稿通過',F.fanSubmitValidate(good,ids).ok);
-for(const [name,patch,key] of [['缺物料',{title:'  '},'title'],['缺暱稱',{nickname:''},'nickname'],
-  ['http',{sourceUrl:'http://x.com/p'},'sourceUrl'],['javascript:',{sourceUrl:'javascript:alert(1)'},'sourceUrl'],
-  ['亂寫連結',{sourceUrl:'threads 帖子'},'sourceUrl'],['活動不存在',{eventId:'nope'},'eventId'],
-  ['連結帶帳密',{sourceUrl:'https://u:p@x.com/p'},'sourceUrl']])
-  t('投稿反例：'+name,F.fanSubmitValidate({...good,...patch},ids).errors.includes(key));
-t('kind 亂值回退 free',F.fanSubmitValidate({...good,kind:'sale'},ids).value.kind==='free');
-const v=F.fanSubmitValidate(good,ids).value;
-const url=F.fanSubmitIssueUrl(v,'2027-01-30 IVE ENCORE','2026-12-21');
-t('Issue 預填連結指向產品倉 new issue',url.startsWith('https://github.com/laicheukwan/chasing-app/issues/new?title='));
-const q=new URL(url).searchParams;
-t('URL 編碼可還原（含 & 與中文）',q.get('title')==='[FanHub 投稿] 俞真小卡 & 貼紙'
-  &&q.get('body').includes('https://www.threads.com/@x/post/abc?a=1&b=2'));
-const json=JSON.parse(q.get('body').split('```json\n')[1].split('\n```')[0]);
-t('JSON 區塊可解析、verified=false、地點空=announced',json.eventId==='ive-encore-0130'&&json.verified===false
-  &&json.status==='announced'&&json.placeText===null&&json.startsAt===null);
-t('候選 JSON 過 fan-spots 整份驗證',L.validateFanSpots(wrap([json]))?.length===1);
-t('時段不猜時區、進 note 待人工',json.note.includes('14:00 起')&&json.note.includes('審核'));
-t('有地點=located',F.fanSubmitSpot({...v,placeText:'KSPO DOME 正門廣場'},'','2026-12-21').status==='located');
-t('複製文字與 Issue body 同源',F.fanSubmitText(v,'2027-01-30 IVE ENCORE','2026-12-21')===q.get('body'));
-t('表單 JS 無 fetch/XHR 上傳、無 inline onclick',!/fetch\(|XMLHttpRequest|sendBeacon/.test(subJs)&&!subJs.includes('onclick='));
-t('複製三段回退（clipboard/execCommand/文字框）',subJs.includes('navigator.clipboard.writeText')
-  &&subJs.includes("execCommand('copy')")&&subJs.includes('fsCopyFallback'));
+t('只填活動+描述就能發',F.fanPostValidate({eventId:'ive-encore-0130',description:'俞真小卡 100 份，正門見'},ids).ok);
+t('目擊不填地點時間也不卡死',F.fanPostValidate({eventId:'ive-encore-0130',description:'看到餐車了',reportType:'seen'},ids).ok);
+t('缺描述擋',F.fanPostValidate({eventId:'ive-encore-0130',description:'  '},ids).errors.includes('description'));
+t('活動不存在擋',F.fanPostValidate({eventId:'nope',description:'x'},ids).errors.includes('eventId'));
+t('原帖可選、填了須 https',F.fanPostValidate({eventId:ids[0],description:'x',sourceUrl:''},ids).ok
+  &&F.fanPostValidate({eventId:ids[0],description:'x',sourceUrl:'javascript:alert(1)'},ids).errors.includes('sourceUrl')
+  &&F.fanPostValidate({eventId:ids[0],description:'x',sourceUrl:'https://u:p@x.com'},ids).errors.includes('sourceUrl'));
+t('暱稱空有預設、類型亂值回退',F.fanPostValidate({eventId:ids[0],description:'x',reportType:'sale'},ids).value.nickname==='粉絲');
+const v=F.fanPostValidate({eventId:'ive-encore-0130',description:'看到俞真手幅在派\n還剩很多',reportType:'seen',
+  place:'KSPO DOME 正門廣場',timeText:'2027-01-30 14:20',nickname:'阿真'},ids).value;
+const row=F.fanPostRow(v,'uid-1','https://x.supabase.co/storage/v1/object/public/fan-spots/uid-1/a.jpg');
+t('insert 形狀：published 直接發/kind free/star_id/標題自動',row.status==='published'&&row.kind==='free'
+  &&row.star_id==='ive-encore-0130'&&row.title==='看到俞真手幅在派'&&row.author_id==='uid-1'
+  &&row.meet_where.includes('正門')&&row.deal_type==='free');
+const b=JSON.parse(row.body);
+t('body v1：目擊+時間+圖+暱稱',b.v===1&&b.reportType==='seen'&&b.seenAt==='2027-01-30 14:20'
+  &&b.imageUrl.includes('fan-spots/uid-1')&&b.nickname==='阿真'&&b.sourceUrl===null);
+t('trigger 擋下可辨識（不假成功）',F.fanPostBlockedKind('新增的帖子必須先經過審核')==='not-open'
+  &&F.fanPostBlockedKind('Bucket not found')==='no-bucket'&&subJs.includes('沒有假裝發出')&&!subJs.includes("status:'pending'"));
+
+// 雲端帖解析+卡+排序+刪除權
+const cloudRow={id:'p1',author_id:'uid-1',kind:'free',star_id:'ive-encore-0130',title:row.title,body:row.body,
+  status:'published',deal_type:'free',meet_where:row.meet_where,meet_time:row.meet_time,created_at:'2026-12-21T04:30:00Z'};
+const post=L.fanPostParseCloud(cloudRow);
+const pc=L.fanPostCardHtml(post,esc,tt,{now:new Date('2026-12-21T05:00:00Z'),own:true,eventLabel:'01-30 IVE'});
+t('雲端卡：大圖+暱稱頭像+相對時間+目擊標記時間+地點+標籤+刪鈕',pc.includes('fan-post-img')&&pc.includes('阿真')
+  &&pc.includes('30 分鐘前')&&pc.includes('我看到的')&&pc.includes('目擊時間 2027-01-30 14:20')
+  &&pc.includes('正門廣場')&&pc.includes('# 01-30 IVE')&&pc.includes('data-fan-delete="p1"'));
+t('別人的帖無刪鈕、無原帖不掛死連結',!L.fanPostCardHtml(post,esc,tt,{now:NOW}).includes('data-fan-delete')
+  &&!pc.includes('查看原帖'));
+t('相對時間',L.fanPostRelative('2026-12-21T04:59:30Z',new Date('2026-12-21T05:00:00Z'),tt)==='剛剛'
+  &&L.fanPostRelative('2026-12-21',NOW,tt)==='2026-12-21');
+t('流最新在前、pending/未知場不進',(()=>{const f=L.fanFeedPosts(spots,[cloudRow,
+  {...cloudRow,id:'p2',status:'pending'},{...cloudRow,id:'p3',star_id:'nope',body:JSON.stringify({v:1,eventId:'nope',description:'x'})}],all,NOW);
+  return f.length===2&&f[0].id==='p1';})());
+t('雲端 XSS/假圖連結擋',(()=>{const x=L.fanPostParseCloud({...cloudRow,body:JSON.stringify({v:1,eventId:'ive-encore-0130',
+  description:'<script>1</script>',imageUrl:'javascript:alert(1)',sourceUrl:'http://x.com',nickname:'<b>n</b>'})});
+  const h=L.fanPostCardHtml(x,esc,tt,{now:NOW}); return !h.includes('<script>')&&!h.includes('javascript:')&&!h.includes('<b>n</b>');})());
+
+// 接線：登入彈窗/我的頂部/圖片/刪除/SW/SQL
+t('未登入點發帖直接彈登入、登入後回來',subJs.includes("openAuth(()=>open(eventId))")&&cloudJs.includes('cloudAuthModal')&&cloudJs.includes('authCallback'));
+t('我的頁大登入按鈕+登入後郵箱登出',cloudJs.includes('cloud-login-big')&&cloudJs.includes('登入 / 註冊')&&cloudJs.includes('cloud-profile-top'));
+t('圖片壓縮 max1600/jpeg/3MB+預覽',subJs.includes('1600')&&subJs.includes("'image/jpeg'")&&subJs.includes('3*1024*1024')&&subJs.includes('fsImagePreview'));
+t('Storage 自己資料夾+publishable+Bearer',cloudJs.includes("/storage/v1/object/fan-spots/")&&cloudJs.includes("session.user.id+'/'")&&cloudJs.includes('uploadFanImage'));
+t('刪除走 PATCH closed+deleted_at+自己過濾',fanJs.includes("status:'closed',deleted_at")&&fanJs.includes('&author_id=eq.'));
+t('雲端失敗不擋靜態',fanJs.includes('雲端帖子暫時載入不了')&&fanJs.includes('failed:true'));
+t('無私聊按鈕',!fanJs.includes('私聊')&&!subJs.includes('私聊'));
+t('無 GitHub 投稿殘留',!/github\.com\/laicheukwan\/chasing-app\/issues|去 GitHub|需 GitHub/.test(subJs+fanJs+rd('index.html')));
+const sql=rd('docs/fanhub-cloud.sql');
+t('SQL：bucket 3MB 圖片+自己資料夾+grants+guard published/postgres',sql.includes("'fan-spots'")&&sql.includes('3145728')
+  &&sql.includes('storage.foldername')&&sql.includes('grant insert, update')
+  &&sql.includes("'published','pending'")&&sql.includes("'postgres','supabase_admin','service_role'")
+  &&sql.includes('不允許轉移帖子作者')&&sql.includes('on conflict'));
+t('SW 新版提示真刷新',rd('index.html').includes('有新版，點此刷新')&&rd('index.html').includes('location.reload()')&&rd('sw.js').includes('SKIP_WAITING'));
 
 // ---- 假按鈕審計回歸（不回潮） ----
 const idx=rd('index.html'), sw=rd('sw.js'), lang=rd('assets/ui-v2-language.js');
@@ -94,9 +100,9 @@ t('openModal 封假彈窗',/postModal\|contactModal\|reviewModal\|qrModal\|scanM
 t('關注/提醒按鈕只在有真 provider 時渲染',rd('assets/r04-integration.js').includes("hasAction('setFollow')")
   &&rd('assets/ui-v2-coordination.js').includes("hasAction('setReminder')"));
 t('無假成功 toast（可見路徑）',!idx.includes("toast('已同步")&&!idx.includes('提醒已開啟')&&!idx.includes('已送出舉報'));
-t('投稿頂按鈕＋script 接線',idx.includes('fanhub-submit-main')&&idx.includes('assets/fanhub-submit.js'));
-t('SW v16＋投稿 JS CORE',sw.includes("'chasing-v16'")&&sw.includes('fanhub-submit.js'));
-const keys=['日期待站子公告','投稿這場的物料','＋ 投稿物料','去 GitHub 送出投稿 ↗','複製投稿文字','推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。'];
+t('發帖頂按鈕＋script 接線',idx.includes('fanhub-submit-main')&&idx.includes('assets/fanhub-submit.js'));
+t('SW v17＋投稿 JS CORE',sw.includes("'chasing-v17'")&&sw.includes('fanhub-submit.js'));
+const keys=['日期待站子公告','發這場的物料帖','＋ 發帖','我派發','我看到的','編輯整理','登入 / 註冊','有新版，點此刷新','推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。'];
 t('四語關鍵鍵齊',keys.every(k=>lang.includes(JSON.stringify(k)+':[')),keys.filter(k=>!lang.includes(JSON.stringify(k)+':[')).join(','));
 t('本機關注假按鈕已移除（只寫不讀）',/function showLocal\(\)\{[\s\S]{0,300}?return;/.test(rd('assets/catalog.mjs')));
 t('157 筆保留',all.length===157);

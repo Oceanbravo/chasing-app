@@ -1,4 +1,4 @@
-// 真地圖測試：6 館完整、閘門、aespa 雙館、NAYEON 排除、SW v16。只驗形狀與連結，座標正確性證據在 venues.json sources。
+// 真地圖測試：6 館完整、閘門、aespa 雙館、NAYEON 排除、SW v17。只驗形狀與連結，座標正確性證據在 venues.json sources。
 import {readFileSync} from 'node:fs';
 const R=new URL('../',import.meta.url), rd=p=>readFileSync(new URL(p,R),'utf8');
 let n=0,f=0; const t=(name,c,x='')=>{n++;console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`);if(!c)f++;};
@@ -30,7 +30,7 @@ const idx=rd('index.html'), r04=rd('assets/r04-integration.js'), sw=rd('sw.js');
 t('venueSearch 排除某所',/某所/.test(idx.split('function venueSearch')[1].split('\n}')[0]));
 t('r04PlaceExcluded 排除某所',/某所/.test(r04.split('function r04PlaceExcluded')[1].split('\n  }')[0]));
 t('線上/待確認無地圖',all.filter(e=>/线上|待确认/.test(e.location||'')).every(e=>!venuesForEventFrom(vs,e).length));
-t('SW v16+venues 網路優先+CORE',sw.includes("'chasing-v16'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
+t('SW v17+venues 網路優先+CORE',sw.includes("'chasing-v17'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
 t('MapLibre 釘 4.7.1 懶加載(首頁無 CDN script)',js.includes("MAPLIBRE='4.7.1'")&&!idx.includes('unpkg.com/maplibre'));
 t('OpenFreeMap liberty+attribution 保留',js.includes('tiles.openfreemap.org/styles/liberty')&&!js.includes('attributionControl:false'));
 t('品牌色針 #567ACE+單焦點變暗',js.includes('#567ACE')&&js.includes("'dim'"));

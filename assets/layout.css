@@ -89,3 +89,16 @@
 .cloud-notice.error{border-left:3px solid #c0392b}
 .cloud-notice.ok{border-left:3px solid #567ACE}
 #uiV2Account{scroll-margin-top:76px}
+
+/* 我的頁頂部登入＋登入彈窗＋SW 新版提示（2026-12-21） */
+.cloud-login-big{display:block;width:100%;text-align:left;border:0;border-radius:16px;background:#567ACE;color:#fff;padding:18px;font-size:19px;font-weight:850;margin:0 0 18px;min-height:76px}
+.cloud-login-big small{display:block;font-size:13px;font-weight:600;opacity:.88;margin-top:5px;line-height:1.5}
+.cloud-profile-top{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px 16px;margin:0 0 18px}
+.cloud-profile-top b{overflow-wrap:anywhere}
+.cloud-profile-top p{color:var(--muted);font-size:12.5px;margin:4px 0 0;overflow-wrap:anywhere}
+#cloudAuthModal .modal{width:min(440px,calc(100vw - 16px))}
+#cloudAuthModal .cloud-modal-form{display:grid;max-width:none}
+#cloudAuthModal .cloud-modal-main{min-height:52px;margin-top:12px;font-size:16px;font-weight:800;background:#567ACE;border-color:#567ACE;color:#fff;border-radius:14px}
+#swUpdateBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:400;display:grid;place-items:center;pointer-events:none}
+#swUpdateBar button{pointer-events:auto;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:#567ACE;color:#fff;font-size:15.5px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+@media(min-width:769px){#swUpdateBar{bottom:24px}}

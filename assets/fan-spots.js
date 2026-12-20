@@ -1,7 +1,7 @@
 /* CHASING 場外粉絲物料點（2026-12-20，兩段式）：粉絲提前預告品項／條件，地點當日公布。
    data/fan-spots.json 由編輯人工策展（公開帖文、審核後才上），無即時個人定位，
    地點只寫公開地標文字。本輪不畫物料針（lat/lng 欄位預留，僅核實過才可填），文字為主。
-   隨緣派（無預告帖）不收；一切以原帖為準。 */
+   2026-12-21 改超話帖子流：登入即發（雲端 posts）＋編輯整理靜態帖，目擊也可發；只寫公開地標。 */
 (function(){
   'use strict';
   // FAN-SPOTS-LOGIC-START（純函數；測試抽出在 node 跑，無 DOM 依賴）
@@ -108,41 +108,6 @@
     else if(s.date)out=s.date;
     return out&&s.timezone?out+' ('+s.timezone+')':out;
   }
-  function fanSpotCardHtml(s,esc,t){
-    const badge={announced:'預告中',located:'地點已公布',soldout:'已發完',cancelled:'已取消'}[s.status];
-    const dim=s.status==='soldout'||s.status==='cancelled';
-    const when=s.dateTbd?t('日期待站子公告'):fanSpotTimeText(s);
-    const place=s.status==='announced'
-      ?`<div class="fan-spot-place" data-ui-text="地點當日公布，請留意原帖更新。">${esc(t('地點當日公布，請留意原帖更新。'))}</div>`
-      :(s.placeText?`<div class="fan-spot-place">${esc(s.placeText)}</div>`:'');
-    const meta=[s.member,s.quantity?t('{count} 份',{count:s.quantity}):'',when].filter(Boolean);
-    return `<article class="fan-spot${dim?' fan-spot-dim':''}" data-fan-spot="${esc(s.id)}" data-fan-spot-status="${esc(s.status)}">
-      <div class="fan-spot-head"><b>${esc(s.title)}</b>
-        <span class="fan-spot-badge" data-ui-text="${esc(badge)}">${esc(t(badge))}</span>
-        <span class="fan-spot-badge fan-spot-badge-soft" data-ui-text="${s.kind==='free'?'免費派發':'交換'}">${esc(t(s.kind==='free'?'免費派發':'交換'))}</span>
-        ${s.verified?'':`<span class="fan-spot-badge fan-spot-badge-warn" data-ui-text="未核實">${esc(t('未核實'))}</span>`}</div>
-      <div class="fan-spot-publisher">${esc(s.publisher)}</div>
-      ${meta.length?`<div class="fan-spot-meta">${meta.map(x=>esc(x)).join(' · ')}</div>`:''}
-      ${s.note?`<div class="fan-spot-note">${esc(s.note)}</div>`:''}
-      ${s.conditions?`<div class="fan-spot-conditions"><b data-ui-text="領取條件">${esc(t('領取條件'))}</b> ${esc(s.conditions)}</div>`:''}
-      ${place}
-      <div class="fan-spot-foot"><a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc(s.sourceUrl)}" data-ui-text="查看原帖 ↗">${esc(t('查看原帖 ↗'))}</a>
-        <small>${esc(t('更新於 {date}',{date:String(s.updatedAt).slice(0,10)}))}</small></div>
-    </article>`;
-  }
-  function fanSpotsHtml(state,esc,t){
-    if(!state||state.kind==='hidden')return '';
-    const body=state.kind==='cards'?state.spots.map(s=>fanSpotCardHtml(s,esc,t)).join('')
-      :`<div class="fan-spots-empty"><span data-ui-text="這場還沒有場外物料預告。">${esc(t('這場還沒有場外物料預告。'))}</span>
-         <span data-ui-text="看到公開預告帖？歡迎投稿，審核後展示。">${esc(t('看到公開預告帖？歡迎投稿，審核後展示。'))}</span></div>`;
-    return `<section class="fan-spots" data-fan-spots="${esc(state.kind)}">
-      <h5 data-ui-text="場外粉絲物料">${esc(t('場外粉絲物料'))}</h5>
-      ${body}
-      ${state.eventId?`<button type="button" class="btn btn-ghost fanhub-submit-btn" data-fanhub-submit="${esc(state.eventId)}" data-ui-text="投稿這場的物料">投稿這場的物料</button>`:''}
-      <p class="fan-spots-note" data-ui-text="只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。">${esc(t('只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。'))}</p>
-    </section>`;
-  }
-
   function fanHubRows(spots,events,now){
     // FanHub 彙總：所有未結束活動（按日期），每場帶物料卡或誠實空態。
     // 與詳情區塊不同：線上／待確認也列出（彙總頁要看得全），但零假資料、無卡就明說沒有。
@@ -154,23 +119,89 @@
       return {ev,dates,spots:fanSpotsForEventFrom(spots,ev,now,known)};
     }).filter(Boolean).sort((a,b)=>a.dates[0].localeCompare(b.dates[0])||String(a.ev.id).localeCompare(String(b.ev.id)));
   }
-  function fanHubHtml(rows,esc,t,display){
-    const d=typeof display==='function'?display:(v=>v);
-    if(!rows.length)return `<div class="fanhub-empty" data-ui-text="目前沒有未來活動。">${esc(t('目前沒有未來活動。'))}</div>`;
-    return rows.map(({ev,dates,spots})=>{
-      const when=dates.length>1?dates[0]+' – '+dates[dates.length-1]:dates[0];
-      const meta=[ev.star,d(ev.location||''),d(ev.city||'')].filter(Boolean).join(' · ');
-      const body=spots.length
-        ? `<div class="fanhub-count">${esc(t('{count} 筆物料',{count:spots.length}))}</div>`+spots.map(x=>fanSpotCardHtml(x,esc,t)).join('')
-        : `<div class="fanhub-empty"><span data-ui-text="這場還沒有物料點。">${esc(t('這場還沒有物料點。'))}</span></div>`;
-      return `<article class="fanhub-event" data-fanhub-event="${esc(ev.id)}">
-        <div class="fanhub-event-head"><div class="fanhub-date">${esc(when)}</div>
-        <div><h3><button data-open-detail="${esc(ev.id)}">${esc(d(ev.title||''))} <span aria-hidden="true">›</span></button></h3>
-        <div class="fanhub-meta">${esc(meta)}</div></div></div>
-        ${body}
-        <button type="button" class="btn btn-ghost fanhub-submit-btn" data-fanhub-submit="${esc(ev.id)}" data-ui-text="投稿這場的物料">投稿這場的物料</button></article>`;
-    }).join('')
-      + `<p class="fan-spots-note" data-ui-text="只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。">${esc(t('只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。'))}</p>`;
+  /* ---- 超話帖子流（2026-12-21）：雲端 posts + 編輯整理靜態，統一成帖子 ---- */
+  function fanPostHttpsOrNull(v){ return fanSpotHttps(v)?v:null; }
+  function fanPostParseCloud(row){
+    if(!row||typeof row!=='object'||typeof row.id!=='string'||typeof row.star_id!=='string'||!row.star_id)return null;
+    let b={}; try{ b=JSON.parse(row.body||'{}')||{}; }catch(_){ b={description:String(row.body||'')}; }
+    if(b.v!==1&&!b.description)b={description:String(row.body||row.title||'')};
+    const description=String(b.description||row.title||'').trim();
+    if(!description)return null;
+    return {id:row.id,source:'cloud',eventId:String(b.eventId||row.star_id),eventIds:null,
+      nickname:String(b.nickname||'粉絲').slice(0,60),description:description.slice(0,2000),
+      reportType:b.reportType==='seen'?'seen':'give',
+      dealType:row.deal_type==='trade'?'trade':'free',
+      conditions:String(b.conditions||'').slice(0,500),
+      place:String(row.meet_where||'').slice(0,160),timeText:String(row.meet_time||'').slice(0,160),
+      seenAt:String(b.seenAt||'').slice(0,160),
+      sourceUrl:fanPostHttpsOrNull(b.sourceUrl),imageUrl:fanPostHttpsOrNull(b.imageUrl),
+      createdAt:String(row.created_at||''),authorId:String(row.author_id||''),status:row.status||'published',editorial:false};
+  }
+  function fanPostFromStatic(s){
+    const bits=[s.title,s.note,s.conditions].filter(Boolean);
+    return {id:'static-'+s.id,source:'static',eventId:s.eventId,eventIds:s.eventIds||null,
+      nickname:s.publisher,description:bits.join('\n'),reportType:'give',dealType:s.kind,
+      conditions:'',place:s.placeText||'',timeText:s.dateTbd?'':fanSpotTimeText(s),
+      dateTbd:!!s.dateTbd,spotStatus:s.status,verified:s.verified,seenAt:'',sourceUrl:s.sourceUrl,imageUrl:null,
+      createdAt:String(s.updatedAt||''),authorId:'',status:'published',editorial:true};
+  }
+  function fanPostRelative(iso,now,t){
+    const s=String(iso||''); if(!s)return '';
+    if(s.length===10)return s;
+    const ms=(now instanceof Date?now:new Date(now)).getTime()-Date.parse(s);
+    if(!Number.isFinite(ms))return s.slice(0,10);
+    if(ms<60000)return t('剛剛');
+    if(ms<3600000)return t('{count} 分鐘前',{count:Math.floor(ms/60000)});
+    if(ms<86400000)return t('{count} 小時前',{count:Math.floor(ms/3600000)});
+    if(ms<7*86400000)return t('{count} 天前',{count:Math.floor(ms/86400000)});
+    return s.slice(0,10);
+  }
+  function fanPostCardHtml(p,esc,t,opts){
+    const o=opts||{}, now=o.now||new Date();
+    const initial=[...String(p.nickname||'粉')].find(c=>/[^\s@]/.test(c))||'粉';
+    const typeBadge=p.editorial
+      ? `<span class="fan-post-tag fan-post-tag-editorial" data-ui-text="編輯整理">${esc(t('編輯整理'))}</span>`
+      : p.reportType==='seen'
+        ? `<span class="fan-post-tag fan-post-tag-seen" data-ui-text="我看到的">${esc(t('我看到的'))}</span>`
+        : `<span class="fan-post-tag" data-ui-text="我派發">${esc(t('我派發'))}</span>`;
+    const placeLine=[p.place,
+      p.dateTbd?t('日期待站子公告'):'',
+      !p.place&&p.source==='static'&&p.spotStatus==='announced'?t('地點當日公布，請留意原帖更新。'):'',
+      p.reportType==='seen'&&(p.seenAt||p.timeText)?t('目擊時間 {time}',{time:p.seenAt||p.timeText}):p.timeText
+    ].filter(Boolean).join(' · ');
+    return `<article class="fan-post${p.spotStatus==='soldout'||p.spotStatus==='cancelled'?' fan-post-dim':''}" data-fan-post="${esc(p.id)}">
+      <div class="fan-post-head"><span class="fan-post-avatar" aria-hidden="true">${esc(initial)}</span>
+        <div class="fan-post-who"><b>${esc(p.nickname)}</b><small>${esc(fanPostRelative(p.createdAt,now,t))}</small></div>
+        ${typeBadge}${p.spotStatus==='soldout'?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="已發完">${esc(t('已發完'))}</span>`:p.spotStatus==='cancelled'?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="已取消">${esc(t('已取消'))}</span>`:''}${p.editorial&&p.verified===false?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="未核實">${esc(t('未核實'))}</span>`:''}<span class="fan-post-tag fan-post-tag-soft" data-ui-text="${p.dealType==='trade'?'交換':'免費派發'}">${esc(t(p.dealType==='trade'?'交換':'免費派發'))}</span></div>
+      ${o.eventLabel?`<button type="button" class="fan-post-event" data-open-detail="${esc(p.eventId)}"># ${esc(o.eventLabel)}</button>`:''}
+      <div class="fan-post-text">${esc(p.description)}</div>
+      ${p.conditions?`<div class="fan-post-conditions">${esc(p.conditions)}</div>`:''}
+      ${p.imageUrl?`<img class="fan-post-img" loading="lazy" alt="" src="${esc(p.imageUrl)}">`:''}
+      ${placeLine?`<div class="fan-post-place">◎ ${esc(placeLine)}</div>`:''}
+      <div class="fan-post-foot">
+        ${p.sourceUrl?`<a target="_blank" rel="noopener noreferrer" href="${esc(p.sourceUrl)}" data-ui-text="查看原帖 ↗">${esc(t('查看原帖 ↗'))}</a>`:''}
+        ${o.own?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(p.id)}" data-ui-text="刪除我的帖子">${esc(t('刪除我的帖子'))}</button>`:''}
+      </div></article>`;
+  }
+  function fanFeedPosts(staticSpots,cloudRows,events,now,filterEventId){
+    const rows=fanHubRows(staticSpots||[],events,now);
+    const future=new Map(rows.map(r=>[r.ev.id,r]));
+    const posts=[];
+    for(const r of rows)for(const s of r.spots){
+      // 活動級靜態帖（餐車三場）在全部流只出現一次；篩某場時該場要看得到
+      if(filterEventId?r.ev.id!==filterEventId:(Array.isArray(s.eventIds)&&s.eventId!==r.ev.id))continue;
+      if(!posts.some(p=>p.id==='static-'+s.id))posts.push(fanPostFromStatic(s));
+    }
+    for(const row of (cloudRows||[])){
+      const p=fanPostParseCloud(row);
+      if(!p||p.status!=='published'||!future.has(p.eventId))continue;
+      if(filterEventId&&p.eventId!==filterEventId)continue;
+      posts.push(p);
+    }
+    const key=p=>{ const v=String(p.createdAt||'');
+      // 編輯整理只有日期：按當日 00:00（+08）排，同日雲端新帖自然在前
+      return Date.parse(v.length===10?v+'T00:00:00+08:00':v)||0; };
+    return posts.sort((a,b)=>key(b)-key(a));
   }
   // FAN-SPOTS-LOGIC-END
 
@@ -183,24 +214,82 @@
       .then(r=>r.ok?r.json():null).then(d=>validateFanSpots(d)).catch(()=>null);
     return spotsPromise;
   }
+  let cloudCache=null, feedFilter='';
+  async function loadCloud(force){
+    if(cloudCache&&!force)return cloudCache;
+    const cloud=window.ChasingCloud;
+    if(!cloud?.request)return {rows:[],failed:true};
+    try{
+      const rows=await cloud.request('/rest/v1/posts?select=id,author_id,kind,star_id,title,body,status,deal_type,meet_where,meet_time,created_at&kind=eq.free&status=eq.published&order=created_at.desc&limit=100');
+      cloudCache={rows:Array.isArray(rows)?rows:[],failed:false};
+    }catch(_){ cloudCache={rows:[],failed:true}; }
+    return cloudCache;
+  }
+  const disp=v=>typeof displayText==='function'?displayText(v):v;
+  function eventLabel(ev){ if(!ev)return ''; const d=fanSpotEventDates(ev); return (d[0]?d[0].slice(5)+' ':'')+(ev.star?ev.star+' · ':'')+disp(ev.title||''); }
+  function cardFor(post,events,showEvent){
+    const uid=window.ChasingCloud?.session?.()?.user?.id||'';
+    return fanPostCardHtml(post,esc,t,{now:new Date(),own:!!uid&&post.authorId===uid,
+      eventLabel:showEvent?eventLabel(events.find(e=>e.id===post.eventId)):''});
+  }
   async function mountDetail(ev,host){
     if(!host||!ev)return;
-    const spots=await load();
-    if(!host.isConnected||spots===null)return;
-    const known=new Set((window.ChasingDatabase?.events||[]).map(e=>e.id));
-    host.innerHTML=fanSpotsHtml(fanSpotsBlockState(spots,ev,new Date(),known),esc,t);
+    const [spots,cloud]=await Promise.all([load(),loadCloud()]);
+    if(!host.isConnected)return;
+    const events=window.ChasingDatabase?.events||[];
+    const known=new Set(events.map(e=>e.id));
+    const state=spots===null?{kind:'hidden',spots:[],eventId:ev.id}:fanSpotsBlockState(spots,ev,new Date(),known);
+    const cloudPosts=fanFeedPosts([],cloud.rows,events,new Date(),ev.id);
+    if(state.kind==='hidden'&&!cloudPosts.length){host.innerHTML='';return;}
+    const cards=cloudPosts.map(x=>cardFor(x,events,false)).join('')
+      +(state.spots||[]).map(x=>cardFor(fanPostFromStatic(x),events,false)).join('');
+    host.innerHTML=`<section class="fan-spots" data-fan-spots="${cards?'cards':'empty'}">
+      <h5 data-ui-text="場外粉絲物料">${esc(t('場外粉絲物料'))}</h5>
+      ${cards||`<div class="fan-spots-empty"><span data-ui-text="這場還沒有場外物料預告。">${esc(t('這場還沒有場外物料預告。'))}</span>
+        <span data-ui-text="登入就能發帖：你派發的，或你現場看到的。">${esc(t('登入就能發帖：你派發的，或你現場看到的。'))}</span></div>`}
+      <button type="button" class="btn btn-ghost fanhub-submit-btn" data-fanhub-submit="${esc(ev.id)}" data-ui-text="發這場的物料帖">發這場的物料帖</button>
+      <p class="fan-spots-note" data-ui-text="只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。">${esc(t('只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。'))}</p>
+    </section>`;
   }
-
-  async function mountHub(){
+  async function mountHub(force){
     const host=document.getElementById('fanhubList');
     if(!host)return;
-    const spots=await load();
-    if(!host.isConnected)return;
-    if(spots===null){host.innerHTML=`<div class="fanhub-empty" data-ui-text="物料資料暫時無法載入，請稍後重新整理。">${esc(t('物料資料暫時無法載入，請稍後重新整理。'))}</div>`;return;}
     const events=window.ChasingDatabase?.events||[];
     if(!events.length){host.innerHTML=`<div class="fanhub-empty" data-ui-text="活動載入中…">${esc(t('活動載入中…'))}</div>`;return;}
-    host.innerHTML=fanHubHtml(fanHubRows(spots,events,new Date()),esc,t,typeof displayText==='function'?displayText:undefined);
+    const [spots,cloud]=await Promise.all([load(),loadCloud(force)]);
+    if(!host.isConnected)return;
+    const rows=fanHubRows(spots||[],events,new Date());
+    if(feedFilter&&!rows.some(r=>r.ev.id===feedFilter))feedFilter='';
+    const chips=`<div class="fan-feed-chips" role="tablist">
+      <button type="button" class="fan-feed-chip${feedFilter?'':' on'}" data-fan-filter="" data-ui-text="全部">${esc(t('全部'))}</button>
+      ${rows.map(r=>`<button type="button" class="fan-feed-chip${feedFilter===r.ev.id?' on':''}" data-fan-filter="${esc(r.ev.id)}">${esc(r.dates[0].slice(5)+' '+(r.ev.star||''))}</button>`).join('')}
+    </div>`;
+    const posts=fanFeedPosts(spots||[],cloud.rows,events,new Date(),feedFilter);
+    const body=posts.length?posts.map(x=>cardFor(x,events,!feedFilter)).join('')
+      :`<div class="fanhub-empty fan-feed-empty"><p data-ui-text="還沒有帖子。你會派物料，或現場看到了，都可以發第一帖。">${esc(t('還沒有帖子。你會派物料，或現場看到了，都可以發第一帖。'))}</p>
+        <button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="${esc(feedFilter)}" data-ui-text="＋ 發帖">＋ 發帖</button></div>`;
+    host.innerHTML=chips
+      +(cloud.failed?`<p class="fan-spots-note" data-ui-text="雲端帖子暫時載入不了，先顯示編輯整理的。">${esc(t('雲端帖子暫時載入不了，先顯示編輯整理的。'))}</p>`:'')
+      +(spots===null?`<p class="fan-spots-note" data-ui-text="編輯整理的物料暫時載入不了。">${esc(t('編輯整理的物料暫時載入不了。'))}</p>`:'')
+      +`<div class="fan-feed">${body}</div>
+      <p class="fan-spots-note" data-ui-text="只寫公開地標，不要發任何人的即時行蹤或私人聯絡方式。">${esc(t('只寫公開地標，不要發任何人的即時行蹤或私人聯絡方式。'))}</p>`;
   }
+  document.addEventListener('click',async e=>{
+    const chip=e.target.closest?.('[data-fan-filter]');
+    if(chip){ feedFilter=chip.getAttribute('data-fan-filter')||''; mountHub(); return; }
+    const del=e.target.closest?.('[data-fan-delete]');
+    if(!del)return;
+    if(!confirm(t('刪除這帖？刪了就不再展示。')))return;
+    del.disabled=true;
+    try{
+      const uid=window.ChasingCloud.session().user.id;
+      await window.ChasingCloud.authed('/rest/v1/posts?id=eq.'+encodeURIComponent(del.dataset.fanDelete)+'&author_id=eq.'+encodeURIComponent(uid),
+        {method:'PATCH',headers:{Prefer:'return=minimal'},body:{status:'closed',deleted_at:new Date().toISOString()}});
+      cloudCache=null; window.toast?.(t('帖子已刪除。'));
+      if(document.getElementById('page-fanhub')?.classList.contains('active'))mountHub(true);
+      else del.closest('.fan-post')?.remove();
+    }catch(err){ del.disabled=false; window.toast?.(t('刪除未完成，請稍後再試。')+(err.server?'（'+err.server+'）':'')); }
+  });
   // 進 FanHub 才渲染；活動資料晚到（renderEvents）或換語言時，若正停在 FanHub 就重渲染
   if(typeof window.switchPage==='function'){
     const origSwitch=window.switchPage;
@@ -213,6 +302,6 @@
   }
   window.addEventListener('chasing-language-change',()=>{
     if(document.getElementById('page-fanhub')?.classList.contains('active'))mountHub();});
-  window.ChasingFanSpots={load,mountDetail,mountHub,futureRows:()=>fanHubRows([],window.ChasingDatabase?.events||[],new Date())};
+  window.ChasingFanSpots={load,mountDetail,mountHub,refresh:()=>{cloudCache=null;return mountHub(true);},futureRows:()=>fanHubRows([],window.ChasingDatabase?.events||[],new Date())};
   load(); // 小檔平行載入，開詳情時通常已到
 })();
