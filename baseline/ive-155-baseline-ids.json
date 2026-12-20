@@ -1,0 +1,946 @@
+{
+  "provenance": {
+    "repo": "laicheukwan/chasing-app",
+    "commit": "6618da841c0ca46383ca9cfed750d0b8fc71c75b",
+    "path": "data/events.json",
+    "blobSha": "925fa9e85634b2d3bbae73f68f8a13d7b1f10cad",
+    "fileBytes": 150863,
+    "fileSha256": "9b394ac182fa53bc93f89a943a389b71f54d1658c7d3da90e7f50822bdaa4bc9",
+    "fetchedVia": "GitHub connector get_file_contents (read-only)",
+    "updatedAt": "2026-12-18T13:07:51.988Z"
+  },
+  "count": 155,
+  "idsSha256NewlineJoined": "af822babfecf59ca539126e62d6d49310c77748d19412c13de865d12daa57d74",
+  "events": [
+    {
+      "id": "ive-sbs-manager-0109",
+      "date": "2026-01-09",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-k-monstar-0110",
+      "date": "2026-01-10",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-gda-0110",
+      "date": "2026-01-10",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-noltto-0110",
+      "date": "2026-01-10",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-makestar-0117",
+      "date": "2026-01-17",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-idolshop-0123",
+      "date": "2026-01-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-bangbang-0209",
+      "date": "2026-02-09",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-melon-wave-0210",
+      "date": "2026-02-10",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mcountdown-0212",
+      "date": "2026-02-12",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musicbank-0213",
+      "date": "2026-02-13",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musiccore-0214",
+      "date": "2026-02-14",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-inkigayo-0215",
+      "date": "2026-02-15",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-newsroom-0215",
+      "date": "2026-02-15",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-boss-ear-0222",
+      "date": "2026-02-22",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-revive-0223",
+      "date": "2026-02-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mcountdown-0226",
+      "date": "2026-02-26",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musicbank-0227",
+      "date": "2026-02-27",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-musickorea-0228",
+      "date": "2026-02-28",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musiccore-0228",
+      "date": "2026-02-28",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-makestar-0301",
+      "date": "2026-03-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-boss-ear-0301",
+      "date": "2026-03-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fridge-0301",
+      "date": "2026-03-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-inkigayo-0301",
+      "date": "2026-03-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-applemusic-0302",
+      "date": "2026-03-02",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mcountdown-0305",
+      "date": "2026-03-05",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musicbank-0306",
+      "date": "2026-03-06",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-nymusic-0307",
+      "date": "2026-03-07",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-withmuu-0307",
+      "date": "2026-03-07",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musiccore-0307",
+      "date": "2026-03-07",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fridge-0308",
+      "date": "2026-03-08",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-inkigayo-0308",
+      "date": "2026-03-08",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-beatroad-0314",
+      "date": "2026-03-14",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-applemusic-0315",
+      "date": "2026-03-15",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fancon-0321",
+      "date": "2026-03-21",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-clippers-0325",
+      "date": "2026-03-25",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-kl-0404",
+      "date": "2026-04-04",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-kmstation-0412",
+      "date": "2026-04-12",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-osaka-0418",
+      "date": "2026-04-18",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-osaka-0419",
+      "date": "2026-04-19",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-kmstation-0420",
+      "date": "2026-04-20",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-ost-liz-0422",
+      "date": "2026-04-22",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-manila-0425",
+      "date": "2026-04-25",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-withmuu-0501",
+      "date": "2026-05-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-makestar-0502",
+      "date": "2026-05-02",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-ktown4u-0504",
+      "date": "2026-05-04",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-sg-0509",
+      "date": "2026-05-09",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-asea-0516",
+      "date": "2026-05-16",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-macao-0523",
+      "date": "2026-05-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-macao-0524",
+      "date": "2026-05-24",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-jingdong-0525",
+      "date": "2026-05-25",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-luciddream-0527",
+      "date": "2026-05-27",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-deathgame-0527",
+      "date": "2026-05-27",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-kmstation-0529",
+      "date": "2026-05-29",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-kmstation-0530",
+      "date": "2026-05-30",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-ost-yujin-0602",
+      "date": "2026-06-02",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-musickorea-0605",
+      "date": "2026-06-05",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-sydney-0613",
+      "date": "2026-06-13",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-melbourne-0616",
+      "date": "2026-06-16",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-auckland-0620",
+      "date": "2026-06-20",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-tokyo-0624",
+      "date": "2026-06-24",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-ktown4u-0626",
+      "date": "2026-06-26",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-withmuu-0627",
+      "date": "2026-06-27",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-everland-0701",
+      "date": "2026-07-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-luciddream-remix-0701",
+      "date": "2026-07-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-luciddream-remix-0708",
+      "date": "2026-07-08",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-withmuu-0711",
+      "date": "2026-07-11",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-ost-liz-0719",
+      "date": "2026-07-19",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-toronto-0721",
+      "date": "2026-07-21",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-montreal-0723",
+      "date": "2026-07-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-newark-0725",
+      "date": "2026-07-25",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-firstpitch-0726",
+      "date": "2026-07-26",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-austin-0729",
+      "date": "2026-07-29",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fanschoice-0730",
+      "date": "2026-07-30",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0731",
+      "date": "2026-07-31",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-la-0801",
+      "date": "2026-08-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-oakland-0804",
+      "date": "2026-08-04",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-seattle-0807",
+      "date": "2026-08-07",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0807",
+      "date": "2026-08-07",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-vancouver-0809",
+      "date": "2026-08-09",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0814",
+      "date": "2026-08-14",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-caribbean-0815",
+      "date": "2026-08-15",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-daegu-0821",
+      "date": "2026-08-21",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0821",
+      "date": "2026-08-21",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tmelive-0823",
+      "date": "2026-08-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0828",
+      "date": "2026-08-28",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-yetimall-0902",
+      "date": "2026-09-02",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-hk-0904",
+      "date": "2026-09-04",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0904",
+      "date": "2026-09-04",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-anyoung-0905",
+      "date": "2026-09-05",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-hk-0905",
+      "date": "2026-09-05",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-hk-0906",
+      "date": "2026-09-06",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-k-monstar-0909",
+      "date": "2026-09-09",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-taipei-0911",
+      "date": "2026-09-11",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0911",
+      "date": "2026-09-11",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-taipei-0912",
+      "date": "2026-09-12",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-tour-taipei-0913",
+      "date": "2026-09-13",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0918",
+      "date": "2026-09-18",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-0925",
+      "date": "2026-09-25",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-ost-rei-0927",
+      "date": "2026-09-27",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-1002",
+      "date": "2026-10-02",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-inkigayo-tokyo-1005",
+      "date": "2026-10-05",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-1009",
+      "date": "2026-10-09",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-yujin-variety-1016",
+      "date": "2026-10-16",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-diveacademy-1017",
+      "date": "2026-10-17",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-nol-1018",
+      "date": "2026-10-18",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-diveacademy-live-1019",
+      "date": "2026-10-19",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-lck-pre-1019",
+      "date": "2026-10-19",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mcountdown-1022",
+      "date": "2026-10-22",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musicbank-1023",
+      "date": "2026-10-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-applemusic-1023",
+      "date": "2026-10-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-jeonhyeonmu-1023",
+      "date": "2026-10-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-theseasons-1023",
+      "date": "2026-10-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musiccore-1024",
+      "date": "2026-10-24",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-makestar-1025",
+      "date": "2026-10-25",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-inkigayo-1025",
+      "date": "2026-10-25",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-ddp-1026",
+      "date": "2026-10-26",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-lck-1026",
+      "date": "2026-10-26",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mcountdown-1029",
+      "date": "2026-10-29",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musicbank-1030",
+      "date": "2026-10-30",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-ktown4u-1030",
+      "date": "2026-10-30",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-musiccore-1031",
+      "date": "2026-10-31",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-musickorea-1101",
+      "date": "2026-11-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-inkigayo-1101",
+      "date": "2026-11-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-kgma-1108",
+      "date": "2026-11-08",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-withmuu-1114",
+      "date": "2026-11-14",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mma-1115",
+      "date": "2026-11-15",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mama-1120",
+      "date": "2026-11-20",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-ena-1122",
+      "date": "2026-11-22",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-gstar-1122",
+      "date": "2026-11-22",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-yizhiyu-1123",
+      "date": "2026-11-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-sg-1123",
+      "date": "2026-11-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-hellolive-1128",
+      "date": "2026-11-28",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-ena-1129",
+      "date": "2026-11-29",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-applemusic-1129",
+      "date": "2026-11-29",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-debut5-live-1201",
+      "date": "2026-12-01",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-pubg-1202",
+      "date": "2026-12-02",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-berriz-cal-6b07a23690ffb213e402bf5d",
+      "date": "2026-12-02",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-fansign-xingqianju-1203",
+      "date": "2026-12-03",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-minive-hk-1204",
+      "date": "2026-12-04",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-aaa-1206",
+      "date": "2026-12-06",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-pubg-united-1211",
+      "date": "2026-12-11",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-mbgf-1213",
+      "date": "2026-12-13",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-asea-2027-vote",
+      "date": "2026-12-13",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-berriz-cal-6b18bbf102675887c25a518c",
+      "date": "2026-12-16",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-ivejp-OF10447-2026-12-19",
+      "date": "2026-12-19",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-sg-1223",
+      "date": "2026-12-23",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-sbs-1224",
+      "date": "2026-12-24",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-berriz-2997",
+      "date": "2026-12-26",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-berriz-cal-6b1f49f07cf2033aa3c8369c",
+      "date": "2026-12-31",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-berriz-cal-6b16146202675887c25a5186",
+      "date": "2027-01-10",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-ivejp-OF10443-2027-01-16",
+      "date": "2027-01-16",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "auto-ivejp-OF10443-2027-01-17",
+      "date": "2027-01-17",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-encore-0129",
+      "date": "2027-01-29",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-encore-0130",
+      "date": "2027-01-30",
+      "star": "IVE",
+      "category": "Kpop"
+    },
+    {
+      "id": "ive-encore-0131",
+      "date": "2027-01-31",
+      "star": "IVE",
+      "category": "Kpop"
+    }
+  ]
+}
