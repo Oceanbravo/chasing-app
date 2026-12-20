@@ -8,7 +8,7 @@ const events=JSON.parse(rd('data/events.json')).events;
 const founder=JSON.parse(rd('data/founder-approved.json'));
 const all=[...events,...founder.events.map(e=>e.legacy)];
 const pure=js.split('FAN-SPOTS-LOGIC-START')[1].split('FAN-SPOTS-LOGIC-END')[0].split('\n').slice(1).join('\n').replace(/\/\/[^\n]*$/,'');
-const L=new Function(pure+';return {fanHubRows,fanHubHtml,validateFanSpots};')();
+const L=new Function(pure+';return {fanHubRows,fanFeedPosts,fanPostCardHtml,validateFanSpots};')();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tt=(k,v)=>v?k.replace(/\{(\w+)\}/g,(s,x)=>String(v[x]??s)):k;
 const NOW=new Date(2026,11,21,2,0);
@@ -45,7 +45,7 @@ t('桌面底欄隱藏／手機側邊欄隱藏',css.includes('.tabbar{display:non
 // FanHub 真頁，舊假後端不復活
 t('page-fanhub 存在＋彙總容器',html.includes('id="page-fanhub"')&&html.includes('id="fanhubList"'));
 const hubSec=html.split('id="page-fanhub"')[1].split('</section>')[0];
-t('投稿真按鈕（GitHub 渠道明示需帳號）',hubSec.includes('data-fanhub-submit=""')&&hubSec.includes('需 GitHub 帳號')&&!hubSec.includes('投稿渠道準備中'));
+t('發帖真按鈕（郵箱登入即發，無 GitHub）',hubSec.includes('data-fanhub-submit=""')&&hubSec.includes('郵箱登入就能發')&&!hubSec.includes('GitHub'));
 t('fanhub 路由已解封',!html.includes('fanhub:1'));
 t('舊 ugc/vote 仍停用',html.includes('ugc:1, vote:1')&&html.includes('#page-ugc, #page-vote'));
 t('無 data-view=fanhub（會被 Stage-1 CSS 隱藏）',!html.includes('data-view="fanhub"')||html.split('data-view="fanhub"').length===2);
@@ -58,28 +58,27 @@ t('按日期排序',rows.every((r,i)=>!i||rows[i-1].dates[0]<=r.dates[0]));
 t('含 aespa 多日＋NAYEON',rows.some(r=>r.ev.id==='aespa-japan-dome-2027-general'&&r.dates.length===4)
   &&rows.some(r=>r.ev.id==='nayeon-mg-tokyo-20270123'));
 t('過去活動不列',rows.every(r=>r.dates[r.dates.length-1]>='2026-12-21'));
-let h=L.fanHubHtml(rows,esc,tt);
-t('每場誠實空態',(h.match(/這場還沒有物料點。/g)||[]).length>=12);
-t('標題可開詳情',h.includes('data-open-detail="ive-encore-0129"'));
-t('安全口徑在彙總頁',h.includes('只列公開地標'));
-t('多日顯示日期範圍',h.includes('2027-03-06 – 2027-04-04'));
-t('無未來活動空態',L.fanHubHtml([],esc,tt).includes('目前沒有未來活動'));
+t('全部流空（無帖）',L.fanFeedPosts([],[],all,NOW).length===0);
+t('chips/空態/安全口徑在 runtime',js.includes('data-fan-filter')&&js.includes('還沒有帖子')&&js.includes('只寫公開地標'));
+t('多日日期範圍資料在 rows',rows.find(r=>r.ev.id==='aespa-japan-dome-2027-general').dates.join().includes('2027-03-06'));
 
 // fixture 卡片（只在測試內）
 const base={id:'fx-1',eventId:'ive-encore-0129',sessionId:null,date:null,publisher:'@fixture',
   sourceUrl:'https://example.com/p/1',title:'範例小卡 <b>x</b>',member:null,quantity:50,kind:'free',
   conditions:'出示門票',status:'announced',placeText:null,startsAt:null,endsAt:null,timezone:null,
   verified:true,updatedAt:'2026-12-21',lat:null,lng:null};
-const rows2=L.fanHubRows([base,{...base,id:'fx-2',status:'located',placeText:'正門廣場（範例）',title:'範例手幅'}],all,NOW);
-h=L.fanHubHtml(rows2,esc,tt);
-t('有物料場顯示卡＋筆數',h.includes('2 筆物料')&&h.includes('地點當日公布')&&h.includes('正門廣場'));
-t('其他場仍空態',(h.match(/data-fanhub-event/g)||[]).length===12);
+const feed=L.fanFeedPosts([base,{...base,id:'fx-2',status:'located',placeText:'正門廣場（範例）',title:'範例手幅'}],[],all,NOW);
+let h=feed.map(x=>L.fanPostCardHtml(x,esc,tt,{now:NOW,eventLabel:'01-29 IVE'})).join('');
+t('流有兩帖＋地點當日公布＋地標＋活動標籤',feed.length===2&&h.includes('地點當日公布')&&h.includes('正門廣場')&&h.includes('# 01-29 IVE')&&h.includes('編輯整理'));
+t('篩別場無帖',L.fanFeedPosts([base],[],all,NOW,'ive-encore-0130').length===0);
 t('XSS 轉義',!h.includes('<b>x</b>')&&h.includes('&lt;b&gt;'));
-t('未知 eventId 不串場',L.fanHubRows([{...base,eventId:'nope'}],all,NOW).every(r=>!r.spots.length));
+t('未知 eventId 不串場',L.fanFeedPosts([{...base,eventId:'nope'}],[],all,NOW).length===0);
+t('我的頁最頂登入入口在 pagehead 前',html.indexOf('id="cloudProfileEntry"')<html.indexOf('ui-v2-plan-head'));
+t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&html.includes('updatefound')&&sw.includes('SKIP_WAITING'));
 
 // 四語＋SW
-for(const k of ['FanHub 物料','我的','這場還沒有物料點。','怎麼投稿','{count} 筆物料'])
+for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v16＋layout.css CORE',sw.includes("'chasing-v16'")&&sw.includes('./assets/layout.css'));
+t('SW v17＋layout.css CORE',sw.includes("'chasing-v17'")&&sw.includes('./assets/layout.css'));
 t('157 筆保留',all.length===157,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

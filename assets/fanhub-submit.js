@@ -1,141 +1,184 @@
-/* CHASING FanHub 投稿（2026-12-21）：靜態站的真渠道，不假裝有後端。
-表單填好後二選一：(1) 開 GitHub Issue 預填頁（需 GitHub 帳號，在那邊按送出才算投稿）；
-(2) 複製投稿文字，自己貼給編輯。審核（核對原帖）後才進 data/fan-spots.json 展示。
-本站不收集、不上傳任何欄位；欄位只在本機組成連結／文字。 */
+/* CHASING FanHub 發帖（2026-12-21，超話式）：郵箱登入即發，直接進 Supabase posts
+   （status='published'，事後管理：自己可刪、管理員可下架）。不要審核隊列、不要十個欄位：
+   選活動 → 寫一句話（必填）→ 圖／地點／時間／原帖全可選。
+   SQL 未貼前 trigger 會擋 published／bucket 不存在——如實報錯，內容不丟，絕不假成功。 */
 (function(){
 'use strict';
 // FAN-SUBMIT-LOGIC-START（純函數；測試抽出在 node 跑）
-const FAN_SUBMIT_REPO='https://github.com/laicheukwan/chasing-app';
-function fanSubmitClean(v,max){ return typeof v==='string'?v.trim().slice(0,max||300):'';}
-function fanSubmitValidate(input,eventIds){
-const x=input||{};
-const v={eventId:fanSubmitClean(x.eventId,160),title:fanSubmitClean(x.title,120),
-kind:x.kind==='trade'?'trade':'free',conditions:fanSubmitClean(x.conditions,500),
-sourceUrl:fanSubmitClean(x.sourceUrl,600),nickname:fanSubmitClean(x.nickname,60),
-placeText:fanSubmitClean(x.placeText,160),timeText:fanSubmitClean(x.timeText,160)};
-const errors=[];
-if(!v.eventId||(Array.isArray(eventIds)&&!eventIds.includes(v.eventId)))errors.push('eventId');
-if(!v.title)errors.push('title');
-if(!v.nickname)errors.push('nickname');
-let urlOk=false;
-try{ const u=new URL(v.sourceUrl); urlOk=u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password;}catch(_){}
-if(!urlOk)errors.push('sourceUrl');
-return {ok:!errors.length,errors,value:v};
+function fanPostClean(v,max){ return typeof v==='string'?v.trim().slice(0,max||300):'';}
+function fanPostValidate(input,eventIds){
+  const x=input||{};
+  const v={eventId:fanPostClean(x.eventId,160),description:fanPostClean(x.description,2000),
+    reportType:x.reportType==='seen'?'seen':'give',dealType:x.dealType==='trade'?'trade':'free',
+    place:fanPostClean(x.place,160),timeText:fanPostClean(x.timeText,160),
+    sourceUrl:fanPostClean(x.sourceUrl,600),nickname:fanPostClean(x.nickname,60)||'粉絲',
+    conditions:fanPostClean(x.conditions,500)};
+  const errors=[];
+  if(!v.eventId||(Array.isArray(eventIds)&&!eventIds.includes(v.eventId)))errors.push('eventId');
+  if(!v.description)errors.push('description');
+  if(v.sourceUrl){ let ok=false;
+    try{ const u=new URL(v.sourceUrl); ok=u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password;}catch(_){}
+    if(!ok)errors.push('sourceUrl'); }
+  return {ok:!errors.length,errors,value:v};
 }
-function fanSubmitSpot(v,eventLabel,today){
-// 審核者可直接取用的候選 JSON：verified 恆 false、時刻不猜（timeText 進 note 待人工換算）
-const slug=v.nickname.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'fan';
-return {id:v.eventId+'-'+slug+'-1',eventId:v.eventId,sessionId:null,date:null,
-publisher:v.nickname,sourceUrl:v.sourceUrl,title:v.title,member:null,quantity:null,
-kind:v.kind,note:v.timeText?('投稿者填的時段：'+v.timeText+'（審核時核對原帖再填 startsAt/endsAt）'):null,
-conditions:v.conditions||null,status:v.placeText?'located':'announced',
-placeText:v.placeText||null,startsAt:null,endsAt:null,timezone:null,
-verified:false,updatedAt:today,lat:null,lng:null};
+function fanPostTitle(v){ return (v.description.split('\n')[0]||'物料帖').slice(0,60);}
+function fanPostRow(v,authorId,imageUrl){
+  return {author_id:authorId,kind:'free',star_id:v.eventId,title:fanPostTitle(v),
+    body:JSON.stringify({v:1,eventId:v.eventId,reportType:v.reportType,description:v.description,
+      conditions:v.conditions||'',sourceUrl:v.sourceUrl||null,nickname:v.nickname,
+      imageUrl:imageUrl||null,seenAt:v.reportType==='seen'?(v.timeText||''):''}),
+    deal_type:v.dealType,meet_where:v.place||null,meet_time:v.timeText||null,status:'published'};
 }
-function fanSubmitText(v,eventLabel,today){
-const lines=['[FanHub 物料投稿] '+v.title,
-'活動：'+(eventLabel||v.eventId)+'（'+v.eventId+'）',
-'類型：'+(v.kind==='free'?'免費派發':'交換'),
-'發布者暱稱：'+v.nickname,
-'原帖連結：'+v.sourceUrl,
-'領取條件：'+(v.conditions||'（未填，以原帖為準）'),
-'地點：'+(v.placeText||'當日公布'),
-'時段：'+(v.timeText||'（未填／未公布）'),
-'',
-'審核提醒：請先核對原帖再上站；只收公開預告帖，地點只寫公開地標。',
-'候選 JSON（verified 預設 false，核對後再改）：',
-'```json',JSON.stringify(fanSubmitSpot(v,eventLabel,today),null,2),'```'];
-return lines.join('\n');
-}
-function fanSubmitIssueUrl(v,eventLabel,today){
-return FAN_SUBMIT_REPO+'/issues/new?title='+encodeURIComponent('[FanHub 投稿] '+v.title)+
-'&body='+encodeURIComponent(fanSubmitText(v,eventLabel,today));
+function fanPostBlockedKind(server){
+  const s=String(server||'');
+  if(/必須先經過審核|只有管理員|permission denied|row-level security/i.test(s))return 'not-open';
+  if(/bucket not found/i.test(s))return 'no-bucket';
+  return '';
 }
 // FAN-SUBMIT-LOGIC-END
 
-const esc=window.escapeHtml||(s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+const esc=window.escapeHtml||(s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 const t=k=>window.ChasingLocale?.t(k)??k;
-let rows=[];
-function field(id){ return document.getElementById(id);}
-function build(){
-if(field('fanhubSubmitModal'))return;
-const div=document.createElement('div');
-div.className='overlay'; div.id='fanhubSubmitModal';
-div.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
-<div class="modal-head"><h3 data-ui-text="投稿場外物料">投稿場外物料</h3>
-<button class="modal-close" type="button" data-fanhub-close aria-label="關閉">×</button></div>
-<div class="modal-body fanhub-form">
-<p class="fanhub-form-note" data-ui-text="只收有公開預告帖的物料。填好後開 GitHub 投稿頁送出（需 GitHub 帳號），或複製文字貼給編輯；審核核對原帖後才會展示。本站不會上傳你填的內容。">只收有公開預告帖的物料。填好後開 GitHub 投稿頁送出（需 GitHub 帳號），或複製文字貼給編輯；審核核對原帖後才會展示。本站不會上傳你填的內容。</p>
-<label><span data-ui-text="活動">活動</span> *<select id="fsEvent"></select></label>
-<label><span data-ui-text="物料（發什麼）">物料（發什麼）</span> *<input id="fsTitle" maxlength="120" autocomplete="off"></label>
-<label><span data-ui-text="免費或交換">免費或交換</span><select id="fsKind">
-<option value="free" data-ui-text="免費派發">免費派發</option>
-<option value="trade" data-ui-text="交換">交換</option></select></label>
-<label><span data-ui-text="領取條件（照原帖）">領取條件（照原帖）</span><textarea id="fsConditions" rows="2" maxlength="500"></textarea></label>
-<label><span data-ui-text="原帖連結（https）">原帖連結（https）</span> *<input id="fsSource" type="url" inputmode="url" maxlength="600" placeholder="https://…" autocomplete="off"></label>
-<label><span data-ui-text="發布者暱稱">發布者暱稱</span> *<input id="fsNickname" maxlength="60" autocomplete="off"></label>
-<label><span data-ui-text="地點（留空＝當日公布，只寫公開地標）">地點（留空＝當日公布，只寫公開地標）</span><input id="fsPlace" maxlength="160" autocomplete="off"></label>
-<label><span data-ui-text="時段（可選，照原帖寫）">時段（可選，照原帖寫）</span><input id="fsTime" maxlength="160" autocomplete="off"></label>
-<p id="fsError" class="fanhub-form-error" role="alert" hidden></p>
-<textarea id="fsCopyFallback" rows="6" readonly hidden></textarea>
-<div class="fanhub-form-actions">
-<button type="button" class="btn btn-primary" id="fsGithub" data-ui-text="去 GitHub 送出投稿 ↗">去 GitHub 送出投稿 ↗</button>
-<button type="button" class="btn btn-ghost" id="fsCopy" data-ui-text="複製投稿文字">複製投稿文字</button>
-</div>
-<p id="fsStatus" class="fanhub-form-note" role="status" aria-live="polite"></p>
-</div></div>`;
-document.body.appendChild(div);
-div.addEventListener('click',e=>{ if(e.target===div||e.target.closest('[data-fanhub-close]'))close();});
-field('fsGithub').addEventListener('click',()=>{
-const r=read(); if(!r)return;
-window.open(fanSubmitIssueUrl(r.value,r.label,r.today),'_blank','noopener');
-field('fsStatus').textContent=t('已開 GitHub 投稿頁：在那邊登入並按送出，才算投稿完成。');
-});
-field('fsCopy').addEventListener('click',async()=>{
-const r=read(); if(!r)return;
-const text=fanSubmitText(r.value,r.label,r.today);
-const fb=field('fsCopyFallback');
-try{ await navigator.clipboard.writeText(text); fb.hidden=true;
-field('fsStatus').textContent=t('投稿文字已複製，貼給編輯即可。'); return;}catch(_){}
-fb.value=text; fb.hidden=false; fb.focus(); fb.select();
-let ok=false; try{ ok=document.execCommand('copy');}catch(_){}
-field('fsStatus').textContent=ok?t('投稿文字已複製，貼給編輯即可。'):t('複製失敗：請長按上方文字框全選複製。');
-});
-}
-function read(){
-const ids=rows.map(r=>r.ev.id);
-const r=fanSubmitValidate({eventId:field('fsEvent').value,title:field('fsTitle').value,
-kind:field('fsKind').value,conditions:field('fsConditions').value,sourceUrl:field('fsSource').value,
-nickname:field('fsNickname').value,placeText:field('fsPlace').value,timeText:field('fsTime').value},ids);
-const err=field('fsError');
-if(!r.ok){
-const names={eventId:t('活動'),title:t('物料（發什麼）'),nickname:t('發布者暱稱'),
-sourceUrl:t('原帖連結（需 https:// 開頭的公開帖文）')};
-err.textContent=t('還不能投稿，請補：')+r.errors.map(e=>names[e]).join('、');
-err.hidden=false; return null;
-}
-err.hidden=true;
-const row=rows.find(x=>x.ev.id===r.value.eventId);
-const d=new Date();
-const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-return {value:r.value,label:row?(row.dates[0]+' '+(row.ev.star||'')+' '+(row.ev.title||'')):'',today};
-}
+let rows=[], imageBlob=null, imageUrl='', busy=false, reportType='give';
+const field=id=>document.getElementById(id);
 function close(){ if(typeof window.closeModal==='function')window.closeModal('fanhubSubmitModal');
-else field('fanhubSubmitModal')?.classList.remove('show');}
+  else field('fanhubSubmitModal')?.classList.remove('show');}
+function nowText(){ const d=new Date(),z=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());}
+function build(){
+  if(field('fanhubSubmitModal'))return;
+  const div=document.createElement('div');
+  div.className='overlay'; div.id='fanhubSubmitModal';
+  div.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
+  <div class="modal-head"><h3 data-ui-text="發帖">發帖</h3>
+  <button class="modal-close" type="button" data-fanhub-close aria-label="關閉">×</button></div>
+  <div class="modal-body fan-compose" id="fanComposeBody"></div></div>`;
+  document.body.appendChild(div);
+  div.addEventListener('click',e=>{ if(e.target===div||e.target.closest('[data-fanhub-close]'))close();});
+}
+function renderBody(eventId){
+  const host=field('fanComposeBody');
+  const disp=v=>typeof displayText==='function'?displayText(v):v;
+  let nick=''; try{ nick=localStorage.getItem('chasing-fanhub-nickname')||localStorage.getItem('chasing-nickname')||'';}catch(_){}
+  if(nick==='No.1')nick='';
+  host.innerHTML=`
+    <label class="fan-compose-event"><span data-ui-text="哪一場">哪一場</span>
+      <select id="fsEvent">${rows.map(r=>`<option value="${esc(r.ev.id)}">${esc(r.dates[0]+' · '+(r.ev.star||'')+' · '+disp(r.ev.title||''))}</option>`).join('')}</select></label>
+    <div class="fan-compose-types" role="group">
+      <button type="button" data-fs-type="give" class="${reportType==='give'?'on':''}" data-ui-text="我派發">我派發</button>
+      <button type="button" data-fs-type="seen" class="${reportType==='seen'?'on':''}" data-ui-text="我看到的">我看到的</button>
+    </div>
+    <textarea id="fsDescription" rows="5" maxlength="2000" data-ui-placeholder="說點什麼：發什麼、怎麼領、還剩多少…" placeholder="說點什麼：發什麼、怎麼領、還剩多少…"></textarea>
+    <div class="fan-compose-image">
+      <label class="fan-compose-addimg"><span data-ui-text="＋ 圖片">＋ 圖片</span>
+        <input id="fsImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <span id="fsImagePreview"></span>
+    </div>
+    <p id="fsSeenHint" class="fanhub-form-note" ${reportType==='seen'?'':'hidden'} data-ui-text="目擊建議寫地點和時間，大家才找得到。時間已填現在，可改。">目擊建議寫地點和時間，大家才找得到。時間已填現在，可改。</p>
+    <details id="fsMore" ${reportType==='seen'?'open':''}>
+      <summary data-ui-text="地點、時間、連結（可選）">地點、時間、連結（可選）</summary>
+      <label><span data-ui-text="地點（公開地標，留空＝當日公布）">地點（公開地標，留空＝當日公布）</span>
+        <input id="fsPlace" maxlength="160" autocomplete="off" placeholder="KSPO DOME"></label>
+      <label><span data-ui-text="時間">時間</span><input id="fsTime" maxlength="160" autocomplete="off"></label>
+      <label><span data-ui-text="免費或交換">免費或交換</span><select id="fsDeal">
+        <option value="free" data-ui-text="免費派發">免費派發</option>
+        <option value="trade" data-ui-text="交換">交換</option></select></label>
+      <label><span data-ui-text="原帖連結（可選，https）">原帖連結（可選，https）</span>
+        <input id="fsSource" type="url" inputmode="url" maxlength="600" placeholder="https://…" autocomplete="off"></label>
+      <label><span data-ui-text="暱稱">暱稱</span><input id="fsNickname" maxlength="60" autocomplete="off" value="${esc(nick)}"></label>
+    </details>
+    <p id="fsError" class="fanhub-form-error" role="alert" hidden></p>
+    <button type="button" class="btn btn-primary fan-compose-publish" id="fsPublish" data-ui-text="發布">發布</button>
+    <p class="fanhub-form-note" data-ui-text="發了立刻展示，自己隨時可刪。只寫公開地標，不要發私人聯絡方式或任何人的即時行蹤。">發了立刻展示，自己隨時可刪。只寫公開地標，不要發私人聯絡方式或任何人的即時行蹤。</p>`;
+  if(eventId&&rows.some(r=>r.ev.id===eventId))field('fsEvent').value=eventId;
+  if(reportType==='seen'&&!field('fsTime').value)field('fsTime').value=nowText();
+  host.querySelectorAll('[data-fs-type]').forEach(b=>b.addEventListener('click',()=>{
+    reportType=b.dataset.fsType;
+    host.querySelectorAll('[data-fs-type]').forEach(x=>x.classList.toggle('on',x===b));
+    field('fsSeenHint').hidden=reportType!=='seen';
+    if(reportType==='seen'){ field('fsMore').open=true; if(!field('fsTime').value)field('fsTime').value=nowText(); }
+  }));
+  field('fsImage').addEventListener('change',onImage);
+  field('fsPublish').addEventListener('click',publish);
+}
+function showError(msg){ const e=field('fsError'); if(e){e.textContent=msg; e.hidden=!msg;} }
+async function onImage(){
+  const file=field('fsImage').files?.[0]; if(!file)return;
+  showError('');
+  try{
+    const bmp=await createImageBitmap(file);
+    const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(bmp.width*scale)); c.height=Math.max(1,Math.round(bmp.height*scale));
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    let blob=null;
+    for(const q of [0.85,0.7,0.55,0.4]){
+      blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+      if(blob&&blob.size<=3*1024*1024)break;
+    }
+    if(!blob||blob.size>3*1024*1024){ showError(t('圖片壓縮後仍太大，請換一張小一點的。')); return; }
+    imageBlob=blob;
+    if(imageUrl)URL.revokeObjectURL(imageUrl);
+    imageUrl=URL.createObjectURL(blob);
+    field('fsImagePreview').innerHTML=`<img src="${imageUrl}" alt="">
+      <button type="button" id="fsImageRemove" data-ui-text="移除圖片">移除圖片</button>`;
+    field('fsImageRemove').addEventListener('click',()=>{ imageBlob=null; field('fsImage').value='';
+      field('fsImagePreview').innerHTML=''; showError(''); });
+  }catch(_){ showError(t('無法讀取這張圖片')); }
+}
+async function publish(){
+  if(busy)return;
+  const cloud=window.ChasingCloud, session=cloud?.session?.();
+  if(!session){ close(); cloud?.openAuth(()=>open(field('fsEvent')?.value||'')); return; }
+  const r=fanPostValidate({eventId:field('fsEvent').value,description:field('fsDescription').value,
+    reportType,dealType:field('fsDeal').value,place:field('fsPlace').value,timeText:field('fsTime').value,
+    sourceUrl:field('fsSource').value,nickname:field('fsNickname').value},rows.map(x=>x.ev.id));
+  if(!r.ok){
+    showError(r.errors.includes('description')?t('寫一句話再發。')
+      :r.errors.includes('sourceUrl')?t('原帖連結要 https:// 開頭，或留空。'):t('請先選一場活動。'));
+    if(r.errors.includes('sourceUrl'))field('fsMore').open=true;
+    return;
+  }
+  busy=true; const btn=field('fsPublish'); btn.disabled=true; btn.textContent=t('發布中…'); showError('');
+  try{
+    let uploaded=null;
+    if(imageBlob){
+      try{ uploaded=await cloud.uploadFanImage(imageBlob); }
+      catch(e){
+        showError(t('圖片未能上傳（管理員可能還未開通圖片空間）。內容還在：可移除圖片先發文字，或稍後再試。')
+          +(e.server?'（'+e.server+'）':'')); return;
+      }
+    }
+    try{
+      await cloud.authed('/rest/v1/posts',{method:'POST',headers:{Prefer:'return=minimal'},
+        body:fanPostRow(r.value,session.user.id,uploaded)});
+    }catch(e){
+      if(fanPostBlockedKind(e.server)==='not-open'||e.status===401||e.status===403)
+        showError(t('還未開通直接發布：管理員需先貼一段 SQL。你的內容還在，沒有假裝發出。')
+          +(e.server?'（'+e.server+'）':''));
+      else showError(cloud.errorText?cloud.errorText(e):t('雲端操作未完成，請稍後再試。'));
+      return;
+    }
+    try{ localStorage.setItem('chasing-fanhub-nickname',r.value.nickname);}catch(_){}
+    imageBlob=null; close();
+    window.toast?.(t('已發布。'));
+    if(document.getElementById('page-fanhub')?.classList.contains('active'))await window.ChasingFanSpots?.refresh();
+    else window.switchPage?.('fanhub');
+  }finally{ busy=false; const b=field('fsPublish'); if(b){b.disabled=false; b.textContent=t('發布');} }
+}
 function open(eventId){
-build();
-rows=window.ChasingFanSpots?.futureRows?.()||[];
-const sel=field('fsEvent');
-const disp=v=>typeof displayText==='function'?displayText(v):v;
-sel.innerHTML=rows.map(r=>`<option value="${esc(r.ev.id)}">${esc(r.dates[0]+' · '+(r.ev.star||'')+' · '+disp(r.ev.title||''))}</option>`).join('');
-if(eventId&&rows.some(r=>r.ev.id===eventId))sel.value=eventId;
-field('fsError').hidden=true; field('fsStatus').textContent=''; field('fsCopyFallback').hidden=true;
-if(typeof window.openModal==='function')window.openModal('fanhubSubmitModal');
-else field('fanhubSubmitModal').classList.add('show');
+  if(!window.ChasingCloud?.session?.()){ window.ChasingCloud?.openAuth(()=>open(eventId)); return; }
+  build();
+  rows=window.ChasingFanSpots?.futureRows?.()||[];
+  imageBlob=null; reportType='give';
+  renderBody(eventId||'');
+  if(typeof window.openModal==='function')window.openModal('fanhubSubmitModal');
+  else field('fanhubSubmitModal').classList.add('show');
+  setTimeout(()=>field('fsDescription')?.focus({preventScroll:true}),60);
 }
 document.addEventListener('click',e=>{
-const b=e.target.closest?.('[data-fanhub-submit]');
-if(b)open(b.getAttribute('data-fanhub-submit')||'');
+  const b=e.target.closest?.('[data-fanhub-submit]');
+  if(b)open(b.getAttribute('data-fanhub-submit')||'');
 });
 window.ChasingFanSubmit={open};
 })();

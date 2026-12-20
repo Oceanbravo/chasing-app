@@ -1242,14 +1242,15 @@ input,select,textarea{font-family:inherit}
       <!-- ---------- FanHub：場外粉絲物料彙總（2026-12-21 新頁；舊 #page-ugc 假後端維持停用） ---------- -->
       <section class="page" id="page-fanhub">
         <div class="r04-pagehead"><div class="folio">05 / FAN GOODS</div><h1>FanHub</h1></div>
-        <p class="fanhub-intro" data-ui-text="粉絲提前預告的場外物料都在這裡：先看發什麼、怎麼領，具體地點多數當日才公布。">粉絲提前預告的場外物料都在這裡：先看發什麼、怎麼領，具體地點多數當日才公布。</p>
-        <div class="fanhub-how"><b data-ui-text="怎麼投稿">怎麼投稿</b> · <span data-ui-text="填表後去 GitHub 送出（需 GitHub 帳號），或複製文字貼給編輯；審核核對原帖後展示。">填表後去 GitHub 送出（需 GitHub 帳號），或複製文字貼給編輯；審核核對原帖後展示。</span> <span data-ui-text="只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。">只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。</span>
-          <div style="margin-top:10px"><button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="" data-ui-text="＋ 投稿物料">＋ 投稿物料</button></div></div>
+        <p class="fanhub-intro" data-ui-text="場外物料超話：派發預告和現場目擊都在這裡，最新在前。">場外物料超話：派發預告和現場目擊都在這裡，最新在前。</p>
+        <div class="fanhub-how"><b data-ui-text="怎麼發帖">怎麼發帖</b> · <span data-ui-text="郵箱登入就能發：你派的，或你現場看到的，發了立刻展示。">郵箱登入就能發：你派的，或你現場看到的，發了立刻展示。</span> <span data-ui-text="只寫公開地標，自己隨時可刪。">只寫公開地標，自己隨時可刪。</span>
+          <div style="margin-top:10px"><button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="" data-ui-text="＋ 發帖">＋ 發帖</button></div></div>
         <div id="fanhubList"></div>
       </section>
 
       <!-- ---------- 我的 ---------- -->
       <section class="page" id="page-profile">
+        <div id="cloudProfileEntry"></div>
         <div class="r04-pagehead ui-v2-plan-head">
           <div><div class="folio">04 / LOCAL</div><h1 data-ui-text="我的計畫">我的計畫</h1></div>
         </div>
@@ -1258,7 +1259,6 @@ input,select,textarea{font-family:inherit}
           <button onclick="switchPage('lineup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 14.8c1.9.8 3 2.4 3 5.2"/></svg><span data-ui-text="藝人名錄">藝人名錄</span></button>
           <button onclick="switchPage('fanhub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg><span data-ui-text="FanHub 物料">FanHub 物料</span></button>
         </div>
-        <div id="cloudProfileEntry"></div>
         <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
         <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title" data-ui-text="已收藏行程">已收藏行程</h2><div id="r04PlanList" class="r04-plan-list"></div></section>
       </section>
@@ -3922,7 +3922,37 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/cloud-favorites.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
-if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    var hadController = !!navigator.serviceWorker.controller, prompted = false, reloading = false;
+    function promptUpdate(reg){
+      if(prompted || !hadController) return; prompted = true;
+      var t = function(k){ return window.ChasingLocale ? window.ChasingLocale.t(k) : k; };
+      var bar = document.createElement('div'); bar.id = 'swUpdateBar'; bar.setAttribute('role','status');
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = t('有新版，點此刷新');
+      btn.addEventListener('click', function(){
+        btn.disabled = true;
+        if(reg && reg.waiting){ reg.waiting.postMessage({type:'SKIP_WAITING'}); setTimeout(function(){ if(!reloading) location.reload(); }, 1500); }
+        else location.reload();
+      });
+      bar.appendChild(btn); document.body.appendChild(bar);
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if(reloading) return;
+      if(prompted && document.querySelector('#swUpdateBar button')?.disabled){ reloading = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      if(reg.waiting) promptUpdate(reg);
+      reg.addEventListener('updatefound', function(){
+        var worker = reg.installing; if(!worker) return;
+        worker.addEventListener('statechange', function(){
+          if((worker.state === 'installed' || worker.state === 'activated') && hadController) promptUpdate(reg);
+        });
+      });
+      reg.update().catch(function(){});
+    }).catch(function () {});
+  });
+}
 </script>
 
 <script id="stage1-mvp-runtime">
@@ -3958,6 +3988,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function () 
   if(typeof window.openModal === "function"){
     var _origModal = window.openModal;
     window.openModal = function(id){
+      if(id==='cloudAuthModal') return _origModal.apply(this, arguments); // 真雲端登入彈窗（2026-12-21）
       if(id && /login|auth|credit|claim|thread|message|msgModal|fanclub|postModal|contactModal|reviewModal|qrModal|scanModal|adminReview/i.test(id)) return;
       return _origModal.apply(this, arguments);
     };
