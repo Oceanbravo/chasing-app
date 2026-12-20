@@ -1276,10 +1276,10 @@ input,select,textarea{font-family:inherit}
               <option value="ko" lang="ko">한국어</option>
             </select>
           </div>
-          <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status">只在此裝置保存，不同步至雲端。</p>
+          <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status">登入後同步雲端；未登入只存這台裝置。</p>
           <div class="row"><div class="lbl"><b data-ui-text="深色模式">深色模式</b></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button></div>
         </div>
-        <h2 class="ui-v2-settings-title" data-ui-text="本機個人資料">本機個人資料</h2>
+        <h2 class="ui-v2-settings-title" data-ui-text="個人資料">個人資料</h2>
         <div class="panel">
           <div class="ui-v2-local-profile">
             <div class="ui-v2-avatar-row">
@@ -1292,13 +1292,17 @@ input,select,textarea{font-family:inherit}
               <input class="nickname-input" id="nicknameInput" value="No.1" maxlength="20" placeholder="No.1">
               <button type="submit" class="btn btn-ghost" data-ui-text="儲存暱稱">儲存暱稱</button>
             </form>
+            <p class="ui-v2-muted" id="profileCloudNote"></p>
             <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
+            <h3 data-ui-text="關注藝人">關注藝人</h3>
+            <div id="profileFollows"></div>
+            <p class="ui-v2-muted" data-ui-text="關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。">關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。</p>
           </div>
         </div>
 
         <section aria-label="提醒與通知" data-ui-aria="提醒與通知"><h2 data-ui-text="提醒與通知">提醒與通知</h2>
           <p class="ui-v2-muted" data-ui-text="推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。">推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。</p>
-          <p class="ui-v2-muted" data-ui-text="留言、投票、交易與領取碼未開通；暱稱與頭像只存在這台裝置。">留言、投票、交易與領取碼未開通；暱稱與頭像只存在這台裝置。</p></section>
+          <p class="ui-v2-muted" data-ui-text="留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。">留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。</p></section>
 
         <div class="panel">
           <div class="panel-head"><div><h3 data-ui-text="本機資料">本機資料</h3></div></div>
@@ -3920,6 +3924,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/fan-spots.js"></script>
 <script src="assets/fanhub-submit.js"></script>
 <script src="assets/cloud-favorites.js"></script>
+<script src="assets/profile-cloud.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) {

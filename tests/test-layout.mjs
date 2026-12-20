@@ -79,6 +79,6 @@ t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&ht
 // 四語＋SW
 for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v17＋layout.css CORE',sw.includes("'chasing-v17'")&&sw.includes('./assets/layout.css'));
+t('SW v18＋layout.css CORE',sw.includes("'chasing-v18'")&&sw.includes('./assets/layout.css'));
 t('157 筆保留',all.length===157,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

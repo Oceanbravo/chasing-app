@@ -24,7 +24,7 @@ t('錯誤如實映射（密碼錯/未確認/429/網路）',['invalid_credentials
 t('世代守衛擋登出後舊結果',js.includes('gen!==generation'));
 t('入口：側邊欄+我的+設定表單宿主',idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry')&&idx.includes('id="uiV2Account"'));
 t('coordination 讓位真雲端',rd('assets/ui-v2-coordination.js').includes('window.ChasingCloud'));
-t('SW v17+CORE+私人排除',sw.includes("'chasing-v17'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
+t('SW v18+CORE+私人排除',sw.includes("'chasing-v18'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
 t('詳情/設定文案跟上真功能',idx.includes('登入後同步雲端')&&!idx.includes('帳號與雲端同步不可用'));
 const keys=[...js.matchAll(/\bt\('([^']*[\u3400-\u9fff][^']*)'\)/g)].map(m=>m[1]);
 const missing=[...new Set(keys)].filter(k=>!lang.includes(JSON.stringify(k)+':['));

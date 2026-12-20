@@ -121,6 +121,8 @@
   }
   /* ---- 超話帖子流（2026-12-21）：雲端 posts + 編輯整理靜態，統一成帖子 ---- */
   function fanPostHttpsOrNull(v){ return fanSpotHttps(v)?v:null; }
+  function fanPostAvatarOrNull(v){ // 只認本站 avatars，任意 URL 不渲染（追蹤像素）
+    return typeof v==='string'&&/^https:\/\/arzmicnoslhdjmhpfjqk\.supabase\.co\/storage\/v1\/object\/public\/avatars\/[^\s"'<>]+$/.test(v)?v:null; }
   function fanPostParseCloud(row){
     if(!row||typeof row!=='object'||typeof row.id!=='string'||typeof row.star_id!=='string'||!row.star_id)return null;
     let b={}; try{ b=JSON.parse(row.body||'{}')||{}; }catch(_){ b={description:String(row.body||'')}; }
@@ -134,7 +136,7 @@
       conditions:String(b.conditions||'').slice(0,500),
       place:String(row.meet_where||'').slice(0,160),timeText:String(row.meet_time||'').slice(0,160),
       seenAt:String(b.seenAt||'').slice(0,160),
-      sourceUrl:fanPostHttpsOrNull(b.sourceUrl),imageUrl:fanPostHttpsOrNull(b.imageUrl),
+      sourceUrl:fanPostHttpsOrNull(b.sourceUrl),imageUrl:fanPostHttpsOrNull(b.imageUrl),avatarUrl:fanPostAvatarOrNull(b.avatarUrl),
       createdAt:String(row.created_at||''),authorId:String(row.author_id||''),status:row.status||'published',editorial:false};
   }
   function fanPostFromStatic(s){
@@ -170,7 +172,7 @@
       p.reportType==='seen'&&(p.seenAt||p.timeText)?t('目擊時間 {time}',{time:p.seenAt||p.timeText}):p.timeText
     ].filter(Boolean).join(' · ');
     return `<article class="fan-post${p.spotStatus==='soldout'||p.spotStatus==='cancelled'?' fan-post-dim':''}" data-fan-post="${esc(p.id)}">
-      <div class="fan-post-head"><span class="fan-post-avatar" aria-hidden="true">${esc(initial)}</span>
+      <div class="fan-post-head">${p.avatarUrl?`<img class="fan-post-avatar fan-post-avatar-img" alt="" loading="lazy" src="${esc(p.avatarUrl)}">`:`<span class="fan-post-avatar" aria-hidden="true">${esc(initial)}</span>`}
         <div class="fan-post-who"><b>${esc(p.nickname)}</b><small>${esc(fanPostRelative(p.createdAt,now,t))}</small></div>
         ${typeBadge}${p.spotStatus==='soldout'?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="已發完">${esc(t('已發完'))}</span>`:p.spotStatus==='cancelled'?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="已取消">${esc(t('已取消'))}</span>`:''}${p.editorial&&p.verified===false?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="未核實">${esc(t('未核實'))}</span>`:''}<span class="fan-post-tag fan-post-tag-soft" data-ui-text="${p.dealType==='trade'?'交換':'免費派發'}">${esc(t(p.dealType==='trade'?'交換':'免費派發'))}</span></div>
       ${o.eventLabel?`<button type="button" class="fan-post-event" data-open-detail="${esc(p.eventId)}"># ${esc(o.eventLabel)}</button>`:''}

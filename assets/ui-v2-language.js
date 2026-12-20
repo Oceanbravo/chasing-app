@@ -75,11 +75,10 @@
     "已收藏行程":["已收藏行程", "Saved events", "저장한 일정"],
     "顯示":["显示", "Display", "화면"],
     "介面語言":["界面语言", "Interface language", "화면 언어"],
-    "只在此裝置保存，不同步至雲端。":["只在此设备保存，不同步至云端。", "Saved on this device only. Not synced.", "이 기기에만 저장되며 동기화되지 않습니다."],
+    "登入後同步雲端；未登入只存這台裝置。":["登录后同步云端；未登录只存这台设备。", "Syncs to the cloud when signed in; stays on this device until then.", "로그인하면 클라우드에 동기화되고, 전에는 이 기기에만 저장됩니다."],
     "介面語言已切換，但這次未能保存。":["界面语言已切换，但这次未能保存。", "Language changed, but the preference could not be saved.", "언어는 변경되었지만 설정을 저장하지 못했습니다."],
     "深色模式":["深色模式", "Dark mode", "다크 모드"],
     "切換深色模式":["切换深色模式", "Toggle dark mode", "다크 모드 전환"],
-    "本機個人資料":["本机个人资料", "Local profile", "기기 내 프로필"],
     "選擇頭像":["选择头像", "Choose avatar", "프로필 사진 선택"],
     "暱稱":["昵称", "Nickname", "닉네임"],
     "儲存暱稱":["保存昵称", "Save nickname", "닉네임 저장"],
@@ -236,7 +235,6 @@
     "推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。":["推送提醒未开通，本站不会发通知。要提醒请在活动详情用「加入日历」，由你的日历 App 提醒。", "Push reminders are not available; this site sends no notifications. Use Add to calendar in an event so your calendar app reminds you.", "푸시 알림은 제공되지 않으며 이 사이트는 알림을 보내지 않습니다. 행사 상세의 캘린더 추가로 캘린더 앱 알림을 사용하세요."],
     "登入同步收藏":["登录同步收藏", "Sign in to sync", "로그인하고 동기화"],
     "收藏雲端同步":["收藏云端同步", "Cloud sync for saved events", "저장한 일정 클라우드 동기화"],
-    "未登入：收藏只存在這台裝置。登入後收藏會同步到雲端，換裝置也在。":["未登录：收藏只存在这台设备。登录后收藏会同步到云端，换设备也在。", "Not signed in: saved events stay on this device. Sign in to sync them to the cloud across devices.", "로그인하지 않았습니다. 저장은 이 기기에만 남습니다. 로그인하면 클라우드에 동기화되어 다른 기기에서도 보입니다."],
     "本機收藏 · 登入可同步雲端":["本机收藏 · 登录可同步云端", "Local favorites · Sign in to sync", "기기 내 즐겨찾기 · 로그인하면 동기화"],
     "郵箱":["邮箱", "Email", "이메일"],
     "密碼":["密码", "Password", "비밀번호"],
@@ -245,7 +243,6 @@
     "已登入":["已登录", "Signed in", "로그인됨"],
     "還沒有帳號？填郵箱密碼點註冊，再去郵箱點確認信。":["还没有账号？填邮箱密码点注册，再去邮箱点确认信。", "No account yet? Enter email and password, tap Register, then open the confirmation email.", "계정이 없나요? 이메일과 비밀번호를 입력해 가입한 뒤 확인 메일을 열어 주세요."],
     "收藏已同步到雲端":["收藏已同步到云端", "Saved events synced to the cloud", "저장한 일정이 클라우드에 동기화되었습니다"],
-    "收藏在雲端只存活動編號；暱稱與頭像仍只在此裝置。":["收藏在云端只存活动编号；昵称与头像仍只在此设备。", "Only event IDs are stored in the cloud. Nickname and avatar stay on this device.", "클라우드에는 행사 번호만 저장됩니다. 닉네임과 프로필 사진은 이 기기에만 남습니다."],
     "雲端同步失敗：收藏仍在本機，請稍後再試。":["云端同步失败：收藏仍在本机，请稍后再试。", "Cloud sync failed. Saved events remain on this device; try again later.", "클라우드 동기화에 실패했습니다. 저장은 이 기기에 남아 있습니다. 잠시 후 다시 시도하세요."],
     "登入成功，收藏已同步。":["登录成功，收藏已同步。", "Signed in. Saved events synced.", "로그인했습니다. 저장한 일정이 동기화되었습니다."],
     "登入已過期，請重新登入。":["登录已过期，请重新登录。", "Your session expired. Please sign in again.", "로그인이 만료되었습니다. 다시 로그인하세요."],
@@ -269,7 +266,6 @@
     "密碼已更新，請用新密碼登入。":["密码已更新，请用新密码登录。", "Password updated. Sign in with the new password.", "비밀번호가 변경되었습니다. 새 비밀번호로 로그인하세요."],
     "郵箱已確認，已登入。":["邮箱已确认，已登录。", "Email confirmed. You are signed in.", "이메일이 확인되어 로그인했습니다."],
     "確認或重設連結已失效，請重新寄一封。":["确认或重设链接已失效，请重新寄一封。", "That confirmation or reset link has expired. Request a new email.", "확인 또는 재설정 링크가 만료되었습니다. 메일을 다시 요청하세요."],
-    "留言、投票、交易與領取碼未開通；暱稱與頭像只存在這台裝置。":["留言、投票、交易与领取码未开通；昵称与头像只存在这台设备。", "Comments, voting, trading and claim codes are not available. Nickname and avatar stay on this device.", "댓글, 투표, 거래, 수령 코드는 제공되지 않습니다. 닉네임과 프로필 사진은 이 기기에만 남습니다."],
     "收藏：未登入只存這台裝置，登入後同步雲端；提醒請用「加入日曆」，本站沒有推送。":["收藏：未登录只存这台设备，登录后同步云端；提醒请用「加入日历」，本站没有推送。", "Saved events stay on this device until you sign in, then they sync to the cloud. For reminders use Add to calendar; this site has no push.", "저장은 로그인 전까지 이 기기에만 남고, 로그인하면 클라우드에 동기화됩니다. 알림은 캘린더 추가를 사용하세요."],
     "編輯整理":["编辑整理", "Editor's pick", "편집 정리"],
     "我派發":["我派发", "I'm giving out", "제가 나눠요"],
@@ -318,6 +314,28 @@
     "郵箱登入就能發：你派的，或你現場看到的，發了立刻展示。":["邮箱登录就能发：你派的，或你现场看到的，发了立刻展示。", "Sign in with email to post what you're giving out or what you saw — shown right away.", "이메일 로그인으로 내가 나누는 것, 현장에서 본 것을 바로 올릴 수 있어요."],
     "只寫公開地標，自己隨時可刪。":["只写公开地标，自己随时可删。", "Public landmarks only; delete your posts anytime.", "공개 랜드마크만 적고, 내 글은 언제든 삭제할 수 있어요."],
     "場外物料超話：派發預告和現場目擊都在這裡，最新在前。":["场外物料超话：派发预告和现场目击都在这里，最新在前。", "Fan goods feed: giveaway announcements and on-site sightings, newest first.", "팬 나눔 피드: 나눔 예고와 현장 목격을 최신순으로 모았습니다."],
+    "個人資料":["个人资料", "Profile", "프로필"],
+    "個人資料已同步到雲端。":["个人资料已同步到云端。", "Profile synced to the cloud.", "프로필이 클라우드에 동기화됐습니다."],
+    "個人資料未能同步雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。":["个人资料未能同步云端，这台设备仍可用。管理员可能还需贴一段 SQL。", "Profile could not sync; this device still works. The admin may still need to run one SQL snippet.", "프로필 동기화에 실패했습니다. 이 기기는 그대로 쓸 수 있어요. 관리자가 SQL을 실행해야 할 수 있습니다."],
+    "已同步到雲端。":["已同步到云端。", "Synced to the cloud.", "클라우드에 동기화됐습니다."],
+    "已存這台裝置，登入後同步雲端。":["已存这台设备，登录后同步云端。", "Saved on this device; sign in to sync it.", "이 기기에 저장했습니다. 로그인하면 동기화됩니다."],
+    "已登入：暱稱、頭像、主題、語言、關注都同步雲端，換裝置登入就回來。":["已登录：昵称、头像、主题、语言、关注都同步云端，换设备登录就回来。", "Signed in: nickname, avatar, theme, language and follows sync to the cloud — sign in on any device to get them back.", "로그인됨: 닉네임, 사진, 테마, 언어, 팔로우가 클라우드에 동기화됩니다. 다른 기기에서 로그인하면 그대로 돌아와요."],
+    "已登出。個人資料仍顯示在這台裝置；雲端資料沒有刪，重新登入就同步。":["已登出。个人资料仍显示在这台设备；云端资料没有删，重新登录就同步。", "Signed out. Your profile still shows here; nothing was deleted from the cloud.", "로그아웃했습니다. 프로필은 이 기기에 남아 있고 클라우드 자료도 지워지지 않았습니다."],
+    "收藏、暱稱、頭像、主題、語言與關注都同步雲端；郵箱只用來登入。":["收藏、昵称、头像、主题、语言与关注都同步云端；邮箱只用来登录。", "Saved events, nickname, avatar, theme, language and follows sync to the cloud; email is only for sign-in.", "즐겨찾기, 닉네임, 사진, 테마, 언어, 팔로우가 클라우드에 동기화됩니다. 이메일은 로그인용입니다."],
+    "暱稱已同步到雲端。":["昵称已同步到云端。", "Nickname synced.", "닉네임이 동기화됐습니다."],
+    "暱稱未能寫入雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。":["昵称未能写入云端，这台设备仍可用。管理员可能还需贴一段 SQL。", "Nickname could not be written to the cloud; this device still works. The admin may still need to run one SQL snippet.", "닉네임을 클라우드에 쓰지 못했습니다. 이 기기는 그대로 쓸 수 있어요."],
+    "未登入：先存這台裝置，登入後自動同步到雲端，換裝置也在。":["未登录：先存这台设备，登录后自动同步到云端，换设备也在。", "Not signed in: saved here first, then synced automatically when you sign in.", "로그인 전에는 이 기기에 저장되고, 로그인하면 자동으로 동기화됩니다."],
+    "未登入：資料先存這台裝置。登入後收藏、暱稱、頭像與設定同步雲端，換裝置也在。":["未登录：资料先存这台设备。登录后收藏、昵称、头像与设置同步云端，换设备也在。", "Not signed in: data stays here first. Sign in to sync saved events, nickname, avatar and settings across devices.", "로그인 전에는 이 기기에 저장됩니다. 로그인하면 즐겨찾기, 닉네임, 사진, 설정이 기기 간 동기화됩니다."],
+    "留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。":["留言、投票、交易与领取码未开通。昵称、头像与设置登录后同步云端。", "Comments, voting, trading and claim codes are not available. Nickname, avatar and settings sync when signed in.", "댓글, 투표, 거래, 수령 코드는 제공되지 않습니다. 닉네임과 설정은 로그인하면 동기화됩니다."],
+    "設定未能寫入雲端，這台裝置仍可用。":["设置未能写入云端，这台设备仍可用。", "Settings could not be written to the cloud; this device still works.", "설정을 클라우드에 쓰지 못했습니다. 이 기기는 그대로 쓸 수 있어요."],
+    "設定還差管理員貼一段 SQL 才能跨裝置；這台裝置照常可用。":["设置还差管理员贴一段 SQL 才能跨设备；这台设备照常可用。", "Settings need one admin SQL snippet before they work across devices; this device works as usual.", "설정 기기 간 동기화는 관리자가 SQL을 한 번 실행해야 합니다. 이 기기는 평소대로 쓸 수 있어요."],
+    "請選擇 JPG、PNG、WebP 或 GIF 圖片":["请选择 JPG、PNG、WebP 或 GIF 图片", "Choose a JPG, PNG, WebP or GIF image", "JPG, PNG, WebP, GIF 이미지를 선택하세요"],
+    "關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。":["关注只是你的偏好，会跟账号同步；不会把其他行程藏起来。", "Follows are just your preference, synced with your account; nothing gets hidden.", "팔로우는 계정에 동기화되는 선호일 뿐, 다른 일정이 숨겨지지 않습니다."],
+    "關注未能寫入雲端，已還原。":["关注未能写入云端，已还原。", "Follow could not be written to the cloud and was reverted.", "팔로우를 클라우드에 쓰지 못해 되돌렸습니다."],
+    "關注藝人":["关注艺人", "Artists you follow", "팔로우한 아티스트"],
+    "頭像已同步到雲端。":["头像已同步到云端。", "Avatar synced.", "프로필 사진이 동기화됐습니다."],
+    "頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。":["头像未能上传云端，没有假装成功。管理员可能还需贴一段 SQL。", "Avatar could not upload — nothing was faked. The admin may still need to run one SQL snippet.", "사진을 올리지 못했습니다. 성공한 척하지 않아요. 관리자가 SQL을 실행해야 할 수 있습니다."],
+    "頭像未能上傳雲端，這台裝置仍可用；其他資料已同步。":["头像未能上传云端，这台设备仍可用；其他资料已同步。", "Avatar could not upload; this device still works and everything else synced.", "사진만 올리지 못했고 나머지는 동기화됐습니다."],
     "{count} 筆":["{count} 条", "{count} results", "{count}건"]
   };
   const valid=value=>codes.includes(value);
@@ -340,7 +358,14 @@
       else if(node.textContent!==value)node.textContent=value;
     }
   }
-  window.ChasingLocale=Object.freeze({t,get language(){return language;},
+  function setLanguage(value){
+    if(!valid(value)||value===language)return false;
+    language=value; document.documentElement.lang=language;
+    try{localStorage.setItem(key,language);}catch(_){}
+    const select=document.getElementById('uiV2Language'); if(select)select.value=language;
+    apply(); window.dispatchEvent(new Event('chasing-language-change')); return true;
+  }
+  window.ChasingLocale=Object.freeze({t,setLanguage,get language(){return language;},
     date(y,m,d){
       if(language==='zh-Hant'||language==='zh-Hans')return y+'年'+m+'月'+d+'日';
       // Source-local civil date: display only, never change time zone or event date.
@@ -354,7 +379,7 @@
     if(!select)return;
     select.value=language;
     const status=document.getElementById('uiV2LanguageStatus');
-    status.textContent=t('只在此裝置保存，不同步至雲端。');
+    status.textContent=t('登入後同步雲端；未登入只存這台裝置。');
     select.addEventListener('change',()=>{
       if(!valid(select.value)){select.value=language;return;}
       language=select.value;
@@ -362,7 +387,7 @@
       let persisted=true;
       try{localStorage.setItem(key,language);}catch(_){persisted=false;}
       apply();
-      status.textContent=t(persisted?'只在此裝置保存，不同步至雲端。':'介面語言已切換，但這次未能保存。');
+      status.textContent=t(persisted?'登入後同步雲端；未登入只存這台裝置。':'介面語言已切換，但這次未能保存。');
       window.dispatchEvent(new Event('chasing-language-change'));
     });
     // Only explicit product labels opt in; never translate strings from a feed or profile.

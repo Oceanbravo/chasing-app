@@ -75,3 +75,5 @@
 #fanhubSubmitModal details{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
 #fanhubSubmitModal summary{font-size:14px;font-weight:700;color:#567ACE;cursor:pointer;min-height:32px}
 .fan-compose-publish{display:block;width:100%;min-height:52px;margin-top:18px;font-size:16px;font-weight:800;background:#567ACE!important;border-color:#567ACE!important;color:#fff!important;border-radius:14px}
+
+.fan-post-avatar-img{object-fit:cover;background:#e8ecf7}
