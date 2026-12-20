@@ -62,7 +62,7 @@
     const s=typeof v==='string'?v.trim():'';
     if(!s)return true;
     if(/^(未公布|未公佈|待確認|待确认|待核|待覈實|待核实|未知|TBA\b|TBD\b)/i.test(s))return true;
-    return /(線上|线上|\bonline\b)/i.test(s);
+    return /(線上|线上|\bonline\b|某所|都内某|市内某|會場未定|会场未定|未定)/i.test(s); // 東京都内某所等模糊地點不進地點索引
   }
   function r04VenueRowsFrom(events){
     const by=new Map();const t=v=>typeof v==='string'?v.trim():'';
@@ -84,8 +84,8 @@
     const all=r04VenueRows();const rows=all.filter(v=>[v.name,v.city,v.country,v.address].join(' ').toLowerCase().includes(query));
     const counter=$('#r04SpotCount');if(counter)counter.textContent=t('{count} 筆',{count:rows.length});
     host.innerHTML=rows.length?rows.map((v,i)=>{
-      const ev=v.events[0];const spot=venueEvidence.get(v.name);const geo=spot&&spot.evidence&&ev.country&&ev.country===spot.country&&isVenueCityConsistent(v.name,ev.city,spot.city)?venueGeo(v.name):null;
-      const nav=geo?`<a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${gmLink(geo.lat,geo.lng)}" data-ui-text="地圖 ↗">地圖 ↗</a><a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${gmDir(geo.lat,geo.lng)}" data-ui-text="導航 ↗">導航 ↗</a>`:venueSearch(ev);
+      const ev=v.events[0];const venue=window.ChasingVenueMap?.venueForLocation(v.name);
+      const nav=venue?window.ChasingVenueMap.navButtons(venue):venueSearch(ev);
       return `<article class="r04-spot"><span class="r04-spot-num">${String(i+1).padStart(2,'0')}</span><div><div class="r04-spot-name">${esc(cjk(v.name))}</div><div class="r04-spot-meta">${esc(cjk([v.city,v.country,v.address].filter(Boolean).join(' · ')||t('地區待官方確認')))}</div><div class="r04-row-actions">${nav||'<span class="event-meta" data-ui-text="未有可驗證地圖入口">未有可驗證地圖入口</span>'}<button class="btn btn-ghost" data-open-detail="${esc(ev.id)}" data-ui-text="相關行程">相關行程</button></div></div></article>`;
     }).join(''):'<div class="r04-empty" data-ui-text="正式行程沒有符合條件的具體地點。">正式行程沒有符合條件的具體地點。</div>';
   }
@@ -148,7 +148,7 @@
   if(typeof PAGE_TITLES!=='undefined')Object.assign(PAGE_TITLES,{discover:'首頁',lineup:'藝人',calendar:'時間軸',spots:'場館',profile:'我的計畫',settings:'設定'});
   if(typeof window.switchPage==='function'){
     const originalSwitch=window.switchPage;
-    window.switchPage=function(page){const result=originalSwitch.apply(this,arguments);$$('[data-r04-route]').forEach(b=>{const on=b.dataset.r04Route===(page==='settings'?'profile':page);b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='lineup')renderR04Lineup();if(page==='spots')renderR04Spots();if(page==='calendar')renderR04Timeline();if(page==='profile')renderR04Plan();return result;};
+    window.switchPage=function(page){const result=originalSwitch.apply(this,arguments);$$('[data-r04-route]').forEach(b=>{const on=b.dataset.r04Route===(page==='settings'?'profile':page);b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='lineup')renderR04Lineup();if(page==='spots'){renderR04Spots();window.ChasingVenueMap?.mountSpots();}if(page==='calendar')renderR04Timeline();if(page==='profile')renderR04Plan();return result;};
   }
   if(typeof window.renderEvents==='function'){
     const originalRenderEvents=window.renderEvents;
@@ -177,5 +177,6 @@
     renderR04All();
     updateOfflineBar();
   });
+  window.addEventListener('chasing-venues-ready',()=>{if(document.getElementById('page-spots')?.classList.contains('active'))renderR04Spots();});
   document.addEventListener('DOMContentLoaded',()=>{setTimeout(renderR04All,0);});
 })();

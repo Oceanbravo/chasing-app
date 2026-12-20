@@ -916,6 +916,7 @@ input,select,textarea{font-family:inherit}
 </style>
 <link rel="stylesheet" href="assets/r04.css">
 <link rel="stylesheet" href="assets/ui-v2-coordination.css">
+<link rel="stylesheet" href="assets/venue-map.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#567ACE">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1091,10 +1092,7 @@ input,select,textarea{font-family:inherit}
         <div class="r04-pagehead"><div class="folio">03 / PLACES</div><h1 data-ui-text="場館">場館</h1></div>
         <div class="r04-filterline"><input id="r04SpotSearch" type="search" placeholder="搜尋場館或城市" data-ui-placeholder="搜尋場館或城市" aria-label="搜尋場館或城市" data-ui-aria="搜尋場館或城市"></div>
         <div class="r04-spot-layout">
-          <div class="r04-map-schematic" role="img" aria-label="示意地圖，不按比例，並非導航" data-ui-aria="示意地圖，不按比例，並非導航">
-            <svg viewBox="0 0 800 420" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 90 C120 130 220 50 330 92 S560 135 820 62M-20 210 C150 165 250 260 390 195 S650 240 820 150M-20 330 C120 285 230 350 385 300 S630 345 820 248" fill="none" stroke="#b8c0ce" stroke-width="2"/><path d="M30 0L170 420M340 0L290 420M630 0L520 420" stroke="#d4d9e3" fill="none"/></svg>
-            <span class="r04-map-label" data-ui-text="示意地圖 · 非導航">示意地圖 · 非導航</span>
-          </div>
+          <div id="r04VenueMap" tabindex="0" aria-label="已核實場館地圖" data-ui-aria="已核實場館地圖"></div>
           <div><div class="ui-v2-places-title"><h2 data-ui-text="地點索引">地點索引</h2><span id="r04SpotCount"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div>
         </div>
       </section>
@@ -1769,6 +1767,7 @@ function openModal(id, silent){
   document.body.style.overflow = 'hidden';
 }
 function closeModal(id){
+  if(id==='detailModal') window.ChasingVenueMap?.destroyDetail(); // 關閉即釋放 WebGL
   document.getElementById(id).classList.remove('show');
   if(id === 'detailModal' && typeof location !== 'undefined' && /^#event=/.test(location.hash)){
     __chasingHashOpened = '';
@@ -2053,7 +2052,7 @@ function venueSearch(ev){
   if(!ev || typeof ev !== 'object') return '';
   const text = v => typeof v === 'string' ? v.trim() : '';
   const name = text(ev.location), city = text(ev.city), country = text(ev.country);
-  if(!name || name.toLowerCase() === city.toLowerCase() || /未公|未知|待|線上|线上|網路|网络|^TBA$|^TBD$/i.test(name)) return '';
+  if(!name || name.toLowerCase() === city.toLowerCase() || /未公|未知|待|線上|线上|網路|网络|某所|都内某|市内某|會場未定|会场未定|未定|^TBA\b|^TBD\b/i.test(name)) return '';
   return '<a class="sec-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query='+
     encodeURIComponent([name,city,country].filter(Boolean).join(' '))+'">'+uiT('按場館名稱搜尋')+'</a>';
 }
@@ -2569,10 +2568,8 @@ function openDetail(id, preferSnapshot){
   const sec = (ev.guide?.security||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
   const routes = (ev.route||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
   const scope = ev.scope || ev.region || '全球';
-  // 未提供逐館證據時僅搜尋，不用城市或同名場館代替。
-  const spot=typeof ev.location === 'string' ? venueEvidence.get(ev.location) : null;
-  const geo=spot && spot.evidence && ev.country && ev.country===spot.country &&
-    isVenueCityConsistent(ev.location,ev.city,spot.city) ? venueGeo(ev.location) : null;
+  // 真地圖閘門在 assets/venue-map.js：venues.json 逐館證據＋eventIds／location 明示連結。
+  // 正式資料無 country 欄，不用 scope 冒充；未核實 route 不隨地圖放出。
 
   document.getElementById('detailBody').innerHTML = `
     <div class="ui-v2-detail-header">
@@ -2591,20 +2588,11 @@ function openDetail(id, preferSnapshot){
     <div class="kv"><b data-ui-text="類型">類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
     ${ev.platform ? `<div class="kv"><b data-ui-text="簽售平台">簽售平台</b><span>${escapeHtml(ev.platform)}</span></div>` : ''}
     <!-- 只使用原始場館，不以城市推算座標。 -->
-    <div class="detail-map">
-      ${geo ? `
-        ${mapFrame(geo.lat, geo.lng, ev.city ? ev.city + ' · ' + ev.location : ev.location, 15, 176)}
-        <div class="detail-map-foot">
-          <a class="btn btn-ghost" href="${gmLink(geo.lat, geo.lng)}" target="_blank" rel="noopener" data-ui-text="在地圖中查看 ↗">在地圖中查看 ↗</a>
-          <a class="btn btn-ghost" href="${gmDir(geo.lat, geo.lng)}" target="_blank" rel="noopener" data-ui-text="規劃路線 ↗">規劃路線 ↗</a>
-        </div>
-      ` : `
-        <div class="map-unverified" style="padding:18px 16px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-size:13px">
+    <div class="detail-map" data-venue-map-host>
+        <div class="map-unverified" style="padding:18px 16px;text-align:center;color:var(--muted);font-size:13px">
           <span data-ui-text="場館位置待核實，暫不提供確定地圖導航與到場交通指引。">場館位置待核實，暫不提供確定地圖導航與到場交通指引。</span>${venueSearch(ev)}
         </div>
-      `}
     </div>
-    ${geo && routes ? `<div class="detail-list ok"><h5 data-ui-text="到場交通指引">到場交通指引</h5><ul>${routes}</ul></div>` : ''}
 
     </details>
     ${sessionsHtml(ev)}
@@ -2629,6 +2617,8 @@ function openDetail(id, preferSnapshot){
     }).catch(()=>{});
   }
   openModal('detailModal');
+  const currentEvent=ChasingDatabase.events.find(e=>e.id===ev.id);
+  if(currentEvent) window.ChasingVenueMap?.mountDetail(currentEvent, document.querySelector('#detailBody [data-venue-map-host]'));
 }
 
 /* ---------- 日历 ---------- */
@@ -3915,6 +3905,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/ui-v2-contract.js"></script>
 <script src="assets/r04-integration.js"></script>
 <script src="assets/ui-v2-coordination.js"></script>
+<script src="assets/venue-map.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }

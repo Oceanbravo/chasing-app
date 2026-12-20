@@ -69,8 +69,6 @@
     "藝人名錄":["艺人名录", "Artist directory", "아티스트 목록"],
     "搜尋藝人":["搜索艺人", "Search artists", "아티스트 검색"],
     "搜尋場館或城市":["搜索场馆或城市", "Search venues or cities", "공연장 또는 도시 검색"],
-    "示意地圖，不按比例，並非導航":["示意地图，不按比例，并非导航", "Schematic map, not for navigation", "축척이 없는 안내도이며 길찾기용이 아닙니다"],
-    "示意地圖 · 非導航":["示意地图 · 非导航", "Schematic map · Not for navigation", "안내도 · 길찾기용 아님"],
     "地點索引":["地点索引", "Venue index", "공연장 목록"],
     "完整行程日曆":["完整行程日历", "Full calendar", "전체 달력"],
     "設定":["设置", "Settings", "설정"],
@@ -182,6 +180,13 @@
     "本機關注":["本机关注","Follow on this device","이 기기에서 팔로우"],
     "取消本機關注":["取消本机关注","Unfollow on this device","이 기기에서 팔로우 취소"],
     "本機關注不可用":["本机关注不可用","Local follows unavailable","기기 팔로우 사용 불가"],
+    "已核實場館地圖":["已核实场馆地图", "Verified venue map", "확인된 공연장 지도"],
+    "地圖需要連線，暫時無法顯示；地址與導航連結如下。":["地图需要连线，暂时无法显示；地址与导航连结如下。", "The map needs a connection and cannot be shown right now; the address and navigation links are below.", "지도는 인터넷 연결이 필요해 지금 표시할 수 없습니다. 주소와 길찾기 링크는 아래에 있습니다."],
+    "尚無已核實場館地圖。":["尚无已核实场馆地图。", "No verified venue map yet.", "확인된 공연장 지도가 아직 없습니다."],
+    "在 Naver 地圖中查看 ↗":["在 Naver 地图中查看 ↗", "View in Naver Map ↗", "네이버 지도에서 보기 ↗"],
+    "兩隻手指移動地圖":["两只手指移动地图", "Use two fingers to move the map", "두 손가락으로 지도를 움직이세요"],
+    "按住 Ctrl 並捲動以縮放地圖":["按住 Ctrl 并滚动以缩放地图", "Hold Ctrl and scroll to zoom the map", "Ctrl을 누른 채 스크롤해 지도를 확대하세요"],
+    "按住 ⌘ 並捲動以縮放地圖":["按住 ⌘ 并滚动以缩放地图", "Hold ⌘ and scroll to zoom the map", "⌘를 누른 채 스크롤해 지도를 확대하세요"],
     "{count} 筆":["{count} 条", "{count} results", "{count}건"]
   };
   const valid=value=>codes.includes(value);

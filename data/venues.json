@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-20",
+  "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位，本檔 6 館皆 permanent。",
+  "venues": [
+    {
+      "id": "kr-goyang-kintex-exhibition-center-1",
+      "type": "permanent",
+      "status": "verified",
+      "name": "KINTEX 第 1 展示場 2、3、4 館",
+      "nameOriginal": "킨텍스 제1전시장",
+      "country": "KR",
+      "city": "高陽",
+      "lat": 37.6691579,
+      "lng": 126.7455958,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "[10390] 경기도 고양시 일산서구 킨텍스로 217-60",
+      "osm": {
+        "type": "way",
+        "id": 264042512,
+        "name": "한국국제전시장 1전시장"
+      },
+      "wikidata": "Q484665",
+      "coordinateBasis": "OSM way 264042512（第1展示場建築）Nominatim representative point/centroid；不是 2/3/4 館各自入口",
+      "sources": [
+        "https://www.kintex.com/web/ko/customer/notice/view.do?seq=37277",
+        "https://www.kintex.com/web/ko/html/facility/exhibition_facility_01.do",
+        "https://www.openstreetmap.org/way/264042512",
+        "https://www.wikidata.org/wiki/Q484665"
+      ],
+      "verifiedAt": "2026-12-20",
+      "eventIds": [
+        "ive-sbs-1224"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "KINTEX 第 1 展示場 2、3、4 館"
+      ],
+      "navigation": {
+        "provider": "Naver",
+        "view": "https://map.naver.com/p/search/%ED%82%A8%ED%85%8D%EC%8A%A4%20%EC%A0%9C1%EC%A0%84%EC%8B%9C%EC%9E%A5%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EC%9D%BC%EC%82%B0%EC%84%9C%EA%B5%AC%20%ED%82%A8%ED%85%8D%EC%8A%A4%EB%A1%9C%20217-60",
+        "directions": "https://map.naver.com/p/search/%ED%82%A8%ED%85%8D%EC%8A%A4%20%EC%A0%9C1%EC%A0%84%EC%8B%9C%EC%9E%A5%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EC%9D%BC%EC%82%B0%EC%84%9C%EA%B5%AC%20%ED%82%A8%ED%85%8D%EC%8A%A4%EB%A1%9C%20217-60"
+      }
+    },
+    {
+      "id": "jp-tokyo-portcity-takeshiba-port-hall",
+      "type": "permanent",
+      "status": "verified",
+      "name": "東京ポートシティ竹芝 ポートホール",
+      "nameOriginal": "東京ポートシティ竹芝 ポートホール",
+      "country": "JP",
+      "city": "東京",
+      "lat": 35.6548423,
+      "lng": 139.7609875,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "〒105-7501 東京都港区海岸1-7-1 東京ポートシティ竹芝 オフィスタワー1階",
+      "osm": {
+        "type": "way",
+        "id": 436096964,
+        "name": "東京ポートシティー竹芝オフィスタワー"
+      },
+      "wikidata": "Q109360038",
+      "coordinateBasis": "OSM way 436096964（オフィスタワー建築）Nominatim representative point/centroid；ポートホール在建築 1F，非廳內/入口點",
+      "sources": [
+        "https://www.portcity-hall.tokyo/",
+        "https://infield95.com/facilities/takeshiba/",
+        "https://www.openstreetmap.org/way/436096964",
+        "https://www.wikidata.org/wiki/Q109360038"
+      ],
+      "verifiedAt": "2026-12-20",
+      "eventIds": [
+        "auto-ivejp-OF10443-2027-01-16"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "東京ポートシティ竹芝 ポートホール"
+      ],
+      "navigation": {
+        "provider": "Google",
+        "view": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E3%83%9D%E3%83%BC%E3%83%88%E3%82%B7%E3%83%86%E3%82%A3%E7%AB%B9%E8%8A%9D%20%E3%83%9D%E3%83%BC%E3%83%88%E3%83%9B%E3%83%BC%E3%83%AB%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E6%B5%B7%E5%B2%B81-7-1",
+        "directions": "https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E4%BA%AC%E3%83%9D%E3%83%BC%E3%83%88%E3%82%B7%E3%83%86%E3%82%A3%E7%AB%B9%E8%8A%9D%20%E3%83%9D%E3%83%BC%E3%83%88%E3%83%9B%E3%83%BC%E3%83%AB%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E6%B5%B7%E5%B2%B81-7-1"
+      }
+    },
+    {
+      "id": "jp-osaka-umeda-crystal-hall",
+      "type": "permanent",
+      "status": "verified",
+      "name": "梅田クリスタルホール",
+      "nameOriginal": "梅田クリスタルホール",
+      "country": "JP",
+      "city": "大阪",
+      "lat": 34.7059192,
+      "lng": 135.501973,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "〒530-0015 大阪市北区中崎西2丁目4番12号 梅田センタービル B1",
+      "osm": {
+        "type": "way",
+        "id": 958343155,
+        "name": "梅田センタービル"
+      },
+      "wikidata": "Q11538596",
+      "coordinateBasis": "OSM way 958343155（梅田センタービル建築）Nominatim representative point/centroid；ホール在 B1，非廳內/入口點",
+      "sources": [
+        "https://www.ucb.co.jp/",
+        "https://www.openstreetmap.org/way/958343155",
+        "https://www.wikidata.org/wiki/Q11538596"
+      ],
+      "verifiedAt": "2026-12-20",
+      "eventIds": [
+        "auto-ivejp-OF10443-2027-01-17"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "梅田クリスタルホール"
+      ],
+      "navigation": {
+        "provider": "Google",
+        "view": "https://www.google.com/maps/search/?api=1&query=%E6%A2%85%E7%94%B0%E3%82%AF%E3%83%AA%E3%82%B9%E3%82%BF%E3%83%AB%E3%83%9B%E3%83%BC%E3%83%AB%20%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E4%B8%AD%E5%B4%8E%E8%A5%BF2%E4%B8%81%E7%9B%AE4%E7%95%AA12%E5%8F%B7",
+        "directions": "https://www.google.com/maps/dir/?api=1&destination=%E6%A2%85%E7%94%B0%E3%82%AF%E3%83%AA%E3%82%B9%E3%82%BF%E3%83%AB%E3%83%9B%E3%83%BC%E3%83%AB%20%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E4%B8%AD%E5%B4%8E%E8%A5%BF2%E4%B8%81%E7%9B%AE4%E7%95%AA12%E5%8F%B7"
+      }
+    },
+    {
+      "id": "kr-seoul-kspo-dome",
+      "type": "permanent",
+      "status": "verified",
+      "name": "KSPO DOME",
+      "nameOriginal": "KSPO DOME（올림픽체조경기장）",
+      "country": "KR",
+      "city": "首尔",
+      "lat": 37.5192242,
+      "lng": 127.1274696,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "서울특별시 송파구 올림픽로 424",
+      "osm": {
+        "type": "way",
+        "id": 75956855,
+        "name": "올림픽체조경기장"
+      },
+      "wikidata": "Q487224",
+      "coordinateBasis": "OSM way 75956855（올림픽체조경기장建築）Nominatim representative point/centroid",
+      "sources": [
+        "https://www.ksponco.or.kr/menu.es?mid=a20301030800",
+        "https://www.openstreetmap.org/way/75956855",
+        "https://www.wikidata.org/wiki/Q487224"
+      ],
+      "verifiedAt": "2026-12-20",
+      "eventIds": [
+        "ive-encore-0129",
+        "ive-encore-0130",
+        "ive-encore-0131"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "KSPO DOME"
+      ],
+      "navigation": {
+        "provider": "Naver",
+        "view": "https://map.naver.com/p/search/KSPO%20DOME%20%EC%98%AC%EB%A6%BC%ED%94%BD%EC%B2%B4%EC%A1%B0%EA%B2%BD%EA%B8%B0%EC%9E%A5%20%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%98%AC%EB%A6%BC%ED%94%BD%EB%A1%9C%20424",
+        "directions": "https://map.naver.com/p/search/KSPO%20DOME%20%EC%98%AC%EB%A6%BC%ED%94%BD%EC%B2%B4%EC%A1%B0%EA%B2%BD%EA%B8%B0%EC%9E%A5%20%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%98%AC%EB%A6%BC%ED%94%BD%EB%A1%9C%20424"
+      }
+    },
+    {
+      "id": "jp-tokyo-dome",
+      "type": "permanent",
+      "status": "verified",
+      "name": "東京ドーム",
+      "nameOriginal": "東京ドーム",
+      "country": "JP",
+      "city": "東京",
+      "lat": 35.7055706,
+      "lng": 139.7519705,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "〒112-0004 東京都文京区後楽1-3-61",
+      "osm": {
+        "type": "way",
+        "id": 20028328,
+        "name": "東京ドーム"
+      },
+      "wikidata": "Q733748",
+      "coordinateBasis": "OSM way 20028328（東京ドーム建築）Nominatim representative point/centroid",
+      "sources": [
+        "https://www.tokyo-dome.co.jp/dome/access",
+        "https://www.openstreetmap.org/way/20028328",
+        "https://www.wikidata.org/wiki/Q733748"
+      ],
+      "verifiedAt": "2026-12-20",
+      "eventIds": [
+        "aespa-japan-dome-2027-general"
+      ],
+      "sessions": [
+        {
+          "sessionId": "aespa-japan-dome-2027-20270306",
+          "date": "2027-03-06"
+        },
+        {
+          "sessionId": "aespa-japan-dome-2027-20270307",
+          "date": "2027-03-07"
+        }
+      ],
+      "matchLocations": [
+        "東京ドーム"
+      ],
+      "navigation": {
+        "provider": "Google",
+        "view": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E5%BE%8C%E6%A5%BD1-3-61",
+        "directions": "https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E5%BE%8C%E6%A5%BD1-3-61"
+      }
+    },
+    {
+      "id": "jp-osaka-kyocera-dome",
+      "type": "permanent",
+      "status": "verified",
+      "name": "京セラドーム大阪",
+      "nameOriginal": "京セラドーム大阪",
+      "country": "JP",
+      "city": "大阪",
+      "lat": 34.6693028,
+      "lng": 135.4760931,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "〒550-0023 大阪市西区千代崎3丁目中2番1号",
+      "osm": {
+        "type": "way",
+        "id": 149991212,
+        "name": "京セラドーム大阪"
+      },
+      "wikidata": "Q128836",
+      "coordinateBasis": "OSM way 149991212（京セラドーム大阪建築）Nominatim representative point/centroid",
+      "sources": [
+        "https://www.kyoceradome-osaka.jp/facility/",
+        "https://www.kyoceradome-osaka.jp/inquiry/",
+        "https://www.openstreetmap.org/way/149991212",
+        "https://www.wikidata.org/wiki/Q128836"
+      ],
+      "verifiedAt": "2026-12-20",
+      "eventIds": [
+        "aespa-japan-dome-2027-general"
+      ],
+      "sessions": [
+        {
+          "sessionId": "aespa-japan-dome-2027-20270403",
+          "date": "2027-04-03"
+        },
+        {
+          "sessionId": "aespa-japan-dome-2027-20270404",
+          "date": "2027-04-04"
+        }
+      ],
+      "matchLocations": [],
+      "navigation": {
+        "provider": "Google",
+        "view": "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E3%82%BB%E3%83%A9%E3%83%89%E3%83%BC%E3%83%A0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8D%83%E4%BB%A3%E5%B4%8E3%E4%B8%81%E7%9B%AE%E4%B8%AD2%E7%95%AA1%E5%8F%B7",
+        "directions": "https://www.google.com/maps/dir/?api=1&destination=%E4%BA%AC%E3%82%BB%E3%83%A9%E3%83%89%E3%83%BC%E3%83%A0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8D%83%E4%BB%A3%E5%B4%8E3%E4%B8%81%E7%9B%AE%E4%B8%AD2%E7%95%AA1%E5%8F%B7"
+      }
+    }
+  ]
+}
