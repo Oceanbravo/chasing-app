@@ -80,6 +80,6 @@ t('未知 eventId 不串場',L.fanHubRows([{...base,eventId:'nope'}],all,NOW).ev
 // 四語＋SW
 for(const k of ['FanHub 物料','我的','這場還沒有物料點。','怎麼投稿','{count} 筆物料'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v15＋layout.css CORE',sw.includes("'chasing-v15'")&&sw.includes('./assets/layout.css'));
+t('SW v16＋layout.css CORE',sw.includes("'chasing-v16'")&&sw.includes('./assets/layout.css'));
 t('157 筆保留',all.length===157,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

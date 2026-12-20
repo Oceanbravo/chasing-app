@@ -81,10 +81,10 @@ t('無假同步計數/最近同步卡',!idx.includes('syncCount')&&!idx.includes
 t('側邊欄是藝人篩選不是我的關注',idx.includes('藝人篩選')&&!idx.includes('我的關注'));
 t('篩選 + 去藝人名錄',idx.includes(`onclick="switchPage('lineup')" aria-label="藝人名錄"`));
 t('開票按鈕明示加入日曆非推送',idx.includes('開票加入日曆')&&!idx.includes('>開票提醒</button>'));
-t('設定明示推送/登入/雲同步/留言/投票/交易/領取碼未開通',idx.includes('推送提醒未開通')
-  &&idx.includes('登入、雲端同步、留言、投票、交易與領取碼都未開通'));
-t('帳號區仍明示不可用',idx.includes('帳號與雲端同步不可用'));
-t('詳情明示收藏本機、無推送',idx.includes('收藏只存在這台裝置，沒有雲端同步'));
+t('設定明示推送/留言/投票/交易/領取碼未開通（登入雲同步 2026-12-21 已真接）',idx.includes('推送提醒未開通')
+  &&idx.includes('留言、投票、交易與領取碼未開通')&&!idx.includes('登入、雲端同步、留言'));
+t('帳號區真接雲端（script+入口，非假按鈕）',idx.includes('assets/cloud-favorites.js')&&idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry'));
+t('詳情明示收藏未登入本機/登入同步、無推送',idx.includes('收藏：未登入只存這台裝置，登入後同步雲端'));
 t('舉報明示未提供線上提交',idx.includes('目前未提供線上舉報或糾錯提交'));
 t('舊 ugc/vote 路由封死',idx.includes('ugc:1, vote:1')&&idx.includes('#page-ugc, #page-vote'));
 t('假後端函數全封（投稿舊/領取碼/交易/頻道/審核）',
@@ -95,7 +95,7 @@ t('關注/提醒按鈕只在有真 provider 時渲染',rd('assets/r04-integratio
   &&rd('assets/ui-v2-coordination.js').includes("hasAction('setReminder')"));
 t('無假成功 toast（可見路徑）',!idx.includes("toast('已同步")&&!idx.includes('提醒已開啟')&&!idx.includes('已送出舉報'));
 t('投稿頂按鈕＋script 接線',idx.includes('fanhub-submit-main')&&idx.includes('assets/fanhub-submit.js'));
-t('SW v15＋投稿 JS CORE',sw.includes("'chasing-v15'")&&sw.includes('fanhub-submit.js'));
+t('SW v16＋投稿 JS CORE',sw.includes("'chasing-v16'")&&sw.includes('fanhub-submit.js'));
 const keys=['日期待站子公告','投稿這場的物料','＋ 投稿物料','去 GitHub 送出投稿 ↗','複製投稿文字','推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。'];
 t('四語關鍵鍵齊',keys.every(k=>lang.includes(JSON.stringify(k)+':[')),keys.filter(k=>!lang.includes(JSON.stringify(k)+':[')).join(','));
 t('本機關注假按鈕已移除（只寫不讀）',/function showLocal\(\)\{[\s\S]{0,300}?return;/.test(rd('assets/catalog.mjs')));

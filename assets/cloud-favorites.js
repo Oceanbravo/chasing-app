@@ -1,0 +1,349 @@
+/* CHASING 雲端登入＋收藏同步（2026-12-21，創始人批准）。
+   取捨：直接 fetch Supabase Auth REST + PostgREST，不載 supabase-js CDN——
+   大陸少一個不可達的 CDN 點、零第三方碼；代價是 refresh/錯誤映射自己寫（本檔）。
+   只用 publishable key（公開鍵，設計上可放前端，安全靠 RLS：auth.uid()=user_id）；
+   它只放 apikey 標頭，絕不當 Bearer。密碼不儲存、不記錄；session 存 localStorage
+   （access/refresh token，SW 私人請求排除規則已擋快取）。
+   後端真測形狀（2026-12-21）：user_favorites 只有 user_id/event_id/created_at/updated_at，
+   PK(user_id,event_id)；INSERT 只送 {user_id,event_id}，upsert 防重；mailer_autoconfirm=false。
+   本機 Auth client（g3-a02 R02）要求注入 SDK client，本輪不引 SDK 故未直接重用，
+   只沿用其教訓：世代守衛擋登出後舊非同步結果、異常回應不謊稱成功、recovery 一次性。
+   真帳號端到端 NOT RUN（需創始人點確認信）；Mock 攔截測試見 tests/test-cloud-favorites.mjs。 */
+(function(){
+  'use strict';
+  const SUPABASE_URL='https://arzmicnoslhdjmhpfjqk.supabase.co';
+  const PUBLISHABLE_KEY='sb_publishable_2c4bJFdhxApyIerjejRJHA_5JKnwi2-';
+  const SESSION_KEY='chasing-cloud-session-v1';
+  const t=(k,v)=>window.ChasingLocale?.t(k,v)??k;
+  const esc=s=>window.escapeHtml(String(s??''));
+  let session=null, syncState='idle', notice='', noticeKind='', recovery=false, busy=false, generation=0;
+
+  function loadSession(){
+    try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+      if(s&&typeof s.access_token==='string'&&typeof s.refresh_token==='string'&&
+         typeof s.user?.id==='string'&&s.user.id)return s;}catch(_){}
+    return null;
+  }
+  function storeSession(s){
+    session=s;
+    try{s?localStorage.setItem(SESSION_KEY,JSON.stringify(s)):localStorage.removeItem(SESSION_KEY);}catch(_){}
+  }
+  function sessionFrom(data){
+    if(!data||typeof data.access_token!=='string'||typeof data.refresh_token!=='string'||!data.user?.id)return null;
+    return {access_token:data.access_token,refresh_token:data.refresh_token,
+      expires_at:data.expires_at||(Math.floor(Date.now()/1000)+(Number(data.expires_in)||3600)),
+      user:{id:String(data.user.id),email:String(data.user.email||'')}};
+  }
+  const redirectTo=()=>location.origin+location.pathname;
+
+  async function request(path,{method='GET',body,bearer,headers={}}={}){
+    const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),15000);
+    let res;
+    try{
+      res=await fetch(SUPABASE_URL+path,{method,signal:ctrl.signal,cache:'no-store',
+        headers:{apikey:PUBLISHABLE_KEY,'Content-Type':'application/json',
+          ...(bearer?{Authorization:'Bearer '+bearer}:{}),...headers},
+        ...(body!==undefined?{body:JSON.stringify(body)}:{})});
+    }catch(_){ const e=new Error('network'); e.code='network'; throw e; }
+    finally{ clearTimeout(timer); }
+    const text=await res.text().catch(()=> '');
+    let data=null; try{ data=text?JSON.parse(text):null; }catch(_){}
+    if(!res.ok){
+      const e=new Error('http '+res.status);
+      e.status=res.status;
+      e.code=data?.error_code||data?.code||data?.error||'';
+      e.server=String(data?.msg||data?.message||data?.error_description||data?.hint||text||'').slice(0,200);
+      throw e;
+    }
+    return data;
+  }
+  function errorText(e){
+    const code=String(e?.code||''), server=String(e?.server||'');
+    let msg='';
+    if(code==='network')msg=t('連不上雲端（網路或地區限制）：收藏仍在本機，稍後再試。');
+    else if(e?.status===429||/rate.?limit/i.test(code+server))msg=t('請求太頻繁，請等一會再試。');
+    else if(code==='email_not_confirmed'||/email not confirmed/i.test(server))msg=t('郵箱未確認：請先點確認信連結，再登入。');
+    else if(code==='invalid_credentials'||/invalid login credentials/i.test(server))msg=t('郵箱或密碼不正確。');
+    else if(code==='user_already_exists'||/already registered|already exists/i.test(server))msg=t('這個郵箱已註冊，請直接登入。');
+    else if(code==='weak_password'||/password should|password is too/i.test(server))msg=t('密碼不符合伺服器要求，請改長一點再試。');
+    else if(/invalid.*email|email.*invalid/i.test(code+' '+server))msg=t('郵箱格式不正確。');
+    else msg=t('雲端操作未完成，請稍後再試。');
+    return server&&code!=='network'?msg+'（'+server+'）':msg;
+  }
+  async function refreshSession(){
+    if(!session?.refresh_token)throw Object.assign(new Error('no session'),{code:'session_expired'});
+    const data=await request('/auth/v1/token?grant_type=refresh_token',
+      {method:'POST',body:{refresh_token:session.refresh_token}});
+    const next=sessionFrom(data);
+    if(!next)throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
+    storeSession(next); return next;
+  }
+  async function authed(path,opts={}){
+    if(!session)throw Object.assign(new Error('no session'),{code:'session_expired'});
+    if(session.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)await refreshSession();
+    try{ return await request(path,{...opts,bearer:session.access_token}); }
+    catch(e){
+      if(e.status!==401)throw e;
+      await refreshSession(); // 只重試一次
+      return request(path,{...opts,bearer:session.access_token});
+    }
+  }
+
+  /* ---------- 收藏雲端（4 欄表，只送 user_id/event_id） ---------- */
+  const favPath='/rest/v1/user_favorites';
+  async function cloudIds(){
+    const rows=await authed(favPath+'?select=event_id&user_id=eq.'+encodeURIComponent(session.user.id));
+    if(!Array.isArray(rows)||rows.some(r=>typeof r?.event_id!=='string'))throw new Error('bad favorites shape');
+    return [...new Set(rows.map(r=>r.event_id))];
+  }
+  async function cloudUpsert(ids){
+    if(!ids.length)return;
+    await authed(favPath+'?on_conflict=user_id,event_id',{method:'POST',
+      headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:ids.map(event_id=>({user_id:session.user.id,event_id}))});
+  }
+  async function cloudDelete(id){
+    await authed(favPath+'?user_id=eq.'+encodeURIComponent(session.user.id)+
+      '&event_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+  }
+  function persistLocal(map){
+    localStorage.setItem(savedKey,JSON.stringify([...map].map(([k,item])=>item||k)));
+    saved=map;
+  }
+  function rerenderFavorites(id){
+    try{ renderEvents(true); }catch(_){}
+    try{ window.R04Integration?.renderPlan(); }catch(_){}
+    for(const b of document.querySelectorAll('#detailBody [data-save]')){
+      if(id&&b.dataset.save!==id)continue;
+      const now=saved.has(b.dataset.save);
+      b.textContent=t(now?'取消收藏':'收藏'); b.setAttribute('aria-pressed',String(now));
+    }
+  }
+  /* merge＝明確登入：雲端為準＋本機獨有上傳（聯集）。
+     cloud＝session 恢復（同一帳號）：雲端為準取代本機，免別台刪掉的又被復活。 */
+  async function syncFavorites(mode){
+    const gen=generation;
+    syncState='syncing'; renderAll();
+    try{
+      const remote=await cloudIds();
+      if(gen!==generation)return false;
+      const local=readSaved(); // 本機損壞會 throw：不覆寫原件、不上傳
+      let finalIds=remote;
+      if(mode==='merge'){
+        const localOnly=[...local.keys()].filter(id=>!remote.includes(id));
+        await cloudUpsert(localOnly);
+        if(gen!==generation)return false;
+        finalIds=[...new Set([...remote,...localOnly])];
+      }
+      const map=new Map();
+      for(const id of finalIds){
+        if(local.has(id)){ map.set(id,local.get(id)); continue; }
+        const item=window.ChasingDatabase?.events?.find(e=>e.id===id);
+        map.set(id,item&&validScheduleItem(item)?JSON.parse(JSON.stringify(item)):null);
+      }
+      persistLocal(map); rerenderFavorites();
+      syncState='synced'; renderAll(); return true;
+    }catch(e){
+      if(gen!==generation)return false;
+      syncState='failed';
+      notice=e.code==='session_expired'?t('登入已過期，請重新登入。'):errorText(e);
+      noticeKind='error';
+      if(e.code==='session_expired'||e.status===401){ storeSession(null); syncState='idle'; }
+      renderAll(); return false;
+    }
+  }
+
+  /* ---------- 收藏切換：登入時樂觀寫本機，雲端失敗回滾 ---------- */
+  const originalToggle=window.toggleSaved;
+  if(typeof originalToggle==='function'){
+    window.toggleSaved=function(id){
+      if(!session||recovery)return originalToggle.apply(this,arguments);
+      let before=null;
+      try{ before=localStorage.getItem(savedKey); }catch(_){}
+      const had=saved.has(id);
+      originalToggle.apply(this,arguments);
+      if(saved.has(id)===had)return; // 本機寫入失敗（原函數已 toast），不碰雲端
+      const gen=generation, nowHas=saved.has(id);
+      syncState='syncing'; renderAll();
+      (nowHas?cloudUpsert([id]):cloudDelete(id)).then(()=>{
+        if(gen!==generation)return;
+        syncState='synced'; renderAll();
+      }).catch(e=>{
+        if(gen!==generation)return;
+        try{ before===null?localStorage.removeItem(savedKey):localStorage.setItem(savedKey,before);
+             saved=readSaved(); }catch(_){}
+        rerenderFavorites(id);
+        syncState='failed'; notice=t('收藏未能寫入雲端，已還原。請檢查網路再試。')+
+          (e.server?'（'+e.server+'）':''); noticeKind='error'; renderAll();
+        window.toast?.(t('收藏未能寫入雲端，已還原。請檢查網路再試。'));
+      });
+    };
+  }
+  // 「無法解析的收藏項目」移除鈕原本直寫本機；登入時改走 toggleSaved 才會刪雲端。
+  document.addEventListener('click',e=>{
+    const rem=e.target.closest?.('[data-remove-saved]');
+    if(rem&&session&&saved.has(rem.dataset.removeSaved)){
+      e.preventDefault(); e.stopPropagation(); window.toggleSaved(rem.dataset.removeSaved);
+    }
+  },true);
+
+  /* ---------- Auth 動作 ---------- */
+  async function signIn(email,password){
+    const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    const s=sessionFrom(data);
+    if(!s)throw new Error('bad session shape');
+    generation++; recovery=false; storeSession(s);
+    const ok=await syncFavorites('merge');
+    if(ok){ notice=t('登入成功，收藏已同步。'); noticeKind='ok'; renderAll(); }
+  }
+  async function signUp(email,password){
+    const data=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(redirectTo()),
+      {method:'POST',body:{email,password}});
+    const s=sessionFrom(data);
+    if(s){ generation++; storeSession(s); await syncFavorites('merge'); return; }
+    notice=t('註冊完成，請查郵箱點確認信連結，再回來登入。如果點完跳到打不開的頁面，確認通常已經生效，直接回本站登入即可。');
+    noticeKind='ok';
+  }
+  async function recover(email){
+    await request('/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo()),
+      {method:'POST',body:{email}});
+    notice=t('重設密碼信已寄出（若郵箱有帳號）。請點信中連結設定新密碼。'); noticeKind='ok';
+  }
+  async function signOut(){
+    const token=session?.access_token;
+    generation++; recovery=false; storeSession(null); syncState='idle';
+    notice=t('已登出。收藏仍留在此裝置；雲端收藏沒有刪。'); noticeKind='ok'; renderAll();
+    if(token){ try{ await request('/auth/v1/logout',{method:'POST',bearer:token}); }catch(_){ /* 本機已登出，遠端撤銷未確認不謊稱 */ } }
+  }
+  async function updatePassword(password){
+    await authed('/auth/v1/user',{method:'PUT',body:{password}});
+    generation++; recovery=false; storeSession(null); syncState='idle';
+    notice=t('密碼已更新，請用新密碼登入。'); noticeKind='ok';
+  }
+
+  /* ---------- UI ---------- */
+  function statusLine(){
+    if(recovery)return t('設定新密碼');
+    if(!session)return t('本機收藏 · 登入可同步雲端');
+    if(syncState==='syncing')return t('同步中');
+    if(syncState==='failed')return t('雲端同步失敗：收藏仍在本機，請稍後再試。');
+    if(syncState==='synced')return t('收藏已同步到雲端')+' · '+session.user.email;
+    return t('已登入')+' · '+session.user.email;
+  }
+  function renderAll(){
+    const line=document.getElementById('uiV2SyncLine'); if(line)line.textContent=statusLine();
+    const side=document.querySelector('[data-cloud-entry] span');
+    if(side)side.textContent=session?(session.user.email||t('已登入')):t('登入同步收藏');
+    const profile=document.getElementById('cloudProfileEntry');
+    if(profile)profile.innerHTML=session
+      ? `<div class="cloud-card"><b>${esc(t('收藏雲端同步'))}</b><p>${esc(statusLine())}</p>
+         <button type="button" class="btn btn-ghost" data-cloud-goto>${esc(t('帳號與同步'))}</button></div>`
+      : `<div class="cloud-card"><b>${esc(t('收藏雲端同步'))}</b>
+         <p>${esc(t('未登入：收藏只存在這台裝置。登入後收藏會同步到雲端，換裝置也在。'))}</p>
+         <button type="button" class="btn btn-primary" data-cloud-goto>${esc(t('登入同步收藏'))}</button></div>`;
+    const host=document.getElementById('uiV2Account'); if(!host)return;
+    const typedEmail=host.querySelector('#cloudEmail')?.value||'';
+    const note=notice?`<p class="cloud-notice ${noticeKind}" role="status" aria-live="polite">${esc(notice)}</p>`:'';
+    if(recovery&&session){
+      host.innerHTML=`<h2>${esc(t('設定新密碼'))}</h2>${note}
+        <form class="cloud-form" id="cloudRecoveryForm">
+          <label for="cloudNewPassword">${esc(t('新密碼'))}</label>
+          <input id="cloudNewPassword" type="password" autocomplete="new-password" required>
+          <div class="cloud-actions"><button type="submit" class="btn btn-primary" ${busy?'disabled':''}>${esc(t('儲存新密碼'))}</button></div>
+        </form>`;
+    }else if(session){
+      host.innerHTML=`<h2>${esc(t('帳號與同步'))}</h2>${note}
+        <p class="ui-v2-muted">${esc(statusLine())}</p>
+        <p class="ui-v2-muted">${esc(t('收藏在雲端只存活動編號；暱稱與頭像仍只在此裝置。'))}</p>
+        <div class="cloud-actions">
+          ${syncState==='failed'?`<button type="button" class="btn btn-primary" data-cloud-action="retry">${esc(t('重試同步'))}</button>`:''}
+          <button type="button" class="btn btn-ghost" data-cloud-action="signout" ${busy?'disabled':''}>${esc(t('登出'))}</button>
+        </div>`;
+    }else{
+      host.innerHTML=`<h2>${esc(t('帳號與同步'))}</h2>${note}
+        <p class="ui-v2-muted">${esc(t('未登入：收藏只存在這台裝置。登入後收藏會同步到雲端，換裝置也在。'))}</p>
+        <form class="cloud-form" id="cloudAuthForm">
+          <label for="cloudEmail">${esc(t('郵箱'))}</label>
+          <input id="cloudEmail" type="email" autocomplete="email" inputmode="email" value="${esc(typedEmail)}" required>
+          <label for="cloudPassword">${esc(t('密碼'))}</label>
+          <input id="cloudPassword" type="password" autocomplete="current-password">
+          <div class="cloud-actions">
+            <button type="submit" class="btn btn-primary" ${busy?'disabled':''}>${esc(t('登入'))}</button>
+            <button type="button" class="btn btn-ghost" data-cloud-action="signup" ${busy?'disabled':''}>${esc(t('註冊'))}</button>
+            <button type="button" class="btn btn-ghost" data-cloud-action="recover" ${busy?'disabled':''}>${esc(t('忘記密碼'))}</button>
+          </div>
+          <p class="ui-v2-muted">${esc(t('還沒有帳號？填郵箱密碼點註冊，再去郵箱點確認信。'))}</p>
+        </form>`;
+    }
+    host.querySelector('#cloudAuthForm')?.addEventListener('submit',e=>{e.preventDefault(); run('signin');});
+    host.querySelector('#cloudRecoveryForm')?.addEventListener('submit',e=>{e.preventDefault(); run('update-password');});
+  }
+  async function run(action){
+    if(busy)return;
+    const email=(document.getElementById('cloudEmail')?.value||'').trim();
+    const password=document.getElementById('cloudPassword')?.value||'';
+    const newPassword=document.getElementById('cloudNewPassword')?.value||''; // renderAll 會重建表單，先抓
+    notice=''; noticeKind='';
+    try{
+      if(action==='recover'&&!email)throw Object.assign(new Error(),{plain:t('請先填郵箱，再點忘記密碼。')});
+      if(['signin','signup'].includes(action)&&(!email||!password))
+        throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
+      busy=true; renderAll();
+      if(action==='signin')await signIn(email,password);
+      else if(action==='signup')await signUp(email,password);
+      else if(action==='recover')await recover(email);
+      else if(action==='signout')await signOut();
+      else if(action==='retry')await syncFavorites('merge');
+      else if(action==='update-password'){
+        if(!newPassword)throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
+        await updatePassword(newPassword);
+      }
+    }catch(e){ notice=e.plain||errorText(e); noticeKind='error'; }
+    finally{ busy=false; renderAll(); }
+  }
+  document.addEventListener('click',e=>{
+    const go=e.target.closest?.('[data-cloud-goto],[data-cloud-entry]');
+    if(go){ window.switchPage?.('settings');
+      document.getElementById('uiV2Account')?.scrollIntoView({block:'start'});
+      document.getElementById('cloudEmail')?.focus({preventScroll:true}); return; }
+    const btn=e.target.closest?.('[data-cloud-action]');
+    if(btn)run(btn.dataset.cloudAction);
+  });
+
+  /* ---------- 確認信／重設信跳回（#access_token=…&type=signup|recovery） ---------- */
+  async function consumeHash(){
+    if(!location.hash.includes('access_token=')&&!location.hash.includes('error='))return false;
+    const p=new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null,'',location.pathname+location.search); // token 不留在網址列
+    if(p.get('error')){
+      notice=t('確認或重設連結已失效，請重新寄一封。')+
+        (p.get('error_description')?'（'+p.get('error_description').replace(/\+/g,' ').slice(0,160)+'）':'');
+      noticeKind='error'; return true;
+    }
+    const token=p.get('access_token'); if(!token)return false;
+    try{
+      const user=await request('/auth/v1/user',{bearer:token});
+      if(!user?.id)throw new Error('bad user');
+      generation++;
+      storeSession({access_token:token,refresh_token:p.get('refresh_token')||'',
+        expires_at:Number(p.get('expires_at'))||Math.floor(Date.now()/1000)+(Number(p.get('expires_in'))||3600),
+        user:{id:String(user.id),email:String(user.email||'')}});
+      recovery=p.get('type')==='recovery';
+      if(recovery){ window.switchPage?.('settings'); renderAll(); }
+      else { notice=t('郵箱已確認，已登入。'); noticeKind='ok'; await syncFavorites('merge'); }
+    }catch(e){ notice=errorText(e); noticeKind='error'; }
+    return true;
+  }
+  async function init(){
+    session=loadSession(); renderAll();
+    if(await consumeHash()){ renderAll(); return; }
+    if(!session)return;
+    for(let i=0;i<40&&!(window.ChasingDatabase?.events?.length);i++)
+      await new Promise(r=>setTimeout(r,250)); // 等活動載入，雲端獨有收藏才有快照
+    await syncFavorites('cloud');
+  }
+  window.ChasingCloud={renderAccount:renderAll,
+    _test:{errorText,sessionFrom,get session(){return session;},get syncState(){return syncState;}}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+  else init();
+})();

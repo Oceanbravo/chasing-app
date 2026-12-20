@@ -21,6 +21,7 @@
     return t('已登入 · 尚無同步結果');
   }
   function renderAccount(){
+    if(window.ChasingCloud){window.ChasingCloud.renderAccount();return;} // 2026-12-21 真雲端帳號接管此區
     const a=api.read().account;
     const state=$('#uiV2SyncLine');if(state)state.textContent=summary(a);
     const host=$('#uiV2Account');if(!host)return;

@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v15'; // FanHub 投稿＋第一筆真物料＋全站假按鈕審計；其餘策略不變
+const CACHE_NAME = 'chasing-v16'; // 雲端登入＋收藏同步；私人請求排除不變（Supabase 跨域＋Authorization 永不快取）
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ const CORE_ASSETS = [
   './assets/venue-map.css',
   './assets/fan-spots.js',
   './assets/fanhub-submit.js',
+  './assets/cloud-favorites.js',
   './assets/fan-spots.css',
   './assets/layout.css'
 ];
