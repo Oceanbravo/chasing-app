@@ -65,6 +65,9 @@ function guestState(){
  return {followedArtistIds:ids};
 }
 function showLocal(){
+ // 2026-12-21 假按鈕審計：本機關注只寫 localStorage、全站沒有任何頁面讀它（不篩選、不提醒），
+ // 點了等於沒事。入口移除；真篩選在首頁/側邊欄，真提醒走加入日曆。資料函數保留待後端。
+ return;
  const ui=window.ChasingUIV2.read();
  const selected=document.querySelector('[data-ui-artist][aria-expanded=true]');
  if(!selected||ui.account.auth==='signed-in'||!ui.catalog.artists.has(selected.dataset.uiArtist))return;

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20",
-  "note": "場外粉絲物料點，編輯人工策展：只收有公開預告帖的物料（隨緣派不收），審核後才加；地點只寫公開地標、無即時個人定位，一切以原帖為準。初始為空，零假資料。整份驗證 fail-closed：任一筆不合格，前端整份不用（區塊不顯示）。操作說明見策展說明（不在站內）。",
+  "updatedAt": "2026-12-21",
+  "note": "場外粉絲物料點：只收有公開預告帖的物料（隨緣派不收），投稿經 GitHub Issue 審核後才加；地點只寫公開地標、無即時個人定位，一切以原帖為準。整份驗證 fail-closed：任一筆不合格，前端整份不用（區塊不顯示）。",
   "schema": {
     "id": "必填，唯一，建議 事件縮寫-發布者-序號",
     "eventId": "必填，必須是 data/events.json 或 founder-approved 顯示列的活動 id（未知 id 前端丟該筆，測試對真檔嚴查）",
@@ -20,7 +20,40 @@
     "timezone": "可空，顯示標籤如 Asia/Seoul／KST（不參與換算）",
     "verified": "必填 bool，編輯已核實原帖為 true；false 會標「未核實」",
     "updatedAt": "必填，YYYY-MM-DD 或自帶時區的 ISO 時刻",
-    "lat/lng": "可空，僅 verified=true 且核實過公開地標座標才可填（須成對）；本輪前端不畫物料針，欄位預留"
+    "lat/lng": "可空，僅 verified=true 且核實過公開地標座標才可填（須成對）；本輪前端不畫物料針，欄位預留",
+    "eventIds": "可空，活動級多場（如安可三場日期未定）：≥2、唯一、須含 eventId，三場都顯示",
+    "dateTbd/expiresAt": "dateTbd=true 表示日期待站子公告：date/startsAt/endsAt 必須為空、須有 eventIds 與 expiresAt（自帶時區的下架時刻，通常活動結束後）；note 可空，補充說明自由文字"
   },
-  "spots": []
+  "spots": [
+    {
+      "id": "ive-encore-luxuvila-foodtruck-1",
+      "eventId": "ive-encore-0129",
+      "eventIds": [
+        "ive-encore-0129",
+        "ive-encore-0130",
+        "ive-encore-0131"
+      ],
+      "sessionId": null,
+      "date": null,
+      "dateTbd": true,
+      "expiresAt": "2027-02-01T00:00:00+09:00",
+      "publisher": "@luxuvila（Threads）",
+      "sourceUrl": "https://www.threads.com/@luxuvila/post/DgVL_oCGrY6",
+      "title": "圓秋 CP 站場館外免費餐車",
+      "member": "張元英 × 金秋天",
+      "quantity": null,
+      "kind": "free",
+      "note": "2026-11-29 發布。菜單：拿鐵、檸檬蘇打、炸雞、鯛魚燒等；暖寶寶 50 份，一人一份、向餐車老闆領取。安可為 2027-01-29 至 01-31 三場，哪一天、時段與具體地點均未公布，等站子後續公告。",
+      "conditions": "領取條件見微博 YoungFall_Archive（原帖未列完整條件）",
+      "status": "announced",
+      "placeText": null,
+      "startsAt": null,
+      "endsAt": null,
+      "timezone": "Asia/Seoul",
+      "verified": true,
+      "updatedAt": "2026-12-21",
+      "lat": null,
+      "lng": null
+    }
+  ]
 }

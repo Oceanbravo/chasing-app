@@ -96,7 +96,7 @@ t('aespa 區塊活到 4/4、4/5 hidden',
 // 空態圍欄
 t('未來具體場館無資料＝誠實空態',L.fanSpotsBlockState([],kspo,NOW,known).kind==='empty');
 const emptyHtml=L.fanSpotsHtml({kind:'empty',spots:[]},esc,tt);
-t('空態文案＋投稿準備中＋無死按鈕',emptyHtml.includes('還沒有場外物料預告')&&emptyHtml.includes('投稿渠道準備中')&&!emptyHtml.includes('<button')&&!emptyHtml.includes('<a '));
+t('空態文案＋投稿真入口',emptyHtml.includes('還沒有場外物料預告')&&emptyHtml.includes('歡迎投稿')&&!emptyHtml.includes('投稿渠道準備中'));
 const past=all.find(e=>e.date<'2026-12-01'&&e.location);
 t('過去活動不掛空殼',L.fanSpotsBlockState([],past,NOW,known).kind==='hidden',past.id);
 t('過去活動就算有舊物料也不顯示',L.fanSpotsBlockState([{...base,eventId:past.id}],past,NOW,known).kind==='hidden');
@@ -121,7 +121,7 @@ const idx=rd('index.html'), sw=rd('sw.js'), lang=rd('assets/ui-v2-language.js');
 t('詳情地圖後插入 host 且只掛現行活動',idx.indexOf('data-venue-map-host')<idx.indexOf('data-fan-spots-host')&&
   idx.includes('if(currentEvent) window.ChasingFanSpots?.mountDetail'));
 t('無 inline onclick 新按鈕',!js.includes('onclick='));
-t('SW v14＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v14'")&&sw.includes('/data/fan-spots.json')&&
+t('SW v15＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v15'")&&sw.includes('/data/fan-spots.json')&&
   sw.includes('fan-spots.js')&&sw.includes('fan-spots.css'));
 const keys=['場外粉絲物料','預告中','地點已公布','已發完','已取消','免費派發','交換','未核實',
   '地點當日公布，請留意原帖更新。','領取條件','查看原帖 ↗','{count} 份','更新於 {date}',

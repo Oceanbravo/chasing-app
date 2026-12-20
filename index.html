@@ -950,7 +950,6 @@ input,select,textarea{font-family:inherit}
       <span class="brand-mark wordmark">CHASING</span>
     </div>
 
-    <div class="bot-hint">自動擷取公開行程 · 已同步 <span id="syncCount">0</span> 次</div>
 
     <nav aria-label="主要導覽" data-ui-aria="主要導覽">
       <div class="nav">
@@ -983,8 +982,8 @@ input,select,textarea{font-family:inherit}
 
     <div>
       <div class="nav-label" style="display:flex;justify-content:space-between;align-items:center">
-        <span>我的關注 <span id="starCountLabel"></span></span>
-        <button onclick="switchPage('discover')" style="color:var(--text-3);font-size:15px;line-height:1">+</button>
+        <span><span data-ui-text="藝人篩選">藝人篩選</span> <span id="starCountLabel"></span></span>
+        <button onclick="switchPage('lineup')" aria-label="藝人名錄" data-ui-aria="藝人名錄" style="color:var(--text-3);font-size:15px;line-height:1">+</button>
       </div>
       <div class="star-list" id="starList"></div>
     </div>
@@ -1065,11 +1064,6 @@ input,select,textarea{font-family:inherit}
           </div>
 
           <aside class="feed-aside">
-            <div class="aside-card">
-              <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>最近同步</h4>
-              <p>已同步 <span class="k" id="asideSyncCount">0</span> 筆行程，最近一次擷取 <span class="k" id="asideLastSync">—</span>。</p>
-              <p style="margin-top:8px;font-size:11.5px;color:var(--text-3)">上次同步時間：<span id="asideSyncTime">—</span></p>
-            </div>
             <div class="aside-card">
               <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>安心去見面</h4>
               <div class="dot-list">
@@ -1245,7 +1239,8 @@ input,select,textarea{font-family:inherit}
       <section class="page" id="page-fanhub">
         <div class="r04-pagehead"><div class="folio">05 / FAN GOODS</div><h1>FanHub</h1></div>
         <p class="fanhub-intro" data-ui-text="粉絲提前預告的場外物料都在這裡：先看發什麼、怎麼領，具體地點多數當日才公布。">粉絲提前預告的場外物料都在這裡：先看發什麼、怎麼領，具體地點多數當日才公布。</p>
-        <div class="fanhub-how"><b data-ui-text="怎麼投稿">怎麼投稿</b> · <span data-ui-text="投稿渠道準備中，暫時由編輯人工整理公開帖文。">投稿渠道準備中，暫時由編輯人工整理公開帖文。</span> <span data-ui-text="只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。">只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。</span></div>
+        <div class="fanhub-how"><b data-ui-text="怎麼投稿">怎麼投稿</b> · <span data-ui-text="填表後去 GitHub 送出（需 GitHub 帳號），或複製文字貼給編輯；審核核對原帖後展示。">填表後去 GitHub 送出（需 GitHub 帳號），或複製文字貼給編輯；審核核對原帖後展示。</span> <span data-ui-text="只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。">只收有公開預告帖的物料；現場隨緣派發不上站，一切以原帖為準。</span>
+          <div style="margin-top:10px"><button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="" data-ui-text="＋ 投稿物料">＋ 投稿物料</button></div></div>
         <div id="fanhubList"></div>
       </section>
 
@@ -1296,7 +1291,9 @@ input,select,textarea{font-family:inherit}
           </div>
         </div>
 
-        <!-- Stage-1：未提供推播與權限申請，不顯示無效開關。 -->
+        <section aria-label="提醒與通知" data-ui-aria="提醒與通知"><h2 data-ui-text="提醒與通知">提醒與通知</h2>
+          <p class="ui-v2-muted" data-ui-text="推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。">推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。</p>
+          <p class="ui-v2-muted" data-ui-text="登入、雲端同步、留言、投票、交易與領取碼都未開通；收藏、暱稱與頭像只存在這台裝置。">登入、雲端同步、留言、投票、交易與領取碼都未開通；收藏、暱稱與頭像只存在這台裝置。</p></section>
 
         <div class="panel">
           <div class="panel-head"><div><h3 data-ui-text="本機資料">本機資料</h3></div></div>
@@ -1911,7 +1908,7 @@ function renderChips(){
     let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">${uiT('全部')}</button>`;
     html += list.map(s => starChip(s, false)).join('');
     if(visibleStars().length > 4){
-      html += `<button class="chip plain dashed" onclick="toast('側邊欄可查看全部 ${visibleStars().length} 位關注藝人')">+ 更多</button>`;
+      html += `<button class="chip plain dashed" onclick="switchPage('lineup')">+ 更多</button>`;
     }
     box.innerHTML = html;
   }
@@ -2246,7 +2243,7 @@ function ticketHtml(ev, now){
     return '<div class="ev-ticket"><b data-ticket-countdown="' + escapeHtml(n.id) + '">' +
       escapeHtml(ticketCountdownText(n, now)) + '</b><span>' + escapeHtml(meta) + '</span>' +
       (ticketState(n, now) === 'upcoming'
-        ? '<button class="btn btn-ghost" data-ticket-calendar="' + escapeHtml(n.id) + '">開票提醒</button>' : '') +
+        ? '<button class="btn btn-ghost" data-ticket-calendar="' + escapeHtml(n.id) + '">開票加入日曆</button>' : '') +
       '</div>';
   }).join('');
 }
@@ -2283,7 +2280,7 @@ function downloadTicketICS(id){
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 4000);
-  toast('開票提醒已下載，打開即可加入日曆');
+  toast('開票日曆檔已下載，打開即可加入；本站沒有推送提醒');
 }
 function renderTicketBanner(now){
   const wrap = document.getElementById('ticketBanner');
@@ -2632,7 +2629,8 @@ function openDetail(id, preferSnapshot){
       ${active||saved.has(ev.id)?`<button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${uiT(saved.has(ev.id)?'取消收藏':'收藏')}</button>`:''}
       <button class="btn btn-ghost" data-add-calendar="${escapeHtml(ev.id)}"${preferSnapshot&&!active?' data-snapshot="1"':''} data-ui-text="加入日曆">加入日曆</button>
       ${active&&!preferSnapshot?`<button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}" data-ui-text="分享">分享</button>`:''}
-    </div>`;
+    </div>
+    <p class="fan-spots-note" data-ui-text="收藏只存在這台裝置，沒有雲端同步；提醒請用「加入日曆」，本站沒有推送。">收藏只存在這台裝置，沒有雲端同步；提醒請用「加入日曆」，本站沒有推送。</p>`;
   window.renderChasingUIV2Event?.(ev, active && !preferSnapshot);
   // 快取或快照可能比網路更早開啟。驗證後只更新原先那一個詳情節點。
   const fallback=document.querySelector('#detailBody [data-venue-fallback]');
@@ -3787,11 +3785,6 @@ function loadSharedEvents(){
       try{ localStorage.setItem(EVENTS_CACHE_AT_KEY, new Date().toISOString()); }catch(_){}
       updateOfflineBar();
       try{ openEventFromHash(); }catch(_){}
-      var c = document.getElementById('asideSyncCount'); if(c) c.textContent = data.events.length;
-      var t = document.getElementById('asideLastSync');
-      if(t) t.textContent = '共享資料' + (data.updatedAt ? ' · ' + String(data.updatedAt).slice(0, 10) : '');
-      var s = document.getElementById('asideSyncTime');
-      if(s && data.updatedAt) s.textContent = String(data.updatedAt).slice(0, 10);
       return true;
     })
     .catch(function(){ return false; })
@@ -3853,18 +3846,6 @@ function init(){
   applyTheme(['light','dark','auto'].includes(saved) ? saved : 'light'); // 主題設定損毀時回退淺色，不崩潰
 
   loadDatabase();
-  if(state.scrapeCount){
-    const c = document.getElementById('syncCount'); if(c) c.textContent = state.scrapeCount;
-    const t = document.getElementById('asideLastSync'); if(t) t.textContent = '已恢復';
-  }
-  try{
-    const sync = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
-    if(sync && sync.at){
-      const d = new Date(sync.at);
-      const el = document.getElementById('asideSyncTime');
-      if(el) el.textContent = `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-    }
-  }catch(_){}
 
   renderStars(); renderFilterOptions(); renderChips(); renderTypeFilters(); renderEvents();
   renderCalendar(); // Stage-1 停用區不渲染，避免隱藏資料進入 DOM
@@ -3911,8 +3892,6 @@ function init(){
     }
   });
 
-  document.getElementById('asideSyncCount').textContent = ChasingDatabase.events.length;
-  document.getElementById('asideLastSync').textContent = '—';
 
   // 键盘 ESC 关闭弹窗
   document.addEventListener('keydown', e => {
@@ -3934,6 +3913,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/ui-v2-coordination.js"></script>
 <script src="assets/venue-map.js"></script>
 <script src="assets/fan-spots.js"></script>
+<script src="assets/fanhub-submit.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
