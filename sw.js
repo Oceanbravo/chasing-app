@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v12'; // 真地圖（venue-map＋venues.json 網路優先）；CDN／圖磚跨源不快取，票務與私人請求策略不變
+const CACHE_NAME = 'chasing-v14'; // 佈局修正＋FanHub＋場外物料點（fan-spots.json 網路優先）；真地圖／票務／私人請求策略不變
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,10 @@ const CORE_ASSETS = [
   './assets/ui-v2-coordination.css',
   './assets/ui-v2-coordination.js',
   './assets/venue-map.js',
-  './assets/venue-map.css'
+  './assets/venue-map.css',
+  './assets/fan-spots.js',
+  './assets/fan-spots.css',
+  './assets/layout.css'
 ];
 
 self.addEventListener('install', (event) => {
@@ -63,7 +66,7 @@ self.addEventListener('fetch', (event) => {
   // 頁面與共享行程優先從網路獲取，離線時使用最近快取。
   // 注意：快取時間不在 SW 記錄，由頁面在 localStorage（chasing-events-cached-at）
   // 記錄上次成功抓到 events.json 的時間並顯示給使用者。
-  if (req.mode === 'navigate' || url.pathname.endsWith('/data/events.json') || url.pathname.endsWith('/data/groups.json') || url.pathname.endsWith('/data/venues.json')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/data/events.json') || url.pathname.endsWith('/data/groups.json') || url.pathname.endsWith('/data/venues.json') || url.pathname.endsWith('/data/fan-spots.json')) {
     const isHome = req.mode === 'navigate' &&
       (url.pathname === new URL('./', self.registration.scope).pathname ||
        url.pathname === new URL('index.html', self.registration.scope).pathname);

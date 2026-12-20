@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-20",
+  "note": "場外粉絲物料點，編輯人工策展：只收有公開預告帖的物料（隨緣派不收），審核後才加；地點只寫公開地標、無即時個人定位，一切以原帖為準。初始為空，零假資料。整份驗證 fail-closed：任一筆不合格，前端整份不用（區塊不顯示）。操作說明見策展說明（不在站內）。",
+  "schema": {
+    "id": "必填，唯一，建議 事件縮寫-發布者-序號",
+    "eventId": "必填，必須是 data/events.json 或 founder-approved 顯示列的活動 id（未知 id 前端丟該筆，測試對真檔嚴查）",
+    "sessionId": "可空(null)，場次識別預留；前端 legacy session 無 sessionId，多日活動請用 date",
+    "date": "可空，YYYY-MM-DD，物料所屬場次日；多日活動（如 aespa 四場）必填，須為該活動其中一場的日期",
+    "publisher": "必填，發布者暱稱（照原帖，勿填真實姓名／聯絡方式）",
+    "sourceUrl": "必填，原帖連結，只允許 https",
+    "title": "必填，物料名稱",
+    "member": "可空，成員款",
+    "quantity": "可空，正整數（份數）",
+    "kind": "必填 free（免費派發）| trade（交換）",
+    "conditions": "可空，領取條件自由文字（如出示門票／追蹤帳號，照原帖摘要）",
+    "status": "必填 announced（預告，地點當日公布）| located（地點已公布，必須有 placeText）| soldout（已發完，變暗保留）| cancelled（已取消，變暗保留）",
+    "placeText": "可空，當日補的公開地標文字；status=located 時必填。勿寫私人住址或即時行蹤",
+    "startsAt/endsAt": "可空，ISO 時刻且必須自帶時區偏移，如 2027-01-29T14:00:00+09:00；endsAt 過期自動下架，無 endsAt 則顯示到場次日當天、翌日下架",
+    "timezone": "可空，顯示標籤如 Asia/Seoul／KST（不參與換算）",
+    "verified": "必填 bool，編輯已核實原帖為 true；false 會標「未核實」",
+    "updatedAt": "必填，YYYY-MM-DD 或自帶時區的 ISO 時刻",
+    "lat/lng": "可空，僅 verified=true 且核實過公開地標座標才可填（須成對）；本輪前端不畫物料針，欄位預留"
+  },
+  "spots": []
+}
