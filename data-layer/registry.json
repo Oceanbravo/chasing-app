@@ -1,0 +1,317 @@
+{
+  "registryVersion": "2.0.0",
+  "artists": [
+    {
+      "artistId": "ive",
+      "type": "group",
+      "name": {
+        "en": "IVE",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "parentArtistId": null,
+      "followable": true,
+      "officialUuid": null,
+      "memberIds": [
+        "ive-gaeul",
+        "ive-yujin",
+        "ive-rei",
+        "ive-wonyoung",
+        "ive-liz",
+        "ive-leeseo"
+      ]
+    },
+    {
+      "artistId": "aespa",
+      "type": "group",
+      "name": {
+        "en": "aespa",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "parentArtistId": null,
+      "followable": true,
+      "officialUuid": null,
+      "memberIds": [
+        "aespa-karina",
+        "aespa-giselle",
+        "aespa-winter",
+        "aespa-ningning"
+      ]
+    },
+    {
+      "artistId": "twice",
+      "type": "group",
+      "name": {
+        "en": "TWICE",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "parentArtistId": null,
+      "followable": true,
+      "officialUuid": null,
+      "memberIds": [
+        "twice-nayeon",
+        "twice-jeongyeon",
+        "twice-momo",
+        "twice-sana",
+        "twice-jihyo",
+        "twice-mina",
+        "twice-dahyun",
+        "twice-chaeyoung",
+        "twice-tzuyu"
+      ]
+    },
+    {
+      "artistId": "misamo",
+      "type": "subunit",
+      "name": {
+        "en": "MISAMO",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "parentArtistId": "twice",
+      "followable": false,
+      "officialUuid": null,
+      "memberIds": [
+        "twice-momo",
+        "twice-sana",
+        "twice-mina"
+      ]
+    }
+  ],
+  "members": [
+    {
+      "memberId": "ive-gaeul",
+      "artistId": "ive",
+      "stageName": {
+        "en": "Gaeul",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "ive-yujin",
+      "artistId": "ive",
+      "stageName": {
+        "en": "Yujin",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "ive-rei",
+      "artistId": "ive",
+      "stageName": {
+        "en": "Rei",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "ive-wonyoung",
+      "artistId": "ive",
+      "stageName": {
+        "en": "Wonyoung",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "ive-liz",
+      "artistId": "ive",
+      "stageName": {
+        "en": "Liz",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "ive-leeseo",
+      "artistId": "ive",
+      "stageName": {
+        "en": "Leeseo",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "aespa-karina",
+      "artistId": "aespa",
+      "stageName": {
+        "en": "Karina",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "aespa-giselle",
+      "artistId": "aespa",
+      "stageName": {
+        "en": "Giselle",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "aespa-winter",
+      "artistId": "aespa",
+      "stageName": {
+        "en": "Winter",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "aespa-ningning",
+      "artistId": "aespa",
+      "stageName": {
+        "en": "Ningning",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-nayeon",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Nayeon",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-jeongyeon",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Jeongyeon",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-momo",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Momo",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-sana",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Sana",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-jihyo",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Jihyo",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-mina",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Mina",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-dahyun",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Dahyun",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-chaeyoung",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Chaeyoung",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "twice-tzuyu",
+      "artistId": "twice",
+      "stageName": {
+        "en": "Tzuyu",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    }
+  ]
+}

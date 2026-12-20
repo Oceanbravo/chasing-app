@@ -915,6 +915,7 @@ input,select,textarea{font-family:inherit}
 }
 </style>
 <link rel="stylesheet" href="assets/r04.css">
+<link rel="stylesheet" href="assets/ui-v2-coordination.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#567ACE">
 <meta name="mobile-web-app-capable" content="yes">
@@ -933,6 +934,7 @@ input,select,textarea{font-family:inherit}
     display: none !important;
   }
 </style>
+<script src="assets/ui-v2-language.js"></script>
 </head>
 <body>
 <!-- 離線提示橫條（D015）：預設隱藏，離線時由 updateOfflineBar() 填入文字並顯示。 -->
@@ -986,12 +988,12 @@ input,select,textarea{font-family:inherit}
   <div class="main">
     <header class="topbar">
       <a class="r04-wordmark" href="#home" onclick="event.preventDefault();switchPage('discover')">CHASING</a>
-      <nav class="r04-global-nav" aria-label="主要導覽">
-        <button class="active" data-r04-route="discover" onclick="switchPage('discover')">HOME</button>
-        <button data-r04-route="lineup" onclick="switchPage('lineup')">LINEUP</button>
-        <button data-r04-route="calendar" onclick="switchPage('calendar')">MULTITRACK</button>
-        <button data-r04-route="spots" onclick="switchPage('spots')">SPOTS</button>
-        <button data-r04-route="profile" onclick="switchPage('profile')">MY PLAN</button>
+      <nav class="r04-global-nav" aria-label="主要導覽" data-ui-aria="主要導覽">
+        <button class="active" data-r04-route="discover" onclick="switchPage('discover')" data-ui-text="首頁">首頁</button>
+        <button data-r04-route="lineup" onclick="switchPage('lineup')" data-ui-text="藝人">藝人</button>
+        <button data-r04-route="calendar" onclick="switchPage('calendar')" data-ui-text="時間軸">時間軸</button>
+        <button data-r04-route="spots" onclick="switchPage('spots')" data-ui-text="場館">場館</button>
+        <button data-r04-route="profile" onclick="switchPage('profile')" data-ui-text="我的計畫">我的計畫</button>
       </nav>
       <div class="crumbs"><b id="crumbNow">HOME</b></div>
       <div class="topbar-right">
@@ -1005,55 +1007,46 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 發現行程 ---------- -->
       <section class="page active" id="page-discover">
-        <div class="r04-pagehead">
-          <div class="folio">00 / FIELD NOTES · REAL DATA</div>
+        <div class="hero ui-v2-hero" aria-hidden="true"></div>
+        <h1 class="ui-v2-brand">Chase your star, go beyond</h1>
+        <div class="sec-head ui-v2-home-head">
+          <h2 data-ui-text="近期活動">近期活動</h2>
+          <button class="sec-link" onclick="switchPage('calendar')" data-ui-text="查看時間軸 →">查看時間軸 →</button>
         </div>
-        <div class="hero" aria-label="CHASING editorial hero">
-          <div class="hero-inner">
-            <div class="r04-hero-top"><span>K-POP → OFFLINE → MEETING</span><span>R04 / LIVE DATA</span></div>
-            <div class="r04-hero-copy"><span class="eyebrow">CHASING · HOW TO MEET</span><h1>How to meet.</h1><p>從真實公開行程出發，把資訊、場館與參與方式帶到線下。</p></div>
-          </div>
-        </div>
-
-        <div id="ticketBanner"></div>
-        <div id="r04Upcoming" class="r04-upcoming" aria-live="polite"></div>
-
-        <div class="chips" id="starChips"></div>
-
-        <div class="sec-head">
-          <h2>動態 · 近期行程</h2>
-          <button class="sec-link" onclick="switchPage('calendar')">看日曆 →</button>
-        </div>
-
         <div class="feed">
           <div>
             <div class="toolbar">
               <label class="field">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                <input id="searchInput" placeholder="搜尋團體、活動或場館" oninput="renderEvents()">
+                <input id="searchInput" placeholder="搜尋團體、活動或場館" data-ui-placeholder="搜尋團體、活動或場館" oninput="renderEvents()">
               </label>
-              <select class="sel" id="filterStar" onchange="pickStarFromSelect()"><option value="">全部藝人</option></select>
+            </div>
+            <details class="ui-v2-filters"><summary data-ui-text="篩選">篩選</summary><div class="toolbar">
+              <select class="sel" id="filterStar" onchange="pickStarFromSelect()"><option value="" data-ui-text="全部藝人">全部藝人</option></select>
               <select class="sel" id="filterScope" onchange="renderEvents()">
-                <option value="">全部地區</option>
-                <option value="韩国">韓國</option>
-                <option value="亚洲">亞洲</option>
-                <option value="全球">全球</option>
+                <option value="" data-ui-text="全部地區">全部地區</option>
+                <option value="韩国" data-ui-text="韓國">韓國</option>
+                <option value="亚洲" data-ui-text="亞洲">亞洲</option>
+                <option value="全球" data-ui-text="全球">全球</option>
               </select>
               <select class="sel" id="filterTime" onchange="renderEvents()">
-                <option value="">全部時間</option>
-                <option value="next7">未來 7 天</option>
-                <option value="next30">未來 30 天</option>
-                <option value="next90">未來 90 天</option>
-                <option value="past30">過去 30 天</option>
-                <option value="past90">過去 90 天</option>
+                <option value="" data-ui-text="全部時間">全部時間</option>
+                <option value="next7" data-ui-text="未來 7 天">未來 7 天</option>
+                <option value="next30" data-ui-text="未來 30 天">未來 30 天</option>
+                <option value="next90" data-ui-text="未來 90 天">未來 90 天</option>
+                <option value="past30" data-ui-text="過去 30 天">過去 30 天</option>
+                <option value="past90" data-ui-text="過去 90 天">過去 90 天</option>
               </select>
             </div>
             <div class="chip-row" id="typeFilters"></div>
-            <label><input type="checkbox" id="favoritesOnly" onchange="renderEvents()"> 只看收藏</label>
-            <button class="sec-link" onclick="resetEventFilters()">清除篩選</button>
+            <label><input type="checkbox" id="favoritesOnly" onchange="renderEvents()"> <span data-ui-text="只看收藏">只看收藏</span></label>
+            <button class="sec-link" onclick="resetEventFilters()" data-ui-text="清除篩選">清除篩選</button>
+            </details>
+            <div id="starChips" hidden></div>
             <div id="scheduleNotice" role="status" hidden></div>
             <div class="event-list" id="eventList"></div>
-            <button class="btn btn-ghost" id="moreEvents" hidden onclick="visibleCount+=20;renderEvents(true)">載入更多</button>
+            <button class="btn btn-ghost" id="moreEvents" hidden onclick="visibleCount+=20;renderEvents(true)" data-ui-text="載入更多">載入更多</button>
+            <details class="ui-v2-home-tickets"><summary data-ui-text="票務公告">票務公告</summary><div id="ticketBanner"></div></details>
           </div>
 
           <aside class="feed-aside">
@@ -1073,7 +1066,7 @@ input,select,textarea{font-family:inherit}
             <div class="aside-card">
               <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>遇到可疑資訊</h4>
               <p style="margin-bottom:12px">發現假票、黃牛或詐騙線索，請先查看安全提示；目前未提供線上舉報提交。</p>
-              <button class="btn btn-ghost" style="width:100%" onclick="openReportModal()">安全提示</button>
+              <button class="btn btn-ghost" style="width:100%" onclick="openReportModal()" data-ui-text="安全提示">安全提示</button>
             </div>
           </aside>
         </div>
@@ -1081,29 +1074,36 @@ input,select,textarea{font-family:inherit}
         <div class="safety">
           <div class="safety-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
           <div class="safety-txt"><b>安全提示：</b>只參加公開、允許粉絲參與的活動。平台與主辦方不會私訊索要押金，任何「內部票、代搶、墊付」都是騙局。</div>
-          <button class="safety-btn" onclick="openReportModal()">安全提示</button>
+          <button class="safety-btn" onclick="openReportModal()" data-ui-text="安全提示">安全提示</button>
         </div>
       </section>
 
       <!-- ---------- LINEUP / generated only from current formal events ---------- -->
       <section class="page" id="page-lineup">
-        <div class="r04-pagehead"><div class="folio">01 / ARTIST INDEX · LIVE DATA</div><h1>ON THE BILL</h1><p class="standfirst">只有正式行程資料中實際出現的藝人會列在這裡。</p><p class="subline">藝人名錄與活動篩選沿用正式資料、搜尋別名及原有詳情／收藏邏輯。</p></div>
+        <div class="r04-pagehead"><div class="folio">01 / INDEX</div><h1 data-ui-text="藝人名錄">藝人名錄</h1></div>
+        <div class="r04-filterline"><input id="r04LineupSearch" type="search" placeholder="搜尋藝人" data-ui-placeholder="搜尋藝人" aria-label="搜尋藝人" data-ui-aria="搜尋藝人"></div>
         <div id="r04LineupArtist"></div>
-        <div class="r04-filterline"><input id="r04LineupSearch" type="search" placeholder="搜尋藝人、活動或場館" aria-label="搜尋藝人活動"><select id="r04LineupType" aria-label="依活動類型篩選"><option value="">全部活動類型</option></select><span id="r04LineupCount" class="toolbar-hint"></span></div>
         <div id="r04LineupEvents" class="r04-event-list"></div>
       </section>
 
       <!-- ---------- SPOTS / derived only from event and verified venue data ---------- -->
       <section class="page" id="page-spots">
-        <div class="r04-pagehead"><div class="folio">03 / SPATIAL INDEX · LIVE DATA</div><h1>SPOTS</h1><p class="standfirst">地點來自正式行程與已核實場館資料；不以猜測座標填補空缺。</p><p class="subline">地圖搜尋使用原始場館文字；只有既有逐館證據才提供導航能力。</p></div>
-        <div class="r04-spot-layout"><div><div class="r04-map-schematic" aria-label="場館位置的示意網格，非比例地圖"><svg viewBox="0 0 800 420" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 90 C120 130 220 50 330 92 S560 135 820 62M-20 210 C150 165 250 260 390 195 S620 180 820 240M-20 330 C120 285 230 350 385 300 S650 330 820 275" fill="none" stroke="#c7cbd3" stroke-width="2"/><path d="M30 0L170 420M340 0L250 420M570 0L680 420" fill="none" stroke="#e0e2e7" stroke-width="1.5"/></svg><span class="r04-map-label">SPOTS / DATA-BOUND · NOT TO SCALE</span></div><div class="r04-origin-note">示意圖只作版面索引，非地理底圖。搜尋與導航按鈕只在來源場館足夠明確、且通過既有驗證時顯示。</div><form id="r04MapSearchForm" class="r04-filterline"><input id="r04MapSearch" type="search" placeholder="輸入場館名稱搜尋地圖" aria-label="輸入場館名稱搜尋地圖"><button class="btn btn-primary" type="submit">搜尋地圖 ↗</button></form></div><div><div class="r04-filterline"><input id="r04SpotSearch" type="search" placeholder="搜尋正式行程中的地點" aria-label="搜尋地點"><span id="r04SpotCount" class="toolbar-hint"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div></div>
+        <div class="r04-pagehead"><div class="folio">03 / PLACES</div><h1 data-ui-text="場館">場館</h1></div>
+        <div class="r04-filterline"><input id="r04SpotSearch" type="search" placeholder="搜尋場館或城市" data-ui-placeholder="搜尋場館或城市" aria-label="搜尋場館或城市" data-ui-aria="搜尋場館或城市"></div>
+        <div class="r04-spot-layout">
+          <div class="r04-map-schematic" role="img" aria-label="示意地圖，不按比例，並非導航" data-ui-aria="示意地圖，不按比例，並非導航">
+            <svg viewBox="0 0 800 420" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 90 C120 130 220 50 330 92 S560 135 820 62M-20 210 C150 165 250 260 390 195 S650 240 820 150M-20 330 C120 285 230 350 385 300 S630 345 820 248" fill="none" stroke="#b8c0ce" stroke-width="2"/><path d="M30 0L170 420M340 0L290 420M630 0L520 420" stroke="#d4d9e3" fill="none"/></svg>
+            <span class="r04-map-label" data-ui-text="示意地圖 · 非導航">示意地圖 · 非導航</span>
+          </div>
+          <div><div class="ui-v2-places-title"><h2 data-ui-text="地點索引">地點索引</h2><span id="r04SpotCount"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div>
+        </div>
       </section>
 
       <!-- ---------- MULTITRACK + existing month calendar ---------- -->
       <section class="page" id="page-calendar">
-        <div class="r04-pagehead"><div class="folio">02 / MULTITRACK · ACTUAL SOURCE TIMES</div><h1>MULTITRACK</h1><p class="standfirst">時間點來自正式資料；未知時區與時長不會被推算。</p><p class="subline">下面保留原有日曆；此時間軸只畫可安全解析的單一時間點，子場次詳情在 HOW TO MEET。</p></div>
+        <div class="r04-pagehead"><div class="folio">02 / TIMELINE</div><h1>MULTITRACK</h1></div>
         <div id="r04TimelinePanel"></div>
-        <div class="sec-head"><h2>完整行程日曆</h2><button class="sec-link" onclick="switchPage('discover')">返回 HOME →</button></div>
+        <details class="ui-v2-month"><summary data-ui-text="完整行程日曆">完整行程日曆</summary>
         <div class="cal-wrap">
           <div class="chips" id="calStarChips" style="margin-bottom:10px"></div>
           <div class="cal-head">
@@ -1116,6 +1116,7 @@ input,select,textarea{font-family:inherit}
           <div class="cal-grid" id="calGrid"></div>
           <div class="cal-side" id="calSide"></div>
         </div>
+        </details>
       </section>
 
       <!-- ---------- 投票 ---------- -->
@@ -1230,31 +1231,53 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 我的 ---------- -->
       <section class="page" id="page-profile">
-        <div class="r04-pagehead"><div class="folio">04 / MY PLAN · LOCAL ONLY</div><h1>MY PLAN</h1><p class="standfirst">本機收藏、歷史快照與設定只留在這台裝置。</p><p class="subline">收藏與歷史資料使用既有 LocalStorage 結構；本頁不加入登入、推播或社交功能。</p></div>
-        <section class="panel"><div class="panel-head"><div><h3>已收藏行程</h3><p>已保存項目以原始 ID／完整快照顯示；舊版本標記為歷史快照。</p></div><span id="r04PlanCount" class="badge" style="margin:0">0</span></div><div id="r04PlanList" class="r04-plan-list"></div></section>
-        <div class="sec-head"><h2>本機設定</h2></div>
-
+        <div class="r04-pagehead ui-v2-plan-head">
+          <div><div class="folio">04 / LOCAL</div><h1 data-ui-text="我的計畫">我的計畫</h1></div>
+          <button class="btn btn-ghost" onclick="switchPage('settings')" data-ui-text="設定">設定</button>
+        </div>
+        <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
+        <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title" data-ui-text="已收藏行程">已收藏行程</h2><div id="r04PlanList" class="r04-plan-list"></div></section>
+      </section>
+      <section class="page" id="page-settings">
+        <button class="sec-link ui-v2-back" onclick="switchPage('profile')" data-ui-text="‹ 我的計畫">‹ 我的計畫</button>
+        <div class="r04-pagehead"><h1 data-ui-text="設定">設定</h1></div>
+        <section id="uiV2Account" aria-label="帳號與同步" data-ui-aria="帳號與同步"><h2 data-ui-text="帳號與同步">帳號與同步</h2><p class="ui-v2-muted" data-ui-text="帳號與雲端同步不可用 · 收藏僅儲存在這台裝置">帳號與雲端同步不可用 · 收藏僅儲存在這台裝置</p></section>
+        <div class="ui-v2-settings-group"><h2 data-ui-text="顯示">顯示</h2>
+          <div class="row ui-v2-language-row">
+            <div class="lbl"><label for="uiV2Language"><b data-ui-text="介面語言">介面語言</b></label></div>
+            <select class="sel" id="uiV2Language" aria-describedby="uiV2LanguageStatus">
+              <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+              <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+              <option value="en" lang="en">English</option>
+              <option value="ko" lang="ko">한국어</option>
+            </select>
+          </div>
+          <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status">只在此裝置保存，不同步至雲端。</p>
+          <div class="row"><div class="lbl"><b data-ui-text="深色模式">深色模式</b></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button></div>
+        </div>
+        <h2 class="ui-v2-settings-title" data-ui-text="本機個人資料">本機個人資料</h2>
         <div class="panel">
-          <div class="profile-hero">
-            <div class="avatar" id="profileAvatar" title="點按更換頭像" onclick="document.getElementById('avatarInput').click()">CH</div>
-            <input type="file" id="avatarInput" accept="image/*" hidden onchange="changeAvatar(this)">
-            <div>
-              <input class="nickname-input" id="nicknameInput" value="No.1" maxlength="20" placeholder="No.1" oninput="saveNickname(this.value)">
+          <div class="ui-v2-local-profile">
+            <div class="ui-v2-avatar-row">
+              <div class="avatar" id="profileAvatar" aria-hidden="true">CH</div>
+              <button type="button" class="btn btn-ghost" onclick="document.getElementById('avatarInput').click()" data-ui-text="選擇頭像">選擇頭像</button>
+              <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden onchange="changeAvatar(this)">
             </div>
+            <form class="ui-v2-name-form" onsubmit="event.preventDefault();saveNickname(document.getElementById('nicknameInput').value);">
+              <label for="nicknameInput" data-ui-text="暱稱">暱稱</label>
+              <input class="nickname-input" id="nicknameInput" value="No.1" maxlength="20" placeholder="No.1">
+              <button type="submit" class="btn btn-ghost" data-ui-text="儲存暱稱">儲存暱稱</button>
+            </form>
+            <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head"><div><h3>外觀</h3><p>頂欄月亮圖示也可切換</p></div></div>
-          <div class="row"><div class="lbl"><b>深色模式</b><span>開啟後介面切換為深色</span></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()"></button></div>
-        </div>
         <!-- Stage-1：未提供推播與權限申請，不顯示無效開關。 -->
 
         <div class="panel">
-          <div class="panel-head"><div><h3>資料</h3><p>行程快取與本機設定儲存在這台裝置，重新整理不遺失</p></div><span class="badge" style="margin:0">自動儲存中</span></div>
-          <div class="row"><div class="lbl"><b>匯出資料庫</b><span>包含目前載入的藝人與行程資料</span></div><button class="btn btn-ghost" onclick="exportDatabase()">匯出 JSON</button></div>
-          <div class="row"><div class="lbl"><b>安全提示</b><span>發現假票、黃牛、詐騙線索</span></div><button class="btn btn-ghost" onclick="openReportModal()">查看</button></div>
-          <div class="row"><div class="lbl"><b>內容範圍</b><span>韓國藝人為主，行程涵蓋韓國 / 亞洲 / 全球</span></div><span class="badge" style="margin:0">KR · GLOBAL</span></div>
+          <div class="panel-head"><div><h3 data-ui-text="本機資料">本機資料</h3></div></div>
+          <div class="row"><div class="lbl"><b data-ui-text="匯出資料庫">匯出資料庫</b><span data-ui-text="包含目前載入的藝人與行程資料">包含目前載入的藝人與行程資料</span></div><button class="btn btn-ghost" onclick="exportDatabase()" data-ui-text="匯出 JSON">匯出 JSON</button></div>
+          <div class="row"><div class="lbl"><b data-ui-text="安全提示">安全提示</b><span data-ui-text="發現假票、黃牛、詐騙線索">發現假票、黃牛、詐騙線索</span></div><button class="btn btn-ghost" onclick="openReportModal()" data-ui-text="查看">查看</button></div>
         </div>
       </section>
     </div>
@@ -1264,7 +1287,7 @@ input,select,textarea{font-family:inherit}
 <!-- ============ MODALS ============ -->
 <div class="overlay" id="detailModal">
   <div class="modal">
-    <div class="modal-head"><h3 id="detailTitle">行程詳情</h3><button class="modal-close" onclick="closeModal('detailModal')">×</button></div>
+    <div class="modal-head"><h3 id="detailTitle">行程詳情</h3><button class="modal-close" aria-label="關閉" data-ui-aria="關閉" onclick="closeModal('detailModal')">×</button></div>
     <div class="modal-body" id="detailBody"></div>
   </div>
 </div>
@@ -1462,6 +1485,7 @@ input,select,textarea{font-family:inherit}
 </div></nav>
 
 <script>
+const uiT=window.ChasingLocale?.t ?? (source=>source);
 /* =====================================================================
    核心資料：ChasingDatabase
    ===================================================================== */
@@ -1652,8 +1676,8 @@ function safeDateSep(d, sep){
 }
 function fmtDate(d){
   const p = parseSafeDate(d);
-  if(!p) return '待核實';
-  return `${p.y}年${p.m}月${p.d}日`;
+  if(!p) return uiT('待核實');
+  return window.ChasingLocale?.date(p.y,p.m,p.d) ?? `${p.y}年${p.m}月${p.d}日`;
 }
 function monthDay(d){
   const p = parseSafeDate(d);
@@ -1780,7 +1804,7 @@ function switchPage(page){
   target.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
   document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===page));
-  document.getElementById('crumbNow').textContent = PAGE_TITLES[page] || '';
+  document.getElementById('crumbNow').textContent = uiT(PAGE_TITLES[page] || '');
   toggleSidebar(false);
   if(page === 'calendar') renderCalendar();
   window.scrollTo({ top:0, behavior:'smooth' });
@@ -1859,7 +1883,7 @@ function renderChips(){
   const box = document.getElementById('starChips');
   if(box){
     const list = visibleStars().slice(0, 4);
-    let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">全部</button>`;
+    let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">${uiT('全部')}</button>`;
     html += list.map(s => starChip(s, false)).join('');
     if(visibleStars().length > 4){
       html += `<button class="chip plain dashed" onclick="toast('側邊欄可查看全部 ${visibleStars().length} 位關注藝人')">+ 更多</button>`;
@@ -1868,7 +1892,7 @@ function renderChips(){
   }
   const cal = document.getElementById('calStarChips');
   if(cal){
-    let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">全部</button>`;
+    let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">${uiT('全部')}</button>`;
     html += visibleStars().map(s => starChip(s, true)).join('');
     cal.innerHTML = html;
   }
@@ -1879,7 +1903,7 @@ function clearStarFilter(){ state.filterStars=[]; syncStarSelect(); renderStars(
 const TYPE_FILTERS = ['演唱会','签售会','粉丝见面会','快闪店','颁奖礼','音乐节','打歌舞台','年末舞台','周边发售'];
 // 顯示文字與既有資料的篩選鍵分離。
 function eventLabel(t){
-  return Object.getOwnPropertyDescriptor({'韩国':'韓國','亚洲':'亞洲','演唱会':'演唱會','签售会':'簽售會','粉丝见面会':'粉絲見面會','快闪店':'快閃店','颁奖礼':'頒獎禮','音乐节':'音樂節','周边发售':'周邊發售','公开行程':'公開行程','自动抓取':'自動擷取','待核实':'待核實','实名制':'實名制','展览':'展覽','灯光秀':'燈光秀','听歌会':'聽歌會'},t)?.value || t;
+  return uiT(Object.getOwnPropertyDescriptor({'韩国':'韓國','亚洲':'亞洲','演唱会':'演唱會','签售会':'簽售會','粉丝见面会':'粉絲見面會','快闪店':'快閃店','颁奖礼':'頒獎禮','音乐节':'音樂節','周边发售':'周邊發售','公开行程':'公開行程','自动抓取':'自動擷取','待核实':'待核實','实名制':'實名制','展览':'展覽','灯光秀':'燈光秀','听歌会':'聽歌會'},t)?.value || t);
 }
 // 資料自報的「官宣」不是逐活動證據，卡片與詳情一律不顯示該宣稱。
 function visibleTags(ev){
@@ -1888,7 +1912,7 @@ function visibleTags(ev){
 function renderTypeFilters(){
   const box = document.getElementById('typeFilters');
   if(!box) return;
-  let html = `<button class="${state.filterType===''?'on':''}" onclick="pickType('')">全部</button>`;
+  let html = `<button class="${state.filterType===''?'on':''}" onclick="pickType('')">${uiT('全部')}</button>`;
   html += TYPE_FILTERS.map(t => `<button class="${state.filterType===t?'on':''}" onclick="pickType('${t}')">${eventLabel(t)}</button>`).join('');
   box.innerHTML = html;
 }
@@ -1935,7 +1959,8 @@ function toggleSaved(id){
     else {
       const item = ChasingDatabase.events.find(e=>e.id===id);
       if(!validScheduleItem(item)) throw Error();
-      next.set(id,item);
+      // Keep the in-memory snapshot independent, without changing its stored shape or ID.
+      next.set(id,JSON.parse(JSON.stringify(item)));
     }
     localStorage.setItem(savedKey,JSON.stringify([...next].map(([key,item])=>item||key)));
     saved=next;
@@ -1980,8 +2005,8 @@ function liveProof(ev){
 /* 時間文案與子場次 */
 function officialTimeLabel(ev){
   const t = ev && typeof ev.time === 'string' ? ev.time.trim() : '';
-  if(!t || /未公|待|未知|TBA|TBD|미정|未定/i.test(t)) return '待確認';
-  return /(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s|$|[（(·])/.test(t) ? t : '待確認';
+  if(!t || /未公|待|未知|TBA|TBD|미정|未定/i.test(t)) return uiT('待確認');
+  return /(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s|$|[（(·])/.test(t) ? t : uiT('待確認');
 }
 function sessionsHtml(ev){
   /* 子場次只在詳情列出；活動計數仍是 events.length，主活動算 1，不重複計數。 */
@@ -1992,18 +2017,18 @@ function sessionsHtml(ev){
       officialTimeLabel({ time: x.start_time })].filter(Boolean).join(' · ');
     return '<li>' + escapeHtml([x.label, when, x.note].filter(Boolean).join(' · ')) + '</li>';
   }).join('');
-  return '<div class="detail-list ok"><h5>子場次</h5><ul>' + rows + '</ul></div>';
+  return '<div class="detail-list ok"><h5>'+uiT('子場次')+'</h5><ul>' + rows + '</ul></div>';
 }
 
 function eventEntry(ev){
   if(liveProof(ev)){
     // 僅使用完整活動摘要吻合的官方深鏈，公告與參與入口分開。
-    const link=(url,label)=>'<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+label+' ↗</a>';
+    const link=(url,label)=>'<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+escapeHtml(uiT(label))+' ↗</a>';
     if(ev.id==='ive-sbs-1224') return link(ev.official_url,'SBS 官方公告');
     if(ev.id.startsWith('auto-ivejp-')) return link(ev.official_url,'日本官方公告')+link(ev.ticket_url,'WithLIVE 抽選入口')+(ev.id.includes('OF10447')?link('https://mg.withlive-app.com/offline_events','WithLIVE 電子票'):'');
     return link(ev.ticket_url,'Melon Ticket 官方售票')+link(ev.official_url,'Melon 官方公售公告 13340');
   }
-  if(!ev || typeof ev !== 'object') return '<span>官方入口待核</span>';
+  if(!ev || typeof ev !== 'object') return '<span>'+uiT('官方入口待核')+'</span>';
   for(const link of [ev.official_url,ev.ticket_url,ev.sourceUrl]){
     if(typeof link!=='string' || safeUrl(link)==='#' || !/^https:\/\//i.test(link)) continue;
     const u=new URL(link);
@@ -2014,9 +2039,9 @@ function eventEntry(ev){
     const ticket=matched && proof.kind==='ticket';
     if(!official && !ticket && !['www.ive-starship.com','starship-ent.com','www.asea.kr','www.asiaartistawards.com','w.pia.jp','berriz.in','link.berriz.in','www.instagram.com','www.soompi.com','weibo.com','global.topstarnews.net','www.seoulvibes.net','kpopmart.com'].includes(u.hostname)) continue;
     return '<a class="btn btn-ghost" href="'+safeUrl(link)+'" target="_blank" rel="noopener noreferrer">'+
-      (official?'官方公告':ticket?'票務連結':'參考來源（官方入口待核）')+' ↗</a>';
+      uiT(official?'官方公告':ticket?'票務連結':'參考來源（官方入口待核）')+' ↗</a>';
   }
-  return '<span>官方入口待核</span>';
+  return '<span>'+uiT('官方入口待核')+'</span>';
 }
 function venueSearch(ev){
   // 無逐館證據時的安全回退：只把場館、城市與國家（如有）編碼後交給 HTTPS 地圖搜尋，不給座標或導航。
@@ -2025,7 +2050,7 @@ function venueSearch(ev){
   const name = text(ev.location), city = text(ev.city), country = text(ev.country);
   if(!name || name.toLowerCase() === city.toLowerCase() || /未公|未知|待|線上|线上|網路|网络|^TBA$|^TBD$/i.test(name)) return '';
   return '<a class="sec-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query='+
-    encodeURIComponent([name,city,country].filter(Boolean).join(' '))+'">按場館名稱搜尋</a>';
+    encodeURIComponent([name,city,country].filter(Boolean).join(' '))+'">'+uiT('按場館名稱搜尋')+'</a>';
 }
 
 /* ---------- 倒數計時 · 雙時區 · 加入日曆 ----------
@@ -2105,8 +2130,8 @@ function selectedEvent(id, preferSnapshot){
   if(old && document.getElementById('favoritesOnly').checked && JSON.stringify(old)!==JSON.stringify(current)) return old;
   return current || old;
 }
-function downloadEventICS(id){
-  const ev = selectedEvent(id);
+function downloadEventICS(id, preferSnapshot){
+  const ev = selectedEvent(id, preferSnapshot);
   const ics = ev && buildEventICS(ev);
   if(!ics){ toast('這場活動暫時無法加入日曆'); return; }
   const url = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
@@ -2123,7 +2148,7 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
   window.__chasingCalendarDelegated = true;
   document.addEventListener('click', function(e){
     const el = e.target && e.target.closest ? e.target.closest('[data-add-calendar]') : null;
-    if(el) downloadEventICS(el.getAttribute('data-add-calendar'));
+    if(el) downloadEventICS(el.getAttribute('data-add-calendar'), el.getAttribute('data-snapshot')==='1');
   });
   // 分鐘級更新倒數文字，不重渲染整頁。
   setInterval(function(){
@@ -2407,12 +2432,17 @@ function renderEvents(keepPage=false){
   if(only) for(const [id,item] of saved) if(item && !current.has(id)) pool.push(item);
   const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const scope = document.getElementById('filterScope')?.value || '';
+  const nowLocal = new Date();
+  const sourceToday = [nowLocal.getFullYear(),String(nowLocal.getMonth()+1).padStart(2,'0'),String(nowLocal.getDate()).padStart(2,'0')].join('-');
   let list = pool.sort((a,b)=>{
     const pa = parseSafeDate(a && a.date), pb = parseSafeDate(b && b.date);
     if(!pa && !pb) return 0;
     if(!pa) return 1;
     if(!pb) return -1;
-    return safeDateSep(b.date,'-').localeCompare(safeDateSep(a.date,'-'));
+    const da=safeDateSep(a.date,'-'),db=safeDateSep(b.date,'-');
+    const upcomingA=da>=sourceToday, upcomingB=db>=sourceToday;
+    if(upcomingA!==upcomingB)return upcomingA?-1:1;
+    return upcomingA?da.localeCompare(db):db.localeCompare(da);
   });
   if(state.filterStars.length) list = list.filter(e => state.filterStars.includes(e.star));
   if(state.filterType) list = list.filter(e => (Array.isArray(e.tags)?e.tags:[]).includes(state.filterType));
@@ -2450,40 +2480,19 @@ function renderEvents(keepPage=false){
     // 離線且完全沒有行程資料（無快取、無本地資料）時顯示離線空狀態，
     // 而不是一般的「沒有符合條件」；其餘情況保持原有文案不變。
     var offlineNoData = !navigator.onLine && !getEventsCachedAt() && !ChasingDatabase.events.length;
-    wrap.innerHTML = `<div class="panel"><div class="empty">${offlineNoData ? '離線且無快取行程，請連線後再試。' : (kw ? '沒有找到「' + escapeHtml(kw) + '」相關行程，試試成員名、城市或「簽售」「安可」。' : '沒有符合條件的行程。')}</div></div>`;
+    wrap.innerHTML = `<div class="panel"><div class="empty">${offlineNoData ? uiT('離線且無快取行程，請連線後再試。') : (kw ? uiT('沒有找到相關行程，試試成員名、城市或活動類型。') : uiT('沒有符合條件的行程。'))}</div></div>`;
     return;
   }
   wrap.innerHTML = list.map(ev => {
-    const star = ChasingDatabase.stars.find(s => s.name === ev.star) || { color:'#567ACE', initials:'CH', bio:'' };
-    const md = monthDay(ev.date);
-    const tags = visibleTags(ev).map((t,i)=>`<span class="tag ${i===1?'green':'purple'}">${escapeHtml(eventLabel(t))}</span>`).join('');
-    return `<article class="ev">
-      <div class="ev-top">
-        <span class="avatar lg" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
-        <div class="ev-meta">
-          <span class="name">${escapeHtml(ev.star)}</span>
-          <span class="time">${escapeHtml(safeDateSep(ev.date, '.'))} · ${escapeHtml(displayText(ev.time || '未公布'))}</span>
-        </div>
-        <div class="ev-date"><b>${md.day}</b><span>${md.month} 月</span></div>
-      </div>
-      <h3 data-open-detail="${escapeHtml(ev.id)}">${escapeHtml(displayText(ev.title))}</h3>
-      <div class="tags">${tags}<span class="tag">${escapeHtml(eventLabel(ev.scope || ev.region || '全球'))}</span></div>
-      <div class="ev-place">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        ${escapeHtml(displayText(ev.location || '待核'))}
-      </div>
-      ${ticketHtml(ev)}
-      ${eventCountdownHtml(ev)}
-      <div class="ev-actions">
-        <button class="btn btn-primary" data-open-detail="${escapeHtml(ev.id)}">查看攻略</button>
-        <button class="btn btn-ghost" data-add-calendar="${escapeHtml(ev.id)}">加入日曆</button>
-        <button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}">分享</button>
-        ${eventEntry(ev)}
-        <button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${saved.has(ev.id)?'取消收藏':'本機收藏'}</button>
-      </div>
-      <div class="ev-foot">
-        ${!ChasingDatabase.events.includes(ev)?'歷史快照':liveProof(ev)?'官方來源 · 人工整理':Object.hasOwn(eventDigests,ev.id)?'活動資料':String(ev.id || '').startsWith('auto-')?'自動擷取 · 待人工核實':'活動資料'}
-        <button class="report" onclick="openReportModal()">安全提示</button>
+    const when=[fmtDate(ev.date),ev.time?displayText(ev.time):uiT('時間待官方確認')];
+    const where=[ev.city,ev.location].filter(Boolean).map(displayText).join(' · ')||uiT('場館待官方確認');
+    const kind=ev.cancelled||ev.status==='cancelled'?'活動取消':ev.postponed||ev.status==='postponed'?'活動延期':'';
+    return `<article class="ev ui-v2-home-event">
+      <div class="ui-v2-home-date"><b>${escapeHtml(when[0])}</b><span>${escapeHtml(when[1])}</span></div>
+      <div>
+        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(ev.title))} <span aria-hidden="true">›</span></button></h3>
+        <p>${escapeHtml(where)}</p>
+        ${kind?`<p class="ui-v2-event-status">${uiT(kind)}</p>`:''}
       </div>
     </article>`;
   }).join('');
@@ -2510,21 +2519,26 @@ function renderStage1FiveQuestions(ev){
   const sup=valid?x:{};
   // 補充資料未准入時，五問只用主資料（歷史快照即保存值），缺漏就寫待官方確認，正常詳情照常渲染。
   const primaryText = v => typeof v === 'string' && v.trim() ? v.trim() : '';
-  const qWhen = ev.date ? (fmtDate(ev.date) + (primaryText(ev.time) ? " " + escapeHtml(displayText(ev.time)) : "")) : "待官方確認";
+  const qWhen = ev.date ? (fmtDate(ev.date) + (primaryText(ev.time) ? " " + escapeHtml(displayText(ev.time)) : "")) : uiT("待官方確認");
   const loc = primaryText(ev.location) || primaryText(ev.venue);
-  const qWhere = loc ? escapeHtml(displayText(loc)) + (primaryText(ev.city) ? "（" + escapeHtml(displayText(ev.city)) + "）" : "") : "待官方確認";
-  const qWho = escapeHtml(sup.eligibility || primaryText(ev.eligibility) || "待官方確認");
+  const qWhere = loc ? escapeHtml(displayText(loc)) + (primaryText(ev.city) ? "（" + escapeHtml(displayText(ev.city)) + "）" : "") : uiT("待官方確認");
+  const qWho = escapeHtml(sup.eligibility || primaryText(ev.eligibility) || uiT("待官方確認"));
   const stepText = Array.isArray(ev.steps) ? ev.steps.filter(v => typeof v === 'string' && v.trim()).join(" → ") : primaryText(ev.steps);
-  const qHow = escapeHtml(sup.howToJoin || stepText || "待官方確認");
-  const qDeadline = escapeHtml(sup.deadline || primaryText(ev.deadline) || "待官方確認");
-  return `<div class="kv-box stage1-five-q" style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(86,122,206,.08);border:1px solid rgba(86,122,206,.22)">
-    <div style="font-weight:700;margin-bottom:8px;color:#567ACE">參與五問</div>
-    <div class="kv"><b>何時舉行？</b><span>${qWhen}</span></div>
-    <div class="kv"><b>在哪裡舉行？</b><span>${qWhere}</span></div>
-    <div class="kv"><b>誰可以參與？</b><span>${qWho}</span></div>
-    <div class="kv"><b>如何參與？</b><span>${qHow}</span></div>
-    <div class="kv"><b>何時截止？</b><span>${qDeadline}</span></div>
-  </div>`;
+  const qHow = escapeHtml(sup.howToJoin || stepText || uiT("待官方確認"));
+  const qDeadline = escapeHtml(sup.deadline || primaryText(ev.deadline) || uiT("待官方確認"));
+  const changed = ev.cancelled || ev.status==='cancelled' || ev.postponed || ev.status==='postponed';
+
+  return `<section class="ui-v2-next stage1-five-q" aria-label="下一步" data-ui-aria="下一步">
+    <h4 data-ui-text="下一步">下一步</h4>
+    <p class="ui-v2-step">${changed?uiT("留意主辦方最新公告"):qHow}</p>
+    <p><b data-ui-text="截止時間：">截止時間：</b>${changed?uiT("待重新確認"):qDeadline}</p>
+    ${changed?"":`<div class="ui-v2-official">${eventEntry(ev)}</div>`}
+    <details class="ui-v2-five"><summary data-ui-text="參與條件與活動時間">參與條件與活動時間</summary><div class="kv-box">
+    <div class="kv"><b data-ui-text="何時舉行？">何時舉行？</b><span>${qWhen}</span></div>
+    <div class="kv"><b data-ui-text="在哪裡舉行？">在哪裡舉行？</b><span>${qWhere}</span></div>
+    <div class="kv"><b data-ui-text="誰可以參與？">誰可以參與？</b><span>${qWho}</span></div>
+    </div></details>
+  </section>`;
 }
 // 資料隨活動快照保存。沒有逐筆核實的版本，不補入後來的票務資料。
 function kopisFacts(ev){
@@ -2543,9 +2557,8 @@ function kopisFacts(ev){
 function openDetail(id, preferSnapshot){
   const ev=selectedEvent(id, preferSnapshot);
   const active=ChasingDatabase.events.includes(ev);
-  if(!ev){ toast('找不到該行程'); return; }
-  const star = ChasingDatabase.stars.find(s => s.name === ev.star) || { color:'#567ACE', initials:'CH', bio:'資料來源核對中', fanclub:'粉絲團' };
-  document.getElementById('detailTitle').textContent = active?'行程詳情':'歷史快照 · 非目前行程';
+  if(!ev){ toast(uiT('找不到該行程')); return; }
+  document.getElementById('detailTitle').textContent = uiT(active?'行程詳情':'歷史快照 · 非目前行程');
 
   const chk = (ev.guide?.checklist||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
   const sec = (ev.guide?.security||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
@@ -2556,47 +2569,52 @@ function openDetail(id, preferSnapshot){
   const geo=spot && spot.evidence && ev.country && ev.country===spot.country &&
     isVenueCityConsistent(ev.location,ev.city,spot.city) ? venueGeo(ev.location) : null;
 
-  document.getElementById('detailBody').innerHTML = renderStage1FiveQuestions(ev) + `
-    <div class="detail-star">
-      <span class="avatar lg" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
-      <div><h4>${escapeHtml(ev.star)}</h4><p>${escapeHtml(star.bio || '資料來源核對中')}${star.fanclub ? ' · 粉絲團 ' + escapeHtml(star.fanclub) : ''}</p></div>
+  document.getElementById('detailBody').innerHTML = `
+    <div class="ui-v2-detail-header">
+      <div class="ui-v2-muted">${escapeHtml(displayText(ev.star))}</div>
+      <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
+      <div class="ui-v2-muted">${fmtDate(ev.date)} · ${escapeHtml((ev.time?displayText(ev.time):uiT('未公布')))}</div>
     </div>
-
-    <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
-    <div class="kv"><b>時間</b><span>${fmtDate(ev.date)} · ${escapeHtml(displayText(ev.time || '未公布'))}</span></div>
-    ${ev.id==="auto-ivejp-OF10447-2026-12-19" && ev.address && ev.address!==ev.location ? `<div class="kv"><b>地址</b><span>${escapeHtml(ev.address)}</span></div>` : ""}
-    ${sessionsHtml(ev)}
+    ${renderStage1FiveQuestions(ev)}
+    <div id="uiV2EventSignals"></div>
+    <details class="ui-v2-detail-fold" open><summary data-ui-text="場館與活動資訊">場館與活動資訊</summary>
+    ${ev.id==="auto-ivejp-OF10447-2026-12-19" && ev.address && ev.address!==ev.location ? `<div class="kv"><b data-ui-text="地址">地址</b><span>${escapeHtml(ev.address)}</span></div>` : ""}
     ${ticketHtml(ev)}
       ${eventCountdownHtml(ev)}
-    ${kopisFacts(ev) || `<div data-venue-fallback class="kv"><b>場館</b><span>${escapeHtml(displayText(ev.location || '待核'))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>`}
-    <div class="kv"><b>活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
-    <div class="kv"><b>類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
-    ${ev.platform ? `<div class="kv"><b>簽售平台</b><span>${escapeHtml(ev.platform)}</span></div>` : ''}
+    ${kopisFacts(ev) || `<div data-venue-fallback class="kv"><b data-ui-text="場館">場館</b><span>${escapeHtml((ev.location?displayText(ev.location):uiT('待核')))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>`}
+    <div class="kv"><b data-ui-text="活動範圍">活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
+    <div class="kv"><b data-ui-text="類型">類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
+    ${ev.platform ? `<div class="kv"><b data-ui-text="簽售平台">簽售平台</b><span>${escapeHtml(ev.platform)}</span></div>` : ''}
     <!-- 只使用原始場館，不以城市推算座標。 -->
     <div class="detail-map">
       ${geo ? `
         ${mapFrame(geo.lat, geo.lng, ev.city ? ev.city + ' · ' + ev.location : ev.location, 15, 176)}
         <div class="detail-map-foot">
-          <a class="btn btn-ghost" href="${gmLink(geo.lat, geo.lng)}" target="_blank" rel="noopener">在地圖中查看 ↗</a>
-          <a class="btn btn-ghost" href="${gmDir(geo.lat, geo.lng)}" target="_blank" rel="noopener">規劃路線 ↗</a>
+          <a class="btn btn-ghost" href="${gmLink(geo.lat, geo.lng)}" target="_blank" rel="noopener" data-ui-text="在地圖中查看 ↗">在地圖中查看 ↗</a>
+          <a class="btn btn-ghost" href="${gmDir(geo.lat, geo.lng)}" target="_blank" rel="noopener" data-ui-text="規劃路線 ↗">規劃路線 ↗</a>
         </div>
       ` : `
         <div class="map-unverified" style="padding:18px 16px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-size:13px">
-          場館位置待核實，暫不提供確定地圖導航與到場交通指引。${venueSearch(ev)}
+          <span data-ui-text="場館位置待核實，暫不提供確定地圖導航與到場交通指引。">場館位置待核實，暫不提供確定地圖導航與到場交通指引。</span>${venueSearch(ev)}
         </div>
       `}
     </div>
-    ${geo && routes ? `<div class="detail-list ok"><h5>到場交通指引</h5><ul>${routes}</ul></div>` : ''}
+    ${geo && routes ? `<div class="detail-list ok"><h5 data-ui-text="到場交通指引">到場交通指引</h5><ul>${routes}</ul></div>` : ''}
 
-    <div class="detail-desc"><b style="color:var(--text)">行程說明與防偽提示：</b><br>${escapeHtml(displayText(ev.desc))}</div>
-    ${chk ? `<div class="detail-list ok"><h5>入場必備清單</h5><ul>${chk}</ul></div>` : ''}
-    ${sec ? `<div class="detail-list warn"><h5>安全與防騙提示</h5><ul>${sec}</ul></div>` : ''}
+    </details>
+    ${sessionsHtml(ev)}
+    <details class="ui-v2-detail-fold"><summary data-ui-text="活動說明與安全提示">活動說明與安全提示</summary>
+    <div class="detail-desc">${escapeHtml(displayText(ev.desc))}</div>
+    ${chk ? `<div class="detail-list ok"><h5 data-ui-text="入場必備清單">入場必備清單</h5><ul>${chk}</ul></div>` : ''}
+    ${sec ? `<div class="detail-list warn"><h5 data-ui-text="安全與防騙提示">安全與防騙提示</h5><ul>${sec}</ul></div>` : ''}
 
-    <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border)">
-      <button class="btn btn-primary" data-add-calendar="${escapeHtml(ev.id)}">加入日曆</button>
-      <button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}">分享</button>
-      ${eventEntry(ev)}
+    </details>
+    <div class="ui-v2-detail-actions">
+      ${active||saved.has(ev.id)?`<button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${uiT(saved.has(ev.id)?'取消收藏':'收藏')}</button>`:''}
+      <button class="btn btn-ghost" data-add-calendar="${escapeHtml(ev.id)}"${preferSnapshot&&!active?' data-snapshot="1"':''} data-ui-text="加入日曆">加入日曆</button>
+      ${active&&!preferSnapshot?`<button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}" data-ui-text="分享">分享</button>`:''}
     </div>`;
+  window.renderChasingUIV2Event?.(ev, active && !preferSnapshot);
   // 快取或快照可能比網路更早開啟。驗證後只更新原先那一個詳情節點。
   const fallback=document.querySelector('#detailBody [data-venue-fallback]');
   if(fallback && ev.kopis){
@@ -2617,7 +2635,7 @@ function shiftMonth(delta){
 function renderCalendar(){
   renderChips();
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
-  document.getElementById('calLabel').textContent = `${y} 年 ${m+1} 月`;
+  document.getElementById('calLabel').textContent = new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'long'}).format(calCursor);
   const first = new Date(y, m, 1).getDay();
   const days = new Date(y, m+1, 0).getDate();
   const evByDay = {};
@@ -2628,7 +2646,7 @@ function renderCalendar(){
     if(d && d.y===y && d.m===m+1) (evByDay[d.d] ||= []).push(ev);
   });
   const today = new Date();
-  let html = ['日','一','二','三','四','五','六'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  let html = Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'narrow',timeZone:'UTC'}).format(new Date(Date.UTC(2024,0,7+i)))).map(d=>`<div class="cal-dow">${d}</div>`).join('');
   for(let i=0;i<first;i++) html += `<div class="cal-cell blank"></div>`;
   for(let d=1; d<=days; d++){
     const has = !!evByDay[d];
@@ -2640,8 +2658,8 @@ function renderCalendar(){
   document.getElementById('calGrid').innerHTML = html;
   const firstDay = Object.keys(evByDay).map(Number).sort((a,b)=>a-b)[0];
   document.getElementById('calSide').innerHTML = firstDay
-    ? `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">本月首個行程 · ${m+1} 月 ${firstDay} 日</div>` + evByDay[firstDay].map(ev=>miniCard(ev)).join('')
-    : `<div class="empty">${state.filterStars.length ? '所選藝人本月暫無行程' : '本月暫無行程'}</div>`;
+    ? `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px"> ${uiT('本月首個行程')} · ${fmtDate(`${y}-${m+1}-${firstDay}`)}</div>` + evByDay[firstDay].map(ev=>miniCard(ev)).join('')
+    : `<div class="empty">${uiT(state.filterStars.length ? '所選藝人本月暫無行程' : '本月暫無行程')}</div>`;
 }
 function miniCard(ev){
   const star = ChasingDatabase.stars.find(s=>s.name===ev.star) || { color:'#567ACE', initials:'CH' };
@@ -2661,7 +2679,7 @@ function showDayEvents(day){
     const d = parseSafeDate(ev.date);
     return d && d.y===y && d.m===m+1 && d.d===day;
   });
-  document.getElementById('calSide').innerHTML = `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">${m+1} 月 ${day} 日 · ${list.length} 個行程</div>` + list.map(miniCard).join('');
+  document.getElementById('calSide').innerHTML = `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">${fmtDate(`${y}-${m+1}-${day}`)} · ${uiT('{count} 個行程',{count:list.length})}</div>` + list.map(miniCard).join('');
 }
 
 /* ---------- 投票 ---------- */
@@ -3495,15 +3513,31 @@ function loadProfile(){
   }catch(_){}
 }
 function saveNickname(v){
-  var name = (v || '').trim() || 'No.1';
-  try{ localStorage.setItem('chasing-nickname', name); }catch(_){}
+  const status=document.getElementById('uiV2ProfileState');
+  const name=(typeof v==='string'?v.trim():'').slice(0,20)||'No.1';
+  try{
+    localStorage.setItem('chasing-nickname', name);
+    document.getElementById('nicknameInput').value=name;
+    if(status)status.textContent=uiT('已儲存本機暱稱');
+  }catch(_){if(status)status.textContent=uiT('暱稱未儲存，請檢查本機儲存空間');}
 }
 function changeAvatar(input){
-  var f = input.files && input.files[0]; if(!f) return;
-  var r = new FileReader();
-  r.onload = function(){
-    try{ localStorage.setItem('chasing-avatar', r.result); }catch(_){ toast('圖片太大，換一張小一點的'); return; }
-    loadProfile(); toast('頭像已更換');
+  const f=input.files?.[0],status=document.getElementById('uiV2ProfileState');
+  if(!f)return;
+  input.value='';
+  if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)||f.size<1||f.size>2*1024*1024){
+    if(status)status.textContent=uiT('請選擇不超過 2 MB 的 JPG、PNG、WebP 或 GIF');return;
+  }
+  const r=new FileReader();
+  r.onerror=()=>{if(status)status.textContent=uiT('無法讀取這張圖片');};
+  r.onload=()=>{
+    const image=new Image();
+    image.onerror=()=>{if(status)status.textContent=uiT('無法開啟這張圖片');};
+    image.onload=()=>{
+      try{localStorage.setItem('chasing-avatar',r.result);loadProfile();if(status)status.textContent=uiT('已更新本機頭像');}
+      catch(_){if(status)status.textContent=uiT('頭像未儲存，請選擇較小的圖片');}
+    };
+    image.src=r.result;
   };
   r.readAsDataURL(f);
 }
@@ -3664,11 +3698,11 @@ function updateOfflineBar(){
   var cachedAt = getEventsCachedAt();
   var hasEvents = ChasingDatabase.events && ChasingDatabase.events.length > 0;
   if(!hasEvents && !cachedAt){
-    bar.textContent = '離線且無快取行程，請連線後再試';
+    bar.textContent = uiT('離線且無快取行程，請連線後再試。');
   }else{
-    var text = '你目前離線，顯示快取行程';
-    if(cachedAt) text += ' · 快取時間：' + formatCachedAt(cachedAt.toISOString());
-    if(cachedAt && (Date.now() - cachedAt.getTime() > OFFLINE_STALE_MS)) text += ' · 資料可能過期';
+    var text = uiT('你目前離線，顯示快取行程');
+    if(cachedAt) text += ' · ' + uiT('快取時間：') + formatCachedAt(cachedAt.toISOString());
+    if(cachedAt && (Date.now() - cachedAt.getTime() > OFFLINE_STALE_MS)) text += ' · ' + uiT('資料可能過期');
     bar.textContent = text;
   }
   bar.classList.add('show');
@@ -3698,9 +3732,9 @@ function loadSharedEvents(){
   const notice=document.getElementById('scheduleNotice');
   notice.hidden=false;
   notice.textContent='正在載入行程…';
-  return fetch(SHARED_EVENTS_URL, { cache: 'no-store' })
-    .then(function(res){ if(!res.ok || !navigator.onLine || res.headers?.has('X-Chasing-Stale')) throw Error(); return res.json(); })
-    .then(async function(data){
+  // 先由同源 loader 檢查整批，再由既有頁面驗證及渲染，兩者成功才發布目錄。
+  return import('./assets/catalog.mjs').then(m=>m.readPublished())
+    .then(async function({data,commit}){
       if(request!==sharedRequest || !data || !Array.isArray(data.events)) return false;
       var seenIds = new Set();
       for(var i = 0; i < data.events.length; i++){
@@ -3719,6 +3753,7 @@ function loadSharedEvents(){
       try{
         renderEvents();
         renderCalendar();
+        commit();
       }catch(renderErr){
         clearProof(); ChasingDatabase.events = prevEvents;
         try{ renderEvents(); renderCalendar(); }catch(_){}
@@ -3872,7 +3907,10 @@ function init(){
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
+<script src="assets/ui-v2-contract.js"></script>
 <script src="assets/r04-integration.js"></script>
+<script src="assets/ui-v2-coordination.js"></script>
+<script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
