@@ -22,11 +22,11 @@ function fanPostValidate(input,eventIds){
   return {ok:!errors.length,errors,value:v};
 }
 function fanPostTitle(v){ return (v.description.split('\n')[0]||'物料帖').slice(0,60);}
-function fanPostRow(v,authorId,imageUrl){
+function fanPostRow(v,authorId,imageUrl,avatarUrl){
   return {author_id:authorId,kind:'free',star_id:v.eventId,title:fanPostTitle(v),
     body:JSON.stringify({v:1,eventId:v.eventId,reportType:v.reportType,description:v.description,
       conditions:v.conditions||'',sourceUrl:v.sourceUrl||null,nickname:v.nickname,
-      imageUrl:imageUrl||null,seenAt:v.reportType==='seen'?(v.timeText||''):''}),
+      imageUrl:imageUrl||null,avatarUrl:avatarUrl||null,seenAt:v.reportType==='seen'?(v.timeText||''):''}),
     deal_type:v.dealType,meet_where:v.place||null,meet_time:v.timeText||null,status:'published'};
 }
 function fanPostBlockedKind(server){
@@ -59,7 +59,8 @@ function build(){
 function renderBody(eventId){
   const host=field('fanComposeBody');
   const disp=v=>typeof displayText==='function'?displayText(v):v;
-  let nick=''; try{ nick=localStorage.getItem('chasing-fanhub-nickname')||localStorage.getItem('chasing-nickname')||'';}catch(_){}
+  let nick=window.ChasingProfileCloud?.nickname?.()||'';
+  if(!nick){ try{ nick=localStorage.getItem('chasing-fanhub-nickname')||localStorage.getItem('chasing-nickname')||'';}catch(_){} }
   if(nick==='No.1')nick='';
   host.innerHTML=`
     <label class="fan-compose-event"><span data-ui-text="哪一場">哪一場</span>
@@ -151,7 +152,7 @@ async function publish(){
     }
     try{
       await cloud.authed('/rest/v1/posts',{method:'POST',headers:{Prefer:'return=minimal'},
-        body:fanPostRow(r.value,session.user.id,uploaded)});
+        body:fanPostRow(r.value,session.user.id,uploaded,window.ChasingProfileCloud?.avatarUrl?.()||null)});
     }catch(e){
       if(fanPostBlockedKind(e.server)==='not-open'||e.status===401||e.status===403)
         showError(t('還未開通直接發布：管理員需先貼一段 SQL。你的內容還在，沒有假裝發出。')

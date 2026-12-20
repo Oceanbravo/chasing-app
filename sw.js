@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v17'; // FanHub 超話帖子流＋登入彈窗＋新版提示；私人請求排除不變
+const CACHE_NAME = 'chasing-v18'; // 個人資料全雲端（暱稱/頭像/主題/語言/關注）；私人請求排除不變
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   './assets/fan-spots.js',
   './assets/fanhub-submit.js',
   './assets/cloud-favorites.js',
+  './assets/profile-cloud.js',
   './assets/fan-spots.css',
   './assets/layout.css'
 ];
