@@ -11,7 +11,7 @@ const prior=()=>readFile(first.dir+'/data/events.json','utf8');
 const initial=await prior();
 const next=await preview({...batch,afterdate:'20261217'},first.dir);
 const merged=JSON.parse(await readFile(next.dir+'/data/events.json'));
-assert.equal(merged.events.length,156);
+assert.equal(merged.events.length,154); // 153 清假輪 + 1 合成
 assert.equal(merged.kopis.length,2);
 await assert.rejects(preview({records:[]},next.dir));
 assert.equal(await prior(),initial);

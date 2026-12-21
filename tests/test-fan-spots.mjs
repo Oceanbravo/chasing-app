@@ -80,18 +80,24 @@ t('endsAt 過期下架',L.fanSpotsForEventFrom([{...base,endsAt:'2026-12-19T17:0
 t('無 endsAt 活動日當天仍顯示',L.fanSpotsForEventFrom([base],kspo,new Date(2027,0,29,20,0),known).length===1);
 t('無 endsAt 活動日+1 下架',L.fanSpotsForEventFrom([base],kspo,new Date(2027,0,30,0,30),known).length===0);
 
-// 多日 aespa：legacy sessions 四場，date 為場次鍵
-const aespa=by('aespa-japan-dome-2027-general');
-t('aespa 四場日期',L.fanSpotEventDates(aespa).join()==='2027-03-06,2027-03-07,2027-04-03,2027-04-04',L.fanSpotEventDates(aespa).join());
-const tokyo={...base,id:'f-aespa-tokyo',eventId:aespa.id,date:'2027-03-06'};
-const osaka={...base,id:'f-aespa-osaka',eventId:aespa.id,date:'2027-04-03',title:'大阪場款'};
+// 清假輪拆筆：aespa 四場各一筆，物料不串場、各自過期
+const aespaTokyo=by('aespa-20270306-synk-complaexity-japan-tokyo');
+const aespaOsaka=by('aespa-20270403-synk-complaexity-japan-osaka');
+t('aespa 四場各一筆',all.filter(e=>e.star==='aespa').map(e=>e.date).sort().join()==='2027-03-06,2027-03-07,2027-04-03,2027-04-04');
+const tokyo={...base,id:'f-aespa-tokyo',eventId:aespaTokyo.id,date:'2027-03-06'};
+const osaka={...base,id:'f-aespa-osaka',eventId:aespaOsaka.id,date:'2027-04-03',title:'大阪場款'};
 t('東京場物料 3/7 已下架、大阪場還在',
-  L.fanSpotsForEventFrom([tokyo,osaka],aespa,new Date(2027,2,7,10,0),known).map(s=>s.id).join()==='f-aespa-osaka');
-t('多日未填 date 顯示到最後一場',L.fanSpotsForEventFrom([{...base,eventId:aespa.id}],aespa,new Date(2027,3,4,20,0),known).length===1);
-t('場次日對不上活動不顯示',L.fanSpotsForEventFrom([{...tokyo,date:'2027-03-08'}],aespa,NOW,known).length===0);
-t('aespa 區塊活到 4/4、4/5 hidden',
-  L.fanSpotsBlockState([osaka],aespa,new Date(2027,3,3,10,0),known).kind==='cards'&&
-  L.fanSpotsBlockState([osaka],aespa,new Date(2027,3,5,10,0),known).kind==='hidden');
+  L.fanSpotsForEventFrom([tokyo,osaka],aespaTokyo,new Date(2027,2,7,10,0),known).length===0&&
+  L.fanSpotsForEventFrom([tokyo,osaka],aespaOsaka,new Date(2027,2,7,10,0),known).map(s=>s.id).join()==='f-aespa-osaka');
+// 通用 sessions 路徑（合成多日活動）：未填 date 顯示到最後一場、隔日下架
+const multi={id:'fx-multi',date:'2027-03-06',star:'IVE',title:'合成多日',location:'合成場館',sessions:[{date:'2027-03-06'},{date:'2027-03-07'},{date:'2027-04-04'}]};
+t('多日未填 date 顯示到最後一場（合成 sessions）',
+  L.fanSpotsForEventFrom([{...base,eventId:'fx-multi'}],multi,new Date(2027,3,4,20,0),new Set(['fx-multi'])).length===1&&
+  L.fanSpotsForEventFrom([{...base,eventId:'fx-multi'}],multi,new Date(2027,3,5,0,30),new Set(['fx-multi'])).length===0);
+t('場次日對不上活動不顯示',L.fanSpotsForEventFrom([{...tokyo,date:'2027-03-08'}],aespaTokyo,NOW,known).length===0);
+t('大阪 4/3 區塊當日 cards、4/5 hidden',
+  L.fanSpotsBlockState([osaka],aespaOsaka,new Date(2027,3,3,10,0),known).kind==='cards'&&
+  L.fanSpotsBlockState([osaka],aespaOsaka,new Date(2027,3,5,10,0),known).kind==='hidden');
 
 // 空態圍欄
 t('未來具體場館無資料＝誠實空態',L.fanSpotsBlockState([],kspo,NOW,known).kind==='empty');
@@ -99,7 +105,7 @@ t('空態文案＋發帖真入口（runtime）',js.includes('還沒有場外物�
 const past=all.find(e=>e.date<'2026-12-01'&&e.location);
 t('過去活動不掛空殼',L.fanSpotsBlockState([],past,NOW,known).kind==='hidden',past.id);
 t('過去活動就算有舊物料也不顯示',L.fanSpotsBlockState([{...base,eventId:past.id}],past,NOW,known).kind==='hidden');
-t('線上活動無空態',L.fanSpotsBlockState([],by('ive-sg-1223'),NOW,known).kind==='hidden');
+t('線上活動無空態（合成；ive-sg-1223 已隔離下架）',!by('ive-sg-1223')&&L.fanSpotsBlockState([],{id:'fx-online',date:'2027-01-01',location:'线上',star:'IVE',title:'合成線上'},NOW,known).kind==='hidden');
 t('東京都内某所無空態、但有策展物料照顯示',
   L.fanSpotsBlockState([],by('nayeon-mg-tokyo-20270123'),NOW,known).kind==='hidden'&&
   L.fanSpotsBlockState([{...base,eventId:'nayeon-mg-tokyo-20270123'}],by('nayeon-mg-tokyo-20270123'),NOW,known).kind==='cards');
@@ -120,7 +126,7 @@ const idx=rd('index.html'), sw=rd('sw.js'), lang=rd('assets/ui-v2-language.js');
 t('詳情地圖後插入 host 且只掛現行活動',idx.indexOf('data-venue-map-host')<idx.indexOf('data-fan-spots-host')&&
   idx.includes('if(currentEvent) window.ChasingFanSpots?.mountDetail'));
 t('無 inline onclick 新按鈕',!js.includes('onclick='));
-t('SW v18＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v18'")&&sw.includes('/data/fan-spots.json')&&
+t('SW v19＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v19'")&&sw.includes('/data/fan-spots.json')&&
   sw.includes('fan-spots.js')&&sw.includes('fan-spots.css'));
 const keys=['場外粉絲物料','預告中','地點已公布','已發完','已取消','免費派發','交換','未核實',
   '地點當日公布，請留意原帖更新。','領取條件','查看原帖 ↗','{count} 份','更新於 {date}',

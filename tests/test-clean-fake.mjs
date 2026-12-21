@@ -1,0 +1,147 @@
+// 清假輪（2026-12-21）回歸：對賬、digest、死欄位、演示殘骸、tickets 未動、管線防復活。
+import {readFileSync, existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {dedupe, isQuarantined, partitionAuto, mergePendingReview} from '../scripts/fetch-events.mjs';
+const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
+let n = 0, f = 0; const t = (name, c, x='') => { n++; console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`); if (!c) f++; };
+const doc = JSON.parse(rd('data/events.json')), curated = JSON.parse(rd('data/curated-events.json'));
+const founder = JSON.parse(rd('data/founder-approved.json'));
+const legacy = founder.events.map(e => e.legacy), all = [...doc.events, ...legacy];
+const by = id => all.find(e => e.id === id), idx = rd('index.html');
+
+t('對賬 157－2 隔離－1 舊 aespa＋4 ＝ 158', all.length === 158 && doc.events.length === 153 && legacy.length === 5, String(all.length));
+t('id 唯一', new Set(all.map(e => e.id)).size === 158);
+t('隔離 2 筆不在站（events/curated）',
+  ['ive-sg-1223','ive-minive-hk-1204'].every(id => !by(id) && !curated.events.some(e => e.id === id)));
+t('恢復 3 筆官方口徑：PUBG 兩筆＋ASEA 已中止（3 app、無 Liz、無二手鏈）',
+  by('ive-pubg-united-1211').location.includes('Turkcell') && by('ive-pubg-united-1211').official_url.includes('mynewsdesk')
+  && by('ive-pubg-1202').official_url.includes('youtube.com') && by('ive-pubg-1202').desc.includes('已結束')
+  && by('ive-asea-2027-vote').desc.includes('已中止') && by('ive-asea-2027-vote').desc.includes('Podoal')
+  && !by('ive-asea-2027-vote').title.includes('Liz')
+  && ['ive-pubg-1202','ive-pubg-united-1211','ive-asea-2027-vote'].every(id => !/soompi|seoulvibes|weibo/.test(JSON.stringify(by(id))) && !(by(id).tags||[]).includes('已官宣')));
+t('SBS 館別刪、NAYEON 全欄過去式、aespa premium、Withmuu 不推定國家',
+  !JSON.stringify(by('ive-sbs-1224')).includes('2、3、4') && by('ive-sbs-1224').location.includes('館別待官方確認')
+  && !by('nayeon-mg-tokyo-20270123').desc.includes('庫存以官方為準')
+  && by('nayeon-mg-tokyo-20270123').eligibility.startsWith('購買已截止')
+  && all.filter(e=>e.star==='aespa').every(e=>e.desc.includes('プレミアムシート') && e.desc.includes('後日發表'))
+  && by('auto-berriz-2997').scope === '待确认');
+t('updatedAt 誠實分開：自動 12/18、人工 12/21',
+  doc.autoFetchedAt.startsWith('2026-12-18') && doc.updatedAt === doc.autoFetchedAt && doc.manualVerifiedAt === '2026-12-21');
+t('groups/文件漏網清：無 Fanclub 資料源/Interpark/mubeat/GMAPS 教程',
+  !/Fanclub 資料源|globalinterpark|mubeat\.tv/.test(rd('data/groups.json'))
+  && rd('GOOGLE_MAPS_SETUP.md').includes('作廢') && !rd('TODO_LIST.md').includes('已预留 `GMAPS_MODE`')
+  && !rd('.github/workflows/update-events.yml').includes('每小时自动更新'));
+t('舊設備：快照丟棄只留 id、清假前 events 整份丟、下架名單',
+  idx.includes('REMOVED_EVENT_IDS') && idx.includes('收藏只留 id') && idx.includes('staleVersion')
+  && !idx.includes('pool.push(item)') && !idx.includes('return current || old'));
+t('12/19 已結束不渲染 WithLIVE 死入口（runtime 守衛）', idx.includes("if(ev.date < today) return link(ev.official_url,'日本官方公告')"));
+t('catalog 註釋不先斬後奏', rd('assets/catalog.mjs').includes('待創始人確認') && !rd('assets/catalog.mjs').includes('限定簽核（恰 5 筆'));
+t('profile nickname No.1 暗坑修', rd('assets/profile-cloud.js').includes("f&&f!=='No.1'?f:''"));
+t('Withmuu 官方核實保留：14:00 KST＋應募已截止',
+  by('auto-berriz-2997')?.time === '14:00 · KST' && by('auto-berriz-2997').deadline.includes('已截止'));
+t('日期修錯 10-24／10-31、inkigayo 15:10',
+  by('ive-fansign-applemusic-1023').date === '2026-10-24'
+  && by('ive-fansign-ktown4u-1030').date === '2026-10-31'
+  && by('ive-inkigayo-1101').time === '15:10（KST）');
+const gda = by('auto-berriz-cal-6b16146202675887c25a5186');
+t('金唱片 20:00 KST／河內 VEC／頒獎禮非演唱會',
+  gda.time === '20:00 · KST' && gda.city === '河內' && gda.location.includes('VEC') && gda.tags.includes('颁奖礼') && !gda.tags.includes('演唱会'));
+const mbc = by('auto-berriz-cal-6b1f49f07cf2033aa3c8369c');
+t('MBC 中文名＋不編場館', mbc.title.includes('歌謠大祭典') && /待确认/.test(mbc.location));
+t('SBS 不暗示還能申請、不寫二手旁聽截止',
+  by('ive-sbs-1224').steps.includes('未核實到官方入口') && !/12\/2|12-02|已截止/.test(by('ive-sbs-1224').steps));
+t('安可售罄韓媒引述口徑＋KOPIS 欄在',
+  ['ive-encore-0129','ive-encore-0130','ive-encore-0131'].every(id =>
+    by(id).desc.includes('韓媒引述') && by(id).kopis?.mt20id === 'PF309127'
+    && by(id).ticket_url.includes('ticket.melon.com') && by(id).official_url.includes('csoonId=13340')));
+t('NAYEON 購買已截止＋登記 12-25 18:00 突出',
+  by('nayeon-mg-tokyo-20270123').deadline === '購買已截止（12-20 23:59）；序號登記至 2026-12-25 18:00，不延期');
+t('vote_url 全站零、通用首頁 ticket_url 零',
+  all.every(e => !('vote_url' in e))
+  && all.every(e => !['https://berriz.in/en/IVE/calendar/','https://berriz.in/en/IVE/notice/'].includes(e.ticket_url)));
+t('IG 逐帖深鏈保留 30（31－1 隔離）',
+  all.filter(e => /instagram\.com\/(p|reel)\//.test(e.ticket_url || '')).length === 30,
+  String(all.filter(e => /instagram\.com\/(p|reel)\//.test(e.ticket_url || '')).length));
+t('source 不宣稱每小時／X・IG 自動', !doc.source.includes('每小時由') && doc.source.includes('更新節奏不保證'));
+
+// digest 閘門：7 筆逐筆重算一致（官方深鏈/KOPIS 不被擋）
+const digests = JSON.parse(idx.match(/const eventDigests = (\{[^}]+\});/)[1]);
+t('eventDigests 7 筆全符現行資料', Object.keys(digests).length === 7
+  && Object.entries(digests).every(([id, d]) =>
+    createHash('sha256').update(JSON.stringify(by(id))).digest('hex') === d));
+// tickets.json 本輪未動：與寫死 reviewedTickets 逐字等值
+const reviewed = JSON.parse(idx.match(/const reviewedTickets=(\{.*?\});\nfunction applyTickets/s)[1]);
+t('tickets.json 與 reviewedTickets 逐字等值（死節點已知、未動）',
+  JSON.stringify(JSON.parse(rd('data/tickets.json'))) === JSON.stringify(reviewed));
+t('state.json eventsSHA256 對齊（管線不 STATE_MISMATCH）',
+  JSON.parse(rd('data/state.json')).eventsSHA256
+    === createHash('sha256').update(readFileSync(new URL('data/events.json', R))).digest('hex'));
+
+// 管線防復活：dedupe 擋隔離、人工覆蓋 auto
+const ghost = {id:'ive-sg-1223', date:'2026-12-23', title:'ghost', star:'IVE'};
+t('fetch dedupe：隔離 auto 不復活、curated 人工核實明示放行', dedupe([], [ghost]).length === 0 && dedupe([ghost], []).length === 1);
+t('指紋擋新 auto- id 重抓（SG/MINIVE 香港），不誤殺同日其他',
+  isQuarantined({id:'auto-new-1',date:'2026-12-24',title:'IVE 2027 SEASON GREETINGS Midnight Tea Party'})
+  && isQuarantined({id:'auto-new-2',date:'2026-12-04',title:'MINIVE 香港快閃'})
+  && !isQuarantined({id:'auto-new-3',date:'2026-12-04',title:'MINIVE 首爾'})
+  && dedupe([], [{id:'auto-new-1',date:'2026-12-23',title:'IVE Season Greetings',star:'IVE'}]).length === 0);
+t('新 auto 未核實進待核不直接發布、既有 id 照常',
+  (()=>{const r=partitionAuto([{id:'auto-old'},{id:'auto-brand-new'}], new Set(['auto-old']));
+    return r.publish.length===1 && r.pending[0].id==='auto-brand-new';})()
+  && rd('scripts/fetch-events.mjs').includes('mergePendingReview(state.pendingReview, pending, knownIds)'));
+t('3 筆 auto 修正版在 curated（人工優先）',
+  ['auto-berriz-2997','auto-berriz-cal-6b1f49f07cf2033aa3c8369c','auto-berriz-cal-6b16146202675887c25a5186']
+    .every(id => JSON.stringify(curated.events.find(e => e.id === id)) === JSON.stringify(by(id))));
+const fetchSrc = rd('scripts/fetch-events.mjs');
+t('生成器不再寫 vote_url／通用首頁／每小時宣稱',
+  !fetchSrc.includes("vote_url: 'https://www.mubeat.tv/'") && fetchSrc.includes('GENERIC_SOURCE_URLS')
+  && fetchSrc.includes('QUARANTINED_IDS') && !fetchSrc.includes('每小时由 GitHub Actions 自动更新'));
+
+// 演示殘骸
+t('hero 圖與引用全清', !existsSync(new URL('assets/r04-home-hero.jpg', R))
+  && ![idx, rd('sw.js'), rd('assets/r04.css'), rd('assets/ui-v2-coordination.css')].some(s => s.includes('r04-home-hero')));
+t('演示/假後端本體已刪',
+  ['SCRAPE_POOL','VENUE_GEO','VENUE_SPOTS','GMAPS_KEY','mapFrame','renderVotes','renderFanclubs','renderUGC',
+   'qrCodeSvg','page-ugc">','page-vote">','id="postModal"','id="qrModal"','Weverse 公告監控','模擬對方同意','BLACKPINK']
+    .every(s => !idx.includes(s)));
+t('stars 真 3 團無假欄位', idx.includes("name:'IVE'") && !idx.includes('bio:') && !idx.includes('fanclub:'));
+t('localStorage 舊欄位清理在 load 路徑＋寫回',
+  idx.includes("const LEGACY = ['votes','fanclubs','freebies','goods','threads','users','reviews','ugc','joinedFanclubs','scrapeCount']")
+  && idx.includes("DB_VERSION = '2026-12-21-clean-fake-r2'"));
+t('暱稱預設空（舊 No.1 視為空）', !idx.includes('value="No.1"') && idx.includes('placeholder="你的暱稱"')
+  && rd('assets/profile-cloud.js').includes("return {use:'',upload:false}"));
+t('票務公告無節點整區隱藏', idx.includes('ui-v2-home-tickets" hidden') && idx.includes('shell.hidden = true'));
+t('資料日期顯示 updatedAt、不說最新', idx.includes('id="dataUpdatedAt"') && !idx.includes('已重新整理到最新行程'));
+t('收藏舊 id 遷移 3/6（本機＋雲端）', idx.includes('EVENT_ID_MIGRATIONS')
+  && rd('assets/cloud-favorites.js').includes('migrateEventId'));
+t('SW v19', rd('sw.js').includes("'chasing-v19'"));
+
+// 第二輪退回 4 項
+t('G1 aespa 四場 FC2次入金締切 12-22 23:59＋一般先行 premium 対象外、無含糊話',
+  all.filter(e=>e.star==='aespa').length===4 && all.filter(e=>e.star==='aespa').every(e=>
+    e.desc.includes('入金締切 2026-12-22 23:59') && e.steps.includes('2026-12-22 23:59')
+    && e.deadline.includes('2026-12-22 23:59') && e.desc.includes('プレミアムチケット対象外')
+    && !JSON.stringify(e).includes('不適用與否以官網為準'))
+  && founder.events.filter(e=>e.legacy.star==='aespa').every(e=>e.sources.some(x=>x.url.includes('premiumseat'))));
+t('G3 ASEA 媒體引述口徑＋無 trot 排名頁入口',
+  by('ive-asea-2027-vote').desc.includes('媒體引述組委會公告') && by('ive-asea-2027-vote').official_url===''
+  && !idx.includes('vote/trot') && !rd('data/curated-events.json').includes('vote/trot'));
+t('G4 NAYEON 12-23 有 ONCE 官方店源、JYP 未直核不明言',
+  by('nayeon-mg-tokyo-20270123').steps.includes('12-23 傍晚後以郵件陸續發出')
+  && !by('nayeon-mg-tokyo-20270123').steps.includes('JYP 店序號在我的頁面')
+  && founder.events.find(e=>e.eventId==='nayeon-mg-tokyo-20270123').sources.some(x=>x.url.includes('store.plusmember.jp')));
+t('pendingReview 累積去重：失敗輪留舊、同 id 本輪為準、已 curated/隔離清掉',
+  (()=>{const a={id:'auto-a',date:'2027-01-01',title:'a'},b={id:'auto-b',date:'2027-01-02',title:'b'};
+    return mergePendingReview([a,b],[],new Set()).length===2
+      && mergePendingReview([a],[{...a,title:'a2'}],new Set())[0].title==='a2'
+      && mergePendingReview([a,b],[],new Set(['auto-a'])).map(e=>e.id).join()==='auto-b'
+      && mergePendingReview([{id:'ive-sg-1223',date:'2026-12-23',title:'x'}],[],new Set()).length===0;})());
+// N1 退回：非電視 2 筆不得再掛電視模板（Melon 線上聊天／Netflix 劇集）
+t('N1 Melon/Netflix 無電視模板殘句、無斷言句、curated 同步',
+  [['ive-melon-wave-0210','線上活動，以 Melon 官方公告為準'],
+   ['ive-deathgame-0527','以 Netflix 官方公告為準']].every(([id, line]) =>
+    !/电视播出|電視播出|播出时间|播出時間|播出安排|现场观览票|現場觀覽票/.test(JSON.stringify(by(id)))
+    && JSON.stringify(by(id).guide) === JSON.stringify({checklist:[line], security:[]})
+    && JSON.stringify(by(id).route) === JSON.stringify([line])
+    && JSON.stringify(curated.events.find(e => e.id === id)) === JSON.stringify(by(id))));
+console.log(`\n${n-f}/${n}`); process.exit(f ? 1 : 0);

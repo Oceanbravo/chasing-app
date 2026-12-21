@@ -126,22 +126,32 @@
     const gen=generation;
     syncState='syncing'; renderAll();
     try{
-      const remote=await cloudIds();
+      let remote=await cloudIds();
       if(gen!==generation)return false;
+      // aespa 拆筆：雲端舊 id 遷移到 3/6 筆（先寫新再刪舊；失敗就整輪失敗、不假裝同步）
+      if(typeof migrateEventId==='function'&&remote.some(id=>migrateEventId(id)!==id)){
+        const olds=remote.filter(id=>migrateEventId(id)!==id);
+        await cloudUpsert(olds.map(migrateEventId));
+        for(const id of olds)await cloudDelete(id);
+        if(gen!==generation)return false;
+        remote=[...new Set(remote.map(migrateEventId))];
+      }
+      // 已下架 id：雲端列刪掉、不上傳、不當行程；本機保留 id 讓 MY PLAN 明示已下架。
+      const removedIds=typeof REMOVED_EVENT_IDS!=='undefined'?REMOVED_EVENT_IDS:new Set();
+      for(const id of remote.filter(x=>removedIds.has(x)))await cloudDelete(id);
+      if(gen!==generation)return false;
+      remote=remote.filter(x=>!removedIds.has(x));
       const local=readSaved(); // 本機損壞會 throw：不覆寫原件、不上傳
       let finalIds=remote;
       if(mode==='merge'){
-        const localOnly=[...local.keys()].filter(id=>!remote.includes(id));
+        const localOnly=[...local.keys()].filter(id=>!remote.includes(id)&&!removedIds.has(id));
         await cloudUpsert(localOnly);
         if(gen!==generation)return false;
         finalIds=[...new Set([...remote,...localOnly])];
       }
       const map=new Map();
-      for(const id of finalIds){
-        if(local.has(id)){ map.set(id,local.get(id)); continue; }
-        const item=window.ChasingDatabase?.events?.find(e=>e.id===id);
-        map.set(id,item&&validScheduleItem(item)?JSON.parse(JSON.stringify(item)):null);
-      }
+      for(const id of finalIds)map.set(id,null); // 收藏只留 id，顯示以站上資料為準
+      for(const id of local.keys())if(removedIds.has(id))map.set(id,null);
       persistLocal(map); rerenderFavorites();
       syncState='synced'; renderAll(); return true;
     }catch(e){

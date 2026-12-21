@@ -53,14 +53,15 @@ t('switchPage 進 fanhub 渲染',js.includes("if(page==='fanhub')mountHub()"));
 
 // 彙總純函數（真資料，物料初始空）
 const rows=L.fanHubRows([],all,NOW);
-t('未來活動全列（12 場）',rows.length===12,String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
+t('未來活動全列（14 場：隔離 1、aespa 拆四）',rows.length===14,String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
 t('按日期排序',rows.every((r,i)=>!i||rows[i-1].dates[0]<=r.dates[0]));
-t('含 aespa 多日＋NAYEON',rows.some(r=>r.ev.id==='aespa-japan-dome-2027-general'&&r.dates.length===4)
+t('含 aespa 四場各一筆＋NAYEON',rows.filter(r=>r.ev.star==='aespa').length===4
+  &&rows.some(r=>r.ev.id==='aespa-20270404-synk-complaexity-japan-osaka')
   &&rows.some(r=>r.ev.id==='nayeon-mg-tokyo-20270123'));
 t('過去活動不列',rows.every(r=>r.dates[r.dates.length-1]>='2026-12-21'));
 t('全部流空（無帖）',L.fanFeedPosts([],[],all,NOW).length===0);
 t('chips/空態/安全口徑在 runtime',js.includes('data-fan-filter')&&js.includes('還沒有帖子')&&js.includes('只寫公開地標'));
-t('多日日期範圍資料在 rows',rows.find(r=>r.ev.id==='aespa-japan-dome-2027-general').dates.join().includes('2027-03-06'));
+t('大阪場在 rows（以前找不到）',rows.find(r=>r.ev.id==='aespa-20270403-synk-complaexity-japan-osaka').dates.join()==='2027-04-03');
 
 // fixture 卡片（只在測試內）
 const base={id:'fx-1',eventId:'ive-encore-0129',sessionId:null,date:null,publisher:'@fixture',
@@ -79,6 +80,6 @@ t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&ht
 // 四語＋SW
 for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v18＋layout.css CORE',sw.includes("'chasing-v18'")&&sw.includes('./assets/layout.css'));
-t('157 筆保留',all.length===157,String(all.length));
+t('SW v19＋layout.css CORE',sw.includes("'chasing-v19'")&&sw.includes('./assets/layout.css'));
+t('158 筆（157－2 隔離－1 舊 aespa＋4）',all.length===158,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

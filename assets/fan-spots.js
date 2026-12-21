@@ -78,7 +78,7 @@
     const dates=fanSpotEventDates(ev);
     const rank={located:0,announced:1,soldout:2,cancelled:3};
     return spots.filter(s=>
-      // 未知 eventId 只丟該筆、不用整份陪葬：events 管線每小時更新／founder 檔抓取失敗時，
+      // 未知 eventId 只丟該筆、不用整份陪葬：events 管線更新（節奏不保證）／founder 檔抓取失敗時，
       // 不該讓其他場的物料一起消失。策展錯字由 tests/test-fan-spots.mjs 對真檔嚴查。
       (!knownEventIds||knownEventIds.has(ev.id))&&
       (s.eventId===ev.id||(Array.isArray(s.eventIds)&&s.eventIds.includes(ev.id)))&&

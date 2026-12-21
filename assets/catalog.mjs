@@ -8,7 +8,7 @@ export async function readPublished(){
  const response=await fetch(url,{cache:'no-store',redirect:'error'});
  if(!response.ok||response.redirected||response.url!==url.href||!navigator.onLine||response.headers.has('X-Chasing-Stale'))throw Error('INVALID_SOURCE');
  const snapshot=await response.json();
- // 創始人限定簽核（恰 2 筆，台帳在 founder-approved.mjs 明示）：固定同源路徑、
+ // 創始人限定簽核候選（台帳 5 筆在 founder-approved.mjs 明示；aespa 拆四筆是否在原簽核內待創始人確認）：固定同源路徑、
  // no-store、拒 redirect/stale，同 events 標準；抓不到或整份不合格就只顯示
  // legacy，不得清空。ALLOW 仍經 updatePublicCatalog 的 proof＋台帳閘門。
  let approved=null;
@@ -56,39 +56,3 @@ function restore(){
 if(document.readyState==='complete')restore();
 else document.addEventListener('DOMContentLoaded',restore,{once:true});
 
-// 訪客關注僅在本機保存；登入後不沿用訪客選擇或寫入雲端。
-import {toggleFollow} from '../data-layer/multi-artist.mjs';
-const guestKey='chasing-device-follow-v2';
-function guestState(){
- const ids=JSON.parse(localStorage.getItem(guestKey)||'[]');
- if(!Array.isArray(ids))throw Error('INVALID_LOCAL_FOLLOWS');
- return {followedArtistIds:ids};
-}
-function showLocal(){
- // 2026-12-21 假按鈕審計：本機關注只寫 localStorage、全站沒有任何頁面讀它（不篩選、不提醒），
- // 點了等於沒事。入口移除；真篩選在首頁/側邊欄，真提醒走加入日曆。資料函數保留待後端。
- return;
- const ui=window.ChasingUIV2.read();
- const selected=document.querySelector('[data-ui-artist][aria-expanded=true]');
- if(!selected||ui.account.auth==='signed-in'||!ui.catalog.artists.has(selected.dataset.uiArtist))return;
- const group=selected.closest('div');
- if(group.querySelector('[data-local-follow]'))return;
- const id=selected.dataset.uiArtist,b=document.createElement('button');
- b.className='btn btn-ghost';b.dataset.localFollow=id;
- function paint(){
-  const on=guestState().followedArtistIds.includes(id);
-  b.setAttribute('aria-pressed',String(on));b.textContent=window.ChasingLocale.t(on?'取消本機關注':'本機關注');
- }
- function failed(){b.disabled=true;b.textContent=window.ChasingLocale.t('本機關注不可用')}
- try{paint()}catch{failed()}
- b.onclick=()=>{
-  if(window.ChasingUIV2.read().account.auth==='signed-in')return;
-  try{
-   const result=toggleFollow(guestState(),id,b.getAttribute('aria-pressed')!=='true');
-   localStorage.setItem(guestKey,JSON.stringify(result.followedArtistIds));paint()
-  }catch{failed()}
- };
- group.append(b);
-}
-new MutationObserver(showLocal).observe(document.querySelector('#r04LineupArtist'),{childList:true});
-showLocal();
