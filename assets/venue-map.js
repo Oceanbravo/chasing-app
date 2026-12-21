@@ -41,6 +41,18 @@
     if(venueFuzzyPlace(name))return null;
     return venues.find(v=>v.matchLocations.includes(name))||null;
   }
+  function futureVenuesFrom(venues,events,iso){
+    // 場館頁與詳情同一守衛：館別/地點未官方確認（fuzzy）不畫確定針、不給確定導航。
+    // 例：SBS「KINTEX（館別待官方確認）」venues.json 雖有第1展示場建築記錄，兩處都不渲染。
+    const list=Array.isArray(events)?events:[];
+    const confirmed=v=>v.matchLocations.some(m=>!venueFuzzyPlace(m));
+    return venues.filter(v=>{
+      if(!list.length)return confirmed(v); // 資料未到也不先畫待確認針
+      const linked=v.eventIds.map(id=>list.find(e=>e.id===id)).filter(Boolean);
+      if(linked.length)return linked.some(e=>String(e.date)>=iso&&!venueFuzzyPlace(e.location));
+      return confirmed(v)&&v.sessions.some(s=>String(s.date)>=iso);
+    });
+  }
   // VENUE-LOGIC-END
 
   const esc=window.escapeHtml||(s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
@@ -166,10 +178,7 @@
 
   function futureVenues(){
     const today=new Date(); const iso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-    const events=window.ChasingDatabase?.events||[];
-    return venues.filter(v=>v.sessions.some(s=>s.date>=iso)||
-      v.eventIds.some(id=>{const e=events.find(x=>x.id===id);return e&&String(e.date)>=iso;})||
-      (!events.length)); // 資料未到先全列，進頁時通常已到
+    return futureVenuesFrom(venues,window.ChasingDatabase?.events||[],iso);
   }
   async function mountSpots(){
     const canvas=document.getElementById('r04VenueMap'); if(!canvas)return;
@@ -187,7 +196,7 @@
     map.on('load',()=>{
       addPins(map,list,v=>{
         focusPins(map,list,v.id); // 單焦點：其餘變暗
-        const events=(window.ChasingDatabase?.events||[]).filter(e=>v.eventIds.includes(e.id));
+        const events=(window.ChasingDatabase?.events||[]).filter(e=>v.eventIds.includes(e.id)&&!venueFuzzyPlace(e.location));
         const html=`<div class="venue-map-popup"><b>${esc(v.name)}</b>
           <div>${esc(v.address)}</div>
           ${v.sessions.length?`<div>${esc(v.sessions.map(s=>s.date).join(' · '))}</div>`:''}
@@ -201,7 +210,7 @@
     });
   }
 
-  window.ChasingVenueMap={load,cached:()=>venues,mountDetail,destroyDetail,mountSpots,
+  window.ChasingVenueMap={load,cached:()=>venues,mountDetail,destroyDetail,mountSpots,futureVenues,
     venuesForEvent:ev=>venuesForEventFrom(venues,ev),
     venueForLocation:name=>venueForLocationFrom(venues,name),navButtons};
   load(); // venues.json 小檔平行載入；MapLibre 本體仍懶加載

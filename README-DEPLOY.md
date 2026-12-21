@@ -18,7 +18,7 @@
 
 ## 放进仓库（直接替换 laicheukwan/chasing-app 的 main 分支）
 把这个文件夹里的全部文件按同样路径放进去，根目录 index.html / manifest.webmanifest / sw.js / logo.png，icons/、data/、scripts/、.github/ 整个文件夹。
-仓库 Settings → Actions → General → Workflow permissions → Read and write permissions → Save（每小时自动更新才推得上去）。
+仓库 Settings → Actions → General → Workflow permissions → Read and write permissions → Save（排程抓取成功且有變化時才推得上去；不保證每小時有更新）。
 等约 1 分钟让 Pages 重新部署。
 
 ## 本地验过（2026-11-27）

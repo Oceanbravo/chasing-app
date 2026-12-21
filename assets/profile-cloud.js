@@ -18,7 +18,7 @@
     const c=pcNick(cloud), l=pcNick(local);
     if(c&&c!=='No.1')return {use:c,upload:false};
     if(l&&l!=='No.1')return {use:l,upload:true};
-    return {use:c||l||'No.1',upload:false};
+    return {use:'',upload:false}; // 都空/舊預設 No.1 → 空，不再冒充暱稱
   }
   function pcAvatarUrl(supabaseUrl,path){
     return typeof path==='string'&&/^avatars\/[0-9a-f-]{36}\/[^/]+$/i.test(path)
@@ -70,7 +70,7 @@
 
   function showProfile(){
     const ni=document.getElementById('nicknameInput');
-    if(ni)ni.value=get('chasing-nickname')||'No.1';
+    if(ni){ const n=get('chasing-nickname'); ni.value=n==='No.1'?'':n; }
     const av=get('chasing-avatar'), pa=document.getElementById('profileAvatar');
     if(pa){
       if(av){ pa.style.backgroundImage='url("'+av.replace(/"/g,'%22')+'")'; pa.style.backgroundSize='cover';
@@ -217,8 +217,8 @@
 
   /* ---------- 接管暱稱/頭像/主題/語言變更 ---------- */
   window.saveNickname=async function(v){
-    const name=pcNick(typeof v==='string'?v:'')||'No.1';
-    set('chasing-nickname',name); set('chasing-fanhub-nickname',name==='No.1'?'':name);
+    const name=pcNick(typeof v==='string'?v:'');
+    set('chasing-nickname',name); set('chasing-fanhub-nickname',name);
     showProfile();
     if(!session()){ status(t('已存這台裝置，登入後同步雲端。')); return; }
     try{ await patchOrInsert('profiles',session().user.id,{nickname:name}); status(t('暱稱已同步到雲端。')); }
@@ -259,7 +259,7 @@
     syncProfile(e.detail?.mode||'cloud');
   });
   window.ChasingProfileCloud={
-    nickname:()=>{ const n=get('chasing-nickname'); return n&&n!=='No.1'?n:(get('chasing-fanhub-nickname')||n||''); },
+    nickname:()=>{ const n=get('chasing-nickname'); const f=get('chasing-fanhub-nickname'); return (n&&n!=='No.1'?n:(f&&f!=='No.1'?f:'')); },
     avatarUrl:()=>pcSafeAvatarUrl(lastAvatarUrl||get('chasing-avatar'),cloud()?.url||''),
     sync:syncProfile,show:showProfile,_test:{get sqlPending(){return sqlPending;}}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showProfile);

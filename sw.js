@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v18'; // 個人資料全雲端（暱稱/頭像/主題/語言/關注）；私人請求排除不變
+const CACHE_NAME = 'chasing-v19'; // 清假輪：移除 5 剪影 hero 圖與演示殘骸、aespa 四場拆筆；私人請求排除不變
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,6 @@ const CORE_ASSETS = [
   './assets/catalog.mjs','./assets/founder-approved.mjs','./data-layer/adapter.mjs','./data-layer/multi-artist.mjs','./data-layer/registry.mjs',
   './assets/r04.css',
   './assets/r04-integration.js',
-  './assets/r04-home-hero.jpg',
   './assets/ui-v2-language.js',
   './assets/ui-v2-contract.js',
   './assets/ui-v2-coordination.css',

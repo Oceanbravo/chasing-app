@@ -1,4 +1,4 @@
-// 真地圖測試：6 館完整、閘門、aespa 雙館、NAYEON 排除、SW v18。只驗形狀與連結，座標正確性證據在 venues.json sources。
+// 真地圖測試：6 館完整、閘門、aespa 雙館、NAYEON 排除、SW v19。只驗形狀與連結，座標正確性證據在 venues.json sources。
 import {readFileSync} from 'node:fs';
 const R=new URL('../',import.meta.url), rd=p=>readFileSync(new URL(p,R),'utf8');
 let n=0,f=0; const t=(name,c,x='')=>{n++;console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`);if(!c)f++;};
@@ -8,7 +8,7 @@ const legacy=(founder.events||founder.approved||[]).map(e=>e.legacy).filter(Bool
 const all=[...events,...legacy];
 const js=rd('assets/venue-map.js');
 const pure=js.split('VENUE-LOGIC-START')[1].split('VENUE-LOGIC-END')[0].split('\n').slice(1).join('\n').replace(/\/\/[^\n]*$/,'');
-const {validateVenues,venuesForEventFrom,venueForLocationFrom,venueFuzzyPlace}=new Function(pure+';return {validateVenues,venuesForEventFrom,venueForLocationFrom,venueFuzzyPlace};')();
+const {validateVenues,venuesForEventFrom,venueForLocationFrom,venueFuzzyPlace,futureVenuesFrom}=new Function(pure+';return {validateVenues,venuesForEventFrom,venueForLocationFrom,venueFuzzyPlace,futureVenuesFrom};')();
 const vs=validateVenues(doc);
 t('整份驗證通過 6 館',vs.length===6,String(vs.length));
 t('全 permanent/verified/WGS-84/2026-12-20',vs.every(v=>v.type==='permanent'&&v.status==='verified'&&v.crs.includes('WGS-84')&&v.verifiedAt==='2026-12-20'));
@@ -18,23 +18,34 @@ t('國家來自 venues.json KR2 JP4',vs.filter(v=>v.country==='KR').length===2&&
 t('韓國 Naver 日本 Google',vs.every(v=>v.country==='KR'?v.navigation.view.includes('map.naver.com'):v.navigation.view.includes('google.com/maps')));
 t('篡改一筆整份不用',validateVenues({...doc,venues:doc.venues.map((v,i)=>i?v:{...v,lat:'x'})}).length===0);
 const by=id=>all.find(e=>e.id===id);
-for(const [id,vid] of [['ive-sbs-1224','kr-goyang-kintex-exhibition-center-1'],['auto-ivejp-OF10443-2027-01-16','jp-tokyo-portcity-takeshiba-port-hall'],['auto-ivejp-OF10443-2027-01-17','jp-osaka-umeda-crystal-hall'],['ive-encore-0129','kr-seoul-kspo-dome']])
+for(const [id,vid] of [['auto-ivejp-OF10443-2027-01-16','jp-tokyo-portcity-takeshiba-port-hall'],['auto-ivejp-OF10443-2027-01-17','jp-osaka-umeda-crystal-hall'],['ive-encore-0129','kr-seoul-kspo-dome']])
   t(`${id} -> ${vid}（無 country/城市簡繁不擋）`,venuesForEventFrom(vs,by(id)).map(v=>v.id).join()===vid,JSON.stringify(by(id)?.location));
-const aespa=venuesForEventFrom(vs,by('aespa-japan-dome-2027-general'));
-t('aespa 雙館 東京+京セラ',aespa.map(v=>v.id).join()==='jp-tokyo-dome,jp-osaka-kyocera-dome',aespa.map(v=>v.id).join());
-t('雙館 session 日期',JSON.stringify(aespa.map(v=>v.sessions.map(s=>s.date)))===JSON.stringify([['2027-03-06','2027-03-07'],['2027-04-03','2027-04-04']]));
-t('京セラ matchLocations 空靠 eventIds',vs.find(v=>v.id==='jp-osaka-kyocera-dome').matchLocations.length===0);
+t('SBS 館別待官方確認：不給確定地圖針',venuesForEventFrom(vs,by('ive-sbs-1224')).length===0);
+// 清假輪拆筆：一場一館，大阪場獨立存在且有真地圖
+for(const [id,vid] of [['aespa-20270306-synk-complaexity-japan-tokyo','jp-tokyo-dome'],
+  ['aespa-20270307-synk-complaexity-japan-tokyo','jp-tokyo-dome'],
+  ['aespa-20270403-synk-complaexity-japan-osaka','jp-osaka-kyocera-dome'],
+  ['aespa-20270404-synk-complaexity-japan-osaka','jp-osaka-kyocera-dome']])
+  t(`${id} -> ${vid}（一場一館）`,venuesForEventFrom(vs,by(id)).map(v=>v.id).join()===vid,JSON.stringify(by(id)?.location));
+t('舊 aespa 1 筆 id 已退場',!by('aespa-japan-dome-2027-general')&&vs.every(v=>!v.eventIds.includes('aespa-japan-dome-2027-general')));
 const nay=by('nayeon-mg-tokyo-20270123');
 t('NAYEON 東京都内某所 無地圖',!!nay&&venuesForEventFrom(vs,nay).length===0&&venueFuzzyPlace(nay.location),nay?.location);
 const idx=rd('index.html'), r04=rd('assets/r04-integration.js'), sw=rd('sw.js');
 t('venueSearch 排除某所',/某所/.test(idx.split('function venueSearch')[1].split('\n}')[0]));
 t('r04PlaceExcluded 排除某所',/某所/.test(r04.split('function r04PlaceExcluded')[1].split('\n  }')[0]));
 t('線上/待確認無地圖',all.filter(e=>/线上|待确认/.test(e.location||'')).every(e=>!venuesForEventFrom(vs,e).length));
-t('SW v18+venues 網路優先+CORE',sw.includes("'chasing-v18'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
+t('SW v19+venues 網路優先+CORE',sw.includes("'chasing-v19'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
 t('MapLibre 釘 4.7.1 懶加載(首頁無 CDN script)',js.includes("MAPLIBRE='4.7.1'")&&!idx.includes('unpkg.com/maplibre'));
 t('OpenFreeMap liberty+attribution 保留',js.includes('tiles.openfreemap.org/styles/liberty')&&!js.includes('attributionControl:false'));
 t('品牌色針 #567ACE+單焦點變暗',js.includes('#567ACE')&&js.includes("'dim'"));
 t('詳情死碼 iframe 路徑已換',!idx.includes('mapFrame(geo.lat, geo.lng, ev.city')&&idx.includes('data-venue-map-host'));
 t('SPOTS 真地圖容器無示意圖',idx.includes('id="r04VenueMap"')&&!idx.includes('示意地圖'));
 t('四語新字串齊',["已核實場館地圖","地圖需要連線","在 Naver 地圖中查看"].every(k=>rd('assets/ui-v2-language.js').includes(k)));
+
+// 第二輪退回 G2：場館頁與詳情同一 fuzzy 守衛
+const fv=futureVenuesFrom(vs,all,'2026-12-21');
+t('場館頁：SBS KINTEX 館別待確認不畫針（5 館）',fv.length===5&&!fv.some(v=>v.id.includes('kintex')),fv.map(v=>v.id).join(','));
+t('場館頁：資料未到也不先畫待確認針',!futureVenuesFrom(vs,[],'2026-12-21').some(v=>v.id.includes('kintex')));
+t('場館頁：館別官方確認後才回來（合成）',futureVenuesFrom(vs,all.map(e=>e.id==='ive-sbs-1224'?{...e,location:'KINTEX 第1展示場'}:e),'2026-12-21').some(v=>v.id.includes('kintex')));
+t('場館頁彈窗相關行程同守衛',js.includes("v.eventIds.includes(e.id)&&!venueFuzzyPlace(e.location)"));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

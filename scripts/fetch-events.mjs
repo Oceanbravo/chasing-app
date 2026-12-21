@@ -1,5 +1,5 @@
 // CHASING 共享行程抓取脚本
-// 每小时由 GitHub Actions 运行一次，输出 data/events.json。
+// 由 GitHub Actions 排程運行（實際成功節奏不保證，2026-12-18 後曾停約 3 天），輸出 data/events.json。
 // 只用 Node 内置功能，不装任何依赖包。
 //
 // 数据源（最终清单，共 8 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
@@ -252,8 +252,48 @@ function matchPlatform(text) {
   return null;
 }
 
+const GENERIC_SOURCE_URLS = new Set([BERRIZ_CALENDAR_URL, BERRIZ_NOTICE_LIST_URL, IVE_SITE_URL,
+  `https://www.instagram.com/${IG_USERNAME}/`]);
+// 2026-12-21 清假輪隔離名單（退回修改後剩 2 筆：SG 零售商日期衝突、MINIVE 香港
+// 主辦官方頁未直核到；PUBG 兩筆與 ASEA 已回主辦方核實恢復）。previous 回填與
+// 重抓都不得復活；不只擋 id，同活動以新 auto- id 重抓也按日期+關鍵詞指紋擋。
+// 復站條件見 dedupe 註釋：原 id 須同時移出前端 REMOVED_EVENT_IDS，或用新 id。
+const QUARANTINED_IDS = new Set(['ive-sg-1223', 'ive-minive-hk-1204']);
+const QUARANTINE_FINGERPRINTS = [
+  { dates: ['2026-12-23', '2026-12-24'], words: ['season', 'midnight tea party', '年历', '年歷', '시즌'] },
+  { dates: ['2026-12-04'], words: ['minive'] },
+];
+export function isQuarantined(ev) {
+  if (!ev) return false;
+  if (QUARANTINED_IDS.has(ev.id)) return true;
+  const text = `${ev.title || ''} ${ev.desc || ''} ${ev.location || ''} ${ev.city || ''}`.toLowerCase();
+  return QUARANTINE_FINGERPRINTS.some(f => f.dates.includes(ev.date)
+    && f.words.some(w => text.includes(w))
+    // MINIVE 指紋只擋香港筆，不誤殺同日其他地區
+    && (!f.words.includes('minive') || /香港|hong kong|hopewell|合和/.test(text)));
+}
+// 新 auto 筆（previous/curated 都沒有的 id）未經人工核實不直接上站：進待核清單
+// （state.pendingReview），人工核實寫進 curated 後才發布。既有 id 照常更新。
+// 注意：state.json 在公開倉庫，pendingReview 的未核實原文公開可見（不在網站畫面）。
+export function partitionAuto(auto, knownIds) {
+  const publish = [], pending = [];
+  for (const ev of auto) (knownIds.has(ev?.id) ? publish : pending).push(ev);
+  return { publish, pending };
+}
+// 待核清單跨輪累積去重（來源失敗輪不丟舊清單）：同 id 以本輪為準，
+// 已進 curated/previous（knownIds）或命中隔離指紋的舊待核自動清掉。
+export function mergePendingReview(oldList, newList, knownIds = new Set()) {
+  const byId = new Map();
+  for (const ev of [...(Array.isArray(oldList) ? oldList : []), ...(Array.isArray(newList) ? newList : [])]) {
+    if (!ev || typeof ev.id !== 'string' || !ev.id || knownIds.has(ev.id) || isQuarantined(ev)) continue;
+    byId.set(ev.id, ev);
+  }
+  return [...byId.values()].sort((a, b) =>
+    String(a.date || '').localeCompare(String(b.date || '')) || a.id.localeCompare(b.id));
+}
+
 function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabel, rawText, time, extraTags }) {
-  const [city, location, scope] = venueHint || ['待确认', '待确认（见来源链接）', '全球'];
+  const [city, location, scope] = venueHint || ['待确认', '待确认', '全球'];
   const fansign = isFansign(rawText || title);
   const platform = fansign ? (matchPlatform(rawText || '') || '待确认') : null;
   const ev = {
@@ -267,13 +307,13 @@ function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabe
     city,
     category: 'Kpop',
     tags: [...new Set([...(fansign ? ['签售会'] : []), ...(extraTags || []), '自动抓取', '待核实'])],
-    desc: `自动抓取（${sourceLabel}），未经人工核实，时间与场地以来源链接为准。`,
+    desc: `自动抓取（${sourceLabel}），未经人工核实，时间与场地以官方口径为准。`,
     address: location,
-    route: ['时间与场地待官方公布，见来源链接'],
-    ticket_url: sourceUrl,
-    vote_url: 'https://www.mubeat.tv/',
+    route: [],
+    // 清假輪：通用首頁/列表頁不是逐筆入口，留空；不再生成與活動無關的 vote_url。
+    ticket_url: GENERIC_SOURCE_URLS.has(sourceUrl) ? '' : sourceUrl,
     guide: {
-      checklist: ['以来源链接的官方口径为准'],
+      checklist: ['以官方口径为准'],
       security: ['不要向陌生人转账购买，警惕假票'],
     },
   };
@@ -893,12 +933,19 @@ export function dedupe(curated, auto) {
   const seen = new Set();
   const result = [];
   for (const ev of curated) {
+    // curated 是人工核實檔：命中隔離 id/指紋視為人工已核實、管線明示放行（管線不靜默丟棄）；
+    // 隔離只擋 auto 重抓與 previous 回填。⚠ 這只是管線這一層：前端 index.html 的
+    // REMOVED_EVENT_IDS 仍擋原 id（主列表/詳情/深鏈/本機快取、雲端收藏刪列），
+    // 日後核實 SG/MINIVE 若用回原 id（ive-sg-1223 / ive-minive-hk-1204）復站，
+    // 必須同時把該 id 從前端 REMOVED_EVENT_IDS 移除；否則請用新 id。只寫 curated 不夠。
+    if (isQuarantined(ev)) warn('curated 含隔離名單條目，視為人工核實放行：', ev.id);
     if (!validEvent(ev)) { warn('人工文件里有字段不全的条目，已跳过：', JSON.stringify(ev).slice(0, 120)); continue; }
     if (seen.has(ev.id)) continue;
     seen.add(ev.id);
     result.push(ev);
   }
   for (const ev of auto) {
+    if (isQuarantined(ev)) continue;
     if (!validEvent(ev)) continue;
     if (seen.has(ev.id)) continue; // 人工优先：同 id 的自动条目丢弃。
     // 同一天 + 标题高度重合，视为同一行程，人工优先。
@@ -926,9 +973,10 @@ async function build(previous, state) {
   for (const key of ['xUserId', 'xSinceId', 'igLastCheck']) {
     if (state[key] != null && typeof state[key] !== 'string') throw Error('INVALID_CURSOR');
   }
-  let curated;
+  let curated, curatedDoc;
   try {
-    curated = JSON.parse(await readFile(CURATED_PATH, 'utf8')).events;
+    curatedDoc = JSON.parse(await readFile(CURATED_PATH, 'utf8'));
+    curated = curatedDoc.events;
   } catch (error) {
     throw Error(error.code === 'ENOENT' ? 'MISSING_CURATED' : 'UNREADABLE_CURATED');
   }
@@ -968,20 +1016,36 @@ async function build(previous, state) {
   log('sources', JSON.stringify(report));
   const sources = Object.values(report);
   if (!sources.some(s => s.count !== undefined)) throw Error('ALL_FAILED');
-  const merged = dedupe(curated, autoEvents);
+  const knownIds = new Set([...previous.events, ...curated].map(e => e.id));
+  const { publish: autoPublish, pending } = partitionAuto(autoEvents.filter(e => !isQuarantined(e)), knownIds);
+  state.pendingReview = mergePendingReview(state.pendingReview, pending, knownIds); // 待核累積去重：不進 events.json，人工核實進 curated 才上站（state.json 公開，見 mergePendingReview 註）
+  const merged = dedupe(curated, autoPublish);
   if (!merged.length && previous.events.length) throw Error('EMPTY_REPLACEMENT');
   // 增量來源的零筆回應不能視作刪除通知。
   const ids = new Set(merged.map(e => e.id));
   for (const e of previous.events)
-    if (!ids.has(e.id) && (e.id.startsWith('auto-') || sources.some(s => s.status === 'failed')))
+    if (!isQuarantined(e) && !ids.has(e.id) && (e.id.startsWith('auto-') || sources.some(s => s.status === 'failed')))
       merged.push(e);
   validate(merged, 'INVALID_OUTPUT');
   merged.sort((a,b) => a.date.localeCompare(b.date));
   state.sources = report;
 
+  const nowIso = new Date().toISOString();
   const payload = {
-    updatedAt: new Date().toISOString(),
-    source: 'CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历 / IVE 日本官方网站）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。',
+    // updatedAt/autoFetchedAt 只許管線成功運行時推進；manualVerifiedAt 來自人工檔
+    updatedAt: nowIso,
+    autoFetchedAt: nowIso,
+    manualVerifiedAt: typeof curatedDoc.updatedAt === 'string' ? curatedDoc.updatedAt.slice(0, 10) : null,
+    source: (() => {
+      const labels = { fetchX: 'X @IVEstarship', fetchIveSite: 'IVE 官網', fetchStarship: 'Starship 官網公告',
+        fetchYouTube: 'YouTube @IVEstarship', fetchInstagram: 'Instagram @ivestarship',
+        fetchBerrizNotices: 'Berriz 公告', fetchBerrizCalendar: 'Berriz 日曆', fetchIveJapan: 'IVE 日本官方網站' };
+      const ran = Object.entries(report).filter(([, r]) => r.count !== undefined).map(([n]) => labels[n] || n);
+      return 'CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主'
+        + (ran.length ? '，本輪自動抓取成功運行的來源：' + ran.join('／') : '，本輪無自動來源成功運行')
+        + '；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；'
+        + 'Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。';
+    })(),
     stars: ['IVE'],
     events: merged,
   };

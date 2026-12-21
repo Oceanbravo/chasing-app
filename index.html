@@ -789,6 +789,7 @@ input,select,textarea{font-family:inherit}
 .kv{display:flex;gap:8px;font-size:12.5px;margin-bottom:7px;color:var(--text-2)}
 .kv b{color:var(--accent);flex-shrink:0;font-weight:700}
 .detail-desc{background:var(--surface-soft);border-radius:12px;padding:13px 15px;font-size:12.5px;line-height:1.75;color:var(--text-2);margin:12px 0}
+.archive-note{color:var(--muted);font-size:11.5px;line-height:1.6;margin:8px 0 0}
 .detail-list{margin:0 0 14px}
 .detail-list h5{font-size:12px;font-weight:800;margin-bottom:7px}
 .detail-list ul{list-style:none;display:flex;flex-direction:column;gap:6px}
@@ -1025,8 +1026,8 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 發現行程 ---------- -->
       <section class="page active" id="page-discover">
-        <div class="hero ui-v2-hero" aria-hidden="true"></div>
         <h1 class="ui-v2-brand">Chase your star, go beyond</h1>
+        <p id="dataUpdatedAt" class="ui-v2-muted" role="status"></p>
         <div class="sec-head ui-v2-home-head">
           <h2 data-ui-text="近期活動">近期活動</h2>
           <button class="sec-link" onclick="switchPage('calendar')" data-ui-text="查看時間軸 →">查看時間軸 →</button>
@@ -1064,7 +1065,7 @@ input,select,textarea{font-family:inherit}
             <div id="scheduleNotice" role="status" hidden></div>
             <div class="event-list" id="eventList"></div>
             <button class="btn btn-ghost" id="moreEvents" hidden onclick="visibleCount+=20;renderEvents(true)" data-ui-text="載入更多">載入更多</button>
-            <details class="ui-v2-home-tickets"><summary data-ui-text="票務公告">票務公告</summary><div id="ticketBanner"></div></details>
+            <details class="ui-v2-home-tickets" hidden><summary data-ui-text="票務公告">票務公告</summary><div id="ticketBanner"></div></details>
           </div>
 
           <aside class="feed-aside">
@@ -1129,117 +1130,7 @@ input,select,textarea{font-family:inherit}
         </details>
       </section>
 
-      <!-- ---------- 投票 ---------- -->
-      <section class="page" id="page-vote">
-        <div class="sec-head"><h2>公告 · 票務 · 投票</h2></div>
-        <div class="panel">
-          <div class="panel-head">
-            <div><h3>外部票務與投票直達</h3><p>全部為平台原始購票頁（韓國 / 亞洲 / 全球），不代收任何費用</p></div>
-          </div>
-          <div class="vote-grid" id="voteGrid"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <div><h3>票務平台直達</h3><p>韓國區域以 Interpark / Melon Ticket 為主，海外場次轉至當地購票平台</p></div>
-          </div>
-          <div class="fc-grid">
-            <div class="fc-card"><div class="fc-top"><div><b>Interpark Global</b><span>全球站 · 韓國場次</span></div></div><p>韓國演出海外粉絲購票主入口，支持護照號實名。</p><div class="fc-foot"><span class="fc-pill">韓國</span><a class="fc-link" href="https://www.globalinterpark.com/" target="_blank" rel="noopener">前往 →</a></div></div>
-            <div class="fc-card"><div class="fc-top"><div><b>Melon Ticket</b><span>韓國場次</span></div></div><p>Melon 票務平台，部分場次僅支持韓國手機號碼驗證。</p><div class="fc-foot"><span class="fc-pill">韓國</span><a class="fc-link" href="https://ticket.melon.com/" target="_blank" rel="noopener">前往 →</a></div></div>
-            <div class="fc-card"><div class="fc-top"><div><b>Ticketmaster</b><span>北美 / 歐洲 / 新加坡</span></div></div><p>全球巡演場次購票平台，需 Verified Fan 排隊。</p><div class="fc-foot"><span class="fc-pill">全球</span><a class="fc-link" href="https://www.ticketmaster.com/" target="_blank" rel="noopener">前往 →</a></div></div>
-            <div class="fc-card"><div class="fc-top"><div><b>Weverse Shop</b><span>會員優先購</span></div></div><p>會員驗證與優先購票入口。</p><div class="fc-foot"><span class="fc-pill">會員</span><a class="fc-link" href="https://weverse.io/" target="_blank" rel="noopener">前往 →</a></div></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------- FanHub ---------- -->
-      <section class="page" id="page-ugc">
-        <div class="sec-head"><h2>FanHub</h2><button class="sec-link" onclick="openPostModal()">+ 發布</button></div>
-
-        <!-- 粉丝团频道 -->
-        <div class="panel">
-          <div class="panel-head">
-            <div><h3>頻道 <span id="fanclubCount" style="color:var(--accent)">0</span></h3><p>加入頻道聊應援、約無料交換</p></div>
-          </div>
-          <div class="fc-grid" id="fanclubGrid"></div>
-        </div>
-
-        <!-- 子页签 -->
-        <div class="ugc-tabs">
-          <button class="ugc-tab active" data-tab="info" onclick="switchUgcTab('info')">場館情報</button>
-          <button class="ugc-tab" data-tab="free" onclick="switchUgcTab('free')">無料交換 <span id="freeCount" class="ugc-tab-n">0</span></button>
-          <button class="ugc-tab" data-tab="goods" onclick="switchUgcTab('goods')">周邊轉出 / 收購 <span id="goodsCount" class="ugc-tab-n">0</span></button>
-          <button class="ugc-tab" data-tab="claim" onclick="switchUgcTab('claim')">我的領取碼 <span class="ugc-tab-n" id="claimStat">0 張</span></button>
-        </div>
-
-        <!-- 场馆情报 -->
-        <div class="ugc-pane active" id="pane-info">
-          <div class="ugc-layout">
-            <div class="panel" style="margin-bottom:0">
-              <div class="panel-head"><div><h3>已通過審核的情報 <span id="ugcCount" style="color:var(--accent)">0</span></h3><p>通過後立即展示在列表與地圖上</p></div></div>
-              <div class="ugc-list" id="ugcList"></div>
-            </div>
-            <div class="map-card">
-              <div class="map-toolbar">
-                <b>情報地圖</b><span>點按點位查看情報</span>
-                <span class="city">KR · GLOBAL</span>
-              </div>
-              <div class="map-stage" id="ugcMap"></div>
-              <div class="map-legend">
-                <span><i style="background:#2fbf9b"></i>已核實情報</span>
-                <span><i style="background:var(--accent)"></i>剛剛通過</span>
-                <span><i style="background:#c3c9db"></i>暫無情報</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 无料交换 -->
-        <div class="ugc-pane" id="pane-free">
-          <div class="panel">
-            <div class="panel-head">
-              <div><h3>應援無料交換</h3><p>小卡、手幅、徽章、生日應援物料 —— 免費贈送 / 求物 / 互換</p></div>
-              <button class="btn btn-ghost" onclick="openPostModal('free')">+ 發布無料</button>
-            </div>
-            <div class="chip-row" id="freeFilters"></div>
-            <div class="mk-grid" id="freeGrid"></div>
-          </div>
-        </div>
-
-        <!-- 我的领取码 -->
-        <div class="ugc-pane" id="pane-claim">
-          <div class="panel">
-            <div class="panel-head">
-              <div><h3>我的領取碼</h3><p>現場出示給發布者核銷，一碼只能領一次</p></div>
-              <span class="badge" style="margin:0">一碼一領</span>
-            </div>
-            <div class="safety" style="margin-bottom:14px">
-              <div class="safety-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
-              <div class="safety-txt"><b>注意：</b>領取碼只用於現場核對，不要截圖發給陌生人，也不要為了「優先領取」付任何費用。</div>
-            </div>
-            <div class="claim-list" id="claimList"></div>
-          </div>
-        </div>
-
-        <!-- 周边转出 / 收买 -->
-        <div class="ugc-pane" id="pane-goods">
-          <div class="panel">
-            <div class="panel-head">
-              <div><h3>周邊轉出 / 收購</h3><p>專輯、手燈、應援棒、服飾 —— 面交優先，杜絕先款</p></div>
-              <button class="btn btn-ghost" onclick="openPostModal('goods')">+ 發布周邊</button>
-            </div>
-            <div class="chip-row" id="goodsFilters"></div>
-            <div class="gd-list" id="goodsGrid"></div>
-          </div>
-        </div>
-
-        <div class="safety">
-          <div class="safety-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
-          <div class="safety-txt"><b>交換與交易提示：</b>無料交換建議選公開場所面交；周邊轉出/收購請當面驗貨，不要先付款、不要發送證件照片。</div>
-          <button class="safety-btn" onclick="openReportModal()">安全提示</button>
-        </div>
-      </section>
-
-      <!-- ---------- FanHub：場外粉絲物料彙總（2026-12-21 新頁；舊 #page-ugc 假後端維持停用） ---------- -->
+      <!-- ---------- FanHub：場外粉絲物料彙總（2026-12-21 新頁；舊假後端頁已於清假輪刪除） ---------- -->
       <section class="page" id="page-fanhub">
         <div class="r04-pagehead"><div class="folio">05 / FAN GOODS</div><h1>FanHub</h1></div>
         <p class="fanhub-intro" data-ui-text="場外物料超話：派發預告和現場目擊都在這裡，最新在前。">場外物料超話：派發預告和現場目擊都在這裡，最新在前。</p>
@@ -1289,7 +1180,7 @@ input,select,textarea{font-family:inherit}
             </div>
             <form class="ui-v2-name-form" onsubmit="event.preventDefault();saveNickname(document.getElementById('nicknameInput').value);">
               <label for="nicknameInput" data-ui-text="暱稱">暱稱</label>
-              <input class="nickname-input" id="nicknameInput" value="No.1" maxlength="20" placeholder="No.1">
+              <input class="nickname-input" id="nicknameInput" maxlength="20" placeholder="你的暱稱">
               <button type="submit" class="btn btn-ghost" data-ui-text="儲存暱稱">儲存暱稱</button>
             </form>
             <p class="ui-v2-muted" id="profileCloudNote"></p>
@@ -1322,172 +1213,6 @@ input,select,textarea{font-family:inherit}
   </div>
 </div>
 
-<div class="overlay" id="postModal">
-  <div class="modal">
-    <div class="modal-head"><h3 id="postModalTitle">發布內容</h3><button class="modal-close" onclick="closeModal('postModal')">×</button></div>
-    <form onsubmit="submitPostForm(event)">
-      <div class="modal-body">
-        <div class="form-field"><label>發布類型</label>
-          <select id="postKind" onchange="onPostKindChange()">
-            <option value="info">場館情報（會上地圖）</option>
-            <option value="free">應援無料交換</option>
-            <option value="goods">周邊轉出 / 收購</option>
-          </select>
-        </div>
-        <div class="form-field"><label>標題</label><input id="postTitle" placeholder="例：IVE 首爾場小卡互換 / KSPO DOME 安檢動線" required></div>
-        <div class="form-field"><label>相關藝人 / 團體</label><input id="postStar" placeholder="例：IVE" required></div>
-
-        <div class="form-field" id="fieldVenue"><label>場館 / 地點（會上地圖）</label><input id="postVenue" placeholder="例：KSPO DOME / 高尺天空巨蛋"></div>
-
-        <div id="fieldFree" style="display:none">
-          <div class="form-field"><label>無料類型</label>
-            <select id="postFreeType">
-              <option value="give">免費贈送</option>
-              <option value="swap">互換</option>
-              <option value="want">求物</option>
-            </select>
-          </div>
-          <div class="form-field"><label>物品描述</label><input id="postItem" placeholder="例：SEVENTEEN 小卡 3 張（2026 巡演限定）"></div>
-          <div class="form-field"><label>互換地點 / 時間</label><input id="postWhere" placeholder="例：首爾場 D1 開場前 2 小時，6 號門外"></div>
-        </div>
-
-        <div id="fieldGoods" style="display:none">
-          <div class="form-field"><label>轉出 / 收購</label>
-            <select id="postDeal">
-              <option value="sell">轉出</option>
-              <option value="buy">收購</option>
-            </select>
-          </div>
-          <div class="form-field"><label>價格（人民幣，收購可填預算）</label><input id="postPrice" type="number" min="0" placeholder="例：350"></div>
-          <div class="form-field"><label>品相 / 交易方式</label>
-            <select id="postCond">
-              <option>全新未拆</option><option>九成新</option><option>有使用痕跡</option><option>僅面交</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-field"><label>詳細內容</label><textarea id="postText" placeholder="請描述可核實的資訊，不要填寫個人聯絡方式"></textarea></div>
-        <div class="form-field"><label>你的暱稱</label><input id="postAuthor" placeholder="匿名粉絲"></div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" onclick="closeModal('postModal')">取消</button>
-        <button type="submit" class="btn btn-primary" style="flex:2">提交</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="overlay" id="adminReviewModal">
-  <div class="modal" style="max-width:460px">
-    <div class="modal-head"><h3>管理員審核</h3><button class="modal-close" onclick="handleAdminReview(false)">×</button></div>
-    <div class="modal-body">
-      <div style="padding:14px;border-radius:14px;background:var(--surface-soft);margin-bottom:14px">
-        <b id="reviewTitle" style="font-size:14px;color:var(--text);display:block;margin-bottom:6px"></b>
-        <p id="reviewBody" style="font-size:12.5px;line-height:1.7"></p>
-        <p id="reviewMeta" style="font-size:11.5px;color:var(--text-3);margin-top:8px"></p>
-      </div>
-      <p style="font-size:12px;color:var(--text-3)">通過後會立即出現在「FanHub」對應分區（情報還會上圖）。</p>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="handleAdminReview(false)">駁回</button>
-      <button class="btn btn-primary" onclick="handleAdminReview(true)">通過</button>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="fanclubChannelModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3 id="channelTitle" style="display:flex;align-items:center;gap:10px;font-size:15px"></h3>
-      <button class="modal-close" onclick="closeModal('fanclubChannelModal')">×</button>
-    </div>
-    <div class="modal-body" id="channelBody"></div>
-  </div>
-</div>
-
-<div class="overlay" id="contactModal">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-head"><h3 id="contactTitle">聯絡申請</h3><button class="modal-close" onclick="closeModal('contactModal')">×</button></div>
-    <form onsubmit="submitContactForm(event)">
-      <div class="modal-body">
-        <div class="contact-post" id="contactPost"></div>
-        <div class="form-field"><label>給對方的訊息</label>
-          <textarea id="contactMsg" placeholder="說明你想要什麼、大概什麼時候方便面交"></textarea>
-        </div>
-        <div class="contact-warn">
-          <b>先用站內溝通：</b>雙方同意後才會顯示聯絡方式；不要提前轉賬、不要發送證件照片或驗證碼。
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" onclick="closeModal('contactModal')">取消</button>
-        <button type="submit" class="btn btn-primary" style="flex:2">發送申請</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="overlay" id="threadModal">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-head"><h3 id="threadTitle" style="font-size:14.5px"></h3><button class="modal-close" onclick="closeModal('threadModal')">×</button></div>
-    <div class="modal-body" id="threadBody"></div>
-  </div>
-</div>
-
-<div class="overlay" id="msgModal">
-  <div class="modal" style="max-width:520px">
-    <div class="modal-head"><h3>收件箱</h3><button class="modal-close" onclick="closeModal('msgModal')">×</button></div>
-    <div class="modal-body">
-      <div class="th-list" id="threadList"></div>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="reviewModal">
-  <div class="modal" style="max-width:440px">
-    <div class="modal-head"><h3>評價這筆交易</h3><button class="modal-close" onclick="closeModal('reviewModal')">×</button></div>
-    <form onsubmit="submitReviewForm(event)">
-      <div class="modal-body">
-        <div class="cr-head" id="reviewWho"></div>
-        <div class="review-stars" id="reviewStars">
-          <button type="button" onclick="pickReviewStar(1)">★</button>
-          <button type="button" onclick="pickReviewStar(2)">★</button>
-          <button type="button" onclick="pickReviewStar(3)">★</button>
-          <button type="button" onclick="pickReviewStar(4)">★</button>
-          <button type="button" onclick="pickReviewStar(5)">★</button>
-        </div>
-        <div class="form-field"><label>評價內容（選填）</label>
-          <textarea id="reviewText" placeholder="面交是否準時、物品是否與描述一致…"></textarea>
-        </div>
-        <div class="contact-warn"><b>提醒：</b>只評價真實完成的交易；惡意差評會被記錄。</div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" onclick="closeModal('reviewModal')">稍後</button>
-        <button type="submit" class="btn btn-primary" style="flex:2">提交評價</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="overlay" id="creditModal">
-  <div class="modal" style="max-width:480px">
-    <div class="modal-head"><h3 class="cr-head" id="creditName" style="font-size:15px"></h3><button class="modal-close" onclick="closeModal('creditModal')">×</button></div>
-    <div class="modal-body" id="creditBody"></div>
-  </div>
-</div>
-
-
-<div class="overlay" id="qrModal">
-  <div class="modal" style="max-width:380px;text-align:center">
-    <div class="modal-head"><h3>現場領取碼 · 核對</h3><button class="modal-close" onclick="closeModal('qrModal')">×</button></div>
-    <div class="modal-body" id="qrModalBody" style="padding:22px 20px"></div>
-  </div>
-</div>
-<div class="overlay" id="scanModal">
-  <div class="modal" style="max-width:400px">
-    <div class="modal-head"><h3>掃一掃核銷領取碼</h3><button class="modal-close" onclick="closeModal('scanModal')">×</button></div>
-    <div class="modal-body" id="scanModalBody"></div>
-  </div>
-</div>
 <div class="overlay" id="reportModal">
   <div class="modal">
     <div class="modal-head"><h3>安全提示</h3><button class="modal-close" onclick="closeModal('reportModal')">×</button></div>
@@ -1521,171 +1246,19 @@ const uiT=window.ChasingLocale?.t ?? (source=>source);
    ===================================================================== */
 const PALETTE = ['#567ACE','#5fd0b4','#f0a93b','#ef7c8e','#56a8f5','#a97cf0','#48c9a9','#f58f6a'];
 
-function buildTicketUrl(name){ return 'https://www.globalinterpark.com/search?q=' + encodeURIComponent(name); }
-function buildVoteUrl(name){ return 'https://www.mubeat.tv/'; }
-
 /* 活动范围：韩国 / 亚洲 / 全球 */
 window.ChasingDatabase = {
+  /* 只列站上有真行程的團；bio／通用票務與投票首頁等假欄位已於 2026-12-21 清假輪刪除。 */
   stars: [
-    { id:'s1',  name:'IVE',        initials:'IV',  color:'#567ACE', category:'Kpop', region:'韩国', bio:'Starship 娛樂 · Fanclub 資料源',  fanclub:'DIVE',       ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.mubeat.tv/' },
-    { id:'s2',  name:'aespa',      initials:'AE',  color:'#5fd0b4', category:'Kpop', region:'韩国', bio:'SM 娛樂 · Weverse 公告監控',      fanclub:'MY',         ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.idolchamp.co.kr/' },
-    { id:'s3',  name:'BLACKPINK',  initials:'BP',  color:'#ef7c8e', category:'Kpop', region:'韩国', bio:'YG 娛樂 · 巡演資料源',             fanclub:'BLINK',      ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.mubeat.tv/' },
-    { id:'s4',  name:'TWICE',      initials:'TW',  color:'#f0a93b', category:'Kpop', region:'韩国', bio:'JYP 娛樂 · Fanclub 公告',         fanclub:'ONCE',       ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.mubeat.tv/' },
-    { id:'s5',  name:'SEVENTEEN',  initials:'SV',  color:'#56a8f5', category:'Kpop', region:'韩国', bio:'PLEDIS 娛樂 · Weverse 巡演日歷',       fanclub:'CARAT',      ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.idolchamp.co.kr/' },
-    { id:'s6',  name:'NewJeans',   initials:'NJ',  color:'#48c9a9', category:'Kpop', region:'韩国', bio:'ADOR · 公告與會員優先購',          fanclub:'Bunnies',    ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.mubeat.tv/' },
-    { id:'s7',  name:'Stray Kids', initials:'SK',  color:'#a97cf0', category:'Kpop', region:'韩国', bio:'JYP 娛樂 · 全球巡演資料',          fanclub:'STAY',       ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.idolchamp.co.kr/' },
-    { id:'s8',  name:'(G)I-DLE',   initials:'ID',  color:'#f58f6a', category:'Kpop', region:'韩国', bio:'CUBE 娛樂 · Fanclub',             fanclub:'NEVERLAND',  ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.mubeat.tv/' },
-    { id:'s9',  name:'ITZY',       initials:'IZ',  color:'#56a8f5', category:'Kpop', region:'韩国', bio:'JYP 娛樂 · 行程公告',              fanclub:'MIDZY',      ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.mubeat.tv/' },
-    { id:'s10', name:'LE SSERAFIM',initials:'LS',  color:'#ef7c8e', category:'Kpop', region:'韩国', bio:'SOURCE MUSIC · Weverse 公告',      fanclub:'FEARNOT',    ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.idolchamp.co.kr/' }
+    { id:'s1', name:'IVE',   initials:'IV', color:'#567ACE', category:'Kpop', region:'韩国' },
+    { id:'s2', name:'aespa', initials:'AE', color:'#5fd0b4', category:'Kpop', region:'韩国' },
+    { id:'s4', name:'TWICE', initials:'TW', color:'#f0a93b', category:'Kpop', region:'韩国' }
   ],
-  events: [],
-  votes: [
-    { id:'v1', star:'IVE',       name:'Mubeat 全球人氣投票',      note:'每周更新 · 應援投票入口', url:'https://www.mubeat.tv/' },
-    { id:'v2', star:'aespa',     name:'IDOL CHAMP 應援投票',      note:'需完成會員驗證後參與', url:'https://www.idolchamp.co.kr/' },
-    { id:'v3', star:'TWICE',     name:'Mubeat 周榜投票',          note:'ONCE 每日簽到可加分', url:'https://www.mubeat.tv/' },
-    { id:'v4', star:'SEVENTEEN', name:'IDOL CHAMP 月度投票',      note:'CARAT 應援入口', url:'https://www.idolchamp.co.kr/' }
-  ],
-  fanclubs: [
-    { id:'f1', star:'IVE',        name:'DIVE',    platform:'Berriz', members:0, posts:0, note:'小卡互換、生日應援物料集中發布', url:'https://berriz.in/en/IVE' },
-    { id:'f2', star:'aespa',      name:'MY',      platform:'Weverse', members:0, posts:0, note:'首爾場集合點與無料發放安排',     url:'https://weverse.io/aespa' },
-    { id:'f3', star:'TWICE',      name:'ONCE',    platform:'Weverse', members:0, posts:0, note:'東京巨蛋抽選與周邊轉出資訊',     url:'https://weverse.io/twice' },
-    { id:'f4', star:'SEVENTEEN',  name:'CARAT',   platform:'Weverse', members:0, posts:0, note:'巡演小卡互換、應援手幅定制',     url:'https://weverse.io/seventeen' },
-    { id:'f5', star:'Stray Kids', name:'STAY',    platform:'Weverse', members:0, posts:0, note:'海外場次接駁情報與拼場無料',     url:'https://weverse.io/straykids' },
-    { id:'f6', star:'NewJeans',   name:'Bunnies', platform:'Weverse', members:0, posts:0, note:'會員驗證與優先購票提醒',         url:'https://weverse.io/newjeans' }
-  ],
-  /* 应援无料：give 赠送 / swap 互换 / want 求物 */
-  freebies: [],
-  /* 周边转出 / 收买：sell 转出 / buy 收买 */
-  goods: [],
-  /* 用户与信用分（出物 / 交换的评价记录） */
-  users: {},
-  reviews: [],
-  /* 站内联系申请（私信） */
-  threads: [],
-  ugc: [],
+  events: []
 };
-
-const SCRAPE_POOL = [
-  { name:'ENHYPEN',              initials:'EH',  color:'#567ACE', category:'Kpop', region:'韩国', bio:'BELIFT LAB · Weverse 公告', fanclub:'ENGENE' },
-  { name:'TOMORROW X TOGETHER',  initials:'TXT', color:'#5fd0b4', category:'Kpop', region:'韩国', bio:'HYBE · 巡演資料源',        fanclub:'MOA' },
-  { name:'ATEEZ',                initials:'AT',  color:'#f0a93b', category:'Kpop', region:'韩国', bio:'KQ 娛樂 · Fanclub',        fanclub:'ATINY' },
-  { name:'NMIXX',                initials:'NX',  color:'#ef7c8e', category:'Kpop', region:'韩国', bio:'JYP 娛樂 · 公告',           fanclub:'NSWER' },
-  { name:'NCT 127',              initials:'NC',  color:'#56a8f5', category:'Kpop', region:'韩国', bio:'SM 娛樂 · 巡演公告',        fanclub:'NCTzen' },
-  { name:'EXO',                  initials:'EX',  color:'#a97cf0', category:'Kpop', region:'韩国', bio:'SM 娛樂 · Fanclub',        fanclub:'EXO-L' },
-  { name:'BABYMONSTER',          initials:'BM',  color:'#48c9a9', category:'Kpop', region:'韩国', bio:'YG 娛樂 · 公告',            fanclub:'MONSTIEZ' },
-  { name:'RIIZE',                initials:'RZ',  color:'#f58f6a', category:'Kpop', region:'韩国', bio:'SM 娛樂 · 資料源',          fanclub:'BRIIZE' },
-  { name:'Kep1er',               initials:'KP',  color:'#56a8f5', category:'Kpop', region:'韩国', bio:'WAKEONE · Fanclub',        fanclub:'Kep1ian' },
-  { name:'ZEROBASEONE',          initials:'ZB',  color:'#567ACE', category:'Kpop', region:'韩国', bio:'WAKEONE · 公告',            fanclub:'ZEROSE' },
-  { name:'TREASURE',             initials:'TR',  color:'#ef7c8e', category:'Kpop', region:'韩国', bio:'YG 娛樂 · 巡演',            fanclub:'TREASURE MAKER' },
-  { name:'Girls Generation',     initials:'SNSD',color:'#a97cf0', category:'Kpop', region:'韩国', bio:'SM 娛樂 · Fanclub',        fanclub:'S♡NE' },
-  { name:'Red Velvet',           initials:'RV',  color:'#f58f6a', category:'Kpop', region:'韩国', bio:'SM 娛樂 · 公告',            fanclub:'ReVeluv' },
-  { name:'BOYNEXTDOOR',          initials:'BD',  color:'#48c9a9', category:'Kpop', region:'韩国', bio:'KOZ 娛樂 · Weverse 公告',       fanclub:'ONEDOOR' },
-  { name:'ILLIT',                initials:'IL',  color:'#5fd0b4', category:'Kpop', region:'韩国', bio:'BELIFT LAB · 公告',         fanclub:'GLLIT' },
-  { name:'P1Harmony',            initials:'PH',  color:'#f0a93b', category:'Kpop', region:'韩国', bio:'FNC 娛樂 · Fanclub',       fanclub:'P1ece' },
-  { name:'THE BOYZ',             initials:'TB',  color:'#56a8f5', category:'Kpop', region:'韩国', bio:'ONE HUNDRED · 公告',        fanclub:'THE B' },
-  { name:'CRAVITY',              initials:'CV',  color:'#567ACE', category:'Kpop', region:'韩国', bio:'Starship 娛樂 · 公告',      fanclub:'LUVITY' }
-];
-
-const VENUES = [
-  { name:'KSPO DOME', scope:'韩国', city:'首尔' },
-  { name:'高尺天空巨蛋 Gocheok Sky Dome', scope:'韩国', city:'首尔' },
-  { name:'Inspire Arena', scope:'韩国', city:'仁川' },
-  { name:'首尔 Olympic Hall', scope:'韩国', city:'首尔' },
-  { name:'釜山 BEXCO 会展中心', scope:'韩国', city:'釜山' },
-  { name:'东京巨蛋 Tokyo Dome', scope:'亚洲', city:'东京' },
-  { name:'Impact Arena Muang Thong Thani', scope:'亚洲', city:'曼谷' },
-  { name:'Axiata Arena', scope:'亚洲', city:'吉隆坡' },
-  { name:'National Stadium · 新加坡', scope:'全球', city:'新加坡' },
-  { name:'SoFi Stadium', scope:'全球', city:'洛杉矶' },
-  { name:'O2 Arena', scope:'全球', city:'伦敦' },
-  { name:'Paris La Défense Arena', scope:'全球', city:'巴黎' }
-];
-const TITLES = ['LIVE TOUR', 'WORLD TOUR ENCORE', 'FAN MEETING', 'ANNIVERSARY CONCERT', 'THE STAGE'];
-
-/* ================= 场馆经纬度（Google Maps） ================= */
-const VENUE_GEO = {
-  'KSPO DOME':                         { lat:37.5192, lng:127.1275 },
-  '高尺天空巨蛋 Gocheok Sky Dome':      { lat:37.4982, lng:126.8673 },
-  'Inspire Arena':                     { lat:37.4289, lng:126.6744 },
-  '首尔 Olympic Hall':                  { lat:37.5198, lng:127.1215 },
-  '釜山 BEXCO 会展中心':                { lat:35.1690, lng:129.1310 },
-  '东京巨蛋 Tokyo Dome':                { lat:35.7056, lng:139.7519 },
-  'Impact Arena Muang Thong Thani':    { lat:13.9130, lng:100.5480 },
-  'Axiata Arena':                      { lat:3.0540,  lng:101.6920 },
-  'National Stadium · 新加坡':          { lat:1.3048,  lng:103.8742 },
-  'SoFi Stadium':                      { lat:33.9535, lng:-118.3392 },
-  'O2 Arena':                          { lat:51.5030, lng:0.0032 },
-  'Paris La Défense Arena':             { lat:48.8956, lng:2.2297 }
-};
-const VENUE_GEO_ALIAS = [
-  ['高尺天空巨蛋', '高尺天空巨蛋 Gocheok Sky Dome'],
-  ['Gocheok Sky Dome', '高尺天空巨蛋 Gocheok Sky Dome'],
-  ['KSPO DOME', 'KSPO DOME'],
-  ['Inspire Arena', 'Inspire Arena'],
-  ['Olympic Hall', '首尔 Olympic Hall'],
-  ['BEXCO', '釜山 BEXCO 会展中心'],
-  ['东京巨蛋', '东京巨蛋 Tokyo Dome'],
-  ['東京ドーム', '东京巨蛋 Tokyo Dome'],
-  ['Tokyo Dome', '东京巨蛋 Tokyo Dome'],
-  ['Impact Arena', 'Impact Arena Muang Thong Thani'],
-  ['Axiata Arena', 'Axiata Arena'],
-  ['National Stadium · 新加坡', 'National Stadium · 新加坡'],
-  ['Singapore National Stadium', 'National Stadium · 新加坡'],
-  ['SoFi Stadium', 'SoFi Stadium'],
-  ['O2 Arena', 'O2 Arena'],
-  ['Paris La Défense Arena', 'Paris La Défense Arena']
-];
-function venueGeo(name){
-  if(typeof name !== 'string') return null;
-  const q = String(name || '').trim();
-  if(!q) return null;
-  const ql = q.toLowerCase();
-  for(const k of Object.keys(VENUE_GEO)){
-    if(k.toLowerCase() === ql) return VENUE_GEO[k];
-  }
-  for(const [alias, target] of VENUE_GEO_ALIAS){
-    if(alias.toLowerCase() === ql) return VENUE_GEO[target] || null;
-  }
-  return null;
-}
-/* =========================================================
-   Google Maps Key
-   ---------------------------------------------------------
-   想用「自定義標記 / 深色地圖 / 路線繪制」：在這裡填入你的 Key。
-   留空則自動使用免 Key 的 iframe 模式（當前已經在用），功能完全可用。
-   兩種 Key 都支持：
-     · Maps Embed API Key      → 只嵌入地圖（推薦，成本最低）
-     · Maps JavaScript API Key → 更高級的自定義
-   ========================================================= */
-const GMAPS_KEY = '';        /* ← 把你的 Key 填在這兩個引號中間 */
-const GMAPS_MODE = 'embed';  /* 'embed' = iframe 模式；'js' = JavaScript API 模式 */
-
-function gmEmbed(lat, lng, zoom){
-  const z = zoom || 15;
-  return GMAPS_KEY
-    ? `https://www.google.com/maps/embed/v1/place?key=${GMAPS_KEY}&q=${lat},${lng}&zoom=${z}&language=zh-TW`
-    : `https://maps.google.com/maps?q=${lat},${lng}&hl=zh-TW&z=${z}&output=embed`;
-}
-function gmLink(lat, lng){ return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`; }
-function gmDir(lat, lng){ return `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lng}`; }
-function mapFrame(lat, lng, label, zoom, height){
-  const h = height || 180;
-  return `<div class="gm-wrap" style="height:${h}px">
-    <div class="gm-fallback">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 20l-5.5 2V6L9 4m0 16l6-2m-6 2V4m6 14l5.5 2V6L15 4m0 14V4M9 4l6-2"/></svg>
-      <span>地圖需要連線載入</span>
-      <a href="${gmLink(lat,lng)}" target="_blank" rel="noopener">在 Google 地圖開啟 ↗</a>
-    </div>
-    <iframe class="gm-frame" src="${gmEmbed(lat,lng,zoom)}" loading="lazy"
-      referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-    ${label ? `<span class="gm-tag">${escapeHtml(label)}</span>` : ''}
-    <span class="gm-key">${GMAPS_KEY ? 'Google Maps · 已啟用 Key' : 'Google Maps · 免 Key 模式'}</span>
-  </div>`;
-}
 
 /* 状态 */
-const state = { filterStars:[], filterType:'', pendingUGCItem:null, reviewStar:'', scrapeCount:0, themeMode:'light',
-  ugcTab:'info', freeFilter:'', goodsFilter:'', joinedFanclubs:[] };
+const state = { filterStars:[], filterType:'', themeMode:'light' };
 
 /* ---------- utils ---------- */
 function parseSafeDate(d){
@@ -1714,7 +1287,6 @@ function monthDay(d){
   if(!p) return { day:'--', month:'--' };
   return { day:p.d, month:p.m };
 }
-function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function toast(msg){
   const box = document.getElementById('toastBox');
   const el = document.createElement('div');
@@ -1748,20 +1320,7 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
     if(!el) return;
     const act = el.getAttribute('data-action');
     const arg = el.getAttribute('data-arg') || '';
-    const arg2 = el.getAttribute('data-arg2') || '';
     if(act === 'pick-star') pickStar(arg, el.getAttribute('data-stay') === '1');
-    else if(act === 'toggle-fanclub') toggleJoinFanclub(arg);
-    else if(act === 'open-fanclub') openFanclubChannel(arg);
-    else if(act === 'open-post') openPostModal(arg, arg2);
-    else if(act === 'claim-freebie') claimFreebie(arg);
-    else if(act === 'open-thread') openThread(arg);
-    else if(act === 'decide-thread') decideThread(arg, el.getAttribute('data-ok') === '1');
-    else if(act === 'open-contact-info') openContactInfo(arg);
-    else if(act === 'open-review') openReview(arg);
-    else if(act === 'open-contact-goods') openContactModal('goods', arg);
-    else if(act === 'use-claim-qr'){ useClaim(arg); openQrModal(arg); }
-    else if(act === 'use-claim-scan'){ useClaim(arg); openScanModal(); }
-    else if(act === 'open-qr') openQrModal(arg);
   });
 }
 /* （A02-R02）CSS 顏色白名單：僅允許 #RGB 或 #RRGGBB，防止 style 屬性注入 */
@@ -1807,27 +1366,8 @@ function closeModal(id){
   }
   if(!document.querySelector('.overlay.show')) document.body.style.overflow = document.body.dataset.prevOverflow || '';
 }
-/* ---------- 发布表单：打开 / 类型切换 ---------- */
-function onPostKindChange(){
-  const kind = (document.getElementById('postKind')||{}).value || 'info';
-  const f = document.getElementById('fieldFree'), g = document.getElementById('fieldGoods');
-  if(f) f.style.display = kind === 'free' ? '' : 'none';
-  if(g) g.style.display = kind === 'goods' ? '' : 'none';
-}
-function openPostModal(kind, star){
-  closeModal('fanclubChannelModal');
-  const sel = document.getElementById('postKind');
-  if(sel && kind) sel.value = kind;
-  const st = document.getElementById('postStar');
-  if(st && star) st.value = star;
-  const t = document.getElementById('postModalTitle');
-  if(t) t.textContent = ({ info:'發布場館情報', free:'發布無料', goods:'發布周邊' })[kind] || '發布內容';
-  onPostKindChange();
-  openModal('postModal');
-}
-
 /* ---------- 页面切换 ---------- */
-const PAGE_TITLES = { discover:'發現行程', calendar:'行程日曆', vote:'公告 · 票務 · 投票', ugc:'FanHub', profile:'本機設定' };
+const PAGE_TITLES = { discover:'發現行程', calendar:'行程日曆', profile:'本機設定' };
 function switchPage(page){
   const target=document.getElementById('page-'+page);
   if(!target) return; // 未知路由：保持目前頁面，不拋錯、不清空
@@ -1962,6 +1502,15 @@ function renderFilterOptions(){
 /* ---------- 行程列表 ---------- */
 // 本機快照按原始文字 ID 儲存，絕不回填共享清單或推測時區。
 const savedKey = 'chasing-local-favorites-v1';
+/* 2026-12-21 aespa 四場拆筆：舊 1 筆收藏/深鏈指向東京 3/6 筆（快照內容已過時，改以現行資料為準）。 */
+const EVENT_ID_MIGRATIONS = { 'aespa-japan-dome-2027-general':'aespa-20270306-synk-complaexity-japan-tokyo' };
+function migrateEventId(id){ return EVENT_ID_MIGRATIONS[id] || id; }
+/* 2026-12-21 清假輪退回修改：已下架（來源未核實）id。舊 events/收藏快照/雲端都不得
+   把它們當行程帶回；收藏只留 id，MY PLAN 明示已下架可移除。
+   ⚠ 復站條件（第三輪復核 I1）：管線對人工 curated 已明示放行，但這裡仍擋原 id——
+   日後核實後若用回原 id 寫進 curated，必須同時從本名單移除該 id，否則主列表/詳情/
+   深鏈仍看不到（events.json 有、畫面沒有）；不想動名單就用新 id。 */
+const REMOVED_EVENT_IDS = new Set(['ive-sg-1223','ive-minive-hk-1204']);
 function validScheduleItem(e){
   const strings = a => a == null || (Array.isArray(a) && a.every(v=>typeof v==='string'));
   return e && ['id','title','star'].every(k=>typeof e[k]==='string' && e[k].trim()) &&
@@ -1975,8 +1524,12 @@ function readSaved(){
   if(!Array.isArray(entries)) throw Error();
   const map = new Map();
   for(const item of entries){
-    if(typeof item==='string') map.set(item,null);
-    else if(validScheduleItem(item)) map.set(item.id,item);
+    if(typeof item==='string'){ const id=migrateEventId(item); if(!map.has(id)) map.set(id,null); }
+    else if(validScheduleItem(item)){
+      // 收藏只留 id：快照內容一律丟棄，顯示永遠以站上現行資料為準（舊文案不復活）。
+      const id=migrateEventId(item.id);
+      if(!map.has(id)) map.set(id,null);
+    }
     else throw Error();
   }
   return map;
@@ -1991,7 +1544,7 @@ function toggleSaved(id){
       const item = ChasingDatabase.events.find(e=>e.id===id);
       if(!validScheduleItem(item)) throw Error();
       // Keep the in-memory snapshot independent, without changing its stored shape or ID.
-      next.set(id,JSON.parse(JSON.stringify(item)));
+      next.set(id,null); // 只存 id，不存快照
     }
     localStorage.setItem(savedKey,JSON.stringify([...next].map(([key,item])=>item||key)));
     saved=next;
@@ -2008,13 +1561,19 @@ function resetEventFilters(){
 // 僅提供已識別的 HTTPS 網域；來源與購票不得混稱。
 // 只有獨立核准的逐活動證據可升級標籤；不信任載荷自行宣告的身份。
 const entryEvidence = new Map([
- // 創始人 2026-12-20 限定簽核 2 筆的逐筆入口證據（不放寬域名白名單）：
- // aespa 指向一般先行抽選入口，NAYEON 指向 TWICE 日本官方公告（購買與登記連結在詳情步驟）。
- ['aespa-japan-dome-2027-general',{date:'2027-03-06',url:'https://ticket.tickebo.jp/sn/aespa_dome2027_ip',artist:'aespa',kind:'ticket'}],
- ['nayeon-mg-tokyo-20270123',{date:'2027-01-23',url:'https://www.twicejapan.com/news/detail/2059',artist:'TWICE',kind:'official'}]
+ // 創始人限定簽核筆的逐筆入口證據（不放寬域名白名單）：
+ // aespa 一般先行已於 2026-12-20 截止，四筆只指官網公告（不留死抽選入口）；NAYEON 指 TWICE 日本官方公告。
+ ['aespa-20270306-synk-complaexity-japan-tokyo',{date:'2027-03-06',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
+ ['aespa-20270307-synk-complaexity-japan-tokyo',{date:'2027-03-07',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
+ ['aespa-20270403-synk-complaexity-japan-osaka',{date:'2027-04-03',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
+ ['aespa-20270404-synk-complaexity-japan-osaka',{date:'2027-04-04',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
+ ['nayeon-mg-tokyo-20270123',{date:'2027-01-23',url:'https://www.twicejapan.com/news/detail/2059',artist:'TWICE',kind:'official'}],
+ ['ive-pubg-1202',{date:'2026-12-02',url:'https://www.youtube.com/watch?v=fGXETh7z86I',artist:'IVE',kind:'official'}],
+ // ASEA：組委會直頁未直核到，不掛 trot 排名頁冒充官方公告；官方入口待核。
+ ['ive-pubg-united-1211',{date:'2026-12-11',url:'https://www.mynewsdesk.com/uk/swipe-right/pressreleases/2026-pubg-mobile-global-championship-heads-to-istanbul-with-world-class-music-acts-citywide-celebrations-and-a-$3m-prize-pool-3486743',artist:'IVE',kind:'official'}]
 ]), venueEvidence = new Map(), admitted = new Map();
 // LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
-const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"e3c404082ee8cb87e37a76cfd42bd94f556e0b6c6cf267c75a2bd26a7178e860","ive-sbs-1224":"84a35d89c91d5bf1513b306c76451d83fa58d90b0ff72ddce909fc860a72de9f","auto-ivejp-OF10443-2027-01-16":"89e812ff7679d55150d493efcd33f238e60a7f35ec483c99dc17d7c9ac9d5d1d","auto-ivejp-OF10443-2027-01-17":"ece3e525a7648a9741fdc714df2b7589ec7f73f9ceacbac380195fd4795249cf","ive-encore-0129":"91964d9a40522ba237544f53e8fc263fc3bff78dedd81e44693036b0614d209c","ive-encore-0130":"0f2a413ac2dc968f3588374961c6f63c6e6b51893e1c4e32a720a361f1d08370","ive-encore-0131":"2559eced5e353594b7dc24486220dbd21075269fe85faab96d0205e9eab971c4"};
+const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"8bc9b0f7fa211e8084bb95b7a741c74ac8597f668eee470862afdc5973ccdffe","ive-sbs-1224":"363ac61d34c4b55d9b1142388c809623943d659cce80431a13d629cb1c317e07","auto-ivejp-OF10443-2027-01-16":"7cd733781f115eaa40e4e245d632b08636beb5af32211b157bd121f1ffc5c95c","auto-ivejp-OF10443-2027-01-17":"04c44eada64662b91152520e6b4a636e0639f230225857b7d3d27caece1093ff","ive-encore-0129":"29ade0ea38f6e5a4e19881a2f596666bede1683813c4379591ae7b32bb551a12","ive-encore-0130":"e66da976154da6e4a4ed20762785368476310c9f439b20407e85a73eaf5577fb","ive-encore-0131":"0e9133bbb1834980b6b7e9d6283d91a397197fe85999593f13df324b8315afb0"};
 const melonNotice='https://ticket.melon.com/csoon/detail.htm?csoonId=13340';
 // 舊版僅用於合法歷史快照；離線與線上各自驗完整活動摘要。
 const previousEncoreDigests={"ive-encore-0129":"99ed06051623a7ff4420c1ad61b8bda8a929563c1abab80ee787e9dd3f133036","ive-encore-0130":"e10e602a752a3f5c93de8ed7da4987787008ca763df0379ed1b9356c44936e4e","ive-encore-0131":"c69f8ff04a94b8d2961c802004ec5c4218dc16167b794695b51a03c1e9dac9e2"};
@@ -2061,7 +1620,12 @@ function eventEntry(ev){
     // 僅使用完整活動摘要吻合的官方深鏈，公告與參與入口分開。
     const link=(url,label)=>'<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+escapeHtml(uiT(label))+' ↗</a>';
     if(ev.id==='ive-sbs-1224') return link(ev.official_url,'SBS 官方公告');
-    if(ev.id.startsWith('auto-ivejp-')) return link(ev.official_url,'日本官方公告')+link(ev.ticket_url,'WithLIVE 抽選入口')+(ev.id.includes('OF10447')?link('https://mg.withlive-app.com/offline_events','WithLIVE 電子票'):'');
+    if(ev.id.startsWith('auto-ivejp-')){
+      // 已結束場不渲染抽選/電子票死入口，只留官方公告。
+      const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+      if(ev.date < today) return link(ev.official_url,'日本官方公告');
+      return link(ev.official_url,'日本官方公告')+link(ev.ticket_url,'WithLIVE 抽選入口')+(ev.id.includes('OF10447')?link('https://mg.withlive-app.com/offline_events','WithLIVE 電子票'):'');
+    }
     return link(ev.ticket_url,'Melon Ticket 官方售票')+link(ev.official_url,'Melon 官方公售公告 13340');
   }
   if(!ev || typeof ev !== 'object') return '<span>'+uiT('官方入口待核')+'</span>';
@@ -2157,14 +1721,11 @@ function buildEventICS(ev, now){
   lines.push('END:VEVENT','END:VCALENDAR');
   return lines.join('\r\n') + '\r\n';
 }
-// 收藏模式保留同 ID 的舊版本，詳情、分享及匯出均以該版本為準。
+// 收藏只留 id：詳情/分享/匯出永遠以站上現行資料為準，已下架 id 不渲染行程。
 function selectedEvent(id, preferSnapshot){
-  const current=ChasingDatabase.events.find(e=>e.id===id);
-  const old=saved.get(id);
-  // MY PLAN 明確要求快照時（data-snapshot="1"），不論「只看收藏」是否勾選都用收藏時原文。
-  if(old && preferSnapshot) return old;
-  if(old && document.getElementById('favoritesOnly').checked && JSON.stringify(old)!==JSON.stringify(current)) return old;
-  return current || old;
+  id = migrateEventId(id);
+  if(REMOVED_EVENT_IDS.has(id)) return undefined;
+  return ChasingDatabase.events.find(e=>e.id===id);
 }
 function downloadEventICS(id, preferSnapshot){
   const ev = selectedEvent(id, preferSnapshot);
@@ -2294,16 +1855,19 @@ function downloadTicketICS(id){
 function renderTicketBanner(now){
   const wrap = document.getElementById('ticketBanner');
   if(!wrap) return;
-  if(document.getElementById("favoritesOnly").checked){ wrap.innerHTML="";return; }
+  const shell = wrap.closest('details'); // 無節點時整區不渲染，不留空殼
+  const hide = () => { wrap.innerHTML=''; if(shell) shell.hidden = true; };
+  if(document.getElementById("favoritesOnly").checked){ hide(); return; }
   now = now == null ? Date.now() : now;
   const soon = TICKET_NODES
     .filter(n => validNode(n,now) && ticketTs(n) - now <= 48*3600000)
     .sort((a,b)=>ticketTs(a)-ticketTs(b));
-  if(!soon.length){ wrap.innerHTML = ''; return; }
+  if(!soon.length){ hide(); return; }
   const n = soon[0];
   const same = soon.filter(x => ticketTs(x) === ticketTs(n) && x.type === n.type);
   const ev = ChasingDatabase.events.find(e=>e.id===n.eventId);
-  if(!ev){ wrap.innerHTML = ''; return; }
+  if(!ev){ hide(); return; }
+  if(shell) shell.hidden = false;
   wrap.innerHTML = '<div class="ticket-banner" data-open-detail="' + escapeHtml(ev.id) + '">' +
     '<b data-ticket-countdown="' + escapeHtml(n.id) + '">' + escapeHtml(ticketCountdownText(n, now)) + '</b>' +
     '<span>' + escapeHtml(displayText(ev.title)) + (same.length > 1 ? '（共 ' + same.length + ' 場同一時間）' : '') +
@@ -2373,8 +1937,7 @@ function applyTextPacks(data){
       if(!g || !g.name || typeof ChasingDatabase === 'undefined') return;
       let s = ChasingDatabase.stars.find(x => x.name === g.name);
       if(!s){ s = { id:'pack-' + (g.id || g.name), name:g.name }; ChasingDatabase.stars.push(s); }
-      ['initials','color','category','region','bio','fanclub'].forEach(k => { if(g[k]) s[k] = g[k]; });
-      if(g.links){ if(g.links.ticket) s.ticket_url = g.links.ticket; if(g.links.vote) s.vote_url = g.links.vote; }
+      ['initials','color','category','region'].forEach(k => { if(g[k]) s[k] = g[k]; });
     });
   }catch(_){}
   return true;
@@ -2463,9 +2026,7 @@ function renderEvents(keepPage=false){
   try{ renderTicketBanner(); }catch(_){} // 行程/開票資料誰先到都刷一次橫幅
   if(!keepPage) visibleCount=20;
   const only=document.getElementById('favoritesOnly').checked;
-  const current=new Set(ChasingDatabase.events.map(e=>e.id));
-  const pool=ChasingDatabase.events.filter(e=>!only || saved.has(e.id)).map(e=>only?selectedEvent(e.id):e);
-  if(only) for(const [id,item] of saved) if(item && !current.has(id)) pool.push(item);
+  const pool=ChasingDatabase.events.filter(e=>!REMOVED_EVENT_IDS.has(e.id) && (!only || saved.has(e.id)));
   const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const scope = document.getElementById('filterScope')?.value || '';
   const nowLocal = new Date();
@@ -2609,6 +2170,7 @@ function openDetail(id, preferSnapshot){
       <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
       <div class="ui-v2-muted">${fmtDate(ev.date)} · ${escapeHtml((ev.time?displayText(ev.time):uiT('未公布')))}</div>
     </div>
+    ${ev.archiveNote?.text ? `<p class="archive-note" data-archive-note="${escapeHtml(ev.archiveNote.kind||'')}">${escapeHtml(ev.archiveNote.text)}</p>` : ''}
     ${renderStage1FiveQuestions(ev)}
     <div id="uiV2EventSignals"></div>
     <details class="ui-v2-detail-fold" open><summary data-ui-text="場館與活動資訊">場館與活動資訊</summary>
@@ -2711,792 +2273,6 @@ function showDayEvents(day){
   document.getElementById('calSide').innerHTML = `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">${fmtDate(`${y}-${m+1}-${day}`)} · ${uiT('{count} 個行程',{count:list.length})}</div>` + list.map(miniCard).join('');
 }
 
-/* ---------- 投票 ---------- */
-function renderVotes(){
-  document.getElementById('voteGrid').innerHTML = ChasingDatabase.votes.map(v => {
-    const star = ChasingDatabase.stars.find(s=>s.name===v.star) || { color:'#567ACE', initials:'CH' };
-    return `<div class="vote-card">
-      <div class="vote-head">
-        <span class="avatar" style="background:${safeColor(star.color)};width:34px;height:34px;font-size:12px">${escapeHtml(star.initials)}</span>
-        <div><b>${escapeHtml(v.star)}</b><span>${escapeHtml(v.name)}</span></div>
-      </div>
-      <p>${escapeHtml(v.note)}</p>
-      <a class="btn btn-ghost" href="${safeUrl(v.url)}" target="_blank" rel="noopener" style="width:100%">前往投票頁 ↗
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-    </div>`;
-  }).join('');
-}
-
-/* ---------- Fans Club 粉丝团 ---------- */
-function fmtMembers(n){
-  if(typeof n !== 'number') return n;
-  return n >= 10000 ? (n/10000).toFixed(1).replace('.0','') + ' 萬人' : n + ' 人';
-}
-function renderFanclubs(){
-  const box = document.getElementById('fanclubGrid');
-  if(!box) return;
-  const list = ChasingDatabase.fanclubs || [];
-  document.getElementById('fanclubCount').textContent = list.length;
-  box.innerHTML = list.length ? list.map(f => {
-    const star = ChasingDatabase.stars.find(s=>s.name===f.star) || { color:'#567ACE', initials:'CH' };
-    const joined = state.joinedFanclubs.includes(f.id);
-    return `<div class="fc-card">
-      <div class="fc-top">
-        <span class="avatar" style="background:${safeColor(star.color)};width:32px;height:32px;font-size:11px">${escapeHtml(star.initials)}</span>
-        <div><b>${escapeHtml(f.name)}</b><span>${escapeHtml(f.star)} · ${safeInt(f.posts)} 條互助貼文</span></div>
-      </div>
-      <p>${escapeHtml(f.note)}</p>
-      <div class="fc-foot">
-        <button class="fc-join ${joined?'on':''}" data-action="toggle-fanclub" data-arg="${escapeHtml(f.id)}">${joined?'已加入':'加入'}</button>
-      </div>
-      <div class="fc-foot" style="margin-top:2px">
-        <button class="fc-channel" data-action="open-fanclub" data-arg="${escapeHtml(f.id)}">進入頻道 →</button>
-        <a class="fc-link" href="${safeUrl(f.url)}" target="_blank" rel="noopener">平台頁 ↗</a>
-      </div>
-    </div>`;
-  }).join('') : `<div class="empty">暫無粉絲團資料。</div>`;
-}
-
-function toggleJoinFanclub(id){
-  const i = state.joinedFanclubs.indexOf(id);
-  const f = (ChasingDatabase.fanclubs||[]).find(x=>x.id===id);
-  if(i >= 0){ state.joinedFanclubs.splice(i,1); toast('已退出 ' + (f?f.name:'頻道')); }
-  else { state.joinedFanclubs.push(id); toast('已加入 ' + (f?f.name:'頻道') + '，可進入頻道查看互助貼文'); }
-  renderFanclubs();
-  if(document.getElementById('fanclubChannelModal')?.classList.contains('show') && state.activeFanclubId === id){
-    openFanclubChannel(id);
-  }
-}
-
-/* 频道内容：把该艺人的无料 / 周边 / 情报聚合起来 */
-function openFanclubChannel(id){
-  state.activeFanclubId = id;
-  const f = (ChasingDatabase.fanclubs||[]).find(x=>x.id===id);
-  if(!f){ toast('頻道資料缺失'); return; }
-  const star = ChasingDatabase.stars.find(s=>s.name===f.star) || { color:'#567ACE', initials:'CH' };
-  const free = (ChasingDatabase.freebies||[]).filter(x=>x.star===f.star);
-  const goods = (ChasingDatabase.goods||[]).filter(x=>x.star===f.star);
-  const info = ChasingDatabase.ugc.filter(x=>x.approved && x.star===f.star);
-  const joined = state.joinedFanclubs.includes(f.id);
-
-  const freeHtml = free.length ? free.map(x=>`<div class="ch-item" onclick="closeModal('fanclubChannelModal'); switchUgcTab('free')">
-      <b>${escapeHtml(x.title)}</b><span>${freeTypeLabel(x.type)} · ${escapeHtml(x.where)}</span></div>`).join('') : `<div class="ch-empty">暫時沒有無料交換帖</div>`;
-  const goodsHtml = goods.length ? goods.map(x=>`<div class="ch-item" onclick="closeModal('fanclubChannelModal'); switchUgcTab('goods')">
-      <b>${escapeHtml(x.title)}</b><span>${x.deal==='sell'?'轉出':'收購'} · ¥ ${escapeHtml(x.price)} · ${escapeHtml(x.where)}</span></div>`).join('') : `<div class="ch-empty">暫時沒有周邊轉出 / 收購</div>`;
-  const infoHtml = info.length ? info.map(x=>`<div class="ch-item" onclick="closeModal('fanclubChannelModal'); switchUgcTab('info')">
-      <b>${escapeHtml(x.title)}</b><span>${escapeHtml(x.venue || '場館情報')}</span></div>`).join('') : `<div class="ch-empty">暫時沒有場館情報</div>`;
-
-  document.getElementById('channelTitle').innerHTML = `
-    <span class="avatar" style="background:${safeColor(star.color)};width:34px;height:34px;font-size:12px">${escapeHtml(star.initials)}</span>
-    <span>${escapeHtml(f.name)}<small style="display:block;font-size:11px;font-weight:500;color:var(--text-3);margin-top:2px">${escapeHtml(f.star)}</small></span>`;
-
-  document.getElementById('channelBody').innerHTML = `
-    <div class="ch-note">${escapeHtml(f.note)}</div>
-    <div class="ch-sec"><h5>無料交換 <span>${free.length}</span></h5>${freeHtml}</div>
-    <div class="ch-sec"><h5>周邊轉出 / 收購 <span>${goods.length}</span></h5>${goodsHtml}</div>
-    <div class="ch-sec"><h5>場館情報 <span>${info.length}</span></h5>${infoHtml}</div>
-    <div class="ch-actions">
-      <button class="btn btn-primary" data-action="open-post" data-arg="free" data-arg2="${escapeHtml(f.star)}">發布無料</button>
-      <button class="btn btn-ghost" data-action="open-post" data-arg="goods" data-arg2="${escapeHtml(f.star)}">發布周邊</button>
-      <button class="btn btn-ghost" data-action="open-post" data-arg="info" data-arg2="${escapeHtml(f.star)}">發布情報</button>
-      <a class="btn btn-ghost" href="${safeUrl(f.url)}" target="_blank" rel="noopener">平台頁 ↗</a>
-    </div>
-    <div class="ch-foot">
-      ${joined
-        ? '<span class="badge" style="margin:0">已加入頻道</span>'
-        : `<button class="btn btn-ghost" style="width:100%" data-action="toggle-fanclub" data-arg="${escapeHtml(f.id)}">加入這個頻道</button>`}
-    </div>`;
-  openModal('fanclubChannelModal');
-}
-
-/* ---------- 无料 / 周边 渲染 ---------- */
-function freeTypeLabel(t){ if(typeof t !== 'string') return '無料'; const m = {give:'免費贈送', swap:'互換', want:'求物'}; return Object.prototype.hasOwnProperty.call(m, t) ? m[t] : '無料'; }
-function renderFreebies(){
-  const box = document.getElementById('freeGrid');
-  if(!box) return;
-  const filters = document.getElementById('freeFilters');
-  const opts = [['','全部'],['give','免費贈送'],['swap','互換'],['want','求物']];
-  filters.innerHTML = opts.map(([v,l])=>`<button class="${state.freeFilter===v?'on':''}" onclick="setFreeFilter('${v}')">${l}</button>`).join('');
-
-  let list = (ChasingDatabase.freebies||[]).slice();
-  if(state.freeFilter) list = list.filter(x=>x.type===state.freeFilter);
-  const qFree = ((document.getElementById('hubSearchInput')||{}).value||'').trim().toLowerCase();
-  if(qFree) list = list.filter(x => (x.title+x.star+(x.where||'')+(x.item||'')).toLowerCase().includes(qFree));
-  document.getElementById('freeCount').textContent =(ChasingDatabase.freebies||[]).length;
-
-  box.innerHTML = list.length ? list.map(x=>{
-    const star = ChasingDatabase.stars.find(s=>s.name===x.star) || { color:'#567ACE', initials:'CH' };
-    return `<div class="mk-card">
-      <div class="mk-top">
-        <span class="avatar" style="background:${safeColor(star.color)};width:30px;height:30px;font-size:11px">${escapeHtml(star.initials)}</span>
-        <div style="min-width:0"><b>${escapeHtml(x.title)}</b><span>${escapeHtml(x.star)}</span></div>
-      </div>
-      <span class="mk-type ${(['give','swap','want'].includes(x.type) ? x.type : 'give')}">${freeTypeLabel(x.type)}</span>
-      <p>${escapeHtml(x.item || '')}</p>
-      <div style="font-size:11.5px;color:var(--text-3);line-height:1.75">
-        <div style="display:flex;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0;margin-top:2px"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg><span>${escapeHtml(x.where)}</span></div>
-        <div style="display:flex;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>${escapeHtml(x.time)}</span></div>
-      </div>
-      <div class="mk-meta">
-        <span style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">${creditPill(x.author)}</span>
-        ${x.claim
-          ? `<span class="claim-inline">${escapeHtml(x.claim.code)} · ${x.claim.status==='used'?'已核銷':'待領取'}</span>`
-          : `<button class="btn btn-ghost" data-action="claim-freebie" data-arg="${escapeHtml(x.id)}">我想要</button>`}
-      </div>
-    </div>`;
-  }).join('') : `<div class="empty">這個類型還沒有貼文，點右上角「+ 發布無料」試試。</div>`;
-}
-function setFreeFilter(v){ state.freeFilter = v; renderFreebies(); }
-function claimFreebie(id){
-  const f = (ChasingDatabase.freebies||[]).find(x=>x.id===id);
-  if(!f){ toast('貼文不存在'); return; }
-  if(f.claim && f.claim.status !== 'used'){ toast(`你已經領過這張：${f.claim.code}`); switchUgcTab('claim'); return; }
-  const prevClaim = f.claim, prevJoiners = f.joiners;
-  const code = genClaimCode();
-  f.claim = { code: 'KR-' + code, status:'pending', at:new Date().toISOString() };
-  f.joiners = (f.joiners||0) + 1;
-  if(!saveDatabase()){ f.claim = prevClaim; f.joiners = prevJoiners; return false; }
-  renderFreebies(); renderClaims();
-  switchPage('ugc'); switchUgcTab('claim');
-  toast(`領取碼已生成：${f.claim.code} · 現場出示即可`);
-}
-function joinFreebie(id){ claimFreebie(id); }
-
-/* 发起联系申请：不暴露联系方式，先站内沟通 */
-function openContactModal(postKind, postId){
-  const pool = postKind === 'free' ? (ChasingDatabase.freebies||[]) : (ChasingDatabase.goods||[]);
-  const post = pool.find(x => x.id === postId);
-  if(!post){ toast('貼文不存在'); return; }
-  state.contactTarget = { postKind, postId, post };
-  const isGoods = postKind === 'goods';
-  document.getElementById('contactTitle').textContent = isGoods ? '聯絡申請' : '我想領取 / 互換';
-  document.getElementById('contactPost').innerHTML = `
-    <b>${escapeHtml(post.title)}</b>
-    <span>${escapeHtml(post.star)} · ${isGoods ? (post.deal==='sell' ? '轉出 ¥ '+escapeHtml(post.price) : '收購 預算 ¥ '+escapeHtml(post.price)) + ' · ' + escapeHtml(post.cond) : freeTypeLabel(post.type) + ' · ' + escapeHtml(post.where||'')}</span>
-    <em>發布者：${escapeHtml(post.author)}</em>`;
-  document.getElementById('contactMsg').value = isGoods
-    ? `你好，這件還在嗎？想約在${post.where || '場館附近'}面交。`
-    : `你好，我想要這份無料，${post.where ? '在現場 ' + post.where + ' 可以嗎？' : '請問怎麼領取？'}`;
-  openModal('contactModal');
-}
-
-function submitContactForm(e){
-  e.preventDefault();
-  const t = state.contactTarget;
-  if(!t){ closeModal('contactModal'); return; }
-  const msg = document.getElementById('contactMsg').value.trim();
-  const thread = {
-    id:'t'+Date.now(), postKind:t.postKind, postId:t.postId, postTitle:t.post.title,
-    postAuthor:t.post.author, from:'我', to:t.post.author, status:'pending', mine:true,
-    msg, reply:'', createdAt:new Date().toISOString()
-  };
-  ChasingDatabase.threads = ChasingDatabase.threads || [];
-  const prevReq = t.post.requests;
-  ChasingDatabase.threads.unshift(thread);
-  t.post.requests = (t.post.requests||0) + 1;
-  if(!saveDatabase()){ ChasingDatabase.threads.shift(); t.post.requests = prevReq; return false; }
-  closeModal('contactModal');
-  renderThreads(); renderClaims();
-  toast(`已向「${t.post.author}」發送申請，對方同意後才會交換聯絡方式`);
-  state.contactTarget = null;
-}
-
-/* 收件箱渲染 */
-function renderThreads(){
-  const box = document.getElementById('threadList');
-  if(!box) return;
-  const list = ChasingDatabase.threads || [];
-  const pending = list.filter(t=>t.status==='pending').length;
-  const dot = document.getElementById('msgDot');
-  if(dot){ dot.style.display = pending ? 'block' : 'none'; }
-  if(!list.length){
-    box.innerHTML = `<div class="empty">還沒有聯絡申請。去「無料交換 / 周邊」點一下「我想要 / 聯絡賣家」試試。</div>`;
-    return;
-  }
-  box.innerHTML = list.map(t=>`
-    <div class="th-item" data-action="open-thread" data-arg="${escapeHtml(t.id)}">
-      <span class="th-avatar">${escapeHtml(((typeof t.to === 'string' && t.to) ? t.to : '粉').slice(0,1))}</span>
-      <div class="th-main">
-        <b>${escapeHtml(t.postTitle)}</b>
-        <span>${escapeHtml(t.msg)}</span>
-      </div>
-      <div class="th-side">
-        <span class="th-badge ${(typeof t.status === 'string' && ['pending','accepted','declined'].includes(t.status)) ? t.status : 'pending'}">${({pending:'等待回應', accepted:'已同意', declined:'已拒絕'})[(typeof t.status === 'string' && ['pending','accepted','declined'].includes(t.status)) ? t.status : 'pending']}</span>
-        <span class="th-time">${escapeHtml(typeof t.createdAt === 'string' ? t.createdAt.slice(5,16).replace('T',' ') : '')}</span>
-      </div>
-    </div>`).join('');
-}
-
-function openThread(id){
-  const t = (ChasingDatabase.threads||[]).find(x=>x.id===id);
-  if(!t) return;
-  closeModal('msgModal');
-  state.activeThread = id;
-  document.getElementById('threadTitle').textContent = t.postTitle;
-  document.getElementById('threadBody').innerHTML = `
-    <div class="th-meta">${t.postKind==='goods'?'周邊交易':'無料交換'} · 發布者 ${escapeHtml(t.postAuthor)}</div>
-    <div class="th-msg mine"><span>${escapeHtml(t.msg)}</span><em>我 · ${escapeHtml(typeof t.createdAt === 'string' ? t.createdAt.slice(5,16).replace('T',' ') : '')}</em></div>
-    ${t.reply ? `<div class="th-msg"><span>${escapeHtml(t.reply)}</span><em>${escapeHtml(t.to)}</em></div>` : ''}
-    ${t.status==='pending'
-      ? `<div class="th-tip">申請已發出，等待對方回應。為防詐騙，雙方同意後才會顯示聯絡方式。</div>
-         <div class="th-actions"><button class="btn btn-ghost" data-action="decide-thread" data-arg="${escapeHtml(t.id)}" data-ok="0">撤回申請</button>
-         <button class="btn btn-primary" data-action="decide-thread" data-arg="${escapeHtml(t.id)}" data-ok="1">模擬對方同意</button></div>`
-      : `<div class="th-ok">✓ 對方已同意，可在現場當面交換（不要提前轉賬）</div>
-         <div class="th-actions"><button class="btn btn-ghost" data-action="open-contact-info" data-arg="${escapeHtml(t.id)}">查看交換方式</button>
-         <button class="btn btn-primary" data-action="open-review" data-arg="${escapeHtml(t.id)}">標記完成並評價</button></div>`}`;
-  openModal('threadModal');
-}
-
-function decideThread(id, ok){
-  const t = (ChasingDatabase.threads||[]).find(x=>x.id===id);
-  if(!t) return;
-  if(ok){
-    const prevStatus = t.status, prevReply = t.reply;
-    t.status = 'accepted';
-    t.reply = `好呀，那我們按你說的來！我在${t.postKind==='goods'?'現場':'場館附近'}等你，見面再確認細節。`;
-    if(!saveDatabase()){ t.status = prevStatus; t.reply = prevReply; return false; }
-    toast('對方已同意，可在現場面交');
-    renderThreads(); openThread(id);
-    return true;
-  } else {
-    const prevThreads = ChasingDatabase.threads.slice();
-    ChasingDatabase.threads = ChasingDatabase.threads.filter(x=>x.id!==id);
-    if(!saveDatabase()){ ChasingDatabase.threads = prevThreads; return false; }
-    toast('已撤回該申請');
-    closeModal('threadModal');
-    renderThreads();
-    return true;
-  }
-  if(!saveDatabase()){ return false; }
-  renderThreads(); openThread(id);
-}
-
-function openContactInfo(id){
-  toast('聯絡方式僅在雙方同意後開放：已在現場核對暱稱 + 申請碼（示例）');
-}
-
-function renderGoods(){
-  const box = document.getElementById('goodsGrid');
-  if(!box) return;
-  const filters = document.getElementById('goodsFilters');
-  const opts = [['','全部'],['sell','轉出'],['buy','收購']];
-  filters.innerHTML = opts.map(([v,l])=>`<button class="${state.goodsFilter===v?'on':''}" onclick="setGoodsFilter('${v}')">${l}</button>`).join('');
-
-  let list = (ChasingDatabase.goods||[]).slice();
-  if(state.goodsFilter) list = list.filter(x=>x.deal===state.goodsFilter);
-  const qGoods = ((document.getElementById('hubSearchInput')||{}).value||'').trim().toLowerCase();
-  if(qGoods) list = list.filter(x => (x.title+x.star+(x.where||'')+(x.cond||'')).toLowerCase().includes(qGoods));
-  const pf = (document.getElementById('goodsPriceFilter')||{}).value || 'all';
-  if(pf !== 'all'){
-    list = list.filter(x => {
-      const num = parseInt(String(x.price||'0').replace(/[^0-9]/g,''), 10) || 0;
-      if(pf === 'low') return num > 0 && num < 500;
-      if(pf === 'mid') return num >= 500 && num <= 1500;
-      if(pf === 'high') return num > 1500;
-      return true;
-    });
-  }
-  const cf = (document.getElementById('goodsCityFilter')||{}).value || 'all';
-  if(cf !== 'all') list = list.filter(x => (x.where||'').includes(cf));
-  document.getElementById('goodsCount').textContent = (ChasingDatabase.goods||[]).length;
-
-  box.innerHTML = list.length ? list.map(x=>{
-    const star = ChasingDatabase.stars.find(s=>s.name===x.star) || { color:'#567ACE', initials:'CH' };
-    return `<div class="gd-item">
-      <span class="gd-thumb" style="background:${safeColor(star.color)}1f;color:${safeColor(star.color)}">${goodsLabel(x)}</span>
-      <div class="gd-main">
-        <b>${escapeHtml(x.title)}</b>
-        <span>${escapeHtml(x.star)} · ${escapeHtml(x.cond)} · ${escapeHtml(x.where)}</span>
-        <span style="display:flex;align-items:center;gap:5px;margin-top:4px">${creditPill(x.author)}</span>
-      </div>
-      <div class="gd-side">
-        <span class="gd-price ${x.deal==='sell'?'':'free'}">${x.deal==='sell' ? '¥ ' + escapeHtml(x.price) : '預算 ¥ ' + escapeHtml(x.price)}</span>
-        <span class="gd-cond">${x.deal==='sell'?'轉出':'收購'}</span>
-        <button class="btn btn-ghost" style="height:30px;padding:0 12px;font-size:12px" data-action="open-contact-goods" data-arg="${escapeHtml(x.id)}">${x.deal==='sell'?'聯絡賣家':'我有貨'}</button>
-      </div>
-    </div>`;
-  }).join('') : `<div class="empty">這個類型還沒有貼文，點右上角「+ 發布周邊」試試。</div>`;
-}
-function setGoodsFilter(v){ state.goodsFilter = v; renderGoods(); }
-function goodsLabel(x){
-  const t = (x.title||'') + (x.item||'');
-  if(/專輯|CD|album/i.test(t)) return '專輯';
-  if(/手燈|應援棒|light/i.test(t)) return '手燈';
-  if(/玩偶|娃|SKZOO/i.test(t)) return '玩偶';
-  if(/T恤|服飾|圍巾|帽|衣/i.test(t)) return '服飾';
-  if(/卡/ .test(t)) return '小卡';
-  return x.deal === 'buy' ? '收購' : '周邊';
-}
-function contactGoods(id){
-  const x = (ChasingDatabase.goods||[]).find(g=>g.id===id);
-  toast(x ? `已向「${x.author}」發起聯絡申請（示例動作）` : '貼文不存在');
-}
-
-/* ---------- 子页签 ---------- */
-function switchUgcTab(tab){
-  state.ugcTab = tab;
-  document.querySelectorAll('.ugc-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
-  document.querySelectorAll('.ugc-pane').forEach(p=>p.classList.toggle('active', p.id === 'pane-'+tab));
-  if(tab === 'claim') renderClaims();
-}
-
-/* ---------- UGC ---------- */
-let freshUgcId = null;
-function renderUGC(){
-  const approved = ChasingDatabase.ugc.filter(u => u.approved);
-  document.getElementById('ugcCount').textContent = approved.length;
-  const list = document.getElementById('ugcList');
-  list.innerHTML = approved.length ? approved.map(u => {
-    const star = ChasingDatabase.stars.find(s=>s.name===u.star) || { color:'#567ACE', initials:'CH' };
-    const isNew = u.id === freshUgcId;
-    return `<div class="ugc-item ${isNew?'fresh':''}" data-id="${escapeHtml(u.id)}" data-focus-ugc="${escapeHtml(u.id)}">
-      <span class="avatar" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
-      <div style="min-width:0">
-        <b>${escapeHtml(u.title)}</b><span class="badge" style="${isNew?'background:var(--accent-soft);color:var(--accent)':''}">${isNew?'剛剛通過':'已審核'}</span><span class="badge" style="margin-left:4px;${'background:#fef3c7;color:#92400e'}">${'位置待核實'}</span>
-        <div class="sub">${escapeHtml(u.star)} · 來自 ${escapeHtml(u.author)}</div>
-        <p>${escapeHtml(u.body)}</p>
-        ${u.venue ? `<div class="spot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg>${escapeHtml(u.venue)}</div>` : ''}
-      </div>
-    </div>`;
-  }).join('') : `<div class="empty">還沒有情報，點按右上角「+」提供第一條。</div>`;
-  renderUgcMap();
-}
-
-function renderUgcMap(){
-  const stage = document.getElementById('ugcMap');
-  if(!stage) return;
-  const items = ChasingDatabase.ugc.filter(u => u.approved);
-  const focus = state.mapFocus ? items.find(u=>u.id===state.mapFocus) : null;
-  // 社群情報沒有逐館證據，不給確定座標，也不以首爾中心點冒充場館位置。
-  const geo = null;
-  const zoom = focus ? 15 : 5;
-
-  const chips = items.map(u => {
-    const isOn = state.mapFocus === u.id;
-    return `<button class="map-chip ${isOn?'on':''}" data-focus-ugc="${escapeHtml(u.id)}" data-from-map="1" data-id="${escapeHtml(u.id)}">
-      ${escapeHtml(u.venue || u.title)}</button>`;
-  }).join('');
-
-  stage.innerHTML = `
-    ${geo ? mapFrame(geo.lat, geo.lng, focus ? focus.venue : '韓國 · 全球場館', zoom, null)
-          : '<div class="map-unverified" style="padding:28px 16px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-size:13px">該情報場館位置待核實，暫不提供確定地圖導航。</div>'}
-    <div class="map-chips">${chips || '<span class="map-empty">暫無情報點位</span>'}</div>
-    ${focus ? `<div class="map-detail">
-        <b>${escapeHtml(focus.title)}</b>
-        <span>${escapeHtml(focus.venue)} · 來自 ${escapeHtml(focus.author)}</span>
-        <p>${escapeHtml(focus.body)}</p>
-      </div>` : ''}`;
-}
-
-/* 列表 ↔ 地图 联动（Google Maps 居中切换） */
-function focusUgc(id, fromMap){
-  state.mapFocus = (state.mapFocus === id) ? null : id;
-  document.querySelectorAll('.ugc-item').forEach(el => el.classList.toggle('hl', el.dataset.id === id && !!state.mapFocus));
-  renderUgcMap();
-  if(fromMap){
-    const card = findByDataId('.ugc-item', id);
-    if(card) card.scrollIntoView({block:'center', behavior:'smooth'});
-  }
-}
-
-function submitPostForm(e){
-  e.preventDefault();
-  const kind    = document.getElementById('postKind').value;
-  const title   = document.getElementById('postTitle').value.trim();
-  const star    = document.getElementById('postStar').value.trim() || '未知藝人';
-  const body    = document.getElementById('postText').value.trim() || '（未填寫詳細內容）';
-  const author  = document.getElementById('postAuthor').value.trim() || '匿名粉絲';
-  const venue   = document.getElementById('postVenue').value.trim();
-  if(!title) return;
-
-  const item = { id:'p'+Date.now(), kind, title, star, body, author, venue, approved:false };
-
-  if(kind === 'free'){
-    item.type = document.getElementById('postFreeType').value;
-    item.item = document.getElementById('postItem').value.trim() || title;
-    item.where = document.getElementById('postWhere').value.trim() || '地點待定';
-    item.time = '待約定';
-    item.joiners = 0;
-  }
-  if(kind === 'goods'){
-    item.deal = document.getElementById('postDeal').value;
-    item.price = Number(document.getElementById('postPrice').value || 0);
-    item.cond = document.getElementById('postCond').value;
-    item.where = venue || '面交優先';
-    item.icon = item.deal === 'sell' ? '📦' : '🛒';
-  }
-  state.pendingUGCItem = item;
-
-  document.getElementById('reviewTitle').textContent = title;
-  document.getElementById('reviewBody').textContent = body;
-  const kindLabel = ({ info:'場館情報', free:'應援無料', goods:'周邊交易' })[kind];
-  const _spot = kind === 'info' ? guessVenueSpot(venue) : null;
-  const extra = _spot ? (_spot.verified ? ' · 擬上圖位置：' + _spot.venue : ' · 場館位置待核實（暫不上圖）') : '';
-  document.getElementById('reviewMeta').textContent = `${kindLabel} · ${star} · 提交者：${author}${extra}`;
-
-  closeModal('postModal');
-  e.target.reset();
-  onPostKindChange();
-  openModal('adminReviewModal');
-}
-
-function handleAdminReview(approved){
-  const item = state.pendingUGCItem;
-  if(!item) return;
-
-  if(!approved){
-    closeModal('adminReviewModal');
-    toast('已駁回該條內容');
-    state.pendingUGCItem = null;
-    return;
-  }
-
-  item.approved = true;
-  if(item.kind === 'free'){
-    item.approved = true;
-    ChasingDatabase.freebies = ChasingDatabase.freebies || [];
-    ChasingDatabase.freebies.unshift(item);
-    if(!saveDatabase()){ ChasingDatabase.freebies.shift(); item.approved = false; return false; }
-    closeModal('adminReviewModal');
-    renderFreebies();
-    switchPage('ugc'); switchUgcTab('free');
-    toast('無料帖已通過，已發布到「無料交換」');
-  } else if(item.kind === 'goods'){
-    ChasingDatabase.goods = ChasingDatabase.goods || [];
-    ChasingDatabase.goods.unshift(item);
-    if(!saveDatabase()){ ChasingDatabase.goods.shift(); item.approved = false; return false; }
-    closeModal('adminReviewModal');
-    renderGoods();
-    switchPage('ugc'); switchUgcTab('goods');
-    toast('周邊帖已通過，已發布到「周邊轉出 / 收購」');
-  } else {
-    const prevVenue = item.venue, prevX = item.x, prevY = item.y, prevVerified = item.verified, prevFresh = freshUgcId;
-    const spot = guessVenueSpot(item.venue);
-    item.venue = spot.venue; item.x = spot.x; item.y = spot.y; item.verified = spot.verified;
-    ChasingDatabase.ugc.unshift(item);
-    freshUgcId = item.id;
-    if(!saveDatabase()){
-      ChasingDatabase.ugc.shift(); item.approved = false;
-      item.venue = prevVenue; item.x = prevX; item.y = prevY; item.verified = prevVerified;
-      freshUgcId = prevFresh;
-      return false;
-    }
-    closeModal('adminReviewModal');
-    renderUGC();
-    switchPage('ugc'); switchUgcTab('info');
-    toast(spot.verified ? `情報已通過 · 已上圖 ${item.venue}` : `情報已通過（場館待核實，暫不上圖）`);
-    setTimeout(()=>{ const card = findByDataId('.ugc-item', item.id); if(card) card.classList.remove('fresh'); }, 4000);
-  }
-  state.pendingUGCItem = null;
-}
-
-function openInbox(){
-  renderThreads();
-  openModal('msgModal');
-}
-
-/* ================= 交易完成 / 互评 ================= */
-function openReview(threadId){
-  const t = (ChasingDatabase.threads||[]).find(x=>x.id===threadId);
-  if(!t) return;
-  state.reviewTarget = { threadId, to: t.to, postTitle: t.postTitle };
-  document.getElementById('reviewWho').innerHTML = `
-    <span class="cr-avatar">${escapeHtml(String(t.to).slice(0,1))}</span>
-    <span>評價 ${escapeHtml(t.to)}<small>${escapeHtml(t.postTitle)}</small></span>`;
-  document.querySelectorAll('#reviewStars button').forEach(b=>b.classList.remove('on'));
-  state.reviewStars = 0;
-  document.getElementById('reviewText').value = '';
-  closeModal('threadModal');
-  openModal('reviewModal');
-}
-
-function pickReviewStar(n){
-  state.reviewStars = n;
-  document.querySelectorAll('#reviewStars button').forEach((b,i)=>b.classList.toggle('on', i < n));
-}
-
-function submitReviewForm(e){
-  e.preventDefault();
-  const stars = state.reviewStars || 0;
-  if(!stars){ toast('請先選擇星級'); return; }
-  const body = document.getElementById('reviewText').value.trim() || '（未填寫文字評價）';
-  const t = state.reviewTarget;
-  if(!t){ closeModal('reviewModal'); return; }
-
-  ChasingDatabase.reviews = ChasingDatabase.reviews || [];
-  ChasingDatabase.reviews.unshift({
-    id:'rv'+Date.now(), from:'我吧', to:t.to, stars, postTitle:t.postTitle,
-    text:body, at:new Date().toISOString().slice(0,10)
-  });
-
-  // 更新对方信用分（加权平均）
-  const usersMap = ChasingDatabase.users || (ChasingDatabase.users = {});
-  const hadToUser = Object.prototype.hasOwnProperty.call(usersMap, t.to);
-  const hadMeUser = Object.prototype.hasOwnProperty.call(usersMap, '我吧');
-  const u = getUser(t.to);
-  const prevCredit = u.credit, prevIsNew = u.isNew;
-  const prevDeals = u.deals || 0;
-  const prevTotal = (u.credit || 0) * prevDeals;
-  u.deals = prevDeals + 1;
-  u.credit = Math.round(((prevTotal + stars) / u.deals) * 10) / 10;
-  u.isNew = false;
-
-  // 更新我自己
-  const me = getUser('我吧');
-  const prevMeDeals = me.deals, prevMeCredit = me.credit;
-  me.deals = (me.deals || 0) + 1;
-  me.credit = Math.round((((me.credit||4.5)*(me.deals-1) + 5) / me.deals) * 10) / 10;
-
-  // 关联帖子：标记已完成
-  const post = t.to && (ChasingDatabase.goods||[]).concat(ChasingDatabase.freebies||[]).find(x=>x.title === t.postTitle);
-  const prevPostStatus = post ? post.status : undefined;
-  if(post) post.status = 'done';
-
-  const thread = (ChasingDatabase.threads||[]).find(x=>x.id===t.threadId);
-  const prevThreadStatus = thread ? thread.status : undefined, prevThreadReviewed = thread ? thread.reviewed : undefined;
-  if(thread){ thread.status = 'done'; thread.reviewed = true; }
-
-  if(!saveDatabase()){
-    if(!hadToUser && ChasingDatabase.users) delete ChasingDatabase.users[t.to];
-    else { u.deals = prevDeals; u.credit = prevCredit; u.isNew = prevIsNew; }
-    if(!hadMeUser && ChasingDatabase.users) delete ChasingDatabase.users['我吧'];
-    else { me.deals = prevMeDeals; me.credit = prevMeCredit; }
-    if(Array.isArray(ChasingDatabase.reviews)) ChasingDatabase.reviews.shift();
-    if(post) post.status = prevPostStatus;
-    if(thread){ thread.status = prevThreadStatus; thread.reviewed = prevThreadReviewed; }
-    return false;
-  }
-  closeModal('reviewModal');
-  renderGoods(); renderFreebies(); renderThreads();
-  toast(`已評價 ${stars} 星，${t.to} 當前信用 ${u.credit.toFixed(1)}`);
-  state.reviewTarget = null;
-}
-
-/* ================= 交易信用分 ================= */
-/* （A02）安全正規化信用分數至 [0, 5] 有限數值 */
-/* （A02-R03）安全整數轉換：防止異常物件在 Number() 轉換時拋錯崩潰 */
-function safeInt(v){
-  try{
-    const n = Number(v);
-    if(!Number.isFinite(n)) return 0;
-    return Math.max(0, Math.floor(n));
-  }catch(_){
-    return 0;
-  }
-}
-function safeCreditScore(v){
-  try{
-    const n = Number(v);
-    if(!Number.isFinite(n)) return 0;
-    return Math.max(0, Math.min(5, n));
-  }catch(_){
-    return 0;
-  }
-}
-/* （A02）安全讀取/初始化用戶資料：阻斷 __proto__/constructor/prototype 等原型鍵污染 */
-function getUser(nick){
-  const key = (typeof nick === 'string') ? nick : '';
-  const fallback = { nick: key || '匿名使用者', credit:0, deals:0, likes:0, joined:new Date().toISOString().slice(0,10), avatar:(key || '匿').slice(0,1), isNew:true };
-  if(!key || key === '__proto__' || key === 'constructor' || key === 'prototype' || key === 'toString' || key === 'valueOf'){
-    return fallback;
-  }
-  if(!ChasingDatabase.users || typeof ChasingDatabase.users !== 'object'){
-    ChasingDatabase.users = Object.create(null);
-  }
-  const existing = Object.prototype.hasOwnProperty.call(ChasingDatabase.users, key) ? ChasingDatabase.users[key] : null;
-  if(!existing || typeof existing !== 'object'){
-    ChasingDatabase.users[key] = Object.assign({}, fallback);
-  }
-  return ChasingDatabase.users[key];
-}
-/* （A02）星級渲染安全夾緊至 [0, 5]，避免 repeat() 負數或溢位崩潰 */
-function creditStars(v){
-  const n = Math.max(0, Math.min(5, Math.round(safeCreditScore(v))));
-  return '<span class="stars">' + '★'.repeat(n) + '<i>' + '★'.repeat(5-n) + '</i></span>';
-}
-/* （A02）使用 data-credit-nick 與事件委派取代內聯 JS 字串拼接，防止屬性/事件注入 */
-function creditPill(nick){
-  const u = getUser(nick);
-  const deals = safeInt(u.deals);
-  if(u.isNew || !deals) return `<span class="credit new">新使用者</span>`;
-  const score = safeCreditScore(u.credit);
-  const warn = u.warned ? `<span style="background:#ef4444;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-right:4px;font-weight:600">⚠ 風險</span>` : '';
-  return `<span class="credit" data-credit-nick="${escapeHtml(nick)}">${warn}${creditStars(score)} <b>${score.toFixed(1)}</b> · ${deals} 單</span>`;
-}
-if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingCreditDelegated){
-  window.__chasingCreditDelegated = true;
-  document.addEventListener('click', function(e){
-    const el = e.target && e.target.closest ? e.target.closest('[data-credit-nick]') : null;
-    if(el){
-      e.stopPropagation();
-      openCredit(el.getAttribute('data-credit-nick'));
-    }
-  });
-}
-function openCredit(nick){
-  const u = getUser(nick);
-  const deals = safeInt(u.deals);
-  const score = safeCreditScore(u.credit);
-  const rv = (ChasingDatabase.reviews||[]).filter(r => r.to === nick);
-  const avg = deals ? score.toFixed(1) : '—';
-  document.getElementById('creditName').innerHTML = `
-    <span class="cr-avatar">${escapeHtml(u.avatar || String(nick).slice(0,1))}</span>
-    <span>${escapeHtml(u.nick)}<small>加入於 ${escapeHtml(u.joined || '')} · ${deals} 單完成 · ${safeInt(u.likes)} 人覺得靠譜</small></span>`;
-  document.getElementById('creditBody').innerHTML = `
-    <div class="cr-score">
-      <div class="cr-num">${avg}</div>
-      <div>
-        ${creditStars(u.credit)}
-        <div class="cr-sub">綜合信用分 · 滿分 5.0</div>
-      </div>
-    </div>
-    <div class="cr-bars">
-      ${[['面交準時', score], ['物品相符', Math.max(0, score - 0.1)], ['溝通順暢', Math.min(5, score + 0.1)]]
-        .map(([k,v])=>`<div class="cr-bar"><span>${k}</span><div class="bar"><i style="width:${(v/5*100)}%"></i></div><b>${v.toFixed(1)}</b></div>`).join('')}
-    </div>
-    <h5 class="cr-h">收到的評價 <span>${rv.length}</span></h5>
-    ${rv.length ? rv.map(r=>`<div class="cr-rv">
-        <div class="cr-rv-top"><b>${escapeHtml(r.from)}</b>${creditStars(r.stars)}<em>${escapeHtml(r.at || '')}</em></div>
-        <div class="cr-rv-post">${escapeHtml(r.postTitle)}</div>
-        <p>${escapeHtml(r.text)}</p>
-      </div>`).join('') : `<div class="ch-empty">還沒有評價，完成第一筆交易後就會出現在這裡。</div>`}
-    <div class="cr-tip">信用分來自完成交易後的互評；被舉報、放鴿子的記錄會折算扣分。</div>`;
-  openModal('creditModal');
-}
-
-/* ================= 无料领取码 ================= */
-function genClaimCode(){
-  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let out = '';
-  for(let i=0;i<4;i++) out += abc[Math.floor(Math.random()*abc.length)];
-  return 'IVE-'.replace('IVE-','') + out; // 純 4 位，前綴在介面上拼
-}
-/* 当天最早，其次场馆最近 */
-function claimSortKey(f){
-  return (f.time || '99:99');
-}
-function qrCodeSvg(code, size){
-  if(typeof code !== 'string' || !code.trim()) return '<svg viewBox="0 0 21 21" width="120" height="120"><rect width="21" height="21" fill="#f3f4f6"/></svg>';
-  const s = size || 54;
-  const cells = 15;
-  let hash = 0;
-  for(let i=0;i<code.length;i++) hash = (hash * 31 + code.charCodeAt(i)) >>> 0;
-  let rects = '';
-  const finder = (ox, oy) => {
-    rects += `<rect x="${ox}" y="${oy}" width="4" height="4" fill="#111"/>`;
-    rects += `<rect x="${ox+0.8}" y="${oy+0.8}" width="2.4" height="2.4" fill="#fff"/>`;
-    rects += `<rect x="${ox+1.4}" y="${oy+1.4}" width="1.2" height="1.2" fill="#111"/>`;
-  };
-  finder(0, 0); finder(cells-4, 0); finder(0, cells-4);
-  for(let y=0;y<cells;y++){
-    for(let x=0;x<cells;x++){
-      if((x<5&&y<5)||(x>=cells-5&&y<5)||(x<5&&y>=cells-5)) continue;
-      const bit = ((hash ^ (x*73856093) ^ (y*19349663)) >>> ((x+y)%16)) & 1;
-      if(bit) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`;
-    }
-  }
-  return `<svg viewBox="0 0 ${cells} ${cells}" width="${s}" height="${s}" style="background:#fff;padding:3px;border-radius:6px;border:1px solid #e2e8f0;display:block;flex-shrink:0">${rects}</svg>`;
-}
-
-function openQrModal(id){
-  const f = (ChasingDatabase.freebies||[]).find(x=>x.id===id);
-  if(!f || !f.claim) return;
-  const c = f.claim;
-  const done = c.status === 'used';
-  const body = document.getElementById('qrModalBody');
-  body.innerHTML = `
-    <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
-      ${qrCodeSvg(c.code, 180)}
-      <div style="font-size:26px;font-weight:800;letter-spacing:2px;color:var(--ink)">${escapeHtml(c.code)}</div>
-      <div style="font-size:14px;font-weight:600;color:var(--ink)">${escapeHtml(f.title)}</div>
-      <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(f.star)} · ${escapeHtml(f.where || '現場')} · ${escapeHtml(f.time || '')}</div>
-      <div style="margin-top:4px">${done ? `<span class="claim-status used">✓ 已核銷（${escapeHtml(c.usedAt||'')}）</span>` : `<span class="claim-status pending">待現場核銷</span>`}</div>
-      ${done ? '' : `<button class="btn btn-pri" style="width:100%;margin-top:8px" data-action="use-claim-qr" data-arg="${escapeHtml(f.id)}">模擬現場掃碼核銷</button>`}
-    </div>
-  `;
-  openModal('qrModal');
-}
-
-function openScanModal(){
-  const pending = (ChasingDatabase.freebies||[]).filter(f => f.claim && f.claim.status !== 'used');
-  const body = document.getElementById('scanModalBody');
-  body.innerHTML = `
-    <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;margin-bottom:14px">
-      <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px">現場掃一掃核銷</div>
-      <div style="font-size:12px;color:var(--muted)">輸入對方的 4 位領取碼（如 KR-XXXX），或直接點按下方待核銷列表</div>
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:14px">
-      <input id="scanCodeInput" placeholder="輸入領取碼，如 KR-8F2A" style="flex:1;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:13px">
-      <button class="btn btn-pri" style="height:38px" onclick="verifyScanCode()">核銷</button>
-    </div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">待核銷領取碼（${pending.length}）</div>
-    <div style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow:auto">
-      ${pending.length ? pending.map(f=>`
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
-          <div><b style="font-size:13px">${escapeHtml(f.claim.code)}</b> <span style="font-size:12px;color:var(--muted)">${escapeHtml(f.title)}</span></div>
-          <button class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:12px" data-action="use-claim-scan" data-arg="${escapeHtml(f.id)}">核銷</button>
-        </div>
-      `).join('') : '<div style="font-size:12.5px;color:var(--muted);text-align:center;padding:12px">暫無待核銷的領取碼</div>'}
-    </div>
-  `;
-  openModal('scanModal');
-}
-
-function verifyScanCode(codeArg){
-  if(codeArg !== undefined && (typeof codeArg !== 'string' || !codeArg.trim())){ toast('無效的領取碼'); return false; }
-  const val = (document.getElementById('scanCodeInput').value||'').trim().toUpperCase();
-  if(!val){ toast('請輸入領取碼'); return; }
-  const f = (ChasingDatabase.freebies||[]).find(x => x.claim && typeof x.claim.code === 'string' && x.claim.code.toUpperCase() === val);
-  if(!f){ toast('未找到該領取碼'); return; }
-  if(f.claim.status === 'used'){ toast('該領取碼已核銷過，不能重複使用'); return; }
-  useClaim(f.id);
-  openScanModal();
-}
-
-function renderClaims(){
-  const box = document.getElementById('claimList');
-  if(!box) return;
-  const list = (ChasingDatabase.freebies||[]).filter(f => f.claim);
-  const used = list.filter(f => f.claim.status === 'used').length;
-  const el = document.getElementById('claimStat');
-  if(el) el.innerHTML = `${list.length} 張 · 已核銷 ${used} <button class="btn btn-ghost" style="height:26px;padding:0 10px;font-size:11.5px;margin-left:8px" onclick="openScanModal()">掃一掃核銷</button>`;
-
-  box.innerHTML = list.length ? list.map(f=>{
-    const c = f.claim;
-    const done = c.status === 'used';
-    return `<div class="claim-card ${done?'done':''}">
-      <div style="display:flex;align-items:center;gap:12px;cursor:pointer" data-action="open-qr" data-arg="${escapeHtml(f.id)}" title="點按放大QR Code">
-        ${qrCodeSvg(c.code, 54)}
-        <div class="claim-left">
-          <span class="claim-code">${escapeHtml(c.code)}</span>
-          <span class="claim-meta">${escapeHtml(f.title)}</span>
-          <span class="claim-sub">${escapeHtml(f.star)} · ${escapeHtml(f.where || '現場')} · ${escapeHtml(f.time || '')}</span>
-        </div>
-      </div>
-      <div class="claim-right">
-        <span class="claim-status ${c.status === 'used' ? 'used' : 'pending'}">${done ? '已核銷' : '待領取'}</span>
-        ${done ? `<span class="claim-time">${escapeHtml(c.usedAt||'')}</span>`
-               : `<button class="btn btn-ghost" style="height:30px;padding:0 12px;font-size:12px" data-action="open-qr" data-arg="${escapeHtml(f.id)}">出示QR Code</button>`}
-      </div>
-    </div>`;
-  }).join('') : `<div class="empty">還沒有領取碼。去「無料交換」點「我想要」就會生成一張。</div>`;
-}
-
-function useClaim(id){
-  const f = (ChasingDatabase.freebies||[]).find(x=>x.id===id);
-  if(!f || !f.claim || typeof f.claim.code !== 'string' || !f.claim.code.trim()){ toast('無效的領取碼'); return false; }
-  const now = new Date();
-  const prevStatus = f.claim.status, prevUsedAt = f.claim.usedAt;
-  f.claim.status = 'used';
-  f.claim.usedAt = `${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  if(!saveDatabase()){
-    f.claim.status = prevStatus; f.claim.usedAt = prevUsedAt;
-    return false;
-  }
-  renderClaims(); renderFreebies();
-  toast(`已核銷 ${f.claim.code}（一碼只能領一次）`);
-}
-
 /* ---------- 举报 ---------- */
 function openReportModal(){
   // Stage-1 只有安全提示，沒有舉報表單，也不會收集資料。
@@ -3531,11 +2307,11 @@ function syncThemeSwitch(){
   sw.classList.toggle('on', document.documentElement.getAttribute('data-theme') === 'dark');
 }
 
-/* ---------- 资料：头像 / 昵称（本地保存，未登录时默认 No.1） ---------- */
+/* ---------- 资料：头像 / 昵称（本地保存，預設空值） ---------- */
 function loadProfile(){
   try{
     var ni = document.getElementById('nicknameInput');
-    if(ni) ni.value = localStorage.getItem('chasing-nickname') || 'No.1';
+    if(ni){ const n = localStorage.getItem('chasing-nickname') || ''; ni.value = n === 'No.1' ? '' : n; }
     var av = localStorage.getItem('chasing-avatar');
     var pa = document.getElementById('profileAvatar');
     if(pa && av){ pa.style.backgroundImage = 'url(' + av + ')'; pa.style.backgroundSize = 'cover'; pa.style.backgroundPosition = 'center'; pa.textContent = ''; }
@@ -3543,7 +2319,7 @@ function loadProfile(){
 }
 function saveNickname(v){
   const status=document.getElementById('uiV2ProfileState');
-  const name=(typeof v==='string'?v.trim():'').slice(0,20)||'No.1';
+  const name=(typeof v==='string'?v.trim():'').slice(0,20);
   try{
     localStorage.setItem('chasing-nickname', name);
     document.getElementById('nicknameInput').value=name;
@@ -3573,7 +2349,7 @@ function changeAvatar(input){
 
 /* ---------- 数据导出 / 重置 ---------- */
 function exportDatabase(){
-  const data = JSON.stringify(ChasingDatabase, null, 2);
+  const data = JSON.stringify({ stars: ChasingDatabase.stars, events: ChasingDatabase.events }, null, 2);
   const blob = new Blob([data], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3603,16 +2379,6 @@ function saveDatabase(){
     localStorage.setItem(DB_KEY, JSON.stringify({
       stars: ChasingDatabase.stars,
       events: ChasingDatabase.events,
-      votes: ChasingDatabase.votes,
-      fanclubs: ChasingDatabase.fanclubs || [],
-      freebies: ChasingDatabase.freebies || [],
-      goods: ChasingDatabase.goods || [],
-      joinedFanclubs: state.joinedFanclubs,
-      threads: ChasingDatabase.threads || [],
-      users: ChasingDatabase.users || {},
-      reviews: ChasingDatabase.reviews || [],
-      ugc: ChasingDatabase.ugc,
-      scrapeCount: state.scrapeCount,
       savedAt: new Date().toISOString()
     }));
   }catch(_){
@@ -3622,7 +2388,7 @@ function saveDatabase(){
   }
   return true;
 }
-const DB_VERSION = '2026-12-02-launch-clean';
+const DB_VERSION = '2026-12-21-clean-fake-r2';
 function loadDatabase(){
   const lockCorrupt = (rawStr) => {
     state.dbCorruptLocked = true;
@@ -3637,45 +2403,25 @@ function loadDatabase(){
     raw = localStorage.getItem(DB_KEY);
     if(!raw) return false;
     const data = JSON.parse(raw);
-    if(!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.stars) || !data.stars.length){
-      lockCorrupt(raw);
-      return false;
+    if(!data || typeof data !== 'object' || Array.isArray(data)){ lockCorrupt(raw); return false; }
+    if(data.events !== undefined && (!Array.isArray(data.events) || !data.events.every(validScheduleItem))){
+      lockCorrupt(raw); return false;
     }
-    const arrFields = ['events','votes','fanclubs','freebies','goods','threads','reviews','ugc','joinedFanclubs'];
-    for(const fk of arrFields){
-      if(data[fk] !== undefined && !Array.isArray(data[fk])){ lockCorrupt(raw); return false; }
-    }
-    if(data.users !== undefined && (!data.users || typeof data.users !== 'object' || Array.isArray(data.users))){ lockCorrupt(raw); return false; }
-    if(!data.stars.every(x => x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim())){ lockCorrupt(raw); return false; }
-    if(Array.isArray(data.events) && !data.events.every(validScheduleItem)){ lockCorrupt(raw); return false; }
-    if(data.scrapeCount !== undefined && (typeof data.scrapeCount !== 'number' || !Number.isFinite(data.scrapeCount))){ lockCorrupt(raw); return false; }
-    const cleanUsers = Object.create(null);
-    if(data.users && typeof data.users === 'object'){
-      for(const k of Object.keys(data.users)){
-        if(k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
-        if(data.users[k] && typeof data.users[k] === 'object') cleanUsers[k] = data.users[k];
-      }
-    }
-    const nextDb = {
-      stars: data.stars,
-      events: Array.isArray(data.events) ? data.events : ChasingDatabase.events,
-      votes: Array.isArray(data.votes) ? data.votes : ChasingDatabase.votes,
-      fanclubs: Array.isArray(data.fanclubs) ? data.fanclubs : ChasingDatabase.fanclubs,
-      freebies: Array.isArray(data.freebies) ? data.freebies : ChasingDatabase.freebies,
-      goods: Array.isArray(data.goods) ? data.goods : ChasingDatabase.goods,
-      threads: Array.isArray(data.threads) ? data.threads : ChasingDatabase.threads,
-      users: (data.users && typeof data.users === 'object') ? cleanUsers : ChasingDatabase.users,
-      reviews: Array.isArray(data.reviews) ? data.reviews : ChasingDatabase.reviews,
-      ugc: Array.isArray(data.ugc) ? data.ugc.map(normalizeUgcRecord) : ChasingDatabase.ugc
-    };
-    const nextJoined = Array.isArray(data.joinedFanclubs) ? data.joinedFanclubs : state.joinedFanclubs;
-    const nextScrape = typeof data.scrapeCount === 'number' ? data.scrapeCount : 0;
-    Object.assign(ChasingDatabase, nextDb);
-    state.joinedFanclubs = nextJoined;
-    state.scrapeCount = nextScrape;
+    // 2026-12-21 清假輪：舊演示／假後端欄位一律丟棄，stars 不信任本機版本
+    // （舊設備可能還躺着演示團表與假欄位）；只留已驗證的共享行程副本，
+    // 並立即以乾淨形狀寫回，舊資料不只是「不讀」、是真的清掉。
+    const LEGACY = ['votes','fanclubs','freebies','goods','threads','users','reviews','ugc','joinedFanclubs','scrapeCount'];
+    const hadLegacy = LEGACY.some(k => k in data);
+    // 清假前版本（或無版本）的本機 events 整份丟棄：含下架筆/舊文案，離線或抓取
+    // 失敗時也不得顯示，等站上資料載入覆蓋；清假後寫入的快取才可離線用，且仍濾下架 id。
+    const staleVersion = localStorage.getItem('chasing-db-ver') !== DB_VERSION;
+    if(Array.isArray(data.events) && !staleVersion)
+      ChasingDatabase.events = data.events.filter(e => !REMOVED_EVENT_IDS.has(e.id)
+        && !(e.id in EVENT_ID_MIGRATIONS));
     state.dbCorruptLocked = false;
     try{
-      if(localStorage.getItem('chasing-db-ver') !== DB_VERSION){
+      if(hadLegacy || localStorage.getItem('chasing-db-ver') !== DB_VERSION){
+        saveDatabase();
         localStorage.setItem('chasing-db-ver', DB_VERSION);
       }
     }catch(_){}
@@ -3743,15 +2489,23 @@ function refreshSharedEventsOnReconnect(){
   if(!navigator.onLine) return;
   loadSharedEvents().then(function(ok){
     updateOfflineBar();
-    if(ok) toast('已恢復連線，行程已更新');
+    if(ok) toast('已恢復連線，已重新載入' + (dataDateText() ? '（' + dataDateText() + '）' : ''));
   });
 }
 
-/* ---------- 共享行程数据（每小时由 GitHub Actions 自动更新） ---------- */
+/* ---------- 共享行程數據（更新節奏不保證，日期以 data/events.json 的 updatedAt 為準） ---------- */
 // 网站启动后，先按原来那样读本地数据渲染一次，再去读仓库里的共享文件
 // data/events.json。读到就用共享行程替换本地行程（共享为准），同时写回本地；
 // 读不到（没联网、文件不存在、格式不对）就保持本地数据不变，页面不受影响。
 const SHARED_EVENTS_URL = 'data/events.json';
+let sharedDataUpdatedAt = '', sharedManualVerifiedAt = '';
+function dataDateText(){
+  const fmt = v => { const d = v ? new Date(v) : null;
+    return d && !isNaN(d.getTime()) ? (d.getMonth()+1) + '月' + d.getDate() + '日' : ''; };
+  const auto = fmt(sharedDataUpdatedAt), manual = fmt(sharedManualVerifiedAt);
+  if(!auto && !manual) return '';
+  return '人工核實於 ' + (manual || '未標示') + ' · 自動抓取最後成功 ' + (auto || '未標示');
+}
 // 過時請求與離線回應都不得更新快取時間。
 let sharedRequest=0;
 function loadSharedEvents(){
@@ -3777,6 +2531,11 @@ function loadSharedEvents(){
       const proofs=await matchEvents(data.events).catch(()=>new Map());
       if(request!==sharedRequest || !navigator.onLine) return false;
       verifiedEvents=proofs;
+      sharedDataUpdatedAt = typeof data.autoFetchedAt === 'string' ? data.autoFetchedAt
+        : typeof data.updatedAt === 'string' ? data.updatedAt : '';
+      sharedManualVerifiedAt = typeof data.manualVerifiedAt === 'string' ? data.manualVerifiedAt : '';
+      const dateEl = document.getElementById('dataUpdatedAt');
+      if(dateEl) dateEl.textContent = dataDateText();
       var prevEvents = ChasingDatabase.events;
       ChasingDatabase.events = data.events;
       try{
@@ -3804,48 +2563,6 @@ function loadSharedEvents(){
       updateOfflineBar();
       return ok;
     });
-}
-
-/* 根据场馆名猜一个地图坐标（无匹配就随机落点） */
-const VENUE_SPOTS = [
-  { k:'KSPO',      venue:'KSPO DOME',                    x:38, y:44 },
-  { k:'高尺',      venue:'高尺天空巨蛋 Gocheok Sky Dome', x:30, y:34 },
-  { k:'Gocheok',   venue:'高尺天空巨蛋 Gocheok Sky Dome', x:30, y:34 },
-  { k:'Inspire',   venue:'Inspire Arena',                x:22, y:18 },
-  { k:'仁川',      venue:'Inspire Arena',                x:22, y:18 },
-  { k:'KSPO DOME', venue:'KSPO DOME',                     x:38, y:44 },
-  { k:'高尺天空巨蛋', venue:'高尺天空巨蛋 Gocheok Sky Dome', x:76, y:26 },
-  { k:'Gocheok Sky Dome', venue:'高尺天空巨蛋 Gocheok Sky Dome', x:76, y:26 },
-  { k:'Inspire Arena', venue:'Inspire Arena',             x:32, y:40 },
-  { k:'Olympic Hall', venue:'首尔 Olympic Hall',         x:44, y:50 },
-  { k:'BEXCO',     venue:'釜山 BEXCO 会展中心',           x:52, y:76 },
-  { k:'東京ドーム', venue:'东京巨蛋 Tokyo Dome',           x:86, y:30 },
-  { k:'东京巨蛋',  venue:'东京巨蛋 Tokyo Dome',           x:86, y:30 },
-  { k:'Tokyo Dome', venue:'东京巨蛋 Tokyo Dome',          x:86, y:30 },
-  { k:'Impact Arena', venue:'Impact Arena Muang Thong Thani', x:64, y:74 },
-  { k:'Axiata Arena', venue:'Axiata Arena',               x:58, y:82 },
-  { k:'Singapore National Stadium', venue:'National Stadium · 新加坡', x:72, y:60 },
-  { k:'SoFi Stadium', venue:'SoFi Stadium',               x:14, y:58 },
-  { k:'O2 Arena',  venue:'O2 Arena',                       x:20, y:30 },
-  { k:'Paris La Défense Arena', venue:'Paris La Défense Arena', x:26, y:24 }
-];
-/* 僅依據 venueText 做字典精確匹配；必須同時命中 VENUE_GEO 與 VENUE_SPOTS 才返回既有座標，禁止生成任何虛構座標 */
-// Stage-1-04: 場館名稱與城市矛盾時禁止提供確定座標導航
-function isVenueCityConsistent(venueName, eventCity, spotCity){
-  if(!venueName || !eventCity || !spotCity) return false;
-  return String(eventCity).trim().toLowerCase() === String(spotCity).trim().toLowerCase();
-}
-function guessVenueSpot(venueText){
-  // 只有名稱、沒有逐館證據與城市國家聯查，一律不得判定為已核實或給出落點。
-  const vText = typeof venueText === 'string' ? venueText.trim() : '';
-  return { venue: vText || '待確認場地', x: null, y: null, verified: false };
-}
-function normalizeUgcRecord(u){
-  if(u && u.verified === true && u.x != null && u.y != null && venueGeo(u.venue)){
-    const spot = guessVenueSpot(u.venue);
-    if(spot.verified && spot.x === u.x && spot.y === u.y) return u;
-  }
-  return Object.assign({}, u, { x: null, y: null, verified: false });
 }
 
 /* ================= 启动 ================= */
@@ -3878,11 +2595,11 @@ function init(){
       if(!pulling) return; pulling = false;
       var dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : 0) - startY;
       hint.style.transform = 'translate(-50%,-100%)';
-      if(dy > 70 && atTop()){ toast('正在重新整理行程…'); loadSharedEvents().then(function(ok){ toast(ok ? '已重新整理到最新行程' : '更新失敗，請重試'); }); }
+      if(dy > 70 && atTop()){ toast('正在重新整理行程…'); loadSharedEvents().then(function(ok){ toast(ok ? '已重新載入' + (dataDateText() ? '（' + dataDateText() + '）' : '') : '更新失敗，請重試'); }); }
     }, { passive:true });
   })();
 
-  // 共享行程：每小时由 GitHub Actions 更新，读到就替换本地行程，读不到保持本地数据。
+  // 共享行程：讀到就替換本機行程，讀不到保持本機數據；資料日期顯示 updatedAt，不宣稱即時。
   loadTextPacks();
   loadSharedEvents();
   try{ openEventFromHash(); }catch(_){}
@@ -3964,7 +2681,7 @@ if ('serviceWorker' in navigator) {
 (function(){
   window.STAGE1_MVP = true;
   // 真實路由守衛：攔截 switchPage('ugc') / switchPage('vote') 回退 discover
-  var DISABLED_PAGES = { ugc:1, vote:1, messages:1, claims:1, credit:1, login:1 }; // fanhub 2026-12-21 起為真頁（物料彙總），舊 ugc 假後端仍停用
+  var DISABLED_PAGES = { ugc:1, vote:1, messages:1, claims:1, credit:1, login:1 }; // fanhub 2026-12-21 起為真頁（物料彙總），舊 ugc 假後端已刪除，路由守衛保留作防線
   if(typeof window.switchPage === "function"){
     var _origSwitchPage = window.switchPage;
     window.switchPage = function(page){
@@ -3972,8 +2689,6 @@ if ('serviceWorker' in navigator) {
       return _origSwitchPage.apply(this, arguments);
     };
   }
-  // 停用未啟用收件箱入口
-  window.openInbox = function(){ return false; };
   // 載入獨立補充資料層（處理 404 / 損毀 JSON / 型別錯誤）
   if(typeof fetch === "function"){
     fetch("data/stage1-supplement.json", { cache: "no-store" })
@@ -3985,11 +2700,6 @@ if ('serviceWorker' in navigator) {
       })
       .catch(function(){});
   }
-  ["toggleJoinFanclub","decideThread","claimFreebie","joinFreebie","useClaim","verifyScanCode","openCredit","handleAdminReview","openContactModal","openPostModal","submitPostForm","submitContactForm","submitReviewForm","openThread","openReview","openQrModal","openScanModal","openFanclubChannel","switchUgcTab","focusUgc"].forEach(function(fn){
-    if(typeof window[fn] === "function"){
-      window[fn] = function(){ return false; };
-    }
-  });
   if(typeof window.openModal === "function"){
     var _origModal = window.openModal;
     window.openModal = function(id){

@@ -1,5 +1,5 @@
 // 創始人限定簽核台帳（程式側明示，不信任資料檔自報）。
-// 2026-12-20 17:11 僅簽核以下 2 筆上公開站；其餘 PENDING／ALLOW 台帳不變，
+// 2026-12-20 17:11 簽核 aespa 四場事實與 NAYEON（拆筆後 5 筆，範圍待創始人確認）；其餘 PENDING／ALLOW 台帳不變，
 // KBS 不在內。資料檔多一筆、少一筆、id／proof／顯示列不符 → 整份不採用
 // （legacy 照常顯示，不白屏），日後往檔案塞第三筆也進不來。
 import { validateEvent } from '../data-layer/multi-artist.mjs';
@@ -11,9 +11,13 @@ export const FOUNDER_DECISION = Object.freeze({
   scope: 'public',
 });
 
-// decisionId → 恰好這 2 個 eventId（連同顯示列的 star／date，防同 id 換內容）。
+// decisionId → 恰好這 5 個 eventId（連同顯示列的 star／date，防同 id 換內容）。
+// 2026-12-21 清假輪候選：aespa 四場拆筆（原簽核的四場事實），拆筆後簽核範圍待創始人確認。
 export const FOUNDER_LEDGER = Object.freeze({
-  'aespa-japan-dome-2027-general': Object.freeze({ star: 'aespa', date: '2027-03-06' }),
+  'aespa-20270306-synk-complaexity-japan-tokyo': Object.freeze({ star: 'aespa', date: '2027-03-06' }),
+  'aespa-20270307-synk-complaexity-japan-tokyo': Object.freeze({ star: 'aespa', date: '2027-03-07' }),
+  'aespa-20270403-synk-complaexity-japan-osaka': Object.freeze({ star: 'aespa', date: '2027-04-03' }),
+  'aespa-20270404-synk-complaexity-japan-osaka': Object.freeze({ star: 'aespa', date: '2027-04-04' }),
   'nayeon-mg-tokyo-20270123': Object.freeze({ star: 'TWICE', date: '2027-01-23' }),
 });
 

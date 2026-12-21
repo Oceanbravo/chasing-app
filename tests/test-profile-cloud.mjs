@@ -54,7 +54,7 @@ t('FanHub 發帖帶雲端暱稱+頭像 URL',submit.includes('ChasingProfileCloud
 t('帖卡真頭像/首字母+只認本站',spots.includes('fan-post-avatar-img')&&spots.includes('fanPostAvatarOrNull')&&spots.includes('esc(initial)'));
 t('舊文案清掉',!idx.includes('暱稱與頭像只存在這台裝置')&&!cloud.includes('仍只在此裝置')&&!idx.includes('本機個人資料'));
 t('設定頁關注開關+同步說明',idx.includes('id="profileFollows"')&&idx.includes('id="profileCloudNote"'));
-t('SW v18+CORE',sw.includes("'chasing-v18'")&&sw.includes('./assets/profile-cloud.js'));
+t('SW v19+CORE',sw.includes("'chasing-v19'")&&sw.includes('./assets/profile-cloud.js'));
 t('語言可程式切換',lang.includes('setLanguage'));
 const keys=[...js.matchAll(/\bt\('([^']*[\u3400-\u9fff][^']*)'\)/g)].map(m=>m[1]);
 const missing=[...new Set(keys)].filter(k=>!lang.includes(JSON.stringify(k)+':['));
