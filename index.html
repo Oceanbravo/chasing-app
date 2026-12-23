@@ -790,6 +790,10 @@ input,select,textarea{font-family:inherit}
 .kv b{color:var(--accent);flex-shrink:0;font-weight:700}
 .detail-desc{background:var(--surface-soft);border-radius:12px;padding:13px 15px;font-size:12.5px;line-height:1.75;color:var(--text-2);margin:12px 0}
 .archive-note{color:var(--muted);font-size:11.5px;line-height:1.6;margin:8px 0 0}
+.ev-trust{color:var(--text-3);font-size:11.5px;line-height:1.6;margin:4px 0 0}
+.detail-trust{color:var(--text-3);font-size:12px;line-height:1.6;margin:8px 0 0}
+.detail-short{color:var(--text-3);font-size:12.5px;margin:0 0 4px}
+.list-section-head{font-size:13px;font-weight:800;color:var(--text-2);margin:14px 0 2px}
 .detail-list{margin:0 0 14px}
 .detail-list h5{font-size:12px;font-weight:800;margin-bottom:7px}
 .detail-list ul{list-style:none;display:flex;flex-direction:column;gap:6px}
@@ -1287,6 +1291,118 @@ function monthDay(d){
   if(!p) return { day:'--', month:'--' };
   return { day:p.d, month:p.m };
 }
+/* ---------- 圓桌輪（2026-12-23）：排序／星期／短名／信任標識 ----------
+   純函數區塊，冒煙腳本可抽出在 node 驗。FanHub 不在此輪改動範圍。 */
+// ROUNDTABLE-LOGIC-START
+function shanghaiToday(now){
+  // 未來／過去分界以中國日期為準（與倒數計時同口徑），不隨使用者時區跳日。
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'})
+    .format(now == null ? Date.now() : now);
+}
+function weekdayLabel(d){
+  // 星期按活動日期本身算（UTC 民用日），不受使用者時區跨日影響。
+  const p = parseSafeDate(d);
+  if(!p) return '';
+  const lang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'zh-Hant';
+  try{
+    return new Intl.DateTimeFormat(lang,{weekday:'short',timeZone:'UTC'}).format(Date.UTC(p.y,p.m-1,p.d));
+  }catch(_){
+    return ['週日','週一','週二','週三','週四','週五','週六'][new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay()];
+  }
+}
+function fmtDateWeekday(d){
+  const w = weekdayLabel(d);
+  return w ? fmtDate(d) + '（' + w + '）' : fmtDate(d);
+}
+function eventShortTitle(ev){
+  // 卡片只露中文短名；無 shortTitle（不確定／原題已短）回退原題，詳情永遠顯示原題。
+  const s = ev && typeof ev.shortTitle === 'string' ? ev.shortTitle.trim() : '';
+  return s || (ev && typeof ev.title === 'string' ? ev.title : '');
+}
+function eventTimeLabel(ev){
+  // 明寫 KST/JST/HKT/ICT 才標場館當地；未公布不編時區，其餘原文照登（已含未明示等口徑）。
+  const t = ev && typeof ev.time === 'string' ? ev.time.trim() : '';
+  if(!t || /^(未公布|未公佈|待確認|待确认|未知|TBA|TBD)$/i.test(t)) return uiT('時間未公布');
+  if(/\b(KST|JST|HKT|ICT)\b/.test(t)) return displayText(t) + '（' + uiT('場館當地時間') + '）';
+  return displayText(t);
+}
+function eventClockMinutes(ev){
+  const m = ev && typeof ev.time === 'string' && ev.time.match(/([01]?\d|2[0-3]):([0-5]\d)/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+function compareEventsForList(a,b,todayStr){
+  // 未來在前按日期升序（近到遠），過去在後按日期降序，永不混排；
+  // 同日按時刻（未公布時刻排最後）再按 id，輸入順序變也不跳。
+  const pa = parseSafeDate(a && a.date), pb = parseSafeDate(b && b.date);
+  if(!pa && !pb) return String(a && a.id || '').localeCompare(String(b && b.id || ''));
+  if(!pa) return 1;
+  if(!pb) return -1;
+  const da = safeDateSep(a.date,'-'), db = safeDateSep(b.date,'-');
+  const upA = da >= todayStr, upB = db >= todayStr;
+  if(upA !== upB) return upA ? -1 : 1;
+  if(da !== db) return upA ? da.localeCompare(db) : db.localeCompare(da);
+  const ta = eventClockMinutes(a), tb = eventClockMinutes(b);
+  if(ta !== tb){
+    if(ta == null) return 1;
+    if(tb == null) return -1;
+    return ta - tb;
+  }
+  return String(a.id || '').localeCompare(String(b.id || ''));
+}
+// 2026-12-23 官方逐場核實已核實的未來 12 筆（A 線核實表）；Withmuu/MBC 部分核實維持待核實。
+// 核實日只標這 12 筆，存量未二核不沾此日期。
+const VERIFIED_20261223_IDS = new Set(['ive-sbs-1224',
+  'auto-berriz-cal-6b16146202675887c25a5186',
+  'auto-ivejp-OF10443-2027-01-16',
+  'auto-ivejp-OF10443-2027-01-17',
+  'nayeon-mg-tokyo-20270123',
+  'ive-encore-0129',
+  'ive-encore-0130',
+  'ive-encore-0131',
+  'aespa-20270306-synk-complaexity-japan-tokyo',
+  'aespa-20270307-synk-complaexity-japan-tokyo',
+  'aespa-20270403-synk-complaexity-japan-osaka',
+  'aespa-20270404-synk-complaexity-japan-osaka']);
+// 創始人限定簽核 5 筆（鏡像 assets/founder-approved.mjs 台帳，只作信任標示）。
+const FOUNDER_APPROVED_IDS = new Set(['aespa-20270306-synk-complaexity-japan-tokyo',
+  'aespa-20270307-synk-complaexity-japan-tokyo','aespa-20270403-synk-complaexity-japan-osaka',
+  'aespa-20270404-synk-complaexity-japan-osaka','nayeon-mg-tokyo-20270123']);
+function trustInfo(ev){
+  // 來源／核實狀態只按現有欄位派生，不冒充：存檔未二核如實標；未來 12 筆以 2026-12-23 逐場核實為準。
+  if(!ev || typeof ev !== 'object') return { source:'待核實', status:'待核實' };
+  if(VERIFIED_20261223_IDS.has(ev.id))
+    return { source:'官方源', status:'已核實', verifiedAt:'2026-12-23' };
+  if(ev.archiveNote && typeof ev.archiveNote === 'object'){
+    const byKind = { 'fansign-date':'Berriz官方日曆', 'tour-wikipedia':'巡演表整理',
+      'music-venue':'官方帖／固定場館推定', 'music-venue-time':'官方帖／常規時段推定' };
+    return { source: byKind[ev.archiveNote.kind] || '存檔整理', status:'未二核' };
+  }
+  const tags = Array.isArray(ev.tags) ? ev.tags : [];
+  if(tags.includes('待核实') || tags.includes('待核實'))
+    return { source:'Berriz官方日曆', status:'待核實' };
+  if(typeof eventDigests !== 'undefined' && Object.hasOwn(eventDigests, ev.id))
+    return { source:'官方源', status:'已人工核實' };
+  if(FOUNDER_APPROVED_IDS.has(ev.id))
+    return { source:'官方源', status:'簽核上站' };
+  if(typeof ev.id === 'string' && ev.id.startsWith('auto-berriz-cal-'))
+    return { source:'Berriz官方日曆', status:'待核實' };
+  if(typeof ev.id === 'string' && ev.id.startsWith('auto-berriz-'))
+    return { source:'Berriz官方源', status:'待核實' };
+  if(typeof ev.official_url === 'string' && ev.official_url.trim())
+    return { source:'官方源', status:'待二核' };
+  return { source:'人工整理', status:'人工整理核對' };
+}
+function trustLine(ev){
+  const t = trustInfo(ev);
+  if(t.verifiedAt)
+    return uiT('來源') + '：' + uiT(t.source) + ' · ' + uiT(t.status) +
+      ' · ' + uiT('核實日') + ' ' + t.verifiedAt;
+  const updated = (typeof sharedManualVerifiedAt !== 'undefined' && sharedManualVerifiedAt) || '';
+  return uiT('來源') + '：' + uiT(t.source) + ' · ' + uiT(t.status) +
+    (updated ? ' · ' + uiT('資料更新') + ' ' + updated : '');
+}
+// ROUNDTABLE-LOGIC-END
+
 function toast(msg){
   const box = document.getElementById('toastBox');
   const el = document.createElement('div');
@@ -1515,7 +1631,7 @@ function validScheduleItem(e){
   const strings = a => a == null || (Array.isArray(a) && a.every(v=>typeof v==='string'));
   return e && ['id','title','star'].every(k=>typeof e[k]==='string' && e[k].trim()) &&
     parseSafeDate(e.date) && ['time','location','city','scope','region','ticket_url','desc','platform',
-      'eligibility','steps','deadline','official_url','sourceUrl'].every(k=>e[k]==null || typeof e[k]==='string') &&
+      'eligibility','steps','deadline','official_url','sourceUrl','shortTitle'].every(k=>e[k]==null || typeof e[k]==='string') &&
     strings(e.tags) && strings(e.route) && (!e.guide || (typeof e.guide==='object' && !Array.isArray(e.guide) &&
       strings(e.guide.checklist) && strings(e.guide.security)));
 }
@@ -1570,10 +1686,12 @@ const entryEvidence = new Map([
  ['nayeon-mg-tokyo-20270123',{date:'2027-01-23',url:'https://www.twicejapan.com/news/detail/2059',artist:'TWICE',kind:'official'}],
  ['ive-pubg-1202',{date:'2026-12-02',url:'https://www.youtube.com/watch?v=fGXETh7z86I',artist:'IVE',kind:'official'}],
  // ASEA：組委會直頁未直核到，不掛 trot 排名頁冒充官方公告；官方入口待核。
- ['ive-pubg-united-1211',{date:'2026-12-11',url:'https://www.mynewsdesk.com/uk/swipe-right/pressreleases/2026-pubg-mobile-global-championship-heads-to-istanbul-with-world-class-music-acts-citywide-celebrations-and-a-$3m-prize-pool-3486743',artist:'IVE',kind:'official'}]
+ ['ive-pubg-united-1211',{date:'2026-12-11',url:'https://www.mynewsdesk.com/uk/swipe-right/pressreleases/2026-pubg-mobile-global-championship-heads-to-istanbul-with-world-class-music-acts-citywide-celebrations-and-a-$3m-prize-pool-3486743',artist:'IVE',kind:'official'}],
+ // 金唱片（2026-12-23 A 線核實）：official_url 為官網 about 頁，標官方網站不冒充公告；逐筆精確登記，不放寬域名。
+ ['auto-berriz-cal-6b16146202675887c25a5186',{date:'2027-01-10',url:'https://www.goldendisc.co.kr/ko/about',artist:'IVE',kind:'official-site'}]
 ]), venueEvidence = new Map(), admitted = new Map();
 // LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
-const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"8bc9b0f7fa211e8084bb95b7a741c74ac8597f668eee470862afdc5973ccdffe","ive-sbs-1224":"363ac61d34c4b55d9b1142388c809623943d659cce80431a13d629cb1c317e07","auto-ivejp-OF10443-2027-01-16":"7cd733781f115eaa40e4e245d632b08636beb5af32211b157bd121f1ffc5c95c","auto-ivejp-OF10443-2027-01-17":"04c44eada64662b91152520e6b4a636e0639f230225857b7d3d27caece1093ff","ive-encore-0129":"29ade0ea38f6e5a4e19881a2f596666bede1683813c4379591ae7b32bb551a12","ive-encore-0130":"e66da976154da6e4a4ed20762785368476310c9f439b20407e85a73eaf5577fb","ive-encore-0131":"0e9133bbb1834980b6b7e9d6283d91a397197fe85999593f13df324b8315afb0"};
+const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"cd1b691f0397e90b495a93fc8b12414d0ba5d314b4844c5728680520b7826918","ive-sbs-1224":"7a4d38ed0559cc5e15a143e4b088f81aa7013002649900627945b6ab453e72fd","auto-ivejp-OF10443-2027-01-16":"2aae19e967f6b5983cb07ebb8a942186aacc43a76b9ef14a9d5f05f5516521f6","auto-ivejp-OF10443-2027-01-17":"fb09366512e39bd4bf15c2f7703a8ea634cd873b9190f3ff817a8607843db164","ive-encore-0129":"5c72fc763f84cdb477fd90621a162be74f6873733933dcbe6ac411ee46a2c9b1","ive-encore-0130":"7e664df98f438eebdac5ecdde69e17a0ef945c1445c188c4d3f8fda8ef4bb521","ive-encore-0131":"d02fb987bc7f248b5cf3942e72b1892ebdf5809d54466991f8ba6e535109b4fa"};
 const melonNotice='https://ticket.melon.com/csoon/detail.htm?csoonId=13340';
 // 舊版僅用於合法歷史快照；離線與線上各自驗完整活動摘要。
 const previousEncoreDigests={"ive-encore-0129":"99ed06051623a7ff4420c1ad61b8bda8a929563c1abab80ee787e9dd3f133036","ive-encore-0130":"e10e602a752a3f5c93de8ed7da4987787008ca763df0379ed1b9356c44936e4e","ive-encore-0131":"c69f8ff04a94b8d2961c802004ec5c4218dc16167b794695b51a03c1e9dac9e2"};
@@ -1619,7 +1737,7 @@ function eventEntry(ev){
   if(liveProof(ev)){
     // 僅使用完整活動摘要吻合的官方深鏈，公告與參與入口分開。
     const link=(url,label)=>'<a data-live-proof class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+escapeHtml(uiT(label))+' ↗</a>';
-    if(ev.id==='ive-sbs-1224') return link(ev.official_url,'SBS 官方公告');
+    if(ev.id==='ive-sbs-1224') return link(ev.official_url,'SBS 官方網站');
     if(ev.id.startsWith('auto-ivejp-')){
       // 已結束場不渲染抽選/電子票死入口，只留官方公告。
       const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
@@ -1637,9 +1755,10 @@ function eventEntry(ev){
     const matched=proof && proof.date===ev.date && proof.url===u.href && proof.artist===ev.star;
     const official=matched && proof.kind==='official';
     const ticket=matched && proof.kind==='ticket';
-    if(!official && !ticket && !['www.ive-starship.com','starship-ent.com','www.asea.kr','www.asiaartistawards.com','w.pia.jp','berriz.in','link.berriz.in','www.instagram.com','www.soompi.com','weibo.com','global.topstarnews.net','www.seoulvibes.net','kpopmart.com'].includes(u.hostname)) continue;
+    const site=matched && proof.kind==='official-site';
+    if(!official && !ticket && !site && !['www.ive-starship.com','starship-ent.com','www.asea.kr','www.asiaartistawards.com','w.pia.jp','berriz.in','link.berriz.in','www.instagram.com','www.soompi.com','weibo.com','global.topstarnews.net','www.seoulvibes.net','kpopmart.com'].includes(u.hostname)) continue;
     return '<a class="btn btn-ghost" href="'+safeUrl(link)+'" target="_blank" rel="noopener noreferrer">'+
-      uiT(official?'官方公告':ticket?'票務連結':'參考來源（官方入口待核）')+' ↗</a>';
+      uiT(official?'官方公告':ticket?'票務連結':site?'官方網站':'參考來源（官方入口待核）')+' ↗</a>';
   }
   return '<span>'+uiT('官方入口待核')+'</span>';
 }
@@ -1654,18 +1773,18 @@ function venueSearch(ev){
 }
 
 /* ---------- 倒數計時 · 雙時區 · 加入日曆 ----------
-   只解析寫明時區的單一時間（KST/JST = UTC+9、HKT = UTC+8），例如
-   「19:30 · KST」「20:50 KST」「18:00（KST）」。其餘寫法（多日、開場/開演、
+   只解析寫明時區的單一時間（KST/JST = UTC+9、HKT = UTC+8、ICT = UTC+7），例如
+   「19:30 · KST」「20:50 KST」「18:00 · ICT（河內當地）＝20:00 KST」。其餘寫法（多日、開場/開演、
    區間、當地時間、CST 等）一律按時間未公布處理，絕不猜時區、不編時間。 */
 function parseEventStart(ev){
   const d = parseSafeDate(ev && ev.date);
   if(!d) return null;
   const m = typeof ev.time === 'string' &&
-    ev.time.trim().match(/^(\d{1,2}):(\d{2})\s*(?:·\s*|[（(]\s*)?(KST|JST|HKT)\s*[）)]?$/);
+    ev.time.trim().match(/^(\d{1,2}):(\d{2})\s*(?:·\s*|[（(]\s*)?(KST|JST|HKT|ICT)(?:\s*[）)]|\s*[（(].*)?$/);
   if(!m) return { date:d, ts:null };
   const hh = Number(m[1]), mm = Number(m[2]);
   if(hh > 23 || mm > 59) return { date:d, ts:null };
-  const offset = m[3] === 'HKT' ? 8 : 9;
+  const offset = m[3] === 'HKT' ? 8 : m[3] === 'ICT' ? 7 : 9;
   return { date:d, ts:Date.UTC(d.y, d.m-1, d.d, hh-offset, mm), tz:m[3] };
 }
 function countdownText(ev, now){
@@ -1870,7 +1989,7 @@ function renderTicketBanner(now){
   if(shell) shell.hidden = false;
   wrap.innerHTML = '<div class="ticket-banner" data-open-detail="' + escapeHtml(ev.id) + '">' +
     '<b data-ticket-countdown="' + escapeHtml(n.id) + '">' + escapeHtml(ticketCountdownText(n, now)) + '</b>' +
-    '<span>' + escapeHtml(displayText(ev.title)) + (same.length > 1 ? '（共 ' + same.length + ' 場同一時間）' : '') +
+    '<span>' + escapeHtml(displayText(eventShortTitle(ev))) + (same.length > 1 ? '（共 ' + same.length + ' 場同一時間）' : '') +
     ' · ' + escapeHtml(ticketDualTime(n)) + (n.platform ? ' · ' + escapeHtml(n.platform) : '') + ' →</span></div>';
 }
 let ticketRequest=0;
@@ -1966,7 +2085,7 @@ function expandSearchTerm(term){
   return [...out];
 }
 function eventSearchText(ev){
-  return searchNorm([ev.title, ev.star, ev.location, ev.city, ev.scope, ev.region, ev.desc,
+  return searchNorm([ev.title, ev.shortTitle, ev.star, ev.location, ev.city, ev.scope, ev.region, ev.desc,
     ev.address, ev.platform, ev.category, ev.date, ev.time,
     Array.isArray(ev.tags) ? ev.tags.join('|') : ''].filter(Boolean).join('|')); // | 防跨欄位拼出假詞（如 ENCORE+IVE）
 }
@@ -2029,29 +2148,19 @@ function renderEvents(keepPage=false){
   const pool=ChasingDatabase.events.filter(e=>!REMOVED_EVENT_IDS.has(e.id) && (!only || saved.has(e.id)));
   const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const scope = document.getElementById('filterScope')?.value || '';
-  const nowLocal = new Date();
-  const sourceToday = [nowLocal.getFullYear(),String(nowLocal.getMonth()+1).padStart(2,'0'),String(nowLocal.getDate()).padStart(2,'0')].join('-');
-  let list = pool.sort((a,b)=>{
-    const pa = parseSafeDate(a && a.date), pb = parseSafeDate(b && b.date);
-    if(!pa && !pb) return 0;
-    if(!pa) return 1;
-    if(!pb) return -1;
-    const da=safeDateSep(a.date,'-'),db=safeDateSep(b.date,'-');
-    const upcomingA=da>=sourceToday, upcomingB=db>=sourceToday;
-    if(upcomingA!==upcomingB)return upcomingA?-1:1;
-    return upcomingA?da.localeCompare(db):db.localeCompare(da);
-  });
+  const sourceToday = shanghaiToday();
+  let list = [...pool].sort((a,b)=>compareEventsForList(a,b,sourceToday));
   if(state.filterStars.length) list = list.filter(e => state.filterStars.includes(e.star));
   if(state.filterType) list = list.filter(e => (Array.isArray(e.tags)?e.tags:[]).includes(state.filterType));
   if(scope) list = list.filter(e => (e.scope || e.region) === scope);
   if(kw) list = list.filter(e => eventMatchesSearch(e, kw));
   const timeRange = document.getElementById('filterTime')?.value || '';
   if(timeRange){
-    const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-    const now = new Date();
-    const todayStr = fmt(now);
-    const fwd = (n) => fmt(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
-    const back = (n) => fmt(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
+    const todayStr = shanghaiToday();
+    const tp = parseSafeDate(todayStr);
+    const shift = (n) => { const d = new Date(Date.UTC(tp.y,tp.m-1,tp.d+n));
+      return d.toISOString().slice(0,10); };
+    const fwd = shift, back = (n) => shift(-n);
     list = list.filter(e => {
       const day = safeDateSep(e.date,'-');
       if(timeRange === 'next7') return day >= todayStr && day <= fwd(7);
@@ -2080,15 +2189,21 @@ function renderEvents(keepPage=false){
     wrap.innerHTML = `<div class="panel"><div class="empty">${offlineNoData ? uiT('離線且無快取行程，請連線後再試。') : (kw ? uiT('沒有找到相關行程，試試成員名、城市或活動類型。') : uiT('沒有符合條件的行程。'))}</div></div>`;
     return;
   }
+  let section = '';
   wrap.innerHTML = list.map(ev => {
-    const when=[fmtDate(ev.date),ev.time?displayText(ev.time):uiT('時間待官方確認')];
+    const when=[fmtDateWeekday(ev.date),eventTimeLabel(ev)];
     const where=[ev.city,ev.location].filter(Boolean).map(displayText).join(' · ')||uiT('場館待官方確認');
     const kind=ev.cancelled||ev.status==='cancelled'?'活動取消':ev.postponed||ev.status==='postponed'?'活動延期':'';
-    return `<article class="ev ui-v2-home-event">
+    const sec = safeDateSep(ev.date,'-') >= sourceToday ? 'upcoming' : 'past';
+    const head = sec !== section
+      ? `<h3 class="list-section-head">${uiT(sec === 'upcoming' ? '即將舉行' : '過去活動')}</h3>` : '';
+    section = sec;
+    return head + `<article class="ev ui-v2-home-event">
       <div class="ui-v2-home-date"><b>${escapeHtml(when[0])}</b><span>${escapeHtml(when[1])}</span></div>
       <div>
-        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(ev.title))} <span aria-hidden="true">›</span></button></h3>
+        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(eventShortTitle(ev)))} <span aria-hidden="true">›</span></button></h3>
         <p>${escapeHtml(where)}</p>
+        <p class="ev-trust">${escapeHtml(trustLine(ev))}</p>
         ${kind?`<p class="ui-v2-event-status">${uiT(kind)}</p>`:''}
       </div>
     </article>`;
@@ -2116,7 +2231,7 @@ function renderStage1FiveQuestions(ev){
   const sup=valid?x:{};
   // 補充資料未准入時，五問只用主資料（歷史快照即保存值），缺漏就寫待官方確認，正常詳情照常渲染。
   const primaryText = v => typeof v === 'string' && v.trim() ? v.trim() : '';
-  const qWhen = ev.date ? (fmtDate(ev.date) + (primaryText(ev.time) ? " " + escapeHtml(displayText(ev.time)) : "")) : uiT("待官方確認");
+  const qWhen = ev.date ? (fmtDateWeekday(ev.date) + " " + escapeHtml(eventTimeLabel(ev))) : uiT("待官方確認");
   const loc = primaryText(ev.location) || primaryText(ev.venue);
   const qWhere = loc ? escapeHtml(displayText(loc)) + (primaryText(ev.city) ? "（" + escapeHtml(displayText(ev.city)) + "）" : "") : uiT("待官方確認");
   const qWho = escapeHtml(sup.eligibility || primaryText(ev.eligibility) || uiT("待官方確認"));
@@ -2167,8 +2282,10 @@ function openDetail(id, preferSnapshot){
   document.getElementById('detailBody').innerHTML = `
     <div class="ui-v2-detail-header">
       <div class="ui-v2-muted">${escapeHtml(displayText(ev.star))}</div>
+      ${eventShortTitle(ev) !== ev.title ? `<div class="detail-short">${escapeHtml(displayText(eventShortTitle(ev)))}</div>` : ''}
       <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
-      <div class="ui-v2-muted">${fmtDate(ev.date)} · ${escapeHtml((ev.time?displayText(ev.time):uiT('未公布')))}</div>
+      <div class="ui-v2-muted">${fmtDateWeekday(ev.date)} · ${escapeHtml(eventTimeLabel(ev))}</div>
+      <p class="detail-trust">${escapeHtml(trustLine(ev))}</p>
     </div>
     ${ev.archiveNote?.text ? `<p class="archive-note" data-archive-note="${escapeHtml(ev.archiveNote.kind||'')}">${escapeHtml(ev.archiveNote.text)}</p>` : ''}
     ${renderStage1FiveQuestions(ev)}
@@ -2249,7 +2366,7 @@ function renderCalendar(){
   document.getElementById('calGrid').innerHTML = html;
   const firstDay = Object.keys(evByDay).map(Number).sort((a,b)=>a-b)[0];
   document.getElementById('calSide').innerHTML = firstDay
-    ? `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px"> ${uiT('本月首個行程')} · ${fmtDate(`${y}-${m+1}-${firstDay}`)}</div>` + evByDay[firstDay].map(ev=>miniCard(ev)).join('')
+    ? `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px"> ${uiT('本月首個行程')} · ${fmtDateWeekday(`${y}-${m+1}-${firstDay}`)}</div>` + [...evByDay[firstDay]].sort((a,b)=>compareEventsForList(a,b,shanghaiToday())).map(ev=>miniCard(ev)).join('')
     : `<div class="empty">${uiT(state.filterStars.length ? '所選藝人本月暫無行程' : '本月暫無行程')}</div>`;
 }
 function miniCard(ev){
@@ -2257,8 +2374,9 @@ function miniCard(ev){
   return `<div class="cal-mini" data-open-detail="${escapeHtml(ev.id)}">
     <span class="avatar" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
     <div style="min-width:0">
-      <b>${escapeHtml(ev.star)} · ${escapeHtml(displayText(ev.title))}</b>
-      <span>${fmtDate(ev.date)} · ${escapeHtml(displayText(ev.time || '未公布'))} · ${escapeHtml(displayText(ev.location || '待核'))}</span>
+      <b>${escapeHtml(ev.star)} · ${escapeHtml(displayText(eventShortTitle(ev)))}</b>
+      <span>${fmtDateWeekday(ev.date)} · ${escapeHtml(eventTimeLabel(ev))} · ${escapeHtml(displayText(ev.location || '待核'))}</span>
+      <span>${escapeHtml(trustLine(ev))}</span>
     </div>
   </div>`;
 }
@@ -2270,7 +2388,7 @@ function showDayEvents(day){
     const d = parseSafeDate(ev.date);
     return d && d.y===y && d.m===m+1 && d.d===day;
   });
-  document.getElementById('calSide').innerHTML = `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">${fmtDate(`${y}-${m+1}-${day}`)} · ${uiT('{count} 個行程',{count:list.length})}</div>` + list.map(miniCard).join('');
+  document.getElementById('calSide').innerHTML = `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">${fmtDateWeekday(`${y}-${m+1}-${day}`)} · ${uiT('{count} 個行程',{count:list.length})}</div>` + [...list].sort((a,b)=>compareEventsForList(a,b,shanghaiToday())).map(miniCard).join('');
 }
 
 /* ---------- 举报 ---------- */

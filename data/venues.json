@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-23",
   "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位，本檔 6 館皆 permanent。",
   "venues": [
     {
@@ -21,12 +21,13 @@
         "name": "한국국제전시장 1전시장"
       },
       "wikidata": "Q484665",
-      "coordinateBasis": "OSM way 264042512（第1展示場建築）Nominatim representative point/centroid；SBS 官網只寫 KINTEX、館別未官方直核，針只代表 KINTEX 建築，不是活動館別或入口",
+      "coordinateBasis": "OSM way 264042512（第1展示場建築）Nominatim representative point/centroid；活動館別經 SBS 官方 2026-12-23 核實為第1展示場 2·3·4 Hall（紅毯 5 Hall），針代表第1展示場建築，非入口點",
       "sources": [
         "https://www.kintex.com/web/ko/customer/notice/view.do?seq=37277",
         "https://www.kintex.com/web/ko/html/facility/exhibition_facility_01.do",
         "https://www.openstreetmap.org/way/264042512",
-        "https://www.wikidata.org/wiki/Q484665"
+        "https://www.wikidata.org/wiki/Q484665",
+        "https://gayo.sbs.co.kr"
       ],
       "verifiedAt": "2026-12-20",
       "eventIds": [
@@ -34,7 +35,7 @@
       ],
       "sessions": [],
       "matchLocations": [
-        "KINTEX（館別待官方確認）"
+        "KINTEX 第1展示場 2·3·4 Hall（紅毯 5 Hall）"
       ],
       "navigation": {
         "provider": "Naver",

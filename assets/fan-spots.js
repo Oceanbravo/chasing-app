@@ -228,7 +228,7 @@
     return cloudCache;
   }
   const disp=v=>typeof displayText==='function'?displayText(v):v;
-  function eventLabel(ev){ if(!ev)return ''; const d=fanSpotEventDates(ev); return (d[0]?d[0].slice(5)+' ':'')+(ev.star?ev.star+' · ':'')+disp(ev.title||''); }
+  function eventLabel(ev){ if(!ev)return ''; const d=fanSpotEventDates(ev); return (d[0]?d[0].slice(5)+' ':'')+(ev.star?ev.star+' · ':'')+disp((typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title)||''); }
   function cardFor(post,events,showEvent){
     const uid=window.ChasingCloud?.session?.()?.user?.id||'';
     return fanPostCardHtml(post,esc,t,{now:new Date(),own:!!uid&&post.authorId===uid,
