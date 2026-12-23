@@ -1,4 +1,4 @@
-// 真地圖測試：6 館完整、閘門、aespa 雙館、NAYEON 排除、SW v23。只驗形狀與連結，座標正確性證據在 venues.json sources。
+// 真地圖測試：7 館完整、閘門、aespa 雙館、NAYEON 排除、SW v24。只驗形狀與連結，座標正確性證據在 venues.json sources。
 import {readFileSync} from 'node:fs';
 const R=new URL('../',import.meta.url), rd=p=>readFileSync(new URL(p,R),'utf8');
 let n=0,f=0; const t=(name,c,x='')=>{n++;console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`);if(!c)f++;};
@@ -10,11 +10,11 @@ const js=rd('assets/venue-map.js');
 const pure=js.split('VENUE-LOGIC-START')[1].split('VENUE-LOGIC-END')[0].split('\n').slice(1).join('\n').replace(/\/\/[^\n]*$/,'');
 const {validateVenues,venuesForEventFrom,venueForLocationFrom,venueFuzzyPlace,futureVenuesFrom}=new Function(pure+';return {validateVenues,venuesForEventFrom,venueForLocationFrom,venueFuzzyPlace,futureVenuesFrom};')();
 const vs=validateVenues(doc);
-t('整份驗證通過 6 館',vs.length===6,String(vs.length));
-t('全 permanent/verified/WGS-84/2026-12-20',vs.every(v=>v.type==='permanent'&&v.status==='verified'&&v.crs.includes('WGS-84')&&v.verifiedAt==='2026-12-20'));
+t('整份驗證通過 7 館',vs.length===7,String(vs.length));
+t('全 permanent/verified/WGS-84（舊 6 館 2026-12-20、國立 2026-12-23）',vs.every(v=>v.type==='permanent'&&v.status==='verified'&&v.crs.includes('WGS-84')&&['2026-12-20','2026-12-23'].includes(v.verifiedAt)));
 t('OSM ID+Wikidata+官方地址+來源齊',vs.every(v=>v.osm.id>0&&/^Q\d+$/.test(v.wikidata)&&v.address&&v.sources.length>=3));
 t('座標在韓日範圍',vs.every(v=>v.lat>30&&v.lat<40&&v.lng>120&&v.lng<145));
-t('國家來自 venues.json KR2 JP4',vs.filter(v=>v.country==='KR').length===2&&vs.filter(v=>v.country==='JP').length===4);
+t('國家來自 venues.json KR2 JP5',vs.filter(v=>v.country==='KR').length===2&&vs.filter(v=>v.country==='JP').length===5);
 t('韓國 Naver 日本 Google',vs.every(v=>v.country==='KR'?v.navigation.view.includes('map.naver.com'):v.navigation.view.includes('google.com/maps')));
 t('篡改一筆整份不用',validateVenues({...doc,venues:doc.venues.map((v,i)=>i?v:{...v,lat:'x'})}).length===0);
 const by=id=>all.find(e=>e.id===id);
@@ -34,7 +34,7 @@ const idx=rd('index.html'), r04=rd('assets/r04-integration.js'), sw=rd('sw.js');
 t('venueSearch 排除某所',/某所/.test(idx.split('function venueSearch')[1].split('\n}')[0]));
 t('r04PlaceExcluded 排除某所',/某所/.test(r04.split('function r04PlaceExcluded')[1].split('\n  }')[0]));
 t('線上/待確認無地圖',all.filter(e=>/线上|待确认/.test(e.location||'')).every(e=>!venuesForEventFrom(vs,e).length));
-t('SW v23+venues 網路優先+CORE',sw.includes("'chasing-v23'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
+t('SW v24+venues 網路優先+CORE',sw.includes("'chasing-v24'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
 t('MapLibre 釘 4.7.1 懶加載(首頁無 CDN script)',js.includes("MAPLIBRE='4.7.1'")&&!idx.includes('unpkg.com/maplibre'));
 t('OpenFreeMap liberty+attribution 保留',js.includes('tiles.openfreemap.org/styles/liberty')&&!js.includes('attributionControl:false'));
 t('品牌色針 #567ACE+單焦點變暗',js.includes('#567ACE')&&js.includes("'dim'"));
@@ -44,7 +44,7 @@ t('四語新字串齊',["已核實場館地圖","地圖需要連線","在 Naver 
 
 // 第二輪退回 G2：場館頁與詳情同一 fuzzy 守衛
 const fv=futureVenuesFrom(vs,all,'2026-12-21');
-t('場館頁：SBS KINTEX 館別已確認畫針（6 館）',fv.length===6&&fv.some(v=>v.id.includes('kintex')),fv.map(v=>v.id).join(','));
+t('場館頁：SBS KINTEX 館別已確認畫針（7 館）',fv.length===7&&fv.some(v=>v.id.includes('kintex')),fv.map(v=>v.id).join(','));
 t('場館頁：待確認地點仍不畫針（合成守衛）',!futureVenuesFrom(vs,all.map(e=>e.id==='ive-sbs-1224'?{...e,location:'KINTEX（館別待官方確認）'}:e),'2026-12-21').some(v=>v.id.includes('kintex')));
 t('場館頁彈窗相關行程同守衛',js.includes("v.eventIds.includes(e.id)&&!venueFuzzyPlace(e.location)"));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

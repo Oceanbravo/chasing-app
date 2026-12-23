@@ -13,7 +13,7 @@ const TODAY = '2026-12-23';
 const future = all.filter(e => e.date >= TODAY), past = all.filter(e => e.date < TODAY);
 
 // 資料未動：總數與未來/過去分界同圓桌輪
-t('資料未動：158 筆、未來 14、過去 144', all.length === 158 && future.length === 14 && past.length === 144,
+t('資料 160 筆（國立兩場後）、未來 16、過去 144', all.length === 160 && future.length === 16 && past.length === 144,
   `${all.length}/${future.length}/${past.length}`);
 
 // 首頁分段：場數在切片前算（不隨載入更多跳變）＋標題帶 sec-count
@@ -56,12 +56,12 @@ t('過去整體降透明＋灰化、hover 回升', css.includes('opacity:.55;fil
   && css.includes('.ev.is-past:hover'));
 t('已結束標識樣式', css.includes('.ev-ended{') && css.includes('.sec-count{'));
 
-// 新詞條四語＋FanHub 保留＋SW v23
+// 新詞條四語＋FanHub 保留＋SW v24
 t('已結束/{count} 場 四語詞條', lang.includes('"已結束":["已结束", "Ended", "종료됨"]')
   && lang.includes('"{count} 場":["{count} 场", "{count} events", "{count}개 행사"]'));
 t('FanHub 保留不砍不隱藏', idx.includes('id="page-fanhub"') && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js') && idx.includes('assets/fan-spots.js'));
-t('SW v23 且無 v22 殘留', sw.includes("'chasing-v23'") && !sw.includes("'chasing-v22'"));
+t('SW v24 且無 v23 殘留', sw.includes("'chasing-v24'") && !sw.includes("'chasing-v23'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

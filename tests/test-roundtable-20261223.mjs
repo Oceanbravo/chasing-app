@@ -1,4 +1,4 @@
-// 圓桌輪（2026-12-23）冒煙：排序/星期/時區/短名/信任標識/FanHub/158/aespa翻頁＋A線補正（SBS/金唱片/信任12+2）。
+// 圓桌輪（2026-12-23）冒煙：排序/星期/時區/短名/信任標識/FanHub/160/aespa翻頁＋A線補正（SBS/金唱片/信任14+2，國立兩場後）。
 // 執行：node tests/test-roundtable-20261223.mjs ；任何失敗非零退出。
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
@@ -25,14 +25,14 @@ const L = new Function(`
            compareEventsForList, trustInfo, trustLine };
 `)();
 
-// 總數與未來 14
-t('總數 158（events 153＋founder 5）、id 唯一',
-  all.length === 158 && doc.events.length === 153 && new Set(all.map(e => e.id)).size === 158);
+// 總數與未來 16
+t('總數 160（events 155＋founder 5）、id 唯一',
+  all.length === 160 && doc.events.length === 155 && new Set(all.map(e => e.id)).size === 160);
 const sorted = [...all].sort((a, b) => L.compareEventsForList(a, b, TODAY));
 const future = sorted.filter(e => e.date >= TODAY), past = sorted.filter(e => e.date < TODAY);
-t('未來 14、過去 144', future.length === 14 && past.length === 144, `${future.length}/${past.length}`);
+t('未來 16、過去 144', future.length === 16 && past.length === 144, `${future.length}/${past.length}`);
 t('未來在前升序、過去在後降序、不混排',
-  sorted.slice(0, 14).every(e => e.date >= TODAY) && sorted.slice(14).every(e => e.date < TODAY)
+  sorted.slice(0, 16).every(e => e.date >= TODAY) && sorted.slice(16).every(e => e.date < TODAY)
   && future.every((e, i) => i === 0 || future[i - 1].date <= e.date)
   && past.every((e, i) => i === 0 || past[i - 1].date >= e.date),
   sorted.slice(0, 16).map(e => e.date).join(','));
@@ -69,12 +69,12 @@ const EXPECT_SHORT = {
   'aespa-20270306-synk-complaexity-japan-tokyo': 'aespa東京巨蛋演唱會',
   'aespa-20270404-synk-complaexity-japan-osaka': 'aespa大阪巨蛋演唱會',
 };
-t('未來 14 全有中文短名、抽查準確',
+t('未來 16 全有中文短名、抽查準確',
   future.every(e => e.shortTitle && !/[ぁ-ヿ가-힯]/.test(e.shortTitle))
   && Object.entries(EXPECT_SHORT).every(([id, s]) => by(id).shortTitle === s),
   future.map(e => e.shortTitle).join('|'));
-t('存量短名 82/158、無短名回退原題',
-  all.filter(e => e.shortTitle).length === 82
+t('存量短名 84/160、無短名回退原題',
+  all.filter(e => e.shortTitle).length === 84
   && L.eventShortTitle({ title: '原題' }) === '原題'
   && L.eventShortTitle(by('ive-encore-0129')) === 'IVE首爾安可演唱會');
 t('curated 與 events 短名一致（共有 id）',
@@ -88,8 +88,8 @@ const arch = all.filter(e => e.archiveNote);
 t('存檔未二核 76 筆如實標未二核', arch.length === 76
   && arch.every(e => L.trustInfo(e).status === '未二核'));
 const PARTIAL2 = ['auto-berriz-2997', 'auto-berriz-cal-6b1f49f07cf2033aa3c8369c'];
-t('未來信任：已核實 12（官方源＋核實日 2026-12-23）／部分 2 待核實',
-  future.filter(e => L.trustInfo(e).status === '已核實').length === 12
+t('未來信任：已核實 14（官方源＋核實日 2026-12-23）／部分 2 待核實',
+  future.filter(e => L.trustInfo(e).status === '已核實').length === 14
   && future.filter(e => !PARTIAL2.includes(e.id))
     .every(e => L.trustInfo(e).source === '官方源' && L.trustInfo(e).verifiedAt === '2026-12-23')
   && PARTIAL2.every(id => L.trustInfo(by(id)).status === '待核實' && !L.trustInfo(by(id)).verifiedAt)
@@ -158,7 +158,7 @@ t('FanHub 頁面/底欄/投稿入口仍在',
   idx.includes('id="page-fanhub"') && idx.includes('data-tab="fanhub"')
   && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js'));
-t('SW v23', sw.includes("'chasing-v23'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
+t('SW v24', sw.includes("'chasing-v24'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

@@ -107,8 +107,8 @@ t('標註恰 76 筆（簽售24/巡演25/打歌場館15/打歌場館+時刻5/單�
 t('每筆 kind+人話小字齊全、明說過去存檔、不說成假活動',
   noted.every(e => e.archiveNote.text.startsWith('過去存檔') && e.archiveNote.text.length >= 20
     && !/假活動|捏造|造假/.test(e.archiveNote.text)));
-t('未來 14 場零誤標（SBS 館別等已在文案處理，不重複）',
-  all.filter(e => e.date >= '2026-12-21').length === 14
+t('未來 16 場零誤標（SBS 館別等已在文案處理，不重複）',
+  all.filter(e => e.date >= '2026-12-21').length === 16
   && all.filter(e => e.date >= '2026-12-21').every(e => !e.archiveNote));
 t('已改對/API 一致簽售 9 筆不標（L1 含 withmuu-1114/applemusic-1129，時刻仍未公布）、UNITED/DDP 不標',
   ['ive-fansign-applemusic-1023','ive-fansign-ktown4u-1030','ive-fansign-makestar-1025',
@@ -137,8 +137,8 @@ t('管線不洗標註：dedupe 人工優先，同 id auto 無標註版被丟、�
 t('詳情渲染：頭部下小字、escapeHtml、無標註不渲染',
   idx.includes('data-archive-note=') && idx.includes('escapeHtml(ev.archiveNote.text)')
   && idx.includes("ev.archiveNote?.text ?") && idx.includes('.archive-note{'));
-t('eventDigests 7 筆未受影響、state SHA 對齊、總數仍 158',
-  all.length === 158
+t('eventDigests 7 筆未受影響、state SHA 對齊、總數 160（158＋國立 2）',
+  all.length === 160
   && Object.entries(JSON.parse(idx.match(/const eventDigests = (\{[^}]+\});/)[1]))
        .every(([id, d]) => createHash('sha256').update(JSON.stringify(by(id))).digest('hex') === d)
   && JSON.parse(rd('data/state.json')).eventsSHA256
