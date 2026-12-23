@@ -158,7 +158,7 @@ t('FanHub 頁面/底欄/投稿入口仍在',
   idx.includes('id="page-fanhub"') && idx.includes('data-tab="fanhub"')
   && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js'));
-t('SW v22', sw.includes("'chasing-v22'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
+t('SW v23', sw.includes("'chasing-v23'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

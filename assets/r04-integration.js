@@ -23,9 +23,10 @@
     const when=typeof fmtDateWeekday==='function'?fmtDateWeekday(ev.date):fmtDate(ev.date);
     const clock=typeof eventTimeLabel==='function'?eventTimeLabel(ev):(ev.time?cjk(ev.time):t('未公布'));
     const trust=typeof trustLine==='function'?`<p class="r04-trust">${esc(trustLine(ev))}</p>`:'';
-    return `<article class="r04-data-row" data-r04-event="${esc(ev.id)}">
+    const past=validDate(ev.date)&&safeDateSep(ev.date,'-')<isoToday();
+    return `<article class="r04-data-row${past?' is-past':''}" data-r04-event="${esc(ev.id)}">
       <div class="r04-data-time">${esc(when)}<br>${esc(clock)}</div>
-      <div><h3><button data-open-detail="${esc(ev.id)}">${esc((short?cjk(short):t('活動名稱待官方確認')))} <span aria-hidden="true">›</span></button></h3><p>${esc(location)}</p>${trust}</div>
+      <div><h3><button data-open-detail="${esc(ev.id)}">${esc((short?cjk(short):t('活動名稱待官方確認')))} <span aria-hidden="true">›</span></button>${past?`<span class="ev-ended">${esc(t('已結束'))}</span>`:''}</h3><p>${esc(location)}</p>${trust}</div>
     </article>`;
   }
   let artistSelection='';
@@ -60,7 +61,7 @@
     const cmp=(a,b)=>typeof compareEventsForList==='function'?compareEventsForList(a,b,now):d(a).localeCompare(d(b));
     const upcoming=result.filter(e=>validDate(e.date)&&d(e)>=now).sort(cmp);
     const past=result.filter(e=>validDate(e.date)&&d(e)<now).sort(cmp);
-    host.innerHTML=`<h2>${esc(t('{artist} 行程',{artist:artist.name}))}</h2>${upcoming.length?upcoming.map(r04EventCard).join(''):'<p class="r04-empty" data-ui-text="尚無近期正式行程。">尚無近期正式行程。</p>'}${past.length?`<details class="ui-v2-fold"><summary data-ui-text="過往行程">過往行程</summary>${past.map(r04EventCard).join('')}</details>`:''}`;
+    host.innerHTML=`<h2>${esc(t('{artist} 行程',{artist:artist.name}))} <span class="sec-count">${esc(t('{count} 場',{count:upcoming.length+past.length}))}</span></h2>${upcoming.length?`<h3 class="list-section-head">${esc(t('即將舉行'))} <span class="sec-count">${esc(t('{count} 場',{count:upcoming.length}))}</span></h3>`+upcoming.map(r04EventCard).join(''):'<p class="r04-empty" data-ui-text="尚無近期正式行程。">尚無近期正式行程。</p>'}${past.length?`<details class="ui-v2-fold"><summary>${esc(t('過往行程'))} <span class="sec-count">${esc(t('{count} 場',{count:past.length}))}</span></summary>${past.map(r04EventCard).join('')}</details>`:''}`;
   }
   // R04-VENUE-LOGIC-START (pure; static test extracts this block and runs it in node)
   function r04PlaceExcluded(v){
@@ -126,25 +127,25 @@
       const hours=Array.from({length:Math.floor((last-first)/step)+1},(_,i)=>first+i*step);
       if(hours.at(-1)!==last)hours.push(last);
       const ticks=hours.map(h=>`<span class="r04-hour" style="top:${(h-first)*100/(last-first)}%">${String(h).padStart(2,'0')}:00</span>`).join('');
-      return `<section class="ui-v2-zone"><h2>${esc(zone)}</h2><div class="ui-v2-timeline-legend">${lanes.map((n,i)=>`<span><b>${String(i+1).padStart(2,'0')}</b> ${esc(n)}</span>`).join('')}</div>
+      return `<section class="ui-v2-zone"><h2>${esc(zone)} <span class="sec-count">${esc(t('{count} 場',{count:zoneEvents.length}))}</span></h2><div class="ui-v2-timeline-legend">${lanes.map((n,i)=>`<span><b>${String(i+1).padStart(2,'0')}</b> ${esc(n)}</span>`).join('')}</div>
         <div class="r04-timeline ui-v2-tracks" style="--ui-track-height:${H}px;--ui-track-step:${step*100/(last-first)}%">
          <div class="r04-axis" aria-hidden="true">${ticks}</div>
-         <div class="r04-track">${cards.map(({ev,clock,actual,top,lane})=>`<span class="r04-trackpoint" style="top:${actual/H*100}%"></span><article class="r04-tracklabel" style="top:${top}px;left:calc(${lane*100/lanes.length}% + 8px);width:calc(${100/lanes.length}% - 10px)"><button data-open-detail="${esc(ev.id)}">${esc(cjk(typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title))}</button><small>${String(Math.floor(clock.minute/60)).padStart(2,'0')}:${String(clock.minute%60).padStart(2,'0')} ${esc(zone)}</small></article>`).join('')}</div>
+         <div class="r04-track">${cards.map(({ev,clock,actual,top,lane})=>`<span class="r04-trackpoint" style="top:${actual/H*100}%"></span><article class="r04-tracklabel${timelineDate<isoToday()?' is-past':''}" style="top:${top}px;left:calc(${lane*100/lanes.length}% + 8px);width:calc(${100/lanes.length}% - 10px)"><button data-open-detail="${esc(ev.id)}">${esc(cjk(typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title))}</button><small>${String(Math.floor(clock.minute/60)).padStart(2,'0')}:${String(clock.minute%60).padStart(2,'0')} ${esc(zone)}${timelineDate<isoToday()?` · ${esc(t('已結束'))}`:''}</small></article>`).join('')}</div>
         </div></section>`;
     }).join('');
     const opt=d=>`<option value="${esc(d)}" ${d===timelineDate?'selected':''}>${esc(typeof fmtDateWeekday==='function'?fmtDateWeekday(d):fmtDate(d))} · ${esc(t('{count} 筆',{count:ChasingDatabase.events.filter(e=>e.date===d).length}))}</option>`;
     const futureDates=dates.filter(d=>d>=isoToday()), pastDates=dates.filter(d=>d<isoToday()).reverse();
     host.innerHTML=`<div class="r04-timeline-tools"><label for="r04TimelineDate" data-ui-text="日期與場次">日期與場次</label><select id="r04TimelineDate" class="sel">${futureDates.length?`<optgroup label="${esc(t('即將舉行'))}">${futureDates.map(opt).join('')}</optgroup>`:''}${pastDates.length?`<optgroup label="${esc(t('過去活動'))}">${pastDates.map(opt).join('')}</optgroup>`:''}</select></div>
       ${tracks||'<p class="r04-empty" data-ui-text="尚無可放入時間軸的確認時間。">尚無可放入時間軸的確認時間。</p>'}
-      ${unknown.length?`<section class="r04-unplaced"><h3>${t('時間未確認或另有子場次')} · ${unknown.length}</h3>${unknown.map(r04EventCard).join('')}</section>`:''}`;
+      ${unknown.length?`<section class="r04-unplaced"><h3>${t('時間未確認或另有子場次')} <span class="sec-count">${esc(t('{count} 場',{count:unknown.length}))}</span></h3>${unknown.map(r04EventCard).join('')}</section>`:''}`;
   }
   function renderR04Plan(){
     const host=$('#r04PlanList');if(!host||typeof saved==='undefined'||!window.ChasingDatabase)return;
     const rows=[];
     for(const [id] of saved){const current=(typeof REMOVED_EVENT_IDS!=='undefined'&&REMOVED_EVENT_IDS.has(id))?null:ChasingDatabase.events.find(e=>e.id===id)||null;rows.push({id,ev:current,current,hasSnapshot:false,snapshot:false,removed:typeof REMOVED_EVENT_IDS!=='undefined'&&REMOVED_EVENT_IDS.has(id)});}
     rows.sort((a,b)=>(a.ev&&b.ev&&typeof compareEventsForList==='function')?compareEventsForList(a.ev,b.ev,isoToday()):String(a.ev?.date||'').localeCompare(String(b.ev?.date||'')));
-    const count=$('#r04PlanCount');if(count)count.textContent=String(rows.length);
-    host.innerHTML=rows.length?rows.map((x,i)=>x.ev?`<article class="r04-plan-row"><div class="meta">${esc(typeof fmtDateWeekday==='function'?fmtDateWeekday(x.ev.date):fmtDate(x.ev.date))}<br>${esc(typeof eventTimeLabel==='function'?eventTimeLabel(x.ev):(x.ev.time?cjk(x.ev.time):t('未公布')))}</div><div><h3><button data-open-detail="${esc(x.id)}"${x.hasSnapshot?' data-snapshot="1"':''}>${esc(cjk(typeof eventShortTitle==='function'?eventShortTitle(x.ev):x.ev.title))}</button></h3><div class="event-meta">${esc(x.ev.star||'')} · ${esc(cjk([x.ev.location,x.ev.city].filter(Boolean).join(' · ')))}</div>${x.snapshot?'<span class="status" data-ui-text="收藏時的資料">收藏時的資料</span>':x.current?'<span class="status" data-ui-text="目前行程">目前行程</span>':'<span class="status" data-ui-text="原活動快照缺失">原活動快照缺失</span>'}</div><div class="actions"><button class="btn btn-ghost" data-open-detail="${esc(x.id)}"${x.hasSnapshot?' data-snapshot="1"':''} data-ui-text="詳情">詳情</button><button class="btn btn-ghost" data-save="${esc(x.id)}" data-ui-text="取消收藏">取消收藏</button></div></article>`:`<article class="r04-plan-row"><div class="meta" data-ui-text="本機收藏">本機收藏</div><div><h3>${x.removed?'已下架（來源未核實，不再顯示行程）':'無法解析的收藏項目'}</h3><span class="status">${esc(x.id)}</span></div><div class="actions"><button class="btn btn-ghost" data-remove-saved="${esc(x.id)}" data-ui-text="移除">移除</button></div></article>`).join(''):'<div class="r04-empty" data-ui-text="尚無收藏。在活動詳情點「收藏」，就能在這裡找到。">尚無收藏。在活動詳情點「收藏」，就能在這裡找到。</div>';
+    const count=$('#r04PlanCount');if(count)count.textContent=t('{count} 筆',{count:rows.length});
+    host.innerHTML=rows.length?rows.map((x,i)=>x.ev?`<article class="r04-plan-row${validDate(x.ev.date)&&safeDateSep(x.ev.date,'-')<isoToday()?' is-past':''}"><div class="meta">${esc(typeof fmtDateWeekday==='function'?fmtDateWeekday(x.ev.date):fmtDate(x.ev.date))}<br>${esc(typeof eventTimeLabel==='function'?eventTimeLabel(x.ev):(x.ev.time?cjk(x.ev.time):t('未公布')))}</div><div><h3><button data-open-detail="${esc(x.id)}"${x.hasSnapshot?' data-snapshot="1"':''}>${esc(cjk(typeof eventShortTitle==='function'?eventShortTitle(x.ev):x.ev.title))}</button>${validDate(x.ev.date)&&safeDateSep(x.ev.date,'-')<isoToday()?`<span class="ev-ended">${esc(t('已結束'))}</span>`:''}</h3><div class="event-meta">${esc(x.ev.star||'')} · ${esc(cjk([x.ev.location,x.ev.city].filter(Boolean).join(' · ')))}</div>${x.snapshot?'<span class="status" data-ui-text="收藏時的資料">收藏時的資料</span>':x.current?'<span class="status" data-ui-text="目前行程">目前行程</span>':'<span class="status" data-ui-text="原活動快照缺失">原活動快照缺失</span>'}</div><div class="actions"><button class="btn btn-ghost" data-open-detail="${esc(x.id)}"${x.hasSnapshot?' data-snapshot="1"':''} data-ui-text="詳情">詳情</button><button class="btn btn-ghost" data-save="${esc(x.id)}" data-ui-text="取消收藏">取消收藏</button></div></article>`:`<article class="r04-plan-row"><div class="meta" data-ui-text="本機收藏">本機收藏</div><div><h3>${x.removed?'已下架（來源未核實，不再顯示行程）':'無法解析的收藏項目'}</h3><span class="status">${esc(x.id)}</span></div><div class="actions"><button class="btn btn-ghost" data-remove-saved="${esc(x.id)}" data-ui-text="移除">移除</button></div></article>`).join(''):'<div class="r04-empty" data-ui-text="尚無收藏。在活動詳情點「收藏」，就能在這裡找到。">尚無收藏。在活動詳情點「收藏」，就能在這裡找到。</div>';
   }
   function renderR04All(){renderR04Lineup();renderR04Spots();renderR04Timeline();renderR04Plan();}
   // Add member packs to display-only UI. Existing load/validation remains authoritative.
