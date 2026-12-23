@@ -80,6 +80,6 @@ t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&ht
 // 四語＋SW
 for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v22＋layout.css CORE',sw.includes("'chasing-v22'")&&sw.includes('./assets/layout.css'));
+t('SW v23＋layout.css CORE',sw.includes("'chasing-v23'")&&sw.includes('./assets/layout.css'));
 t('158 筆（157－2 隔離－1 舊 aespa＋4）',all.length===158,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

@@ -1033,7 +1033,7 @@ input,select,textarea{font-family:inherit}
         <h1 class="ui-v2-brand">Chase your star, go beyond</h1>
         <p id="dataUpdatedAt" class="ui-v2-muted" role="status"></p>
         <div class="sec-head ui-v2-home-head">
-          <h2 data-ui-text="近期活動">近期活動</h2>
+          <h2><span data-ui-text="近期活動">近期活動</span> <span class="sec-count" id="homeEventCount"></span></h2>
           <button class="sec-link" onclick="switchPage('calendar')" data-ui-text="查看時間軸 →">查看時間軸 →</button>
         </div>
         <div class="feed">
@@ -1110,7 +1110,7 @@ input,select,textarea{font-family:inherit}
         <div class="r04-filterline"><input id="r04SpotSearch" type="search" placeholder="搜尋場館或城市" data-ui-placeholder="搜尋場館或城市" aria-label="搜尋場館或城市" data-ui-aria="搜尋場館或城市"></div>
         <div class="r04-spot-layout">
           <div id="r04VenueMap" tabindex="0" aria-label="已核實場館地圖" data-ui-aria="已核實場館地圖"></div>
-          <div><div class="ui-v2-places-title"><h2 data-ui-text="地點索引">地點索引</h2><span id="r04SpotCount"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div>
+          <div><div class="ui-v2-places-title"><h2 data-ui-text="地點索引">地點索引</h2><span id="r04SpotCount" class="sec-count"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div>
         </div>
       </section>
 
@@ -1155,7 +1155,7 @@ input,select,textarea{font-family:inherit}
           <button onclick="switchPage('fanhub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg><span data-ui-text="FanHub 物料">FanHub 物料</span></button>
         </div>
         <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
-        <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title" data-ui-text="已收藏行程">已收藏行程</h2><div id="r04PlanList" class="r04-plan-list"></div></section>
+        <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title"><span data-ui-text="已收藏行程">已收藏行程</span> <span class="sec-count" id="r04PlanCount"></span></h2><div id="r04PlanList" class="r04-plan-list"></div></section>
       </section>
       <section class="page" id="page-settings">
         <button class="sec-link ui-v2-back" onclick="switchPage('profile')" data-ui-text="‹ 我的計畫">‹ 我的計畫</button>
@@ -2176,6 +2176,10 @@ function renderEvents(keepPage=false){
   var sf = document.getElementById('statFollow'); if(sf) sf.textContent = visibleStars().length;
   var ss = document.getElementById('statSync'); if(ss) ss.textContent = `${ChasingDatabase.events.length}/${visibleStars().length + ChasingDatabase.events.length}`;
 
+  const sectionCounts = { upcoming: 0, past: 0 };
+  for (const e of list) sectionCounts[safeDateSep(e.date,'-') >= sourceToday ? 'upcoming' : 'past']++;
+  var hec = document.getElementById('homeEventCount');
+  if (hec) hec.textContent = uiT('{count} 場', { count: list.length });
   const wrap = document.getElementById('eventList');
   // 完成所有篩選後才切頁，確保末頁命中也能出現在第一頁。
   const more=document.getElementById('moreEvents');
@@ -2196,12 +2200,12 @@ function renderEvents(keepPage=false){
     const kind=ev.cancelled||ev.status==='cancelled'?'活動取消':ev.postponed||ev.status==='postponed'?'活動延期':'';
     const sec = safeDateSep(ev.date,'-') >= sourceToday ? 'upcoming' : 'past';
     const head = sec !== section
-      ? `<h3 class="list-section-head">${uiT(sec === 'upcoming' ? '即將舉行' : '過去活動')}</h3>` : '';
+      ? `<h3 class="list-section-head${sec === 'past' ? ' is-past' : ''}">${uiT(sec === 'upcoming' ? '即將舉行' : '過去活動')} <span class="sec-count">${uiT('{count} 場', { count: sectionCounts[sec] })}</span></h3>` : '';
     section = sec;
-    return head + `<article class="ev ui-v2-home-event">
+    return head + `<article class="ev ui-v2-home-event${sec === 'past' ? ' is-past' : ''}">
       <div class="ui-v2-home-date"><b>${escapeHtml(when[0])}</b><span>${escapeHtml(when[1])}</span></div>
       <div>
-        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(eventShortTitle(ev)))} <span aria-hidden="true">›</span></button></h3>
+        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(eventShortTitle(ev)))} <span aria-hidden="true">›</span></button>${sec === 'past' ? `<span class="ev-ended">${uiT('已結束')}</span>` : ''}</h3>
         <p>${escapeHtml(where)}</p>
         <p class="ev-trust">${escapeHtml(trustLine(ev))}</p>
         ${kind?`<p class="ui-v2-event-status">${uiT(kind)}</p>`:''}
@@ -2371,10 +2375,11 @@ function renderCalendar(){
 }
 function miniCard(ev){
   const star = ChasingDatabase.stars.find(s=>s.name===ev.star) || { color:'#567ACE', initials:'CH' };
-  return `<div class="cal-mini" data-open-detail="${escapeHtml(ev.id)}">
+  const miniPast = safeDateSep(ev.date,'-') < shanghaiToday();
+  return `<div class="cal-mini${miniPast ? ' is-past' : ''}" data-open-detail="${escapeHtml(ev.id)}">
     <span class="avatar" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
     <div style="min-width:0">
-      <b>${escapeHtml(ev.star)} · ${escapeHtml(displayText(eventShortTitle(ev)))}</b>
+      <b>${escapeHtml(ev.star)} · ${escapeHtml(displayText(eventShortTitle(ev)))}${miniPast ? ` <span class="ev-ended">${uiT('已結束')}</span>` : ''}</b>
       <span>${fmtDateWeekday(ev.date)} · ${escapeHtml(eventTimeLabel(ev))} · ${escapeHtml(displayText(ev.location || '待核'))}</span>
       <span>${escapeHtml(trustLine(ev))}</span>
     </div>

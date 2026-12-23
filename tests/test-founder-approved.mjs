@@ -97,7 +97,7 @@ for (const [e, url, kind] of [
 }
 t("visibleStars 三團明示名單", html.includes("['IVE','aespa','TWICE'].includes(s.name)"));
 const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-t("SW v22 且簽核檔 no-store", sw.includes("'chasing-v22'") && sw.includes("/data/founder-approved.json"));
+t("SW v23 且簽核檔 no-store", sw.includes("'chasing-v23'") && sw.includes("/data/founder-approved.json"));
 t("events.json 153 筆全 IVE、無 vote_url、隔離 2 筆不在",
   snapshot.events.length === 153 && snapshot.events.every(r => r.star === "IVE" && !("vote_url" in r))
   && !snapshot.events.some(r => ["ive-sg-1223","ive-minive-hk-1204"].includes(r.id)));

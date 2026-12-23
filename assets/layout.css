@@ -102,3 +102,52 @@
 #swUpdateBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:400;display:grid;place-items:center;pointer-events:none}
 #swUpdateBar button{pointer-events:auto;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:#567ACE;color:#fff;font-size:15.5px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 @media(min-width:769px){#swUpdateBar{bottom:24px}}
+
+/* ---- 分段標題 A+B（2026-12-23 緊急小修）：大字加粗＋場數＋粗分隔線＋吸頂；
+   過去活動整體降透明度灰化＋「已結束」標識，未來正常。只改樣式/渲染。 ---- */
+:root{--sec-sticky-top:0px}
+@media(max-width:768px){:root{--sec-sticky-top:56px}} /* 手機頂欄高 56px */
+.sec-count{font-size:13px;font-weight:800;color:#567ACE;letter-spacing:0;white-space:nowrap}
+/* 列表內分段（首頁即將/過去、藝人即將、過往折疊、時間軸時區/未確認、場館索引、已收藏）：吸頂 */
+.list-section-head,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3,
+.ui-v2-places-title,#page-profile section>h2{
+  position:sticky;top:var(--sec-sticky-top);z-index:30;
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  font-size:22px;font-weight:900;line-height:1.25;color:var(--text);
+  margin:28px 0 4px;padding:12px 0 10px;
+  background:var(--ui-v2-paper,var(--bg));border-bottom:3px solid var(--text);
+}
+.event-list>.list-section-head:first-child{margin-top:6px}
+.list-section-head.is-past,.ui-v2-fold>summary{color:var(--text-2);border-bottom-color:var(--text-3)}
+.list-section-head.is-past .sec-count,.ui-v2-fold>summary .sec-count{color:var(--text-3)}
+.ui-v2-fold>summary{cursor:pointer;list-style-position:outside}
+.ui-v2-places-title{justify-content:flex-start;margin-top:6px}
+.ui-v2-zone>h2{margin-top:22px}
+.r04-unplaced{border-top:0}
+.r04-unplaced>h3{font-family:inherit}
+/* 頁面級分段（近期活動、藝人行程、設定各組、詳情物料）：大字加粗＋粗分隔線，不吸頂免與列表分段疊 */
+.sec-head,.r04-event-list>h2,.ui-v2-settings-group>h2,.ui-v2-settings-title,#uiV2Account>h2,
+#page-settings section>h2,.fan-spots>h5{
+  font-size:22px;font-weight:900;line-height:1.25;color:var(--text);
+  margin:28px 0 12px;padding-bottom:10px;border-bottom:3px solid var(--text);
+}
+.sec-head{align-items:baseline}
+.sec-head h2{font-size:22px;font-weight:900}
+.r04-event-list>h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fan-spots>h5{font-size:18px;margin:16px 0 10px}
+/* 過去活動：整體降透明度＋灰化；未來條目不受影響 */
+.ev.is-past,.r04-data-row.is-past,.r04-plan-row.is-past,.cal-mini.is-past,.r04-tracklabel.is-past{
+  opacity:.55;filter:grayscale(1);
+}
+.ev.is-past:hover,.r04-data-row.is-past:hover,.r04-plan-row.is-past:hover,.cal-mini.is-past:hover{opacity:.8}
+.ev-ended{
+  display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 8px;
+  font-size:11px;font-weight:800;line-height:1.5;letter-spacing:.04em;
+  color:var(--text-2);background:var(--surface-soft);border:1px solid var(--border);border-radius:999px;
+}
+@media(max-width:640px){
+  .list-section-head,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3,
+  .ui-v2-places-title,#page-profile section>h2,
+  .sec-head,.r04-event-list>h2,.ui-v2-settings-group>h2,.ui-v2-settings-title,#uiV2Account>h2,#page-settings section>h2{font-size:20px}
+  .sec-head h2{font-size:20px}
+}
