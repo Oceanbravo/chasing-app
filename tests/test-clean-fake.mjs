@@ -19,8 +19,8 @@ t('恢復 3 筆官方口徑：PUBG 兩筆＋ASEA 已中止（3 app、無 Liz、�
   && by('ive-asea-2027-vote').desc.includes('已中止') && by('ive-asea-2027-vote').desc.includes('Podoal')
   && !by('ive-asea-2027-vote').title.includes('Liz')
   && ['ive-pubg-1202','ive-pubg-united-1211','ive-asea-2027-vote'].every(id => !/soompi|seoulvibes|weibo/.test(JSON.stringify(by(id))) && !(by(id).tags||[]).includes('已官宣')));
-t('SBS 館別刪、NAYEON 全欄過去式、aespa premium、Withmuu 不推定國家',
-  !JSON.stringify(by('ive-sbs-1224')).includes('2、3、4') && by('ive-sbs-1224').location.includes('館別待官方確認')
+t('SBS 館別官方確認（第1展示場 2·3·4 Hall）、NAYEON 全欄過去式、aespa premium、Withmuu 不推定國家',
+  by('ive-sbs-1224').location === 'KINTEX 第1展示場 2·3·4 Hall（紅毯 5 Hall）'
   && !by('nayeon-mg-tokyo-20270123').desc.includes('庫存以官方為準')
   && by('nayeon-mg-tokyo-20270123').eligibility.startsWith('購買已截止')
   && all.filter(e=>e.star==='aespa').every(e=>e.desc.includes('プレミアムシート') && e.desc.includes('後日發表'))
@@ -44,12 +44,12 @@ t('日期修錯 10-24／10-31、inkigayo 15:10',
   && by('ive-fansign-ktown4u-1030').date === '2026-10-31'
   && by('ive-inkigayo-1101').time === '15:10（KST）');
 const gda = by('auto-berriz-cal-6b16146202675887c25a5186');
-t('金唱片 20:00 KST／河內 VEC／頒獎禮非演唱會',
-  gda.time === '20:00 · KST' && gda.city === '河內' && gda.location.includes('VEC') && gda.tags.includes('颁奖礼') && !gda.tags.includes('演唱会'));
+t('金唱片河內當地 18:00 ICT（＝20:00 KST）／VEC／頒獎禮非演唱會',
+  gda.time === '18:00 · ICT（河內當地）＝20:00 KST' && gda.city === '河內' && gda.location.includes('VEC') && gda.tags.includes('颁奖礼') && !gda.tags.includes('演唱会'));
 const mbc = by('auto-berriz-cal-6b1f49f07cf2033aa3c8369c');
 t('MBC 中文名＋不編場館', mbc.title.includes('歌謠大祭典') && /待确认/.test(mbc.location));
 t('SBS 不暗示還能申請、不寫二手旁聽截止',
-  by('ive-sbs-1224').steps.includes('未核實到官方入口') && !/12\/2|12-02|已截止/.test(by('ive-sbs-1224').steps));
+  by('ive-sbs-1224').steps.includes('旁聽申請截止官方頁未展示、本站核不到') && !/12\/2|12-02/.test(by('ive-sbs-1224').steps));
 t('安可售罄韓媒引述口徑＋KOPIS 欄在',
   ['ive-encore-0129','ive-encore-0130','ive-encore-0131'].every(id =>
     by(id).desc.includes('韓媒引述') && by(id).kopis?.mt20id === 'PF309127'
@@ -114,14 +114,14 @@ t('票務公告無節點整區隱藏', idx.includes('ui-v2-home-tickets" hidden'
 t('資料日期顯示 updatedAt、不說最新', idx.includes('id="dataUpdatedAt"') && !idx.includes('已重新整理到最新行程'));
 t('收藏舊 id 遷移 3/6（本機＋雲端）', idx.includes('EVENT_ID_MIGRATIONS')
   && rd('assets/cloud-favorites.js').includes('migrateEventId'));
-t('SW v19', rd('sw.js').includes("'chasing-v19'"));
+t('SW v22', rd('sw.js').includes("'chasing-v22'"));
 
 // 第二輪退回 4 項
-t('G1 aespa 四場 FC2次入金締切 12-22 23:59＋一般先行 premium 対象外、無含糊話',
+t('G1 aespa 四場 FC2次入金已截止翻頁（2026-12-23 圓桌輪）＋一般先行 premium 対象外、無催入金話',
   all.filter(e=>e.star==='aespa').length===4 && all.filter(e=>e.star==='aespa').every(e=>
-    e.desc.includes('入金締切 2026-12-22 23:59') && e.steps.includes('2026-12-22 23:59')
-    && e.deadline.includes('2026-12-22 23:59') && e.desc.includes('プレミアムチケット対象外')
-    && !JSON.stringify(e).includes('不適用與否以官網為準'))
+    e.desc.includes('入金締切已於 2026-12-22 23:59 截止') && e.steps.includes('入金已於 2026-12-22 23:59 截止')
+    && e.deadline.includes('入金已於 2026-12-22 23:59 截止') && e.desc.includes('プレミアムチケット対象外')
+    && !JSON.stringify(e).includes('請在締切前') && !JSON.stringify(e).includes('不適用與否以官網為準'))
   && founder.events.filter(e=>e.legacy.star==='aespa').every(e=>e.sources.some(x=>x.url.includes('premiumseat'))));
 t('G3 ASEA 媒體引述口徑＋無 trot 排名頁入口',
   by('ive-asea-2027-vote').desc.includes('媒體引述組委會公告') && by('ive-asea-2027-vote').official_url===''

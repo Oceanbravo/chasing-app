@@ -43,7 +43,7 @@
   }
   function futureVenuesFrom(venues,events,iso){
     // 場館頁與詳情同一守衛：館別/地點未官方確認（fuzzy）不畫確定針、不給確定導航。
-    // 例：SBS「KINTEX（館別待官方確認）」venues.json 雖有第1展示場建築記錄，兩處都不渲染。
+    // 例：館別/地點寫「待確認」的活動，venues.json 即使有建築記錄，兩處都不渲染；官方確認後才回來。
     const list=Array.isArray(events)?events:[];
     const confirmed=v=>v.matchLocations.some(m=>!venueFuzzyPlace(m));
     return venues.filter(v=>{
