@@ -1349,8 +1349,8 @@ function compareEventsForList(a,b,todayStr){
   }
   return String(a.id || '').localeCompare(String(b.id || ''));
 }
-// 2026-12-23 官方逐場核實已核實的未來 12 筆（A 線核實表）；Withmuu/MBC 部分核實維持待核實。
-// 核實日只標這 12 筆，存量未二核不沾此日期。
+// 2026-12-23 官方逐場核實已核實的未來 14 筆（A 線核實表 12 筆＋IVE 東京國立兩場 OF10449）；Withmuu/MBC 部分核實維持待核實。
+// 核實日只標這 14 筆，存量未二核不沾此日期。
 const VERIFIED_20261223_IDS = new Set(['ive-sbs-1224',
   'auto-berriz-cal-6b16146202675887c25a5186',
   'auto-ivejp-OF10443-2027-01-16',
@@ -1362,7 +1362,9 @@ const VERIFIED_20261223_IDS = new Set(['ive-sbs-1224',
   'aespa-20270306-synk-complaexity-japan-tokyo',
   'aespa-20270307-synk-complaexity-japan-tokyo',
   'aespa-20270403-synk-complaexity-japan-osaka',
-  'aespa-20270404-synk-complaexity-japan-osaka']);
+  'aespa-20270404-synk-complaexity-japan-osaka',
+  'auto-ivejp-OF10449-2027-07-03',
+  'auto-ivejp-OF10449-2027-07-04']);
 // 創始人限定簽核 5 筆（鏡像 assets/founder-approved.mjs 台帳，只作信任標示）。
 const FOUNDER_APPROVED_IDS = new Set(['aespa-20270306-synk-complaexity-japan-tokyo',
   'aespa-20270307-synk-complaexity-japan-tokyo','aespa-20270403-synk-complaexity-japan-osaka',
@@ -1688,7 +1690,10 @@ const entryEvidence = new Map([
  // ASEA：組委會直頁未直核到，不掛 trot 排名頁冒充官方公告；官方入口待核。
  ['ive-pubg-united-1211',{date:'2026-12-11',url:'https://www.mynewsdesk.com/uk/swipe-right/pressreleases/2026-pubg-mobile-global-championship-heads-to-istanbul-with-world-class-music-acts-citywide-celebrations-and-a-$3m-prize-pool-3486743',artist:'IVE',kind:'official'}],
  // 金唱片（2026-12-23 A 線核實）：official_url 為官網 about 頁，標官方網站不冒充公告；逐筆精確登記，不放寬域名。
- ['auto-berriz-cal-6b16146202675887c25a5186',{date:'2027-01-10',url:'https://www.goldendisc.co.kr/ko/about',artist:'IVE',kind:'official-site'}]
+ ['auto-berriz-cal-6b16146202675887c25a5186',{date:'2027-01-10',url:'https://www.goldendisc.co.kr/ko/about',artist:'IVE',kind:'official-site'}],
+ // IVE 東京國立兩場（2026-12-23 官方 OF10449 直核）：逐筆登記官方公告深鏈，不放寬 ive-official.jp 域名。
+ ['auto-ivejp-OF10449-2027-07-03',{date:'2027-07-03',url:'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449',artist:'IVE',kind:'official'}],
+ ['auto-ivejp-OF10449-2027-07-04',{date:'2027-07-04',url:'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449',artist:'IVE',kind:'official'}]
 ]), venueEvidence = new Map(), admitted = new Map();
 // LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
 const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"cd1b691f0397e90b495a93fc8b12414d0ba5d314b4844c5728680520b7826918","ive-sbs-1224":"7a4d38ed0559cc5e15a143e4b088f81aa7013002649900627945b6ab453e72fd","auto-ivejp-OF10443-2027-01-16":"2aae19e967f6b5983cb07ebb8a942186aacc43a76b9ef14a9d5f05f5516521f6","auto-ivejp-OF10443-2027-01-17":"fb09366512e39bd4bf15c2f7703a8ea634cd873b9190f3ff817a8607843db164","ive-encore-0129":"5c72fc763f84cdb477fd90621a162be74f6873733933dcbe6ac411ee46a2c9b1","ive-encore-0130":"7e664df98f438eebdac5ecdde69e17a0ef945c1445c188c4d3f8fda8ef4bb521","ive-encore-0131":"d02fb987bc7f248b5cf3942e72b1892ebdf5809d54466991f8ba6e535109b4fa"};

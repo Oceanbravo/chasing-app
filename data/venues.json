@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-23",
-  "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位，本檔 6 館皆 permanent。",
+  "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位，本檔 7 館皆 permanent。",
   "venues": [
     {
       "id": "kr-goyang-kintex-exhibition-center-1",
@@ -237,6 +237,45 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E3%82%BB%E3%83%A9%E3%83%89%E3%83%BC%E3%83%A0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8D%83%E4%BB%A3%E5%B4%8E3%E4%B8%81%E7%9B%AE%E4%B8%AD2%E7%95%AA1%E5%8F%B7",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=%E4%BA%AC%E3%82%BB%E3%83%A9%E3%83%89%E3%83%BC%E3%83%A0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8D%83%E4%BB%A3%E5%B4%8E3%E4%B8%81%E7%9B%AE%E4%B8%AD2%E7%95%AA1%E5%8F%B7"
+      }
+    },
+    {
+      "id": "jp-tokyo-mufg-stadium-kokuritsu",
+      "type": "permanent",
+      "status": "verified",
+      "name": "MUFGスタジアム(国立競技場)",
+      "nameOriginal": "MUFGスタジアム(国立競技場)",
+      "country": "JP",
+      "city": "東京",
+      "lat": 35.6779193,
+      "lng": 139.7147296,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "〒160-0013 東京都新宿区霞ヶ丘町10-1",
+      "osm": {
+        "type": "way",
+        "id": 499552719,
+        "name": "新国立競技場"
+      },
+      "wikidata": "Q14862239",
+      "coordinateBasis": "OSM way 499552719（新国立競技場建築）Nominatim representative point/centroid；Wikidata Q14862239 P625（35.677806, 139.7145）交叉核對相差約 25 米；針代表建築，非入口點",
+      "sources": [
+        "https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449",
+        "https://www.openstreetmap.org/way/499552719",
+        "https://www.wikidata.org/wiki/Q14862239"
+      ],
+      "verifiedAt": "2026-12-23",
+      "eventIds": [
+        "auto-ivejp-OF10449-2027-07-03",
+        "auto-ivejp-OF10449-2027-07-04"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "MUFGスタジアム(国立競技場)"
+      ],
+      "navigation": {
+        "provider": "Google",
+        "view": "https://www.google.com/maps/search/?api=1&query=MUFG%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%20%E5%9B%BD%E7%AB%8B%E7%AB%B6%E6%8A%80%E5%A0%B4%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%9C%9E%E3%83%B6%E4%B8%98%E7%94%BA10-1",
+        "directions": "https://www.google.com/maps/dir/?api=1&destination=MUFG%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%20%E5%9B%BD%E7%AB%8B%E7%AB%B6%E6%8A%80%E5%A0%B4%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%9C%9E%E3%83%B6%E4%B8%98%E7%94%BA10-1"
       }
     }
   ]
