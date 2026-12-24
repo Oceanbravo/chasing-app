@@ -53,7 +53,7 @@ t('switchPage 進 fanhub 渲染',js.includes("if(page==='fanhub')mountHub()"));
 
 // 彙總純函數（真資料，物料初始空）
 const rows=L.fanHubRows([],all,NOW);
-t('未來活動全列（16 場：隔離 1、aespa 拆四、國立兩場）',rows.length===16,String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
+t('未來活動全列（17 場：隔離 1、aespa 拆四、國立兩場、HelloLive 12-27）',rows.length===17,String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
 t('按日期排序',rows.every((r,i)=>!i||rows[i-1].dates[0]<=r.dates[0]));
 t('含 aespa 四場各一筆＋NAYEON',rows.filter(r=>r.ev.star==='aespa').length===4
   &&rows.some(r=>r.ev.id==='aespa-20270404-synk-complaexity-japan-osaka')
@@ -81,5 +81,5 @@ t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&ht
 for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
 t('SW v24＋layout.css CORE',sw.includes("'chasing-v24'")&&sw.includes('./assets/layout.css'));
-t('158 筆（events 153＋簽核 5）',all.length===158,String(all.length));
+t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

@@ -1373,6 +1373,7 @@ const VERIFIED_20261223_IDS = new Set(['ive-sbs-1224',
   'aespa-20270404-synk-complaexity-japan-osaka',
   'auto-ivejp-OF10449-2027-07-03',
   'auto-ivejp-OF10449-2027-07-04']);
+const VERIFIED_20261224_IDS = new Set(['ive-fansign-hellolive-1227']);
 // 創始人限定簽核 5 筆（鏡像 assets/founder-approved.mjs 台帳，只作信任標示）。
 const FOUNDER_APPROVED_IDS = new Set(['aespa-20270306-synk-complaexity-japan-tokyo',
   'aespa-20270307-synk-complaexity-japan-tokyo','aespa-20270403-synk-complaexity-japan-osaka',
@@ -1382,6 +1383,8 @@ function trustInfo(ev){
   if(!ev || typeof ev !== 'object') return { source:'待核實', status:'待核實' };
   if(VERIFIED_20261223_IDS.has(ev.id))
     return { source:'官方源', status:'已核實', verifiedAt:'2026-12-23' };
+  if(VERIFIED_20261224_IDS.has(ev.id))
+    return { source:'官方源', status:'已核實', verifiedAt:'2026-12-24' };
   if(ev.archiveNote && typeof ev.archiveNote === 'object'){
     const byKind = { 'fansign-date':'Berriz官方日曆', 'tour-wikipedia':'巡演表整理',
       'music-venue':'官方帖／固定場館推定', 'music-venue-time':'官方帖／常規時段推定' };
@@ -1701,7 +1704,9 @@ const entryEvidence = new Map([
  ['auto-berriz-cal-6b16146202675887c25a5186',{date:'2027-01-10',url:'https://www.goldendisc.co.kr/ko/about',artist:'IVE',kind:'official-site'}],
  // IVE 東京國立兩場（2026-12-23 官方 OF10449 直核）：逐筆登記官方公告深鏈，不放寬 ive-official.jp 域名。
  ['auto-ivejp-OF10449-2027-07-03',{date:'2027-07-03',url:'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449',artist:'IVE',kind:'official'}],
- ['auto-ivejp-OF10449-2027-07-04',{date:'2027-07-04',url:'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449',artist:'IVE',kind:'official'}]
+ ['auto-ivejp-OF10449-2027-07-04',{date:'2027-07-04',url:'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449',artist:'IVE',kind:'official'}],
+ // HelloLive 12-27（2026-12-24 直核 Berriz 3033＋HelloLive 1686）：1568 是 11-28 舊場，不掛。
+ ['ive-fansign-hellolive-1227',{date:'2026-12-27',url:'https://hellolive.tv/ko/detail/1686',artist:'IVE',kind:'official'}]
 ]), venueEvidence = new Map(), admitted = new Map();
 // LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
 const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"cd1b691f0397e90b495a93fc8b12414d0ba5d314b4844c5728680520b7826918","ive-sbs-1224":"7a4d38ed0559cc5e15a143e4b088f81aa7013002649900627945b6ab453e72fd","auto-ivejp-OF10443-2027-01-16":"2aae19e967f6b5983cb07ebb8a942186aacc43a76b9ef14a9d5f05f5516521f6","auto-ivejp-OF10443-2027-01-17":"fb09366512e39bd4bf15c2f7703a8ea634cd873b9190f3ff817a8607843db164","ive-encore-0129":"5c72fc763f84cdb477fd90621a162be74f6873733933dcbe6ac411ee46a2c9b1","ive-encore-0130":"7e664df98f438eebdac5ecdde69e17a0ef945c1445c188c4d3f8fda8ef4bb521","ive-encore-0131":"d02fb987bc7f248b5cf3942e72b1892ebdf5809d54466991f8ba6e535109b4fa"};

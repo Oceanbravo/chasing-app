@@ -68,6 +68,7 @@ const EXPECTED = {
   "ive-gda-0110",
   "ive-gstar-1122",
   "ive-mama-1120",
+  "ive-mbgf-1213",
   "ive-mma-1115",
   "ive-pubg-1202"
  ],
@@ -100,15 +101,15 @@ const EXPECTED = {
  ]
 };
 const noted = all.filter(e => e.archiveNote);
-t('標註恰 76 筆（簽售24/巡演25/打歌場館15/打歌場館+時刻5/單筆7）',
-  noted.length === 76 && Object.entries(EXPECTED).every(([k, ids]) =>
+t('標註恰 77 筆（簽售24/巡演25/打歌場館15/打歌場館+時刻5/單筆8）',
+  noted.length === 77 && Object.entries(EXPECTED).every(([k, ids]) =>
     JSON.stringify(noted.filter(e => e.archiveNote.kind === k).map(e => e.id).sort()) === JSON.stringify(ids)),
   String(noted.length));
 t('每筆 kind+人話小字齊全、明說過去存檔、不說成假活動',
   noted.every(e => e.archiveNote.text.startsWith('過去存檔') && e.archiveNote.text.length >= 20
     && !/假活動|捏造|造假/.test(e.archiveNote.text)));
-t('未來 16 場零誤標（SBS 館別等已在文案處理，不重複）',
-  all.filter(e => e.date >= '2026-12-21').length === 16
+t('未來 17 場零誤標（SBS 館別等已在文案處理，不重複）',
+  all.filter(e => e.date >= '2026-12-21').length === 17
   && all.filter(e => e.date >= '2026-12-21').every(e => !e.archiveNote));
 t('已改對/API 一致簽售 9 筆不標（L1 含 withmuu-1114/applemusic-1129，時刻仍未公布）、UNITED/DDP 不標',
   ['ive-fansign-applemusic-1023','ive-fansign-ktown4u-1030','ive-fansign-makestar-1025',
@@ -127,18 +128,18 @@ t('單筆硬傷文案對題（MAMA 衝突不當定論/G-STAR 慣例/MMA 官方�
   && by('ive-mma-1115').archiveNote.text.includes('官方帖沒有寫')
   && by('ive-gda-0110').archiveNote.text.includes('補註')
   && by('ive-clippers-0325').archiveNote.text.includes('主場推定'));
-t('curated 與 events 標註逐筆等值（76 筆全在人工檔）',
+t('curated 與 events 標註逐筆等值（77 筆全在人工檔）',
   noted.every(e => JSON.stringify(curated.events.find(c => c.id === e.id)) === JSON.stringify(e)));
 t('管線不洗標註：dedupe 人工優先，同 id auto 無標註版被丟、欄位原樣通過',
   (() => { const c = curated.events.filter(e => e.archiveNote);
     const ghost = c.map(e => ({id: e.id, date: e.date, title: e.title, star: e.star}));
     const out = dedupe(c, ghost);
-    return out.length === 76 && out.every(e => e.archiveNote?.text); })());
+    return out.length === 77 && out.every(e => e.archiveNote?.text); })());
 t('詳情渲染：頭部下小字、escapeHtml、無標註不渲染',
   idx.includes('data-archive-note=') && idx.includes('escapeHtml(ev.archiveNote.text)')
   && idx.includes("ev.archiveNote?.text ?") && idx.includes('.archive-note{'));
-t('eventDigests 7 筆未受影響、state SHA 對齊、總數 158（events 153＋簽核 5）',
-  all.length === 158
+t('eventDigests 7 筆未受影響、state SHA 對齊、總數 159（events 154＋簽核 5）',
+  all.length === 159
   && Object.entries(JSON.parse(idx.match(/const eventDigests = (\{[^}]+\});/)[1]))
        .every(([id, d]) => createHash('sha256').update(JSON.stringify(by(id))).digest('hex') === d)
   && JSON.parse(rd('data/state.json')).eventsSHA256

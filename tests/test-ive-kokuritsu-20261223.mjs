@@ -13,10 +13,10 @@ const OFFICIAL = 'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10
 const a = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-03');
 const b = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-04');
 
-t('158 筆（events 153＋founder 5）、id 唯一、未來 16',
-  all.length === 158 && doc.events.length === 153
-  && new Set(all.map(e => e.id)).size === 158
-  && all.filter(e => e.date >= '2026-12-23').length === 16);
+t('159 筆（events 154＋founder 5）、id 唯一、未來 17',
+  all.length === 159 && doc.events.length === 154
+  && new Set(all.map(e => e.id)).size === 159
+  && all.filter(e => e.date >= '2026-12-23').length === 17);
 t('兩場拆兩筆：2027-07-03 六／07-04 日、MUFG、国立、開場15開演17 JST',
   a && b && a.date === '2027-07-03' && b.date === '2027-07-04'
   && a.desc.includes('2027-07-03（六）') && b.desc.includes('2027-07-04（日）')
@@ -55,7 +55,7 @@ t('state SHA 對齊 events.json（管線 STATE_MISMATCH 守衛）',
 const ven = JSON.parse(rd('data/venues.json'));
 const v = ven.venues.find(x => x.id === 'jp-tokyo-mufg-stadium-kokuritsu');
 t('場館第 7 館：OSM way 499552719＋Wikidata Q14862239＋官方地址＋兩筆 eventIds',
-  ven.venues.length === 7 && v && v.osm.id === 499552719 && v.wikidata === 'Q14862239'
+  ven.venues.length === 8 && v && v.osm.id === 499552719 && v.wikidata === 'Q14862239'
   && v.address === '〒160-0013 東京都新宿区霞ヶ丘町10-1'
   && v.lat === 35.6779193 && v.lng === 139.7147296
   && v.eventIds.join() === 'auto-ivejp-OF10449-2027-07-03,auto-ivejp-OF10449-2027-07-04'
