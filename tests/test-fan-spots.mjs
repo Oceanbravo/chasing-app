@@ -126,7 +126,7 @@ const idx=rd('index.html'), sw=rd('sw.js'), lang=rd('assets/ui-v2-language.js');
 t('詳情地圖後插入 host 且只掛現行活動',idx.indexOf('data-venue-map-host')<idx.indexOf('data-fan-spots-host')&&
   idx.includes('if(currentEvent) window.ChasingFanSpots?.mountDetail'));
 t('無 inline onclick 新按鈕',!js.includes('onclick='));
-t('SW v24＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v24'")&&sw.includes('/data/fan-spots.json')&&
+t('SW v26＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v26'")&&sw.includes('/data/fan-spots.json')&&
   sw.includes('fan-spots.js')&&sw.includes('fan-spots.css'));
 const keys=['場外粉絲物料','預告中','地點已公布','已發完','已取消','免費派發','交換','未核實',
   '地點當日公布，請留意原帖更新。','領取條件','查看原帖 ↗','{count} 份','更新於 {date}',

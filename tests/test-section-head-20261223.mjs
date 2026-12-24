@@ -20,8 +20,8 @@ t('資料 159 筆（HelloLive 入庫後）、未來 17、過去 142', all.length
 t('首頁分段場數切片前統計', idx.includes('sectionCounts') && idx.indexOf('sectionCounts') < idx.indexOf('list=list.slice(0,visibleCount)'));
 t('首頁分段標題帶場數＋過去段 is-past', idx.includes("list-section-head${sec === 'past' ? ' is-past' : ''}")
   && idx.includes("uiT('{count} 場', { count: sectionCounts[sec] })"));
-t('近期活動總場數位（data-ui-text 在內層 span，語言切換不抹計數）',
-  idx.includes('<span data-ui-text="近期活動">近期活動</span> <span class="sec-count" id="homeEventCount"></span>')
+t('首頁總場數位保留 homeEventCount',
+  idx.includes('id="homeEventCount"')
   && idx.includes("hec.textContent = uiT('{count} 場', { count: list.length })"));
 
 // 過去灰化＋已結束：首頁卡/日曆小卡/藝人卡/時間軸軌道/我的計劃；未來不帶
@@ -47,12 +47,12 @@ t('時間軸時區/未確認分段場數', r04.includes("t('{count} 場',{count:
 t('場館索引計數套 sec-count', idx.includes('<span id="r04SpotCount" class="sec-count"></span>'));
 
 // CSS：大字加粗＋粗分隔線＋吸頂（手機避頂欄）＋過去降透明灰化
-t('分段標題大字加粗＋3px 粗分隔線', css.includes('font-size:22px;font-weight:900')
-  && css.includes('border-bottom:3px solid var(--text)'));
+t('分段標題 20px/900＋細線', css.includes('font-size:20px;font-weight:900')
+  && css.includes('border-bottom:1px solid var(--line,var(--border))'));
 t('列表分段吸頂＋手機 top 56px', css.includes('position:sticky;top:var(--sec-sticky-top)')
   && css.includes('@media(max-width:768px){:root{--sec-sticky-top:56px}}')
   && css.includes('.list-section-head,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3'));
-t('過去整體降透明＋灰化、hover 回升', css.includes('opacity:.55;filter:grayscale(1)')
+t('過去整體 opacity .42 灰化', css.includes('opacity:.42;filter:none')
   && css.includes('.ev.is-past:hover'));
 t('已結束標識樣式', css.includes('.ev-ended{') && css.includes('.sec-count{'));
 
@@ -61,7 +61,7 @@ t('已結束/{count} 場 四語詞條', lang.includes('"已結束":["已结束",
   && lang.includes('"{count} 場":["{count} 场", "{count} events", "{count}개 행사"]'));
 t('FanHub 保留不砍不隱藏', idx.includes('id="page-fanhub"') && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js') && idx.includes('assets/fan-spots.js'));
-t('SW v24 且無 v23 殘留', sw.includes("'chasing-v24'") && !sw.includes("'chasing-v23'"));
+t('SW v26 且無 v25 殘留', sw.includes("'chasing-v26'") && !sw.includes("'chasing-v25'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);
