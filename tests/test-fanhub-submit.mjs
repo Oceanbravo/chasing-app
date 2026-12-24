@@ -67,7 +67,7 @@ t('雲端 XSS/假圖連結擋',(()=>{const x=L.fanPostParseCloud({...cloudRow,bo
 
 // 接線：登入彈窗/我的頂部/圖片/刪除/SW/SQL
 t('未登入點發帖直接彈登入、登入後回來',subJs.includes("openAuth(()=>open(eventId))")&&cloudJs.includes('cloudAuthModal')&&cloudJs.includes('authCallback'));
-t('我的頁大登入按鈕+登入後郵箱登出',cloudJs.includes('cloud-login-big')&&cloudJs.includes('登入 / 註冊')&&cloudJs.includes('cloud-profile-top'));
+t('我的頁頭像登入層+登入後層內登出',cloudJs.includes('data-me-open')&&cloudJs.includes('點頭像登入，同步收藏與暱稱')&&cloudJs.includes('openAccountLayer')&&cloudJs.includes("data-cloud-action=\"signout\""));
 t('圖片壓縮 max1600/jpeg/3MB+預覽',subJs.includes('1600')&&subJs.includes("'image/jpeg'")&&subJs.includes('3*1024*1024')&&subJs.includes('fsImagePreview'));
 t('Storage 自己資料夾+publishable+Bearer',cloudJs.includes("/storage/v1/object/fan-spots/")&&cloudJs.includes("session.user.id+'/'")&&cloudJs.includes('uploadFanImage'));
 t('刪除走 PATCH closed+deleted_at+自己過濾',fanJs.includes("status:'closed',deleted_at")&&fanJs.includes('&author_id=eq.'));
@@ -102,7 +102,7 @@ t('關注/提醒按鈕只在有真 provider 時渲染',rd('assets/r04-integratio
   &&rd('assets/ui-v2-coordination.js').includes("hasAction('setReminder')"));
 t('無假成功 toast（可見路徑）',!idx.includes("toast('已同步")&&!idx.includes('提醒已開啟')&&!idx.includes('已送出舉報'));
 t('發帖頂按鈕＋script 接線',idx.includes('fanhub-submit-main')&&idx.includes('assets/fanhub-submit.js'));
-t('SW v28＋投稿 JS CORE',sw.includes("'chasing-v28'")&&sw.includes('fanhub-submit.js'));
+t('SW v30＋投稿 JS CORE',sw.includes("'chasing-v30'")&&sw.includes('fanhub-submit.js'));
 const keys=['日期待站子公告','發這場的物料帖','＋ 發帖','我派發','我看到的','編輯整理','登入 / 註冊','有新版，點此刷新','推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。'];
 t('四語關鍵鍵齊',keys.every(k=>lang.includes(JSON.stringify(k)+':[')),keys.filter(k=>!lang.includes(JSON.stringify(k)+':[')).join(','));
 t('本機關注假按鈕屍體已刪',!rd('assets/catalog.mjs').includes('showLocal'));
