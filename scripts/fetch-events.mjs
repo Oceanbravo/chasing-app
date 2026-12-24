@@ -4,9 +4,11 @@
 //
 // 数据源（最终清单，共 8 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
 //   1. X（付费，按量）：IVE 官方 X 账号 @IVEstarship 的新帖，$0.005/条，用 since_id 只拉新帖。
-//   2. IVE 官网（免费）：抓官网公告/行程页 HTML。本环境无法直接访问该站，
-//      未能核实其行程页结构——模块按通用文本解析写，抓不到就记日志跳过，见 SETUP.md。
-//   3. Starship 官网（免费）：调官网 GraphQL 接口查公告板，已实测可用。
+//   2. IVE 官网（免费）：抓 https://www.ive-starship.com/ 。2026-12-24 实测该址是
+//      Sony/Columbia 宣传页（标题 IVE | Switch），/tour /schedule /news /events 返回同一份
+//      HTML，去标签后无行程日期。抓不到行程结构时记 failed 告警，不写成无更新。
+//   3. Starship 官网（免费）：GraphQL https://starship-ent.com/graphql 于 2026-12-24
+//      返回 HTTP 410 gone。改走官网前端实际使用的 REST：GET /api/boards。
 //   4. YouTube（免费额度）：IVE 官方频道 @IVEstarship 新视频。
 //   5. IG（付费，Apify）：Apify Instagram Profile Scraper，每 2 小时查一次最新 12 条。
 //   6. Berriz 公告（免费，无需登录）：IVE 官方社区 Berriz 的公告列表+详情，
@@ -59,7 +61,8 @@ const YOUTUBE_HANDLE = 'IVEstarship';
 const YOUTUBE_CHANNEL_ID_FALLBACK = 'UC-Fnix71vRP64WXeo0ikd0Q';
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || '';
 
-const STARSHIP_GRAPHQL = 'https://starship-ent.com/graphql';
+const STARSHIP_GRAPHQL = 'https://starship-ent.com/graphql'; // 2026-12-24 实测 HTTP 410 gone，保留仅作失败对照。
+const STARSHIP_BOARDS = 'https://www.starship-ent.com/api/boards';
 
 // Berriz：IVE 官方粉丝社区，API 主机 svc-api.berriz.in，IVE 的 communityId 是 7。
 // 公告列表与详情都不用登录（2026-11-30 实测）。每页固定 10 条，size 参数无效，
@@ -117,8 +120,10 @@ const MONTHS = {
 function log(...args) { console.log('[fetch-events]', ...args); }
 function warn(...args) {
   const entry = source.getStore();
+  const msg = args.map((a) => String(a)).join(' ').slice(0, 240);
   if (entry) {
-    entry.errors.push(String(args[0]).split(/[：，]/)[0].slice(0, 80));
+    entry.errors.push(msg);
+    console.warn('[fetch-events][warn]', ...args);
     return;
   }
   console.warn('[fetch-events][warn]', ...args);
@@ -402,23 +407,23 @@ async function fetchX(state) {
 }
 
 // ================= 来源 2：IVE 官网（免费，HTML） =================
-// 官网 https://www.ive-starship.com/ 在本环境无法直接访问（连接失败），
-// 未能核实其行程页地址与页面结构。本模块按通用文本解析写：
-// 抓首页 HTML，去标签后按行找“日期 + 行程关键词”同时出现的内容。
-// 抓不到（连不上、空壳页、无匹配内容）就记日志跳过，不编数据。
-// 若确认了行程页地址，把 IVE_SITE_URL 环境变量设为该地址即可。
-async function fetchIveSite() {
+// 2026-12-24 直核：https://www.ive-starship.com/ HTTP 200，HTML 98387 字节，
+// <title>IVE | Switch</title>，去标签可见文本约 338 字，无行程日期/关键词。
+// /tour /schedule /news /events 返回同一份宣传页。不能把 0 条写成 empty/无更新。
+export async function fetchIveSite() {
   const out = [];
   try {
     const res = await fetch(IVE_SITE_URL, {
       headers: { 'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)' },
       signal: AbortSignal.timeout(20000),
     });
-    if (!res.ok) { warn(`IVE 官网返回 HTTP ${res.status}，跳过。`); return []; }
+    if (!res.ok) { warn(`IVE 官网返回 HTTP ${res.status}，按 failed 告警，不记为无更新。`); return []; }
     const html = await res.text();
     const text = stripTags(html);
+    const title = ((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || '').trim();
+    log(`IVE 官网：HTTP ${res.status}，HTML ${html.length} 字，去标签 ${text.length} 字，标题 ${title || '（无）'}`);
     if (text.length < 200) {
-      warn('IVE 官网返回内容过少（可能是 JS 空壳页），本次抓不到，跳过。');
+      warn(`IVE 官网返回内容过少（去标签 ${text.length} 字），按 failed 告警，不记为无更新。`);
       return [];
     }
     // 按句切分：只有同时含日期与行程关键词的句子才可能是行程。
@@ -441,36 +446,33 @@ async function fetchIveSite() {
         rawText: s,
       }));
     }
+    if (!out.length && (!hasScheduleKeyword(text) || !extractDate(text, now))) {
+      warn(`IVE 官网无行程结构：标题「${title || '无'}」，去标签 ${text.length} 字，无日期+行程关键词，按 failed 告警，不记为无更新。`);
+      return [];
+    }
     log(`IVE 官网：新增 ${out.length} 条候选。`);
   } catch (e) {
-    warn('IVE 官网抓取失败（本环境连不上该站也属正常），跳过：', e.message);
+    warn('IVE 官网抓取失败，按 failed 告警：', e && e.message ? e.message : e);
   }
   return out;
 }
 
-// ================= 来源 3：Starship 官网（免费，GraphQL） =================
-// 官网是 React 单页应用，首屏 HTML 是空壳，公告走 GraphQL 接口：
+// ================= 来源 3：Starship 官网（免费，REST） =================
+// 官网是 React 单页应用，首屏 HTML 是空壳。旧 GraphQL
 //   POST https://starship-ent.com/graphql
-//   query Query($category, $artist, $page, $pageSize, $search) {
-//     listBoard(...) { boards { id title date } totalCount } }
-//   query Query($category, $id) {
-//     viewBoard(...) { id date title desc } }
-// 2026-11-27 实测可用：listBoard(category:"notice") 返回真实公告；
-// artist:"IVE" 返回空（该参数不按此匹配），故改为取最新 20 条公告、按标题含
-// IVE/아이브 过滤，再调 viewBoard 取正文找行程日期。
-async function fetchStarship() {
+// 2026-12-24 实测 HTTP 410，正文 gone。官网 JS（main.1aada77e.js）已改为：
+//   GET https://www.starship-ent.com/api/boards?category=notice&page=1&pageSize=20
+//   GET https://www.starship-ent.com/api/boards/{id}?category=notice
+// artist=IVE 实测返回空列表，故仍取最新 20 条公告、按标题含 IVE/아이브 过滤。
+export async function fetchStarship() {
   const out = [];
   try {
-    const gql = async (query, variables) => fetchJson(STARSHIP_GRAPHQL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'User-Agent': 'CHASING-events-bot/1.0' },
-      body: JSON.stringify({ query, variables }),
-    });
-    const list = await gql(
-      'query Query($category: String, $page: Int, $pageSize: Int) { listBoard(category: $category, page: $page, pageSize: $pageSize) { boards { id title date } totalCount } }',
-      { category: 'notice', page: 1, pageSize: 20 },
+    const headers = { 'User-Agent': 'CHASING-events-bot/1.0', Accept: 'application/json' };
+    const list = await fetchJson(
+      `${STARSHIP_BOARDS}?category=notice&page=1&pageSize=20`,
+      { headers },
     );
-    const boards = rows(list.errors ? null : list.data?.listBoard?.boards);
+    const boards = rows(list && list.boards);
     const now = new Date();
     for (const b of boards) {
       if (!/ive|아이브/i.test(b.title || '')) continue;
@@ -479,14 +481,13 @@ async function fetchStarship() {
       if (pub && !Number.isNaN(pub.getTime()) && now - pub > 45 * 24 * 3600 * 1000) continue;
       let detail = null;
       try {
-        const d = await gql(
-          'query Query($category: String, $id: Int) { viewBoard(category: $category, id: $id) { id date title desc } }',
-          { category: 'notice', id: b.id },
+        detail = await fetchJson(
+          `${STARSHIP_BOARDS}/${encodeURIComponent(b.id)}?category=notice`,
+          { headers },
         );
-        detail = d.data && d.data.viewBoard;
-      } catch (e) { warn(`Starship 公告 ${b.id} 详情读取失败，跳过：`, e.message); continue; }
+      } catch (e) { warn(`Starship 公告 ${b.id} 详情读取失败：`, e.message); continue; }
       if (!detail) continue;
-      const text = `${detail.title || ''}\n${detail.desc || ''}`;
+      const text = `${detail.title || b.title || ''}\n${detail.desc || b.desc || ''}`;
       if (!hasScheduleKeyword(text)) continue;
       const ref = pub && !Number.isNaN(pub.getTime()) ? pub : now;
       const date = extractDate(text, ref);
@@ -504,7 +505,7 @@ async function fetchStarship() {
     }
     log(`Starship 官网：最新 ${boards.length} 条公告中 IVE 相关新增 ${out.length} 条候选。`);
   } catch (e) {
-    warn('Starship 官网抓取失败，跳过：', e.message);
+    warn('Starship 官网抓取失败，按 failed 告警：', e && e.message ? e.message : e);
   }
   return out;
 }
