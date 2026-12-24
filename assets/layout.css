@@ -175,12 +175,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 .e3-folio time{white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .e3-mast{position:relative;padding:14px 0 8px;overflow:hidden;min-height:92px}
 .e3-watermark{
-  position:absolute;right:-6px;top:-8px;z-index:0;pointer-events:none;
+  position:absolute;right:0;top:0;z-index:0;pointer-events:none;
+  max-width:58%;max-height:68px;overflow:hidden;white-space:nowrap;
   font-weight:800;line-height:.8;letter-spacing:-.06em;
   color:transparent;-webkit-text-stroke:1.5px var(--watermark);
   transition:opacity .16s linear;
 }
-.e3-watermark.is-star{font-weight:300;font-size:72px;color:transparent;-webkit-text-stroke:1.5px var(--blue)}
+.e3-watermark[hidden]{display:none}
 .e3-watermark.is-fading{opacity:0}
 @media (prefers-reduced-motion:reduce){.e3-watermark{transition:none}}
 .e3-wordmark{
@@ -230,10 +231,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 }
 .e3-sec-num{color:var(--blue);font-weight:900;margin-right:6px}
 #page-discover .ui-v2-home-event{
-  display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;
+  display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;
   padding:14px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;
 }
-#page-discover .ui-v2-home-date{width:76px;min-width:76px;color:var(--ink)}
+#page-discover .ui-v2-home-date{width:96px;min-width:96px;color:var(--ink)}
 #page-discover .ui-v2-home-date b{
   display:block;font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;
@@ -259,9 +260,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 .tabbar button.active .e3-tab-star{display:block}
 .tabbar button.active{color:var(--ink)}
 #page-discover .feed-aside,.ui-v2-home-head{display:none}
-#page-discover .toolbar .field,#page-discover .sel,#page-discover .btn{border-radius:0;box-shadow:none;min-height:44px}
+#page-discover .toolbar .field,#page-discover .sel,#page-discover .btn{
+  border-radius:0;box-shadow:none;min-height:44px;border-color:var(--line);background:var(--paper);color:var(--ink);
+}
+#page-discover .ui-v2-filters{border:0;border-radius:0;box-shadow:none;background:transparent}
 #page-discover .ui-v2-filters summary{
-  min-height:44px;display:list-item;padding:12px 0;
+  min-height:44px;display:list-item;padding:12px 0;border-radius:0;box-shadow:none;color:var(--ink);
 }
 #page-discover label:has(#favoritesOnly),#page-discover .sec-link{
   min-height:44px;display:flex;align-items:center;
