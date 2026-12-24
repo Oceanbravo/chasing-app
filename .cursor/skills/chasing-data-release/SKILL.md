@@ -149,6 +149,12 @@ python3 -c 'import json,pathlib; [json.loads(pathlib.Path(p).read_text()) for p 
 
 报告上传到 `Oceanbravo/chasing-evidence`。不要把密钥、publishable key、token、邮箱写进报告。
 
+完成门槛（对所有任务生效，不只改数据）：
+每个任务做完必须把回报上传 Oceanbravo/chasing-evidence 并开 PR，再把 evidence PR 链接贴回 app 仓对应 PR 评论。
+没上传回报、没贴链接，任务视为未完成，不得报告完成。
+回报包含：任务范围、改了哪些文件、commit/PR、检查命令与退出码、NOT RUN 事项、施工者、复核者、退回项数、交接说明。
+不得写入密钥、token、账号、私人资料。
+
 ## 9. 停止条件
 
 官方来源冲突、日期场馆时区无法确认、需要删除真实活动、
@@ -165,7 +171,6 @@ python3 -c 'import json,pathlib; [json.loads(pathlib.Path(p).read_text()) for p 
 
 发现仓库内规则互相冲突时，列入报告，不要自行裁决。当前已知冲突见本轮通读报告，包括：
 
-- `data/founder-approved.json` 写明拆笔后“未确认前不得上站”，但 `assets/catalog.mjs` 仍把 5 笔签核显示列并进页面
 - `scripts/fetch-events.mjs` 仍写自动条目标 `待核实`，同文件又写待核不得进入 `events.json`
 - `TODO_LIST.md` / `README-DEPLOY.md` 与现行代码不一致
 

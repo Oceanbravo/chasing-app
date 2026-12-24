@@ -26,11 +26,11 @@ const L = new Function(`
 `)();
 
 // 總數與未來 16
-t('總數 160（events 155＋founder 5）、id 唯一',
-  all.length === 160 && doc.events.length === 155 && new Set(all.map(e => e.id)).size === 160);
+t('總數 158（events 153＋founder 5）、id 唯一',
+  all.length === 158 && doc.events.length === 153 && new Set(all.map(e => e.id)).size === 158);
 const sorted = [...all].sort((a, b) => L.compareEventsForList(a, b, TODAY));
 const future = sorted.filter(e => e.date >= TODAY), past = sorted.filter(e => e.date < TODAY);
-t('未來 16、過去 144', future.length === 16 && past.length === 144, `${future.length}/${past.length}`);
+t('未來 16、過去 142', future.length === 16 && past.length === 142, `${future.length}/${past.length}`);
 t('未來在前升序、過去在後降序、不混排',
   sorted.slice(0, 16).every(e => e.date >= TODAY) && sorted.slice(16).every(e => e.date < TODAY)
   && future.every((e, i) => i === 0 || future[i - 1].date <= e.date)
@@ -73,8 +73,8 @@ t('未來 16 全有中文短名、抽查準確',
   future.every(e => e.shortTitle && !/[ぁ-ヿ가-힯]/.test(e.shortTitle))
   && Object.entries(EXPECT_SHORT).every(([id, s]) => by(id).shortTitle === s),
   future.map(e => e.shortTitle).join('|'));
-t('存量短名 84/160、無短名回退原題',
-  all.filter(e => e.shortTitle).length === 84
+t('存量短名 82/158、無短名回退原題',
+  all.filter(e => e.shortTitle).length === 82
   && L.eventShortTitle({ title: '原題' }) === '原題'
   && L.eventShortTitle(by('ive-encore-0129')) === 'IVE首爾安可演唱會');
 t('curated 與 events 短名一致（共有 id）',

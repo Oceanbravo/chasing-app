@@ -259,12 +259,23 @@ const GENERIC_SOURCE_URLS = new Set([BERRIZ_CALENDAR_URL, BERRIZ_NOTICE_LIST_URL
 // 重抓都不得復活；不只擋 id，同活動以新 auto- id 重抓也按日期+關鍵詞指紋擋。
 // 復站條件見 dedupe 註釋：原 id 須同時移出前端 REMOVED_EVENT_IDS，或用新 id。
 const QUARANTINED_IDS = new Set(['ive-sg-1223', 'ive-minive-hk-1204']);
+// 創始人 2026-12-24 決定：發歌／綜藝非線下活動不上站。
+// 只排除這兩個 ID。不整類排除 RELEASE／BROADCAST：打歌舞台、頒獎禮可能有線下場次；
+// 類型級排除等創始人決定。
+export const FOUNDER_EXCLUDED_IDS = new Set([
+  'auto-berriz-cal-6b07a23690ffb213e402bf5d', // 12-02 Renegade 發布
+  'auto-berriz-cal-6b18bbf102675887c25a518c', // 12-16 Rei 綜藝
+]);
+export function isFounderExcluded(ev) {
+  return Boolean(ev && FOUNDER_EXCLUDED_IDS.has(ev.id));
+}
 const QUARANTINE_FINGERPRINTS = [
   { dates: ['2026-12-23', '2026-12-24'], words: ['season', 'midnight tea party', '年历', '年歷', '시즌'] },
   { dates: ['2026-12-04'], words: ['minive'] },
 ];
 export function isQuarantined(ev) {
   if (!ev) return false;
+  if (isFounderExcluded(ev)) return true;
   if (QUARANTINED_IDS.has(ev.id)) return true;
   const text = `${ev.title || ''} ${ev.desc || ''} ${ev.location || ''} ${ev.city || ''}`.toLowerCase();
   return QUARANTINE_FINGERPRINTS.some(f => f.dates.includes(ev.date)
@@ -938,6 +949,7 @@ export function dedupe(curated, auto) {
     // REMOVED_EVENT_IDS 仍擋原 id（主列表/詳情/深鏈/本機快取、雲端收藏刪列），
     // 日後核實 SG/MINIVE 若用回原 id（ive-sg-1223 / ive-minive-hk-1204）復站，
     // 必須同時把該 id 從前端 REMOVED_EVENT_IDS 移除；否則請用新 id。只寫 curated 不夠。
+    if (isFounderExcluded(ev)) continue; // 創始人排除名單：curated 也不得把這兩個 ID 寫回
     if (isQuarantined(ev)) warn('curated 含隔離名單條目，視為人工核實放行：', ev.id);
     if (!validEvent(ev)) { warn('人工文件里有字段不全的条目，已跳过：', JSON.stringify(ev).slice(0, 120)); continue; }
     if (seen.has(ev.id)) continue;

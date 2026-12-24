@@ -8,7 +8,7 @@ export async function readPublished(){
  const response=await fetch(url,{cache:'no-store',redirect:'error'});
  if(!response.ok||response.redirected||response.url!==url.href||!navigator.onLine||response.headers.has('X-Chasing-Stale'))throw Error('INVALID_SOURCE');
  const snapshot=await response.json();
- // 創始人限定簽核候選（台帳 5 筆在 founder-approved.mjs 明示；aespa 拆四筆是否在原簽核內待創始人確認）：固定同源路徑、
+ // 創始人限定簽核候選（台帳 5 筆在 founder-approved.mjs 明示；2026-12-24 創始人確認 aespa 拆四筆在簽核範圍內）：固定同源路徑、
  // no-store、拒 redirect/stale，同 events 標準；抓不到或整份不合格就只顯示
  // legacy，不得清空。ALLOW 仍經 updatePublicCatalog 的 proof＋台帳閘門。
  let approved=null;

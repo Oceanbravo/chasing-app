@@ -137,8 +137,8 @@ t('管線不洗標註：dedupe 人工優先，同 id auto 無標註版被丟、�
 t('詳情渲染：頭部下小字、escapeHtml、無標註不渲染',
   idx.includes('data-archive-note=') && idx.includes('escapeHtml(ev.archiveNote.text)')
   && idx.includes("ev.archiveNote?.text ?") && idx.includes('.archive-note{'));
-t('eventDigests 7 筆未受影響、state SHA 對齊、總數 160（158＋國立 2）',
-  all.length === 160
+t('eventDigests 7 筆未受影響、state SHA 對齊、總數 158（events 153＋簽核 5）',
+  all.length === 158
   && Object.entries(JSON.parse(idx.match(/const eventDigests = (\{[^}]+\});/)[1]))
        .every(([id, d]) => createHash('sha256').update(JSON.stringify(by(id))).digest('hex') === d)
   && JSON.parse(rd('data/state.json')).eventsSHA256

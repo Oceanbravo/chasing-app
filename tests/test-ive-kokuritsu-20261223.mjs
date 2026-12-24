@@ -13,9 +13,9 @@ const OFFICIAL = 'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10
 const a = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-03');
 const b = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-04');
 
-t('160 筆（events 155＋founder 5）、id 唯一、未來 16',
-  all.length === 160 && doc.events.length === 155
-  && new Set(all.map(e => e.id)).size === 160
+t('158 筆（events 153＋founder 5）、id 唯一、未來 16',
+  all.length === 158 && doc.events.length === 153
+  && new Set(all.map(e => e.id)).size === 158
   && all.filter(e => e.date >= '2026-12-23').length === 16);
 t('兩場拆兩筆：2027-07-03 六／07-04 日、MUFG、国立、開場15開演17 JST',
   a && b && a.date === '2027-07-03' && b.date === '2027-07-04'
@@ -48,7 +48,7 @@ t('curated 與 events 兩筆一致、manualVerifiedAt 2026-12-23、autoFetchedAt
   curated.events.filter(e => e.id.includes('OF10449')).length === 2
   && curated.events.filter(e => e.id.includes('OF10449'))
        .every(e => JSON.stringify(e) === JSON.stringify(all.find(x => x.id === e.id)))
-  && doc.manualVerifiedAt === '2026-12-23' && doc.autoFetchedAt === '2026-12-18T13:07:51.988Z');
+  && doc.manualVerifiedAt === '2026-12-23' && doc.autoFetchedAt === '2026-12-24T12:53:21.679Z');
 t('state SHA 對齊 events.json（管線 STATE_MISMATCH 守衛）',
   JSON.parse(rd('data/state.json')).eventsSHA256
     === createHash('sha256').update(rd('data/events.json')).digest('hex'));

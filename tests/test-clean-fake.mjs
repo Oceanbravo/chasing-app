@@ -1,7 +1,7 @@
 // 清假輪（2026-12-21）回歸：對賬、digest、死欄位、演示殘骸、tickets 未動、管線防復活。
 import {readFileSync, existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {dedupe, isQuarantined, partitionAuto, mergePendingReview} from '../scripts/fetch-events.mjs';
+import {dedupe, isQuarantined, isFounderExcluded, partitionAuto, mergePendingReview} from '../scripts/fetch-events.mjs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0; const t = (name, c, x='') => { n++; console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`); if (!c) f++; };
 const doc = JSON.parse(rd('data/events.json')), curated = JSON.parse(rd('data/curated-events.json'));
@@ -9,8 +9,8 @@ const founder = JSON.parse(rd('data/founder-approved.json'));
 const legacy = founder.events.map(e => e.legacy), all = [...doc.events, ...legacy];
 const by = id => all.find(e => e.id === id), idx = rd('index.html');
 
-t('對賬 158＋國立 2 ＝ 160', all.length === 160 && doc.events.length === 155 && legacy.length === 5, String(all.length));
-t('id 唯一', new Set(all.map(e => e.id)).size === 160);
+t('對賬 153＋簽核 5 ＝ 158', all.length === 158 && doc.events.length === 153 && legacy.length === 5, String(all.length));
+t('id 唯一', new Set(all.map(e => e.id)).size === 158);
 t('隔離 2 筆不在站（events/curated）',
   ['ive-sg-1223','ive-minive-hk-1204'].every(id => !by(id) && !curated.events.some(e => e.id === id)));
 t('恢復 3 筆官方口徑：PUBG 兩筆＋ASEA 已中止（3 app、無 Liz、無二手鏈）',
@@ -25,8 +25,8 @@ t('SBS 館別官方確認（第1展示場 2·3·4 Hall）、NAYEON 全欄過去�
   && by('nayeon-mg-tokyo-20270123').eligibility.startsWith('購買已截止')
   && all.filter(e=>e.star==='aespa').every(e=>e.desc.includes('プレミアムシート') && e.desc.includes('後日發表'))
   && by('auto-berriz-2997').scope === '待确认');
-t('updatedAt 誠實分開：自動 12/18、人工 12/23（國立兩場）',
-  doc.autoFetchedAt.startsWith('2026-12-18') && doc.updatedAt === doc.autoFetchedAt && doc.manualVerifiedAt === '2026-12-23');
+t('updatedAt 誠實分開：自動 12/24、人工 12/23（國立兩場）',
+  doc.autoFetchedAt.startsWith('2026-12-24') && doc.updatedAt === doc.autoFetchedAt && doc.manualVerifiedAt === '2026-12-23');
 t('groups/文件漏網清：無 Fanclub 資料源/Interpark/mubeat/GMAPS 教程',
   !/Fanclub 資料源|globalinterpark|mubeat\.tv/.test(rd('data/groups.json'))
   && rd('GOOGLE_MAPS_SETUP.md').includes('作廢') && !rd('TODO_LIST.md').includes('已预留 `GMAPS_MODE`')
@@ -35,7 +35,7 @@ t('舊設備：快照丟棄只留 id、清假前 events 整份丟、下架名單
   idx.includes('REMOVED_EVENT_IDS') && idx.includes('收藏只留 id') && idx.includes('staleVersion')
   && !idx.includes('pool.push(item)') && !idx.includes('return current || old'));
 t('12/19 已結束不渲染 WithLIVE 死入口（runtime 守衛）', idx.includes("if(ev.date < today) return link(ev.official_url,'日本官方公告')"));
-t('catalog 註釋不先斬後奏', rd('assets/catalog.mjs').includes('待創始人確認') && !rd('assets/catalog.mjs').includes('限定簽核（恰 5 筆'));
+t('catalog 註釋不先斬後奏', rd('assets/catalog.mjs').includes('2026-12-24 創始人確認') && !rd('assets/catalog.mjs').includes('限定簽核（恰 5 筆'));
 t('profile nickname No.1 暗坑修', rd('assets/profile-cloud.js').includes("f&&f!=='No.1'?f:''"));
 t('Withmuu 官方核實保留：14:00 KST＋應募已截止',
   by('auto-berriz-2997')?.time === '14:00 · KST' && by('auto-berriz-2997').deadline.includes('已截止'));
@@ -85,6 +85,29 @@ t('指紋擋新 auto- id 重抓（SG/MINIVE 香港），不誤殺同日其他',
   && isQuarantined({id:'auto-new-2',date:'2026-12-04',title:'MINIVE 香港快閃'})
   && !isQuarantined({id:'auto-new-3',date:'2026-12-04',title:'MINIVE 首爾'})
   && dedupe([], [{id:'auto-new-1',date:'2026-12-23',title:'IVE Season Greetings',star:'IVE'}]).length === 0);
+t('創始人排除名單：兩個非線下 ID 不進抓取/合併/待核，不整類擋 RELEASE/BROADCAST',
+  (()=>{
+    const renegade={id:'auto-berriz-cal-6b07a23690ffb213e402bf5d',star:'IVE',title:'THE SQUAD - Renegade (feat. IVE) RELEASE',date:'2026-12-02'};
+    const rei={id:'auto-berriz-cal-6b18bbf102675887c25a518c',star:'IVE',title:"Mnet <IDOL'S TABLE> - 레이",date:'2026-12-16'};
+    const stage={id:'auto-keep-stage',star:'IVE',title:'인기가요',date:'2026-12-02'};
+    const award={id:'auto-keep-award',star:'IVE',title:'MAMA AWARDS',date:'2026-12-16'};
+    const generated=[renegade,rei,stage,award].filter(e=>!isQuarantined(e));
+    const merged=dedupe([renegade],[rei,stage]);
+    const previous=[renegade,rei,stage];
+    const kept=[];
+    const ids=new Set();
+    for (const e of previous)
+      if (!isQuarantined(e) && !ids.has(e.id) && e.id.startsWith('auto-')) kept.push(e);
+    return isFounderExcluded(renegade) && isFounderExcluded(rei)
+      && !isFounderExcluded(stage) && !isQuarantined(stage) && !isQuarantined(award)
+      && generated.map(e=>e.id).join()==='auto-keep-stage,auto-keep-award'
+      && merged.map(e=>e.id).join()==='auto-keep-stage'
+      && mergePendingReview([renegade,rei],[],new Set()).length===0
+      && kept.map(e=>e.id).join()==='auto-keep-stage'
+      && rd('scripts/fetch-events.mjs').includes('FOUNDER_EXCLUDED_IDS')
+      && rd('scripts/fetch-events.mjs').includes('發歌／綜藝非線下活動不上站')
+      && rd('scripts/fetch-events.mjs').includes("BERRIZ_CALENDAR_SKIP_TYPES = new Set(['BIRTHDAY', 'DEBUT', 'CELEBRATION'])");
+  })());
 t('新 auto 未核實進待核不直接發布、既有 id 照常',
   (()=>{const r=partitionAuto([{id:'auto-old'},{id:'auto-brand-new'}], new Set(['auto-old']));
     return r.publish.length===1 && r.pending[0].id==='auto-brand-new';})()

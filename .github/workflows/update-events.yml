@@ -1,8 +1,8 @@
 # CHASING 共享行程自动更新
-# 每小时跑一次：抓 YouTube 官方频道 + 新闻 RSS，与人工文件合并后更新 data/events.json。
-# 只有文件真的变了才提交推送；GitHub Pages 随后重新部署（约 1 分钟），
-# 测试者打开网站就看到同一份新数据，不用再走控制台导入。
-# 注意：这是“每小时自动更新”，不是秒级实时。见 SETUP.md。
+# 当前状态（2026-12-24）：本 workflow 在 GitHub Actions 为 disabled_manually。
+# 最近一次可见成功 run 为 2026-12-17；data/events.json 的 autoFetchedAt 停在 2026-12-18。
+# 仓库内仍保留原 schedule / workflow_dispatch 配置，本轮不改触发、不重新启用。
+# 若日后重新启用：成功采集后才会更新 data/events.json 并提交；失败不得写成“没有新活动”。
 
 name: 更新共享行程
 

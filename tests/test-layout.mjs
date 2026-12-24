@@ -81,5 +81,5 @@ t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&ht
 for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
 t('SW v24＋layout.css CORE',sw.includes("'chasing-v24'")&&sw.includes('./assets/layout.css'));
-t('160 筆（158＋國立 2）',all.length===160,String(all.length));
+t('158 筆（events 153＋簽核 5）',all.length===158,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
