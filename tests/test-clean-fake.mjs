@@ -25,8 +25,8 @@ t('SBS 館別官方確認（第1展示場 2·3·4 Hall）、NAYEON 全欄過去�
   && by('nayeon-mg-tokyo-20270123').eligibility.startsWith('購買已截止')
   && all.filter(e=>e.star==='aespa').every(e=>e.desc.includes('プレミアムシート') && e.desc.includes('後日發表'))
   && by('auto-berriz-2997').scope === '待确认');
-t('updatedAt 誠實分開：自動 12/18、人工 12/23（國立兩場）',
-  doc.autoFetchedAt.startsWith('2026-12-18') && doc.updatedAt === doc.autoFetchedAt && doc.manualVerifiedAt === '2026-12-23');
+t('updatedAt 誠實分開：自動 12/24、人工 12/23（國立兩場）',
+  doc.autoFetchedAt.startsWith('2026-12-24') && doc.updatedAt === doc.autoFetchedAt && doc.manualVerifiedAt === '2026-12-23');
 t('groups/文件漏網清：無 Fanclub 資料源/Interpark/mubeat/GMAPS 教程',
   !/Fanclub 資料源|globalinterpark|mubeat\.tv/.test(rd('data/groups.json'))
   && rd('GOOGLE_MAPS_SETUP.md').includes('作廢') && !rd('TODO_LIST.md').includes('已预留 `GMAPS_MODE`')

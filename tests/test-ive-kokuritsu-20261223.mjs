@@ -48,7 +48,7 @@ t('curated 與 events 兩筆一致、manualVerifiedAt 2026-12-23、autoFetchedAt
   curated.events.filter(e => e.id.includes('OF10449')).length === 2
   && curated.events.filter(e => e.id.includes('OF10449'))
        .every(e => JSON.stringify(e) === JSON.stringify(all.find(x => x.id === e.id)))
-  && doc.manualVerifiedAt === '2026-12-23' && doc.autoFetchedAt === '2026-12-18T13:07:51.988Z');
+  && doc.manualVerifiedAt === '2026-12-23' && doc.autoFetchedAt === '2026-12-24T12:53:21.679Z');
 t('state SHA 對齊 events.json（管線 STATE_MISMATCH 守衛）',
   JSON.parse(rd('data/state.json')).eventsSHA256
     === createHash('sha256').update(rd('data/events.json')).digest('hex'));
