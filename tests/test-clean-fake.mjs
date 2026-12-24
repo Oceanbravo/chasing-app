@@ -1,7 +1,7 @@
 // 清假輪（2026-12-21）回歸：對賬、digest、死欄位、演示殘骸、tickets 未動、管線防復活。
 import {readFileSync, existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {dedupe, isQuarantined, partitionAuto, mergePendingReview} from '../scripts/fetch-events.mjs';
+import {dedupe, isQuarantined, isFounderExcluded, partitionAuto, mergePendingReview} from '../scripts/fetch-events.mjs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0; const t = (name, c, x='') => { n++; console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`); if (!c) f++; };
 const doc = JSON.parse(rd('data/events.json')), curated = JSON.parse(rd('data/curated-events.json'));
@@ -85,6 +85,29 @@ t('指紋擋新 auto- id 重抓（SG/MINIVE 香港），不誤殺同日其他',
   && isQuarantined({id:'auto-new-2',date:'2026-12-04',title:'MINIVE 香港快閃'})
   && !isQuarantined({id:'auto-new-3',date:'2026-12-04',title:'MINIVE 首爾'})
   && dedupe([], [{id:'auto-new-1',date:'2026-12-23',title:'IVE Season Greetings',star:'IVE'}]).length === 0);
+t('創始人排除名單：兩個非線下 ID 不進抓取/合併/待核，不整類擋 RELEASE/BROADCAST',
+  (()=>{
+    const renegade={id:'auto-berriz-cal-6b07a23690ffb213e402bf5d',star:'IVE',title:'THE SQUAD - Renegade (feat. IVE) RELEASE',date:'2026-12-02'};
+    const rei={id:'auto-berriz-cal-6b18bbf102675887c25a518c',star:'IVE',title:"Mnet <IDOL'S TABLE> - 레이",date:'2026-12-16'};
+    const stage={id:'auto-keep-stage',star:'IVE',title:'인기가요',date:'2026-12-02'};
+    const award={id:'auto-keep-award',star:'IVE',title:'MAMA AWARDS',date:'2026-12-16'};
+    const generated=[renegade,rei,stage,award].filter(e=>!isQuarantined(e));
+    const merged=dedupe([renegade],[rei,stage]);
+    const previous=[renegade,rei,stage];
+    const kept=[];
+    const ids=new Set();
+    for (const e of previous)
+      if (!isQuarantined(e) && !ids.has(e.id) && e.id.startsWith('auto-')) kept.push(e);
+    return isFounderExcluded(renegade) && isFounderExcluded(rei)
+      && !isFounderExcluded(stage) && !isQuarantined(stage) && !isQuarantined(award)
+      && generated.map(e=>e.id).join()==='auto-keep-stage,auto-keep-award'
+      && merged.map(e=>e.id).join()==='auto-keep-stage'
+      && mergePendingReview([renegade,rei],[],new Set()).length===0
+      && kept.map(e=>e.id).join()==='auto-keep-stage'
+      && rd('scripts/fetch-events.mjs').includes('FOUNDER_EXCLUDED_IDS')
+      && rd('scripts/fetch-events.mjs').includes('發歌／綜藝非線下活動不上站')
+      && rd('scripts/fetch-events.mjs').includes("BERRIZ_CALENDAR_SKIP_TYPES = new Set(['BIRTHDAY', 'DEBUT', 'CELEBRATION'])");
+  })());
 t('新 auto 未核實進待核不直接發布、既有 id 照常',
   (()=>{const r=partitionAuto([{id:'auto-old'},{id:'auto-brand-new'}], new Set(['auto-old']));
     return r.publish.length===1 && r.pending[0].id==='auto-brand-new';})()
