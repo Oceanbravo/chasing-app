@@ -82,6 +82,14 @@ t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&ht
 // 四語＋SW
 for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v26＋layout.css CORE',sw.includes("'chasing-v26'")&&sw.includes('./assets/layout.css'));
+t('全部狀態水印預設隱藏', html.includes('id="homeWatermark"') && html.includes('id="homeWatermark" aria-hidden="true" hidden')
+  && html.includes('if(!artist)') && html.includes('mark.hidden = true') && !html.includes("artist || '*'"));
+t('日期列加寬且與標題留 12px', css.includes('grid-template-columns:96px minmax(0,1fr);gap:12px')
+  && css.includes('#page-discover .ui-v2-home-date{width:96px;min-width:96px'));
+t('票根算不準倒計時不顯示未知', html.includes("remain ? '<span class=\"e3-ticket-remain\"")
+  && !html.includes("escapeHtml(hit.node.timezone)"));
+t('首頁列表狀態三檔且無待核', html.includes("uiT('待確認')") && html.includes("return { text: uiT('已核'), kind:'ok' }")
+  && !html.includes("return { text: uiT('待核'), kind:'pending' }"));
+t('SW v28＋layout.css CORE',sw.includes("'chasing-v28'")&&sw.includes('./assets/layout.css'));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

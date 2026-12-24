@@ -254,7 +254,7 @@ input,select,textarea{font-family:inherit}
 .sel{
   height:44px;padding:0 34px 0 14px;border-radius:var(--radius-s);border:1px solid var(--border);
   background:var(--surface);color:var(--text);font-size:13.5px;cursor:pointer;appearance:none;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23959bad' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E685A' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat:no-repeat;background-position:right 11px center;background-size:15px;
 }
 .toggle-btn{
@@ -1046,7 +1046,7 @@ input,select,textarea{font-family:inherit}
           <time id="homeFolioDate"></time>
         </div>
         <header class="e3-mast">
-          <div class="e3-watermark" id="homeWatermark" aria-hidden="true">*</div>
+          <div class="e3-watermark" id="homeWatermark" aria-hidden="true" hidden></div>
           <h1 class="e3-wordmark">CHASING<sup class="e3-star">*</sup></h1>
           <div class="e3-mast-sub">
             <p class="e3-tagline">chase your star, go beyond</p>
@@ -1659,8 +1659,11 @@ function homeArtistLabel(){
 }
 function watermarkSize(name){
   const n = Math.max(String(name || '').length, 1);
-  return Math.max(42, Math.round(118 * 3 / Math.max(n, 3)));
+  const base = Math.max(42, Math.round(118 * 3 / Math.max(n, 3)));
+  const vw = Math.max((document.documentElement && document.documentElement.clientWidth) || 390, 320);
+  return Math.min(base, 72, Math.round(vw * 0.20));
 }
+let homeWatermarkSeq = 0;
 function renderHomeChrome(){
   const today = shanghaiToday();
   const artist = homeArtistLabel();
@@ -1681,18 +1684,35 @@ function renderHomeChrome(){
   }
   const mark = document.getElementById('homeWatermark');
   if(mark){
-    const next = artist || '*';
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const apply = () => {
-      mark.textContent = next;
-      mark.style.fontSize = next === '*' ? '72px' : watermarkSize(next) + 'px';
-      mark.classList.toggle('is-star', next === '*');
-      mark.classList.remove('is-fading');
-    };
-    if(mark.textContent !== next && !reduce){
-      mark.classList.add('is-fading');
-      setTimeout(apply, 160);
-    }else apply();
+    const seq = ++homeWatermarkSeq;
+    if(!artist){
+      const hide = () => {
+        if(seq !== homeWatermarkSeq) return;
+        mark.hidden = true;
+        mark.textContent = '';
+        mark.style.fontSize = '';
+        mark.classList.remove('is-star', 'is-fading');
+      };
+      if(!mark.hidden && mark.textContent && !reduce){
+        mark.classList.add('is-fading');
+        setTimeout(hide, 160);
+      }else hide();
+    }else{
+      const next = artist;
+      const apply = () => {
+        if(seq !== homeWatermarkSeq) return;
+        mark.hidden = false;
+        mark.textContent = next;
+        mark.style.fontSize = watermarkSize(next) + 'px';
+        mark.classList.remove('is-star', 'is-fading');
+      };
+      if((mark.hidden || mark.textContent !== next) && !reduce){
+        mark.hidden = false;
+        mark.classList.add('is-fading');
+        setTimeout(apply, 160);
+      }else apply();
+    }
   }
   const row = document.getElementById('homeArtistRow');
   if(row){
@@ -1715,7 +1735,7 @@ function homeStatusLabel(ev, past){
   const t = trustInfo(ev);
   if(t.status === '已核實' || t.status === '已人工核實' || t.status === '簽核上站' || ev.status === '已核' || ev.status === 'verified')
     return { text: uiT('已核'), kind:'ok' };
-  return { text: uiT('待核'), kind:'pending' };
+  return { text: uiT('待確認'), kind:'pending' };
 }
 function homeDateParts(ev){
   const p = parseSafeDate(ev && ev.date);
@@ -2360,7 +2380,7 @@ function renderEvents(keepPage=false){
   }
   let section = '';
   wrap.innerHTML = list.map(ev => {
-    const where=[ev.city,ev.location].filter(Boolean).map(displayText).join(' · ')||uiT('場館待官方確認');
+    const where=[ev.city,ev.location].filter(v => v && !/^(待確認|待确认|未知)$/.test(String(v).trim())).map(displayText).join(' · ');
     const kind=ev.cancelled||ev.status==='cancelled'?'活動取消':ev.postponed||ev.status==='postponed'?'活動延期':'';
     const sec = safeDateSep(ev.date,'-') >= sourceToday ? 'upcoming' : 'past';
     const num = sec === 'upcoming' ? '01' : '02';
@@ -2382,10 +2402,9 @@ function renderEvents(keepPage=false){
     return head + `<article class="ev ui-v2-home-event${sec === 'past' ? ' is-past' : ''}${near ? ' is-near' : ''}">
       <div class="ui-v2-home-date"><b>${escapeHtml(parts.md)}</b><span>${escapeHtml(parts.week)}</span><span>${escapeHtml(parts.tz)}</span></div>
       <div>
-        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(eventShortTitle(ev)))}</button>${sec === 'past' ? `<span class="ev-ended">${uiT('已結束')}</span>` : ''}</h3>
+        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(eventShortTitle(ev)))}</button></h3>
         <p class="e3-time">${escapeHtml(parts.time)}</p>
-        <p class="e3-meta"><span class="e3-status e3-status-${status.kind}">${escapeHtml(status.text)}</span> ${escapeHtml(where)}</p>
-        <p class="ev-trust">${escapeHtml(trustLine(ev))}</p>
+        <p class="e3-meta"><span class="e3-status e3-status-${status.kind}">${escapeHtml(status.text)}</span>${where ? ' ' + escapeHtml(where) : ''}</p>
         ${deadlineLine}
         ${kind?`<p class="ui-v2-event-status">${uiT(kind)}</p>`:''}
       </div>
@@ -2496,7 +2515,7 @@ function renderNextDeadlineBar(events){
   bar.setAttribute('data-open-detail', hit.ev.id);
   bar.setAttribute('role', 'link');
   bar.innerHTML = '<div class="e3-ticket-top"><span>'+escapeHtml(uiT('下一截止'))+' · DEADLINE</span>'+
-    (remain ? '<span class="e3-ticket-remain" data-deadline-remain="1">'+escapeHtml(uiT('還剩'))+' '+escapeHtml(remain)+'</span>' : '<span class="e3-ticket-remain">'+escapeHtml(hit.node.timezone)+'</span>')+
+    (remain ? '<span class="e3-ticket-remain" data-deadline-remain="1">'+escapeHtml(uiT('還剩'))+' '+escapeHtml(remain)+'</span>' : '')+
     '</div><div class="e3-ticket-time">'+escapeHtml(when)+'</div>'+
     '<div class="e3-ticket-title">'+escapeHtml(displayText(eventShortTitle(hit.ev)))+'</div>'+
     '<div class="e3-ticket-barcode" aria-hidden="true"></div>';
