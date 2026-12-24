@@ -271,146 +271,235 @@
   /* ---------- UI ---------- */
   function statusLine(){
     if(recovery)return t('設定新密碼');
-    if(!session)return t('本機收藏 · 登入可同步雲端');
+    if(!session)return t('點頭像登入，同步收藏與暱稱');
     if(syncState==='syncing')return t('同步中');
     if(syncState==='failed')return t('雲端同步失敗：收藏仍在本機，請稍後再試。');
-    if(syncState==='synced')return t('收藏已同步到雲端')+' · '+session.user.email;
-    return t('已登入')+' · '+session.user.email;
+    if(syncState==='synced')return t('收藏已同步到雲端');
+    return t('已登入');
+  }
+  function nicknameNow(){
+    try{
+      const n=localStorage.getItem('chasing-nickname')||'';
+      return n&&n!=='No.1'?n:'';
+    }catch(_){ return ''; }
+  }
+  function renderMasthead(){
+    const host=document.getElementById('cloudProfileEntry'); if(!host)return;
+    const nick=nicknameNow();
+    host.innerHTML=`<button type="button" class="me-mast" data-me-open>
+      <span class="me-avatar" id="meAvatar" aria-hidden="true"></span>
+      <span class="me-mast-copy">
+        <b id="meNickname">${esc(nick||t('暱稱'))}</b>
+        <span id="meStatus">${esc(session?statusLine():t('點頭像登入，同步收藏與暱稱'))}</span>
+      </span>
+    </button>`;
+    window.ChasingProfileCloud?.show?.();
   }
   function renderAll(){
-    const line=document.getElementById('uiV2SyncLine'); if(line)line.textContent=statusLine();
+    const line=document.getElementById('uiV2SyncLine'); if(line)line.textContent=session?statusLine():t('本機收藏 · 登入可同步雲端');
     const side=document.querySelector('[data-cloud-entry] span');
     if(side)side.textContent=session?(session.user.email||t('已登入')):t('登入同步收藏');
-    const profile=document.getElementById('cloudProfileEntry');
-    if(profile)profile.innerHTML=session
-      ? `<div class="cloud-profile-top"><div><b>${esc(session.user.email||t('已登入'))}</b><p>${esc(statusLine())}</p></div>
-         <button type="button" class="btn btn-ghost" data-cloud-action="signout">${esc(t('登出'))}</button></div>`
-      : `<button type="button" class="cloud-login-big" data-cloud-login>${esc(t('登入 / 註冊'))}<small>${esc(t('郵箱登入：收藏同步雲端，FanHub 直接發帖。'))}</small></button>`;
-    const host=document.getElementById('uiV2Account'); if(!host)return;
-    const typedEmail=host.querySelector('#cloudEmail')?.value||'';
-    const note=notice?`<p class="cloud-notice ${noticeKind}" role="status" aria-live="polite">${esc(notice)}</p>`:'';
-    if(recovery&&session){
-      host.innerHTML=`<h2>${esc(t('設定新密碼'))}</h2>${note}
-        <form class="cloud-form" id="cloudRecoveryForm">
-          <label for="cloudNewPassword">${esc(t('新密碼'))}</label>
-          <input id="cloudNewPassword" type="password" autocomplete="new-password" required>
-          <div class="cloud-actions"><button type="submit" class="btn btn-primary" ${busy?'disabled':''}>${esc(t('儲存新密碼'))}</button></div>
-        </form>`;
-    }else if(session){
-      host.innerHTML=`<h2>${esc(t('帳號與同步'))}</h2>${note}
-        <p class="ui-v2-muted">${esc(statusLine())}</p>
-        <p class="ui-v2-muted">${esc(t('收藏、暱稱、頭像、主題、語言與關注都同步雲端；郵箱只用來登入。'))}</p>
-        <div class="cloud-actions">
-          ${syncState==='failed'?`<button type="button" class="btn btn-primary" data-cloud-action="retry">${esc(t('重試同步'))}</button>`:''}
-          <button type="button" class="btn btn-ghost" data-cloud-action="signout" ${busy?'disabled':''}>${esc(t('登出'))}</button>
-        </div>`;
-    }else{
-      host.innerHTML=`<h2>${esc(t('帳號與同步'))}</h2>${note}
-        <p class="ui-v2-muted">${esc(t('未登入：資料先存這台裝置。登入後收藏、暱稱、頭像與設定同步雲端，換裝置也在。'))}</p>
-        <form class="cloud-form" id="cloudAuthForm">
-          <label for="cloudEmail">${esc(t('郵箱'))}</label>
-          <input id="cloudEmail" type="email" autocomplete="email" inputmode="email" value="${esc(typedEmail)}" required>
-          <label for="cloudPassword">${esc(t('密碼'))}</label>
-          <input id="cloudPassword" type="password" autocomplete="current-password">
-          <div class="cloud-actions">
-            <button type="submit" class="btn btn-primary" ${busy?'disabled':''}>${esc(t('登入'))}</button>
-            <button type="button" class="btn btn-ghost" data-cloud-action="signup" ${busy?'disabled':''}>${esc(t('註冊'))}</button>
-            <button type="button" class="btn btn-ghost" data-cloud-action="recover" ${busy?'disabled':''}>${esc(t('忘記密碼'))}</button>
-          </div>
-          <p class="ui-v2-muted">${esc(t('還沒有帳號？填郵箱密碼點註冊，再去郵箱點確認信。'))}</p>
-        </form>`;
-    }
-    host.querySelector('#cloudAuthForm')?.addEventListener('submit',e=>{e.preventDefault(); run('signin');});
-    host.querySelector('#cloudRecoveryForm')?.addEventListener('submit',e=>{e.preventDefault(); run('update-password');});
+    renderMasthead();
   }
   async function run(action){
     if(busy)return;
-    const email=(document.getElementById('cloudEmail')?.value||'').trim();
-    const password=document.getElementById('cloudPassword')?.value||'';
-    const newPassword=document.getElementById('cloudNewPassword')?.value||''; // renderAll 會重建表單，先抓
     notice=''; noticeKind='';
     try{
-      if(action==='recover'&&!email)throw Object.assign(new Error(),{plain:t('請先填郵箱，再點忘記密碼。')});
-      if(['signin','signup'].includes(action)&&(!email||!password))
-        throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
       busy=true; renderAll();
-      if(action==='signin')await signIn(email,password);
-      else if(action==='signup')await signUp(email,password);
-      else if(action==='recover')await recover(email);
-      else if(action==='signout')await signOut();
+      if(action==='signout')await signOut();
       else if(action==='retry')await syncFavorites('merge');
-      else if(action==='update-password'){
-        if(!newPassword)throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
-        await updatePassword(newPassword);
-      }
     }catch(e){ notice=e.plain||errorText(e); noticeKind='error'; }
     finally{ busy=false; renderAll(); }
   }
 
-  /* 站內登入彈窗：FanHub 未登入點發帖直接彈，登入後 callback 回來發。 */
-  let authCallback=null;
-  function openAuth(onSuccess){
-    authCallback=typeof onSuccess==='function'?onSuccess:null;
-    if(session){ authCallback?.(); authCallback=null; return; }
+  /* 站內登入層：未登入開登入；已登入開頭像／暱稱。FanHub 未登入點發帖直接彈，登入後 callback 回來發。 */
+  let authCallback=null, layerMode='login', cropFile=null, cropX=0.5, cropY=0.5, cropUrl='';
+  function layerHost(){
     let div=document.getElementById('cloudAuthModal');
     if(!div){
       div=document.createElement('div'); div.className='overlay'; div.id='cloudAuthModal';
       document.body.appendChild(div);
       div.addEventListener('click',e=>{ if(e.target===div||e.target.closest('[data-cloud-close]'))closeAuth(); });
     }
-    div.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-head"><h3>${esc(t('登入 / 註冊'))}</h3>
-      <button class="modal-close" type="button" data-cloud-close aria-label="${esc(t('關閉'))}">×</button></div>
-      <div class="modal-body">
-        <p class="ui-v2-muted">${esc(t('用郵箱登入：收藏同步雲端，FanHub 發了立刻展示。'))}</p>
+    return div;
+  }
+  function showLayer(){
+    const div=layerHost();
+    if(typeof window.openModal==='function')window.openModal('cloudAuthModal'); else div.classList.add('show');
+  }
+  function paintCropPreview(){
+    const img=document.getElementById('authCropPreview');
+    if(!img||!cropUrl)return;
+    img.src=cropUrl;
+    img.style.objectPosition=(cropX*100)+'% '+(cropY*100)+'%';
+  }
+  function bindCropDrag(img){
+    if(!img)return;
+    let dragging=false, lastX=0, lastY=0;
+    const move=e=>{
+      if(!dragging)return;
+      const p=e.touches?e.touches[0]:e;
+      cropX=Math.min(1,Math.max(0,cropX-(p.clientX-lastX)/160));
+      cropY=Math.min(1,Math.max(0,cropY-(p.clientY-lastY)/160));
+      lastX=p.clientX; lastY=p.clientY; paintCropPreview();
+    };
+    const stop=()=>{ dragging=false; };
+    img.addEventListener('pointerdown',e=>{ dragging=true; lastX=e.clientX; lastY=e.clientY; img.setPointerCapture?.(e.pointerId); });
+    img.addEventListener('pointermove',move);
+    img.addEventListener('pointerup',stop);
+    img.addEventListener('pointercancel',stop);
+  }
+  function renderLayer(){
+    const div=layerHost();
+    const title=recovery&&session?t('設定新密碼')
+      :session?t('個人資料')
+      :layerMode==='register'?t('註冊')
+      :layerMode==='recover'?t('忘記密碼')
+      :t('登入');
+    let body='';
+    if(recovery&&session){
+      body=`<p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
+        <form class="cloud-form cloud-modal-form" id="cloudModalForm">
+          <label for="cloudNewPassword">${esc(t('新密碼'))}</label>
+          <input id="cloudNewPassword" type="password" autocomplete="new-password" required>
+          <button type="submit" class="cloud-modal-main">${esc(t('儲存新密碼'))}</button>
+        </form>`;
+    }else if(session){
+      const nick=nicknameNow();
+      body=`<p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
+        <div class="auth-avatar-pick">
+          <img id="authCropPreview" class="auth-crop" alt="${esc(t('正方形裁切預覽'))}" ${cropUrl?'':'hidden'}>
+          <button type="button" class="auth-logout" data-auth-pick>${esc(t('選擇頭像'))}</button>
+          <input type="file" id="authAvatarFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        </div>
+        <form class="cloud-form cloud-modal-form" id="cloudProfileForm">
+          <label for="authNickname">${esc(t('暱稱'))}</label>
+          <input id="authNickname" maxlength="20" placeholder="${esc(t('你的暱稱'))}" value="${esc(nick)}">
+          <button type="submit" class="cloud-modal-main">${esc(t('儲存'))}</button>
+        </form>
+        <button type="button" class="auth-logout" data-cloud-action="signout">${esc(t('登出'))}</button>`;
+    }else if(layerMode==='recover'){
+      body=`<p class="ui-v2-muted">${esc(t('填郵箱後寄重設信。'))}</p>
         <p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
         <form class="cloud-form cloud-modal-form" id="cloudModalForm">
           <label for="cloudModalEmail">${esc(t('郵箱'))}</label>
           <input id="cloudModalEmail" type="email" autocomplete="email" inputmode="email" required>
+          <button type="submit" class="cloud-modal-main">${esc(t('寄重設信'))}</button>
+        </form>
+        <div class="auth-links"><button type="button" data-auth-mode="login">${esc(t('返回登入'))}</button></div>`;
+    }else{
+      const submit=layerMode==='register'?t('註冊'):t('登入');
+      body=`<p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
+        <form class="cloud-form cloud-modal-form" id="cloudModalForm">
+          <label for="cloudModalEmail">${esc(t('郵箱'))}</label>
+          <input id="cloudModalEmail" type="email" autocomplete="email" inputmode="email" required>
           <label for="cloudModalPassword">${esc(t('密碼'))}</label>
-          <input id="cloudModalPassword" type="password" autocomplete="current-password">
-          <button type="submit" class="btn btn-primary cloud-modal-main">${esc(t('登入'))}</button>
-          <div class="cloud-actions">
-            <button type="button" class="btn btn-ghost" data-cloud-modal="signup">${esc(t('註冊'))}</button>
-            <button type="button" class="btn btn-ghost" data-cloud-modal="recover">${esc(t('忘記密碼'))}</button>
-          </div>
-          <p class="ui-v2-muted">${esc(t('還沒有帳號？填郵箱密碼點註冊，再去郵箱點確認信。'))}</p>
-        </form></div></div>`;
-    div.querySelector('#cloudModalForm').addEventListener('submit',e=>{e.preventDefault(); modalRun('signin');});
-    div.querySelectorAll('[data-cloud-modal]').forEach(b=>b.addEventListener('click',()=>modalRun(b.dataset.cloudModal)));
-    if(typeof window.openModal==='function')window.openModal('cloudAuthModal'); else div.classList.add('show');
-    setTimeout(()=>document.getElementById('cloudModalEmail')?.focus({preventScroll:true}),60);
+          ${layerMode==='register'
+            ? '<input id="cloudModalPassword" type="password" autocomplete="new-password">'
+            : '<input id="cloudModalPassword" type="password" autocomplete="current-password">'}
+          <button type="submit" class="cloud-modal-main">${esc(submit)}</button>
+        </form>
+        <div class="auth-links">
+          ${layerMode==='register'
+            ? `<button type="button" data-auth-mode="login">${esc(t('返回登入'))}</button>`
+            : `<button type="button" data-auth-mode="register">${esc(t('沒有帳號？註冊'))}</button>
+               <button type="button" data-auth-mode="recover">${esc(t('忘記密碼'))}</button>`}
+        </div>`;
+    }
+    div.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3>${esc(title)}</h3>
+      <button class="modal-close" type="button" data-cloud-close aria-label="${esc(t('關閉'))}">×</button></div>
+      <div class="modal-body">${body}</div></div>`;
+    div.querySelector('#cloudModalForm')?.addEventListener('submit',e=>{
+      e.preventDefault();
+      modalRun(recovery&&session?'update-password':layerMode==='register'?'signup':layerMode==='recover'?'recover':'signin');
+    });
+    div.querySelector('#cloudProfileForm')?.addEventListener('submit',e=>{ e.preventDefault(); saveProfileLayer(); });
+    div.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{ layerMode=b.dataset.authMode; renderLayer(); }));
+    div.querySelector('[data-auth-pick]')?.addEventListener('click',()=>document.getElementById('authAvatarFile')?.click());
+    div.querySelector('#authAvatarFile')?.addEventListener('change',e=>{
+      const f=e.target.files?.[0]; if(!f)return;
+      cropFile=f; cropX=0.5; cropY=0.5;
+      if(cropUrl)URL.revokeObjectURL(cropUrl);
+      cropUrl=URL.createObjectURL(f);
+      const img=document.getElementById('authCropPreview');
+      if(img){ img.hidden=false; paintCropPreview(); bindCropDrag(img); }
+    });
+    div.querySelector('[data-cloud-action="signout"]')?.addEventListener('click',async()=>{
+      await signOut(); closeAuth(); renderAll();
+    });
+    if(cropUrl){ const img=document.getElementById('authCropPreview'); if(img){ img.hidden=false; paintCropPreview(); bindCropDrag(img); } }
+    setTimeout(()=>document.getElementById(session&&!recovery?'authNickname':'cloudModalEmail')?.focus({preventScroll:true}),60);
+  }
+  function openAuth(onSuccess){
+    authCallback=typeof onSuccess==='function'?onSuccess:null;
+    if(session){ const cb=authCallback; authCallback=null; cb?.(); return; }
+    layerMode='login'; renderLayer(); showLayer();
+  }
+  function openAccountLayer(){
+    authCallback=null;
+    layerMode=session?'profile':'login';
+    renderLayer(); showLayer();
   }
   function closeAuth(){ if(typeof window.closeModal==='function')window.closeModal('cloudAuthModal');
     else document.getElementById('cloudAuthModal')?.classList.remove('show'); }
+  function layerNotice(m,k){
+    const note=document.getElementById('cloudModalNotice');
+    if(note){ note.textContent=m; note.className='cloud-notice '+(k||''); note.hidden=!m; }
+  }
   async function modalRun(action){
     if(busy)return;
     const email=(document.getElementById('cloudModalEmail')?.value||'').trim();
     const password=document.getElementById('cloudModalPassword')?.value||'';
-    const note=document.getElementById('cloudModalNotice');
-    const show=(m,k)=>{ if(note){note.textContent=m; note.className='cloud-notice '+(k||''); note.hidden=!m;} };
+    const newPassword=document.getElementById('cloudNewPassword')?.value||'';
     notice=''; noticeKind='';
     try{
       if(action==='recover'&&!email)throw Object.assign(new Error(),{plain:t('請先填郵箱，再點忘記密碼。')});
       if(['signin','signup'].includes(action)&&(!email||!password))
         throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
-      busy=true; show('');
+      if(action==='update-password'&&!newPassword)throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
+      busy=true; layerNotice('');
       if(action==='signin')await signIn(email,password);
       else if(action==='signup')await signUp(email,password);
+      else if(action==='update-password')await updatePassword(newPassword);
       else await recover(email);
-      if(session){ const cb=authCallback; authCallback=null; closeAuth(); renderAll(); cb?.(); return; }
-      show(notice,noticeKind||'ok');
-    }catch(e){ show(e.plain||errorText(e),'error'); }
+      if(session&&action!=='update-password'){
+        const cb=authCallback; authCallback=null; closeAuth(); renderAll(); cb?.(); return;
+      }
+      layerNotice(notice,noticeKind||'ok');
+      if(action==='update-password'){ renderLayer(); layerNotice(notice,noticeKind||'ok'); }
+    }catch(e){ layerNotice(e.plain||errorText(e),'error'); }
     finally{ busy=false; renderAll(); }
   }
+  async function saveProfileLayer(){
+    if(busy)return;
+    const nick=(document.getElementById('authNickname')?.value||'').trim();
+    busy=true; layerNotice('');
+    try{
+      if(typeof window.saveNickname==='function'){
+        const nickResult=await window.saveNickname(nick);
+        if(nickResult&&nickResult.ok===false)
+          throw Object.assign(new Error(),{plain:nickResult.message||t('暱稱未能寫入雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。')});
+      }
+      if(cropFile){
+        const save=window.ChasingProfileCloud?.saveAvatarBlob;
+        if(typeof save!=='function')throw Object.assign(new Error(),{plain:t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。')});
+        const result=await save(cropFile,{x:cropX,y:cropY});
+        if(!result?.ok)throw Object.assign(new Error(),{plain:result?.message||t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。')});
+        cropFile=null;
+      }
+      layerNotice(t('已儲存'),'ok');
+      renderAll();
+    }catch(e){
+      layerNotice(e.plain||e.message||t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。'),'error');
+    }finally{ busy=false; }
+  }
   document.addEventListener('click',e=>{
-    if(e.target.closest?.('[data-cloud-login]')){ openAuth(); return; }
+    if(e.target.closest?.('[data-me-open],[data-cloud-login]')){ openAccountLayer(); return; }
     const go=e.target.closest?.('[data-cloud-goto],[data-cloud-entry]');
-    if(go){ window.switchPage?.('settings');
-      document.getElementById('uiV2Account')?.scrollIntoView({block:'start'});
-      document.getElementById('cloudEmail')?.focus({preventScroll:true}); return; }
+    if(go){ openAccountLayer(); return; }
     const btn=e.target.closest?.('[data-cloud-action]');
-    if(btn)run(btn.dataset.cloudAction);
+    if(btn&&btn.dataset.cloudAction!=='signout')run(btn.dataset.cloudAction);
   });
 
   /* ---------- 確認信／重設信跳回（#access_token=…&type=signup|recovery） ---------- */
@@ -432,7 +521,7 @@
         expires_at:Number(p.get('expires_at'))||Math.floor(Date.now()/1000)+(Number(p.get('expires_in'))||3600),
         user:{id:String(user.id),email:String(user.email||'')}});
       recovery=p.get('type')==='recovery';
-      if(recovery){ window.switchPage?.('settings'); renderAll(); }
+      if(recovery){ renderAll(); openAccountLayer(); }
       else { notice=t('郵箱已確認，已登入。'); noticeKind='ok'; await syncFavorites('merge'); emitAuth('merge'); }
     }catch(e){ notice=errorText(e); noticeKind='error'; }
     return true;
@@ -445,7 +534,7 @@
       await new Promise(r=>setTimeout(r,250)); // 等活動載入，雲端獨有收藏才有快照
     await syncFavorites('cloud'); if(session)emitAuth('cloud');
   }
-  window.ChasingCloud={renderAccount:renderAll,session:()=>session,authed,request,errorText,uploadFanImage,uploadAvatar,url:SUPABASE_URL,openAuth,
+  window.ChasingCloud={renderAccount:renderAll,session:()=>session,authed,request,errorText,uploadFanImage,uploadAvatar,url:SUPABASE_URL,openAuth,openAccountLayer,
     _test:{errorText,sessionFrom,get session(){return session;},get syncState(){return syncState;}}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
   else init();

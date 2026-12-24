@@ -131,13 +131,13 @@ t('stars 真 3 團無假欄位', idx.includes("name:'IVE'") && !idx.includes('bi
 t('localStorage 舊欄位清理在 load 路徑＋寫回',
   idx.includes("const LEGACY = ['votes','fanclubs','freebies','goods','threads','users','reviews','ugc','joinedFanclubs','scrapeCount']")
   && idx.includes("DB_VERSION = '2026-12-21-clean-fake-r2'"));
-t('暱稱預設空（舊 No.1 視為空）', !idx.includes('value="No.1"') && idx.includes('placeholder="你的暱稱"')
+t('暱稱預設空（舊 No.1 視為空）', !idx.includes('value="No.1"') && rd('assets/cloud-favorites.js').includes("placeholder=\"${esc(t('你的暱稱'))}\"")
   && rd('assets/profile-cloud.js').includes("return {use:'',upload:false}"));
 t('票務公告無節點整區隱藏', idx.includes('ui-v2-home-tickets" hidden') && idx.includes('shell.hidden = true'));
 t('資料日期顯示 updatedAt、不說最新', idx.includes('id="dataUpdatedAt"') && !idx.includes('已重新整理到最新行程'));
 t('收藏舊 id 遷移 3/6（本機＋雲端）', idx.includes('EVENT_ID_MIGRATIONS')
   && rd('assets/cloud-favorites.js').includes('migrateEventId'));
-t('SW v28', rd('sw.js').includes("'chasing-v28'"));
+t('SW v32', rd('sw.js').includes("'chasing-v32'"));
 
 // 第二輪退回 4 項
 t('G1 aespa 四場 FC2次入金已截止翻頁（2026-12-23 圓桌輪）＋一般先行 premium 対象外、無催入金話',

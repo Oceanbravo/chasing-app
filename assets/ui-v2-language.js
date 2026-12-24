@@ -366,7 +366,18 @@
     "頭像已同步到雲端。":["头像已同步到云端。", "Avatar synced.", "프로필 사진이 동기화됐습니다."],
     "頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。":["头像未能上传云端，没有假装成功。管理员可能还需贴一段 SQL。", "Avatar could not upload — nothing was faked. The admin may still need to run one SQL snippet.", "사진을 올리지 못했습니다. 성공한 척하지 않아요. 관리자가 SQL을 실행해야 할 수 있습니다."],
     "頭像未能上傳雲端，這台裝置仍可用；其他資料已同步。":["头像未能上传云端，这台设备仍可用；其他资料已同步。", "Avatar could not upload; this device still works and everything else synced.", "사진만 올리지 못했고 나머지는 동기화됐습니다."],
-    "{count} 筆":["{count} 条", "{count} results", "{count}건"]
+    "{count} 筆":["{count} 条", "{count} results", "{count}건"],
+    "點頭像登入，同步收藏與暱稱":["点头像登录，同步收藏与昵称", "Tap the avatar to sign in and sync saved events and nickname", "사진을 눌러 로그인하고 저장과 닉네임을 동기화하세요"],
+    "沒有帳號？註冊":["没有账号？注册", "No account? Register", "계정이 없나요? 가입"],
+    "返回登入":["返回登录", "Back to sign in", "로그인으로 돌아가기"],
+    "填郵箱後寄重設信。":["填邮箱后寄重设信。", "Enter your email to send a reset message.", "이메일을 입력하면 재설정 메일을 보냅니다."],
+    "寄重設信":["寄重设信", "Send reset email", "재설정 메일 보내기"],
+    "儲存":["保存", "Save", "저장"],
+    "已儲存":["已保存", "Saved", "저장됨"],
+    "你的暱稱":["你的昵称", "Your nickname", "닉네임"],
+    "正方形裁切預覽":["正方形裁切预览", "Square crop preview", "정사각형 자르기 미리보기"],
+    "登入與頭像請點「我的」頁上方頭像。":["登录与头像请点「我的」页上方头像。", "Sign in and change your avatar from the avatar at the top of Me.", "로그인과 사진은 「내」 페이지 위쪽 사진을 누르세요."],
+    "頭像與暱稱請點「我的」頁上方頭像修改。":["头像与昵称请点「我的」页上方头像修改。", "Change avatar and nickname from the avatar at the top of Me.", "사진과 닉네임은 「내」 페이지 위쪽 사진을 눌러 바꾸세요."]
   };
   const valid=value=>codes.includes(value);
   let language='zh-Hant';

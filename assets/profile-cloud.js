@@ -68,15 +68,30 @@
   function status(msg){ const e=document.getElementById('uiV2ProfileState'); if(e)e.textContent=msg; }
   function pendingNote(){ return t('設定還差管理員貼一段 SQL 才能跨裝置；這台裝置照常可用。'); }
 
-  function showProfile(){
-    const ni=document.getElementById('nicknameInput');
-    if(ni){ const n=get('chasing-nickname'); ni.value=n==='No.1'?'':n; }
-    const av=get('chasing-avatar'), pa=document.getElementById('profileAvatar');
-    if(pa){
-      if(av){ pa.style.backgroundImage='url("'+av.replace(/"/g,'%22')+'")'; pa.style.backgroundSize='cover';
-        pa.style.backgroundPosition='center'; pa.textContent=''; }
-      else { pa.style.backgroundImage=''; pa.textContent='CH'; }
+  function nicknameNow(){
+    const n=get('chasing-nickname');
+    return n&&n!=='No.1'?n:'';
+  }
+  function paintAvatar(el,av,nick){
+    if(!el)return;
+    if(av){
+      el.style.backgroundImage='url("'+String(av).replace(/"/g,'%22')+'")';
+      el.style.backgroundSize='cover'; el.style.backgroundPosition='center'; el.textContent='';
+    }else{
+      el.style.backgroundImage='';
+      const initial=nick?String(nick).slice(0,1):'';
+      el.innerHTML=(initial?esc(initial):'')+'<span class="e3-star">*</span>';
     }
+  }
+  function showProfile(){
+    const nick=nicknameNow();
+    const ni=document.getElementById('nicknameInput');
+    if(ni) ni.value=nick;
+    const av=get('chasing-avatar');
+    paintAvatar(document.getElementById('profileAvatar'),av,nick);
+    paintAvatar(document.getElementById('meAvatar'),av,nick);
+    const nameEl=document.getElementById('meNickname');
+    if(nameEl) nameEl.textContent=nick||t('暱稱');
     renderFollows(); renderSyncNote();
   }
   function renderSyncNote(){
@@ -201,18 +216,54 @@
     }finally{ syncing=false; ready=true; }
   }
 
-  /* ---------- 頭像壓縮（avatars 上限 512KB） ---------- */
-  async function compress(file){
+  /* ---------- 頭像壓縮（avatars 上限 512KB）＋正方形裁切 ---------- */
+  async function compress(file,crop){
     const bmp=await createImageBitmap(file);
-    const scale=Math.min(1,512/Math.max(bmp.width,bmp.height));
+    let sx=0,sy=0,sw=bmp.width,sh=bmp.height;
+    if(crop){
+      const side=Math.min(bmp.width,bmp.height);
+      const px=Math.min(1,Math.max(0,Number(crop.x)));
+      const py=Math.min(1,Math.max(0,Number(crop.y)));
+      sx=Math.round((bmp.width-side)*(Number.isFinite(px)?px:0.5));
+      sy=Math.round((bmp.height-side)*(Number.isFinite(py)?py:0.5));
+      sw=sh=side;
+    }
+    const scale=Math.min(1,512/Math.max(sw,sh));
     const c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(bmp.width*scale)); c.height=Math.max(1,Math.round(bmp.height*scale));
-    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    c.width=Math.max(1,Math.round(sw*scale)); c.height=Math.max(1,Math.round(sh*scale));
+    c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,c.width,c.height);
     for(const q of [0.85,0.7,0.55,0.4,0.3]){
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
       if(b&&b.size<=512*1024)return b;
     }
     throw new Error('too big');
+  }
+  async function saveAvatarBlob(file,crop){
+    if(!file)return {ok:false,message:t('請選擇 JPG、PNG、WebP 或 GIF 圖片')};
+    if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size<1||file.size>10*1024*1024)
+      return {ok:false,message:t('請選擇 JPG、PNG、WebP 或 GIF 圖片')};
+    let blob;
+    try{ blob=await compress(file,crop||{x:0.5,y:0.5}); }
+    catch(_){ return {ok:false,message:t('無法讀取這張圖片')}; }
+    if(!session()){
+      const data=await new Promise((resolve,reject)=>{
+        const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(new Error('read')); r.readAsDataURL(blob);
+      }).catch(()=>null);
+      if(!data||!set('chasing-avatar',data))return {ok:false,message:t('頭像未儲存，請選擇較小的圖片')};
+      showProfile(); status(t('已存這台裝置，登入後同步雲端。'));
+      return {ok:true,message:t('已存這台裝置，登入後同步雲端。')};
+    }
+    try{
+      const up=await cloud().uploadAvatar(blob);
+      await patchOrInsert('profiles',session().user.id,{avatar_path:up.path});
+      set('chasing-avatar',up.url); lastAvatarUrl=up.url; showProfile();
+      status(t('頭像已同步到雲端。'));
+      return {ok:true,message:t('頭像已同步到雲端。')};
+    }catch(e){
+      const message=t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。')+(e.server?'（'+e.server+'）':'');
+      status(message);
+      return {ok:false,message};
+    }
   }
 
   /* ---------- 接管暱稱/頭像/主題/語言變更 ---------- */
@@ -220,30 +271,14 @@
     const name=pcNick(typeof v==='string'?v:'');
     set('chasing-nickname',name); set('chasing-fanhub-nickname',name);
     showProfile();
-    if(!session()){ status(t('已存這台裝置，登入後同步雲端。')); return; }
-    try{ await patchOrInsert('profiles',session().user.id,{nickname:name}); status(t('暱稱已同步到雲端。')); }
-    catch(e){ status(t('暱稱未能寫入雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。')+(e.server?'（'+e.server+'）':'')); }
+    if(!session()){ const message=t('已存這台裝置，登入後同步雲端。'); status(message); return {ok:true,message}; }
+    try{ await patchOrInsert('profiles',session().user.id,{nickname:name}); const message=t('暱稱已同步到雲端。'); status(message); return {ok:true,message}; }
+    catch(e){ const message=t('暱稱未能寫入雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。')+(e.server?'（'+e.server+'）':''); status(message); return {ok:false,message}; }
   };
   window.changeAvatar=async function(input){
     const f=input.files?.[0]; if(!f)return;
     input.value='';
-    if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)||f.size<1||f.size>10*1024*1024){
-      status(t('請選擇 JPG、PNG、WebP 或 GIF 圖片')); return;
-    }
-    let blob;
-    try{ blob=await compress(f); }catch(_){ status(t('無法讀取這張圖片')); return; }
-    if(!session()){
-      const r=new FileReader();
-      r.onload=()=>{ if(set('chasing-avatar',r.result)){ showProfile(); status(t('已存這台裝置，登入後同步雲端。')); }
-        else status(t('頭像未儲存，請選擇較小的圖片')); };
-      r.readAsDataURL(blob); return;
-    }
-    try{
-      const up=await cloud().uploadAvatar(blob);
-      await patchOrInsert('profiles',session().user.id,{avatar_path:up.path});
-      set('chasing-avatar',up.url); lastAvatarUrl=up.url; showProfile();
-      status(t('頭像已同步到雲端。'));
-    }catch(e){ status(t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。')+(e.server?'（'+e.server+'）':'')); }
+    await saveAvatarBlob(f,{x:0.5,y:0.5});
   };
   const origApplyTheme=window.applyTheme;
   if(typeof origApplyTheme==='function'){
@@ -261,7 +296,7 @@
   window.ChasingProfileCloud={
     nickname:()=>{ const n=get('chasing-nickname'); const f=get('chasing-fanhub-nickname'); return (n&&n!=='No.1'?n:(f&&f!=='No.1'?f:'')); },
     avatarUrl:()=>pcSafeAvatarUrl(lastAvatarUrl||get('chasing-avatar'),cloud()?.url||''),
-    sync:syncProfile,show:showProfile,_test:{get sqlPending(){return sqlPending;}}};
+    sync:syncProfile,show:showProfile,saveAvatarBlob,_test:{get sqlPending(){return sqlPending;}}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showProfile);
   else showProfile();
 })();

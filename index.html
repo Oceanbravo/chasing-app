@@ -140,7 +140,7 @@ input,select,textarea{font-family:inherit}
 .btn-login:hover{border-color:var(--accent);color:var(--accent)}
 .menu-btn{display:none}
 
-.content{flex:1;padding:26px 26px 40px;max-width:1180px;width:100%}
+.content{flex:1;padding:26px 26px 40px;max-width:1080px;width:100%;margin-left:auto;margin-right:auto}
 .page{display:none;animation:fadeUp .34s var(--ease) both}
 .page.active{display:block}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1166,7 +1166,15 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 我的 ---------- -->
       <section class="page" id="page-profile">
-        <div id="cloudProfileEntry"></div>
+        <div id="cloudProfileEntry">
+          <button type="button" class="me-mast" data-me-open>
+            <span class="me-avatar" id="meAvatar" aria-hidden="true"><span class="e3-star">*</span></span>
+            <span class="me-mast-copy">
+              <b id="meNickname" data-ui-text="暱稱">暱稱</b>
+              <span id="meStatus" data-ui-text="點頭像登入，同步收藏與暱稱">點頭像登入，同步收藏與暱稱</span>
+            </span>
+          </button>
+        </div>
         <div class="r04-pagehead ui-v2-plan-head">
           <div><div class="folio">04 / LOCAL</div><h1 data-ui-text="我的計畫">我的計畫</h1></div>
         </div>
@@ -1183,7 +1191,6 @@ input,select,textarea{font-family:inherit}
       <section class="page" id="page-settings">
         <button class="sec-link ui-v2-back" onclick="switchPage('profile')" data-ui-text="‹ 我的計畫">‹ 我的計畫</button>
         <div class="r04-pagehead"><h1 data-ui-text="設定">設定</h1></div>
-        <section id="uiV2Account" aria-label="帳號與同步" data-ui-aria="帳號與同步"><h2 data-ui-text="帳號與同步">帳號與同步</h2></section>
         <div class="ui-v2-settings-group"><h2 data-ui-text="顯示">顯示</h2>
           <div class="row ui-v2-language-row">
             <div class="lbl"><label for="uiV2Language"><b data-ui-text="介面語言">介面語言</b></label></div>
@@ -1198,25 +1205,15 @@ input,select,textarea{font-family:inherit}
           <div class="row"><div class="lbl"><b data-ui-text="深色模式">深色模式</b></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button></div>
         </div>
         <h2 class="ui-v2-settings-title" data-ui-text="個人資料">個人資料</h2>
-        <div class="panel">
-          <div class="ui-v2-local-profile">
-            <div class="ui-v2-avatar-row">
-              <div class="avatar" id="profileAvatar" aria-hidden="true">CH</div>
-              <button type="button" class="btn btn-ghost" onclick="document.getElementById('avatarInput').click()" data-ui-text="選擇頭像">選擇頭像</button>
-              <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden onchange="changeAvatar(this)">
-            </div>
-            <form class="ui-v2-name-form" onsubmit="event.preventDefault();saveNickname(document.getElementById('nicknameInput').value);">
-              <label for="nicknameInput" data-ui-text="暱稱">暱稱</label>
-              <input class="nickname-input" id="nicknameInput" maxlength="20" placeholder="你的暱稱">
-              <button type="submit" class="btn btn-ghost" data-ui-text="儲存暱稱">儲存暱稱</button>
-            </form>
-            <p class="ui-v2-muted" id="profileCloudNote"></p>
-            <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
-            <h3 data-ui-text="關注藝人">關注藝人</h3>
-            <div id="profileFollows"></div>
-            <p class="ui-v2-muted" data-ui-text="關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。">關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。</p>
-          </div>
+        <div class="ui-v2-local-profile">
+          <p class="ui-v2-muted" data-ui-text="頭像與暱稱請點「我的」頁上方頭像修改。">頭像與暱稱請點「我的」頁上方頭像修改。</p>
+          <p class="ui-v2-muted" id="profileCloudNote"></p>
+          <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
+          <h3 data-ui-text="關注藝人">關注藝人</h3>
+          <div id="profileFollows"></div>
+          <p class="ui-v2-muted" data-ui-text="關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。">關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。</p>
         </div>
+        <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
 
         <section aria-label="提醒與通知" data-ui-aria="提醒與通知"><h2 data-ui-text="提醒與通知">提醒與通知</h2>
           <p class="ui-v2-muted" data-ui-text="推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。">推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。</p>
@@ -1557,11 +1554,10 @@ function displayText(v){
 function renderStars(){
   document.getElementById('starCountLabel').textContent = visibleStars().length;
   const list = document.getElementById('starList');
-  list.innerHTML = visibleStars().map(s => `
-    <button class="star-row ${state.filterStars.includes(s.name)?'active':''}" data-pick-star="${escapeHtml(s.name)}">
-      <span class="avatar" style="background:${safeColor(s.color)}">${escapeHtml(s.initials)}</span>
-      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.name)}</span>
-    </button>`).join('');
+  list.innerHTML = visibleStars().map(s => {
+    const on = state.filterStars.includes(s.name);
+    return `<button class="star-row ${on?'active':''}" data-pick-star="${escapeHtml(s.name)}">${escapeHtml(s.name)}${on?'<span class="e3-star">*</span>':''}</button>`;
+  }).join('');
 }
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingUgcDelegated){
   window.__chasingUgcDelegated = true;
@@ -1657,11 +1653,40 @@ function cityEnglish(city){
 function homeArtistLabel(){
   return state.filterStars.length === 1 ? state.filterStars[0] : '';
 }
+function watermarkBoxWidth(){
+  const mast = document.querySelector('.e3-mast');
+  const content = document.querySelector('.content');
+  const w = (mast && mast.clientWidth) || (content && content.clientWidth) || 390;
+  return Math.max(w, 240);
+}
 function watermarkSize(name){
   const n = Math.max(String(name || '').length, 1);
-  const base = Math.max(42, Math.round(118 * 3 / Math.max(n, 3)));
-  const vw = Math.max((document.documentElement && document.documentElement.clientWidth) || 390, 320);
-  return Math.min(base, 72, Math.round(vw * 0.20));
+  const box = watermarkBoxWidth();
+  const desktop = window.matchMedia && window.matchMedia('(min-width:769px)').matches;
+  const fit = Math.floor((box - 12) / (n * 0.72));
+  const scale = Math.round(box * (desktop ? 0.22 : 0.20));
+  const cap = desktop ? 168 : 72;
+  return Math.max(28, Math.min(fit, scale, cap));
+}
+function fitHomeWatermark(){
+  const mark = document.getElementById('homeWatermark');
+  const lang = document.getElementById('homeLangBtn');
+  const mast = document.querySelector('.e3-mast');
+  const folio = document.querySelector('.e3-folio');
+  if(!mark || mark.hidden || !mast) return;
+  let size = parseFloat(mark.style.fontSize) || 72;
+  for(let i = 0; i < 48; i++){
+    const mr = mark.getBoundingClientRect();
+    const mastR = mast.getBoundingClientRect();
+    const lr = lang ? lang.getBoundingClientRect() : null;
+    const fr = folio ? folio.getBoundingClientRect() : null;
+    const clip = mr.right > mastR.right - 8 || mr.left < mastR.left + 1 || (fr && mr.top < fr.bottom - 0.5);
+    const overlapLang = lr && !(mr.right < lr.left || mr.left > lr.right || mr.bottom < lr.top || mr.top > lr.bottom);
+    if(!clip && !overlapLang) break;
+    size = Math.max(28, size - 2);
+    mark.style.fontSize = size + 'px';
+    if(size <= 28) break;
+  }
 }
 let homeWatermarkSeq = 0;
 function renderHomeChrome(){
@@ -1706,6 +1731,7 @@ function renderHomeChrome(){
         mark.textContent = next;
         mark.style.fontSize = watermarkSize(next) + 'px';
         mark.classList.remove('is-star', 'is-fading');
+        fitHomeWatermark();
       };
       if((mark.hidden || mark.textContent !== next) && !reduce){
         mark.hidden = false;
@@ -1729,6 +1755,10 @@ function renderHomeChrome(){
     const lang = window.ChasingLocale?.language || 'zh-Hant';
     langBtn.textContent = lang === 'zh-Hans' ? '简中' : lang === 'en' ? 'EN' : lang === 'ko' ? '한' : '繁中';
   }
+}
+if(typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__chasingWatermarkResize){
+  window.__chasingWatermarkResize = true;
+  window.addEventListener('resize', () => { if(typeof renderHomeChrome === 'function') renderHomeChrome(); });
 }
 function homeStatusLabel(ev, past){
   if(past) return { text: uiT('已結束'), kind:'ended' };
@@ -2792,11 +2822,7 @@ function syncThemeSwitch(){
 /* ---------- 资料：头像 / 昵称（本地保存，預設空值） ---------- */
 function loadProfile(){
   try{
-    var ni = document.getElementById('nicknameInput');
-    if(ni){ const n = localStorage.getItem('chasing-nickname') || ''; ni.value = n === 'No.1' ? '' : n; }
-    var av = localStorage.getItem('chasing-avatar');
-    var pa = document.getElementById('profileAvatar');
-    if(pa && av){ pa.style.backgroundImage = 'url(' + av + ')'; pa.style.backgroundSize = 'cover'; pa.style.backgroundPosition = 'center'; pa.textContent = ''; }
+    if(window.ChasingProfileCloud && typeof window.ChasingProfileCloud.show === 'function') window.ChasingProfileCloud.show();
   }catch(_){}
 }
 function saveNickname(v){
@@ -2804,9 +2830,15 @@ function saveNickname(v){
   const name=(typeof v==='string'?v.trim():'').slice(0,20);
   try{
     localStorage.setItem('chasing-nickname', name);
-    document.getElementById('nicknameInput').value=name;
+    const ni=document.getElementById('nicknameInput');
+    if(ni) ni.value=name;
     if(status)status.textContent=uiT('已儲存本機暱稱');
-  }catch(_){if(status)status.textContent=uiT('暱稱未儲存，請檢查本機儲存空間');}
+    loadProfile();
+    return {ok:true,message:uiT('已儲存本機暱稱')};
+  }catch(_){
+    if(status)status.textContent=uiT('暱稱未儲存，請檢查本機儲存空間');
+    return {ok:false,message:uiT('暱稱未儲存，請檢查本機儲存空間')};
+  }
 }
 function changeAvatar(input){
   const f=input.files?.[0],status=document.getElementById('uiV2ProfileState');

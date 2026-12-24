@@ -90,6 +90,16 @@ t('票根算不準倒計時不顯示未知', html.includes("remain ? '<span clas
   && !html.includes("escapeHtml(hit.node.timezone)"));
 t('首頁列表狀態三檔且無待核', html.includes("uiT('待確認')") && html.includes("return { text: uiT('已核'), kind:'ok' }")
   && !html.includes("return { text: uiT('待核'), kind:'pending' }"));
-t('SW v28＋layout.css CORE',sw.includes("'chasing-v28'")&&sw.includes('./assets/layout.css'));
+t('桌面內容容器 1080 且水印跟容器寬',css.includes('max-width:1080px')&&html.includes('function watermarkBoxWidth')
+  &&html.includes('watermarkBoxWidth()')&&!html.includes('vw * 0.20')
+  &&!css.includes('.content,.page,.e3-folio'));
+t('我的頁頭像刊頭 64px 與未登入狀態句',html.includes('id="meAvatar"')&&html.includes('點頭像登入，同步收藏與暱稱')
+  &&css.includes('.me-avatar')&&css.includes('width:64px;height:64px'));
+t('設定頁去掉帳號三鈕表單',!html.includes('id="cloudEmail"')&&!html.includes('選擇頭像')&&!html.includes('id="uiV2Account"')&&html.includes('id="profileFollows"'));
+t('側欄藝人改文字加細星號、無藍圓頭像',html.includes('star-row ${on?\'active\':\'\'}')
+  &&html.includes('${on?\'<span class="e3-star">*</span>\':\'\'}')
+  &&!html.includes('id="starList"')===false
+  &&css.includes('.star-row .avatar{display:none}'));
+t('SW v32＋layout.css CORE',sw.includes("'chasing-v32'")&&sw.includes('./assets/layout.css'));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

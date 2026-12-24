@@ -37,13 +37,14 @@
   .nav-item:hover{background:var(--surface-soft);color:var(--text)}
   .nav-item.active{background:var(--accent-soft);color:#567ACE;font-weight:750}
   .nav-item svg{width:18px;height:18px}
-  .star-row{color:var(--text-2);min-height:40px}
-  .star-row:hover{background:var(--surface-soft);color:var(--text)}
-  .star-row.active{background:var(--accent-soft);color:#567ACE}
+  .star-row{color:var(--weak);min-height:44px;padding:0 12px;border:0;background:transparent;font-size:15px;font-weight:700}
+  .star-row:hover{background:transparent;color:var(--ink)}
+  .star-row.active{background:transparent;color:var(--ink)}
+  .star-row .e3-star{margin-left:4px;font-size:14px}
   .sidebar-settings{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
   .main{flex:1;min-width:0;width:auto}
   .topbar{display:none}
-  .content{width:100%;max-width:1180px;padding:30px 36px 52px;margin:0 auto}
+  .content{width:100%;max-width:1080px;padding:30px 36px 52px;margin:0 auto}
   .tabbar{display:none!important}
 }
 @media(min-width:769px) and (max-width:1024px){
@@ -173,11 +174,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 }
 .e3-folio span{min-width:0;overflow-wrap:anywhere}
 .e3-folio time{white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
-.e3-mast{position:relative;padding:14px 0 8px;overflow:hidden;min-height:92px}
+.e3-mast{position:relative;padding:14px 0 8px;overflow:hidden;min-height:92px;max-width:100%}
 .e3-watermark{
-  position:absolute;right:0;top:0;z-index:0;pointer-events:none;
-  max-width:58%;max-height:68px;overflow:hidden;white-space:nowrap;
-  font-weight:800;line-height:.8;letter-spacing:-.06em;
+  position:absolute;right:8px;top:0;z-index:0;pointer-events:none;
+  max-width:100%;overflow:visible;white-space:nowrap;
+  font-weight:800;line-height:.85;letter-spacing:-.06em;
   color:transparent;-webkit-text-stroke:1.5px var(--watermark);
   transition:opacity .16s linear;
 }
@@ -209,8 +210,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 .e3-artist.is-on{color:var(--ink)}
 .e3-artist .e3-star{margin-left:4px;font-size:14px}
 .e3-ticket.next-deadline-bar,.next-deadline-bar.e3-ticket{
-  display:block;position:relative;margin:8px 0 18px;padding:16px 22px 14px;
+  display:block;position:relative;margin:8px 9px 18px;padding:16px 22px 14px;
   background:var(--ink);color:var(--paper);border:0;border-radius:0;cursor:pointer;
+  max-width:calc(100% - 18px);
 }
 .e3-ticket[hidden]{display:none}
 .e3-ticket:before,.e3-ticket:after{
@@ -301,4 +303,80 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 [data-theme="dark"] .hero,[data-theme="dark"] .safety,[data-theme="dark"] .tag.green,
 [data-theme="dark"] .ev-live,[data-theme="dark"] .badge,[data-theme="dark"] .contact-warn,
 [data-theme="dark"] .th-ok,[data-theme="dark"] .cal-cell .lane{background:var(--paper);color:var(--ink)}
+
+/* ============ 本輪：桌面容器、設定頁、頭像登入層（最終權威層） ============ */
+html,body{overflow-x:hidden}
+.page,.e3-folio,.e3-mast,.e3-artists,#page-discover .toolbar,#page-discover .event-list,.e3-ticket{
+  max-width:100%;
+}
+@media(min-width:769px){
+  .content{max-width:1080px;margin-left:auto;margin-right:auto}
+}
+.star-row .avatar{display:none}
+.star-row.active{color:var(--ink);background:transparent}
+.star-row .e3-star{margin-left:4px}
+
+.me-mast{
+  display:flex;align-items:center;gap:14px;width:100%;
+  padding:8px 0 18px;margin:0 0 8px;border:0;background:transparent;text-align:left;
+}
+.me-avatar{
+  width:64px;height:64px;flex:0 0 64px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);
+  font-size:22px;font-weight:800;overflow:hidden;background-size:cover;background-position:center;
+}
+.me-avatar .e3-star{margin-left:1px;font-size:16px}
+.me-mast-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.me-mast-copy b{font-size:20px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.me-mast-copy span{font-size:13px;color:var(--mute);line-height:1.45;overflow-wrap:anywhere}
+
+#page-settings{max-width:100%;overflow-x:hidden}
+#page-settings .row{max-width:100%;min-width:0}
+#page-settings .row .lbl{min-width:0;flex:1 1 auto}
+#page-settings .switch{flex:0 0 44px}
+#page-settings .sel,#page-settings input,#page-settings .nickname-input{
+  max-width:480px;width:min(100%,480px);border-radius:0;box-shadow:none;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+}
+#page-settings .ui-v2-language-row .sel{flex:0 1 480px;min-width:0}
+#page-settings .panel,#page-settings .ui-v2-local-profile{
+  padding:0;border:0;background:transparent;box-shadow:none;margin:0 0 12px;
+}
+#page-settings .ui-v2-language-row{align-items:center}
+
+#cloudAuthModal.overlay{
+  background:var(--ink);padding:0;align-items:center;justify-content:center;
+}
+#cloudAuthModal .modal{
+  width:min(440px,calc(100vw - 32px));max-width:440px;border-radius:0;border:1px solid var(--ink);
+  background:var(--paper);box-shadow:none;max-height:88vh;
+}
+#cloudAuthModal .modal-head{padding:18px 18px 8px}
+#cloudAuthModal .modal-close{border-radius:0;width:44px;height:44px}
+#cloudAuthModal .modal-body{padding:0 18px 18px}
+#cloudAuthModal .cloud-modal-form{display:grid;gap:8px;max-width:none}
+#cloudAuthModal .cloud-modal-form input{
+  width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--ink);border-radius:0;
+  background:var(--paper);color:var(--ink);font-size:16px;
+}
+#cloudAuthModal .cloud-modal-main{
+  display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:0;
+  background:var(--ink);color:var(--paper);font-size:16px;font-weight:800;
+}
+#cloudAuthModal .auth-links{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:12px}
+#cloudAuthModal .auth-links button,#cloudAuthModal .auth-logout{
+  border:0;background:transparent;padding:0;min-height:32px;
+  color:var(--mute);font-size:13px;font-weight:650;
+}
+#cloudAuthModal .auth-logout{display:block;margin-top:18px;color:var(--ink)}
+#cloudAuthModal .auth-crop{
+  width:160px;height:160px;border:1px solid var(--ink);border-radius:0;
+  background:var(--paper);object-fit:cover;display:block;margin:8px 0;
+}
+#cloudAuthModal .auth-avatar-pick{margin:8px 0}
+@media(max-width:768px){
+  #cloudAuthModal.overlay{align-items:flex-end;justify-content:stretch}
+  #cloudAuthModal .modal{width:100%;max-width:none;max-height:92vh;border-left:0;border-right:0;border-bottom:0}
+}
 
