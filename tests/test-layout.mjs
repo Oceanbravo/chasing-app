@@ -100,6 +100,6 @@ t('側欄藝人改文字加細星號、無藍圓頭像',html.includes('star-row 
   &&html.includes('${on?\'<span class="e3-star">*</span>\':\'\'}')
   &&!html.includes('id="starList"')===false
   &&css.includes('.star-row .avatar{display:none}'));
-t('SW v32＋layout.css CORE',sw.includes("'chasing-v32'")&&sw.includes('./assets/layout.css'));
+t('SW v33＋layout.css CORE',sw.includes("'chasing-v33'")&&sw.includes('./assets/layout.css'));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

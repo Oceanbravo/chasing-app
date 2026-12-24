@@ -265,7 +265,7 @@
   async function updatePassword(password){
     await authed('/auth/v1/user',{method:'PUT',body:{password}});
     generation++; recovery=false; storeSession(null); syncState='idle';
-    notice=t('密碼已更新，請用新密碼登入。'); noticeKind='ok';
+    notice=t('密碼已更新，請用新密碼登入。'); noticeKind='ok'; emitAuth('out');
   }
 
   /* ---------- UI ---------- */
@@ -285,9 +285,9 @@
   }
   function renderMasthead(){
     const host=document.getElementById('cloudProfileEntry'); if(!host)return;
-    const nick=nicknameNow();
+    const nick=session?nicknameNow():'';
     host.innerHTML=`<button type="button" class="me-mast" data-me-open>
-      <span class="me-avatar" id="meAvatar" aria-hidden="true"></span>
+      <span class="me-avatar" id="meAvatar" aria-hidden="true">${session?'':'<span class="e3-star">*</span>'}</span>
       <span class="me-mast-copy">
         <b id="meNickname">${esc(nick||t('暱稱'))}</b>
         <span id="meStatus">${esc(session?statusLine():t('點頭像登入，同步收藏與暱稱'))}</span>
@@ -365,7 +365,7 @@
           <button type="submit" class="cloud-modal-main">${esc(t('儲存新密碼'))}</button>
         </form>`;
     }else if(session){
-      const nick=nicknameNow();
+      const nick=session?nicknameNow():'';
       body=`<p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
         <div class="auth-avatar-pick">
           <img id="authCropPreview" class="auth-crop" alt="${esc(t('正方形裁切預覽'))}" ${cropUrl?'':'hidden'}>
@@ -483,15 +483,18 @@
       }
       if(cropFile){
         const save=window.ChasingProfileCloud?.saveAvatarBlob;
-        if(typeof save!=='function')throw Object.assign(new Error(),{plain:t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。')});
+        if(typeof save!=='function')throw Object.assign(new Error(),{plain:t('頭像未能上傳雲端')+'：'+t('雲端沒有確認成功')});
         const result=await save(cropFile,{x:cropX,y:cropY});
-        if(!result?.ok)throw Object.assign(new Error(),{plain:result?.message||t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。')});
+        if(!result?.ok||!result?.cloud)
+          throw Object.assign(new Error(),{plain:result?.message||t('頭像未能上傳雲端')+'：'+t('雲端沒有確認成功')});
         cropFile=null;
+        layerNotice(t('頭像已同步到雲端。'),'ok');
+      }else{
+        layerNotice(t('暱稱已同步到雲端。'),'ok');
       }
-      layerNotice(t('已儲存'),'ok');
       renderAll();
     }catch(e){
-      layerNotice(e.plain||e.message||t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。'),'error');
+      layerNotice(e.plain||e.message||t('頭像未能上傳雲端')+'：'+t('雲端沒有確認成功'),'error');
     }finally{ busy=false; }
   }
   document.addEventListener('click',e=>{
