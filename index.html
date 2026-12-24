@@ -140,7 +140,7 @@ input,select,textarea{font-family:inherit}
 .btn-login:hover{border-color:var(--accent);color:var(--accent)}
 .menu-btn{display:none}
 
-.content{flex:1;padding:26px 26px 40px;max-width:1080px;width:100%}
+.content{flex:1;padding:26px 26px 40px;max-width:1080px;width:100%;margin-left:auto;margin-right:auto}
 .page{display:none;animation:fadeUp .34s var(--ease) both}
 .page.active{display:block}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1191,7 +1191,6 @@ input,select,textarea{font-family:inherit}
       <section class="page" id="page-settings">
         <button class="sec-link ui-v2-back" onclick="switchPage('profile')" data-ui-text="‹ 我的計畫">‹ 我的計畫</button>
         <div class="r04-pagehead"><h1 data-ui-text="設定">設定</h1></div>
-        <section id="uiV2Account" aria-label="帳號與同步" data-ui-aria="帳號與同步"><h2 data-ui-text="帳號與同步">帳號與同步</h2></section>
         <div class="ui-v2-settings-group"><h2 data-ui-text="顯示">顯示</h2>
           <div class="row ui-v2-language-row">
             <div class="lbl"><label for="uiV2Language"><b data-ui-text="介面語言">介面語言</b></label></div>
@@ -1663,25 +1662,30 @@ function watermarkBoxWidth(){
 function watermarkSize(name){
   const n = Math.max(String(name || '').length, 1);
   const box = watermarkBoxWidth();
-  const fit = Math.floor((box - 8) / (n * 0.70));
-  const scale = Math.round(box * 0.18);
-  return Math.max(28, Math.min(fit, scale, 72));
+  const desktop = window.matchMedia && window.matchMedia('(min-width:769px)').matches;
+  const fit = Math.floor((box - 12) / (n * 0.72));
+  const scale = Math.round(box * (desktop ? 0.22 : 0.20));
+  const cap = desktop ? 168 : 72;
+  return Math.max(28, Math.min(fit, scale, cap));
 }
 function fitHomeWatermark(){
   const mark = document.getElementById('homeWatermark');
   const lang = document.getElementById('homeLangBtn');
   const mast = document.querySelector('.e3-mast');
+  const folio = document.querySelector('.e3-folio');
   if(!mark || mark.hidden || !mast) return;
   let size = parseFloat(mark.style.fontSize) || 72;
-  for(let i = 0; i < 16; i++){
+  for(let i = 0; i < 48; i++){
     const mr = mark.getBoundingClientRect();
     const mastR = mast.getBoundingClientRect();
     const lr = lang ? lang.getBoundingClientRect() : null;
-    const clip = mr.right > mastR.right + 0.5 || mr.left < mastR.left - 0.5;
+    const fr = folio ? folio.getBoundingClientRect() : null;
+    const clip = mr.right > mastR.right - 8 || mr.left < mastR.left + 1 || (fr && mr.top < fr.bottom - 0.5);
     const overlapLang = lr && !(mr.right < lr.left || mr.left > lr.right || mr.bottom < lr.top || mr.top > lr.bottom);
     if(!clip && !overlapLang) break;
-    size = Math.max(28, size - 3);
+    size = Math.max(28, size - 2);
     mark.style.fontSize = size + 'px';
+    if(size <= 28) break;
   }
 }
 let homeWatermarkSeq = 0;
@@ -2830,7 +2834,11 @@ function saveNickname(v){
     if(ni) ni.value=name;
     if(status)status.textContent=uiT('已儲存本機暱稱');
     loadProfile();
-  }catch(_){if(status)status.textContent=uiT('暱稱未儲存，請檢查本機儲存空間');}
+    return {ok:true,message:uiT('已儲存本機暱稱')};
+  }catch(_){
+    if(status)status.textContent=uiT('暱稱未儲存，請檢查本機儲存空間');
+    return {ok:false,message:uiT('暱稱未儲存，請檢查本機儲存空間')};
+  }
 }
 function changeAvatar(input){
   const f=input.files?.[0],status=document.getElementById('uiV2ProfileState');

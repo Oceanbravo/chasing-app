@@ -271,9 +271,9 @@
     const name=pcNick(typeof v==='string'?v:'');
     set('chasing-nickname',name); set('chasing-fanhub-nickname',name);
     showProfile();
-    if(!session()){ status(t('已存這台裝置，登入後同步雲端。')); return; }
-    try{ await patchOrInsert('profiles',session().user.id,{nickname:name}); status(t('暱稱已同步到雲端。')); }
-    catch(e){ status(t('暱稱未能寫入雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。')+(e.server?'（'+e.server+'）':'')); }
+    if(!session()){ const message=t('已存這台裝置，登入後同步雲端。'); status(message); return {ok:true,message}; }
+    try{ await patchOrInsert('profiles',session().user.id,{nickname:name}); const message=t('暱稱已同步到雲端。'); status(message); return {ok:true,message}; }
+    catch(e){ const message=t('暱稱未能寫入雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。')+(e.server?'（'+e.server+'）':''); status(message); return {ok:false,message}; }
   };
   window.changeAvatar=async function(input){
     const f=input.files?.[0]; if(!f)return;

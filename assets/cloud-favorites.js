@@ -300,12 +300,6 @@
     const side=document.querySelector('[data-cloud-entry] span');
     if(side)side.textContent=session?(session.user.email||t('已登入')):t('登入同步收藏');
     renderMasthead();
-    const host=document.getElementById('uiV2Account'); if(!host)return;
-    const note=notice?`<p class="cloud-notice ${noticeKind}" role="status" aria-live="polite">${esc(notice)}</p>`:'';
-    host.innerHTML=`<h2>${esc(t('帳號與同步'))}</h2>${note}
-      <p class="ui-v2-muted">${esc(session?t('收藏、暱稱、頭像、主題、語言與關注都同步雲端；郵箱只用來登入。'):t('未登入：資料先存這台裝置。登入後收藏、暱稱、頭像與設定同步雲端，換裝置也在。'))}</p>
-      <p class="ui-v2-muted">${esc(t('登入與頭像請點「我的」頁上方頭像。'))}</p>
-      ${session&&syncState==='failed'?`<p><button type="button" class="auth-logout" data-cloud-action="retry">${esc(t('重試同步'))}</button></p>`:''}`;
   }
   async function run(action){
     if(busy)return;
@@ -482,7 +476,11 @@
     const nick=(document.getElementById('authNickname')?.value||'').trim();
     busy=true; layerNotice('');
     try{
-      if(typeof window.saveNickname==='function')await window.saveNickname(nick);
+      if(typeof window.saveNickname==='function'){
+        const nickResult=await window.saveNickname(nick);
+        if(nickResult&&nickResult.ok===false)
+          throw Object.assign(new Error(),{plain:nickResult.message||t('暱稱未能寫入雲端，這台裝置仍可用。管理員可能還需貼一段 SQL。')});
+      }
       if(cropFile){
         const save=window.ChasingProfileCloud?.saveAvatarBlob;
         if(typeof save!=='function')throw Object.assign(new Error(),{plain:t('頭像未能上傳雲端，沒有假裝成功。管理員可能還需貼一段 SQL。')});
