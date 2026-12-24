@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-24T12:53:21.679Z",
-  "autoFetchedAt": "2026-12-24T12:53:21.679Z",
-  "manualVerifiedAt": "2026-12-23",
-  "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／Berriz 公告／Berriz 日曆／IVE 日本官方網站；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
+  "updatedAt": "2026-12-24T19:22:46.239Z",
+  "autoFetchedAt": "2026-12-24T19:22:46.239Z",
+  "manualVerifiedAt": "2026-12-24",
+  "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：Starship 官網公告／YouTube @IVEstarship／Berriz 公告／Berriz 日曆／IVE 日本官方網站；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
   "stars": [
     "IVE"
   ],
@@ -4601,6 +4601,79 @@
       "steps": "應募已截止，僅中選者參加。"
     },
     {
+      "id": "ive-fansign-hellolive-1227",
+      "shortTitle": "IVE簽售會（Hello Live）",
+      "star": "IVE",
+      "title": "IVE EP〈Looks Can Kill〉發售紀念簽售會 — Hello Live（MEET&CALL EVENT 2）",
+      "date": "2026-12-27",
+      "time": "14:00 · KST",
+      "location": "当选后个别通知",
+      "scope": "待确认",
+      "city": "待确认",
+      "category": "Kpop",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "desc": "Hello Live 線下簽售 2026-12-27 14:00 KST，中選 40 名；同日 15:45 KST 1:1 合影 60 名（每成員 10）；合影結束後視訊通話 60 名（每成員 10）。應募：Hello Live 購專輯抽選，期間 2026-12-22 12:00 至 2026-12-25 23:59 KST。結果 2026-12-26 12:00 KST 以後郵件個別公布。場館當選後個別通知。外國人證件：護照、外國人登錄證；應募者與證件姓名不符不可參加。",
+      "address": "当选后个别通知",
+      "route": [],
+      "ticket_url": "",
+      "guide": {
+        "checklist": [
+          "外國人：護照或外國人登錄證（有效期內、有照片；截圖不可）",
+          "證件姓名須與應募者一致；姓名僅核對韓文或英文"
+        ],
+        "security": [
+          "通過 Hello Live 官方渠道應募，警惕倒賣簽售名額"
+        ]
+      },
+      "platform": "Hello Live",
+      "deadline": "應募截止 2026-12-25 23:59 KST",
+      "eligibility": "Hello Live 購買《Looks Can Kill》專輯抽選應募。外國人證件：護照、外國人登錄證。應募者與證件姓名不符不可參加。",
+      "steps": "在 Hello Live 購買專輯並應募；截止 2026-12-25 23:59 KST。結果 2026-12-26 12:00 KST 以後郵件個別公布。場館當選後個別通知。",
+      "official_url": "https://hellolive.tv/ko/detail/1686",
+      "sourceUrl": "https://berriz.in/zh-Hans/IVE/notice/3033/",
+      "status": "已核",
+      "timezone": "KST",
+      "verifiedAt": "2026-12-24",
+      "documents": [
+        "外國人：護照、外國人登錄證",
+        "證件須在有效期內且附照片，截圖不可",
+        "應募者與證件姓名不符不可參加；姓名僅核對韓文或英文"
+      ],
+      "nodes": [
+        {
+          "name": "應募截止",
+          "start": "2026-12-22 12:00",
+          "end": "2026-12-25 23:59",
+          "timezone": "KST",
+          "status": "已核"
+        },
+        {
+          "name": "結果公布",
+          "start": "2026-12-26 12:00",
+          "end": "2026-12-26 12:00",
+          "timezone": "KST",
+          "status": "已核"
+        },
+        {
+          "name": "簽售",
+          "start": "2026-12-27 14:00",
+          "end": "2026-12-27 14:00",
+          "timezone": "KST",
+          "status": "已核"
+        },
+        {
+          "name": "合影",
+          "start": "2026-12-27 15:45",
+          "end": "2026-12-27 15:45",
+          "timezone": "KST",
+          "status": "已核"
+        }
+      ]
+    },
+    {
       "id": "auto-berriz-cal-6b1f49f07cf2033aa3c8369c",
       "shortTitle": "MBC歌謠大祭典",
       "star": "IVE",
@@ -4977,79 +5050,6 @@
       "eligibility": "DIVE JAPAN 會員先行抽選：申請期間內可登入、且演出當日為有效會員者。長期會員先行限入會 3 年目以上持續會員（受付期間內滿 3 年者亦可）；2 次／3 次先行全會員（含新入會）。全席指定 14,800 日圓（含稅），4 歲以上需票。",
       "steps": "三輪抽選（官方未明示時區，本站不換算）：①長期會員先行 2026-12-23 18:00–2027-01-07 23:59，結果發表／入金 2027-01-15 15:00–01-18 23:00；②2 次先行（全會員）2027-01-08 18:00–01-19 23:59，結果／入金官方未公布；③3 次先行（全會員）2027-01-20 12:00–01-27 23:59，結果／入金官方未公布。經 DIVE JAPAN 登入以智慧型手機申請，需日本手機號碼 SMS 認證；一般発売官方未公布，留意官網。",
       "deadline": "長期會員先行申請至 2027-01-07 23:59（結果／入金 2027-01-15 15:00–01-18 23:00）；2 次先行 2027-01-08 18:00–01-19 23:59；3 次先行 2027-01-20 12:00–01-27 23:59（2／3 次結果與入金官方未公布；官方未明示時區）"
-    },
-    {
-      "id": "ive-fansign-hellolive-1227",
-      "shortTitle": "IVE簽售會（Hello Live）",
-      "star": "IVE",
-      "title": "IVE EP〈Looks Can Kill〉發售紀念簽售會 — Hello Live（MEET&CALL EVENT 2）",
-      "date": "2026-12-27",
-      "time": "14:00 · KST",
-      "location": "当选后个别通知",
-      "scope": "待确认",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "签售会",
-        "已官宣"
-      ],
-      "desc": "Hello Live 線下簽售 2026-12-27 14:00 KST，中選 40 名；同日 15:45 KST 1:1 合影 60 名（每成員 10）；合影結束後視訊通話 60 名（每成員 10）。應募：Hello Live 購專輯抽選，期間 2026-12-22 12:00 至 2026-12-25 23:59 KST。結果 2026-12-26 12:00 KST 以後郵件個別公布。場館當選後個別通知。外國人證件：護照、外國人登錄證；應募者與證件姓名不符不可參加。",
-      "address": "当选后个别通知",
-      "route": [],
-      "ticket_url": "",
-      "guide": {
-        "checklist": [
-          "外國人：護照或外國人登錄證（有效期內、有照片；截圖不可）",
-          "證件姓名須與應募者一致；姓名僅核對韓文或英文"
-        ],
-        "security": [
-          "通過 Hello Live 官方渠道應募，警惕倒賣簽售名額"
-        ]
-      },
-      "platform": "Hello Live",
-      "deadline": "應募截止 2026-12-25 23:59 KST",
-      "eligibility": "Hello Live 購買《Looks Can Kill》專輯抽選應募。外國人證件：護照、外國人登錄證。應募者與證件姓名不符不可參加。",
-      "steps": "在 Hello Live 購買專輯並應募；截止 2026-12-25 23:59 KST。結果 2026-12-26 12:00 KST 以後郵件個別公布。場館當選後個別通知。",
-      "official_url": "https://hellolive.tv/ko/detail/1686",
-      "sourceUrl": "https://berriz.in/zh-Hans/IVE/notice/3033/",
-      "status": "已核",
-      "timezone": "KST",
-      "verifiedAt": "2026-12-24",
-      "documents": [
-        "外國人：護照、外國人登錄證",
-        "證件須在有效期內且附照片，截圖不可",
-        "應募者與證件姓名不符不可參加；姓名僅核對韓文或英文"
-      ],
-      "nodes": [
-        {
-          "name": "應募截止",
-          "start": "2026-12-22 12:00",
-          "end": "2026-12-25 23:59",
-          "timezone": "KST",
-          "status": "已核"
-        },
-        {
-          "name": "結果公布",
-          "start": "2026-12-26 12:00",
-          "end": "2026-12-26 12:00",
-          "timezone": "KST",
-          "status": "已核"
-        },
-        {
-          "name": "簽售",
-          "start": "2026-12-27 14:00",
-          "end": "2026-12-27 14:00",
-          "timezone": "KST",
-          "status": "已核"
-        },
-        {
-          "name": "合影",
-          "start": "2026-12-27 15:45",
-          "end": "2026-12-27 15:45",
-          "timezone": "KST",
-          "status": "已核"
-        }
-      ]
     }
   ]
 }
