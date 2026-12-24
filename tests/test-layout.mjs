@@ -100,6 +100,26 @@ t('側欄藝人改文字加細星號、無藍圓頭像',html.includes('star-row 
   &&html.includes('${on?\'<span class="e3-star">*</span>\':\'\'}')
   &&!html.includes('id="starList"')===false
   &&css.includes('.star-row .avatar{display:none}'));
-t('SW v33＋layout.css CORE',sw.includes("'chasing-v33'")&&sw.includes('./assets/layout.css'));
+t('首頁順序：刊頭後接核實行，藝人行在搜尋框下、篩選常顯', (() => {
+  const page = html.split('id="page-discover"')[1].split('id="page-lineup"')[0];
+  const order = ['e3-folio','e3-mast','e3-tagline','homeLangBtn','dataUpdatedAt','nextDeadlineBar','searchInput','homeArtistRow','filterStar','filterScope','filterTime','typeFilters','favoritesOnly','resetEventFilters()','eventList'];
+  let last = -1;
+  for (const key of order) {
+    const i = page.indexOf(key);
+    if (i < 0 || i < last) return false;
+    last = i;
+  }
+  return !page.includes('ui-v2-filters"><summary') && !page.includes('data-ui-text="篩選"')
+    && page.includes('id="homeArtistRow"') && page.includes('id="filterStar"')
+    && page.includes('id="favoritesOnly"') && page.includes('清除篩選');
+})());
+t('藝人行熱區與橫滑', css.includes('.e3-artist{') && css.includes('min-height:44px') && css.includes('min-width:44px')
+  && css.includes('.e3-artists{') && css.includes('overflow-x:auto'));
+t('藝人行與全部藝人下拉同步', html.includes('function syncStarSelect()')
+  && html.includes('function pickStarFromSelect()')
+  && html.includes("sel.value = state.filterStars.length === 1 ? state.filterStars[0] : ''")
+  && html.includes('syncStarSelect();')
+  && html.includes('renderHomeChrome();'));
+t('SW v34＋layout.css CORE',sw.includes("'chasing-v34'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v33'"));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
