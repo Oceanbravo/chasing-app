@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-24T12:51:03.005Z",
-  "autoFetchedAt": "2026-12-24T12:51:03.005Z",
+  "updatedAt": "2026-12-24T12:53:21.679Z",
+  "autoFetchedAt": "2026-12-24T12:53:21.679Z",
   "manualVerifiedAt": "2026-12-23",
   "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／Berriz 公告／Berriz 日曆／IVE 日本官方網站；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
   "stars": [
