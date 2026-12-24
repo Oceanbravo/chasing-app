@@ -228,6 +228,13 @@ input,select,textarea{font-family:inherit}
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .sec-head h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .sec-link{font-size:12.5px;color:var(--accent);font-weight:600;display:flex;align-items:center;gap:4px}
+.next-deadline-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:0 0 16px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--accent-soft);color:var(--text)}
+.next-deadline-bar[hidden]{display:none!important}
+.next-deadline-bar b{font-size:12px;letter-spacing:.04em;color:var(--accent)}
+.next-deadline-bar span{font-size:13.5px;line-height:1.5}
+.detail-skel{margin:14px 0;padding:12px 0 4px;border-top:1px solid var(--border)}
+.detail-skel h4{font-size:14px;margin:0 0 8px}
+.detail-skel p,.detail-skel li{font-size:13.5px;line-height:1.6;color:var(--text-2)}
 
 /* ============ Toolbar ============ */
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
@@ -1032,6 +1039,7 @@ input,select,textarea{font-family:inherit}
       <section class="page active" id="page-discover">
         <h1 class="ui-v2-brand">Chase your star, go beyond</h1>
         <p id="dataUpdatedAt" class="ui-v2-muted" role="status"></p>
+        <div id="nextDeadlineBar" class="next-deadline-bar" hidden role="status"></div>
         <div class="sec-head ui-v2-home-head">
           <h2><span data-ui-text="近期活動">近期活動</span> <span class="sec-count" id="homeEventCount"></span></h2>
           <button class="sec-link" onclick="switchPage('calendar')" data-ui-text="查看時間軸 →">查看時間軸 →</button>
@@ -2185,6 +2193,7 @@ function renderEvents(keepPage=false){
   for (const e of list) sectionCounts[safeDateSep(e.date,'-') >= sourceToday ? 'upcoming' : 'past']++;
   var hec = document.getElementById('homeEventCount');
   if (hec) hec.textContent = uiT('{count} 場', { count: list.length });
+  renderNextDeadlineBar(typeof ChasingDatabase !== 'undefined' ? ChasingDatabase.events : list);
   const wrap = document.getElementById('eventList');
   // 完成所有篩選後才切頁，確保末頁命中也能出現在第一頁。
   const more=document.getElementById('moreEvents');
@@ -2218,6 +2227,137 @@ function renderEvents(keepPage=false){
     </article>`;
   }).join('');
 }
+
+/* ---------- 詳情骨架與下一截止 ---------- */
+/* DETAIL-SKELETON-START */
+// 只在渲染時讀缺欄，不回寫 events 物件，避免 eventDigests 對不上。
+function skeletonText(v){
+  if(typeof v === 'number' && Number.isFinite(v)) return String(v);
+  if(typeof v === 'string' && v.trim()) return v.trim();
+  return '';
+}
+function eventTimezoneLabel(ev){
+  const tz = skeletonText(ev && ev.timezone);
+  if(tz) return tz;
+  const t = skeletonText(ev && ev.time);
+  const m = t.match(/\b(KST|JST|HKT|ICT)\b/);
+  return m ? m[1] : '未知';
+}
+function eventStatusLabel(ev){
+  const raw = skeletonText(ev && ev.status);
+  const map = { pending:'待核', verified:'已核', closed:'受理截止', result:'結果',
+    scheduled:'待核', cancelled:'已取消', postponed:'延期' };
+  if(raw) return map[raw] || raw;
+  const tags = Array.isArray(ev && ev.tags) ? ev.tags : [];
+  if(tags.includes('待核实') || tags.includes('待核實')) return '待核';
+  return '';
+}
+function parseDeadlineCandidates(ev){
+  const out = [];
+  const tzFallback = skeletonText(ev && ev.timezone) || '';
+  if(Array.isArray(ev && ev.nodes)){
+    for(const n of ev.nodes){
+      if(!n || typeof n !== 'object') continue;
+      const name = skeletonText(n.name) || '截止';
+      const end = skeletonText(n.end) || skeletonText(n.start);
+      if(!end) continue;
+      const m = end.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}))?/);
+      if(!m) continue;
+      out.push({ name, date:m[1], time:m[2] || '', timezone: skeletonText(n.timezone) || tzFallback || '未知', sort: m[1] + 'T' + (m[2] || '99:99') });
+    }
+  }
+  const deadline = skeletonText(ev && ev.deadline);
+  if(deadline){
+    for(const part of deadline.split(/[；;。]/)){
+      if(/已截止|已宣布售罄|已結束|已结束/.test(part)) continue;
+      const full = part.match(/(\d{4}-\d{2}-\d{2})(?:\s+|T)(\d{2}:\d{2})/);
+      const day = !full && part.match(/(\d{4}-\d{2}-\d{2})/);
+      if(!full && !day) continue;
+      const date = (full || day)[1];
+      const time = full ? full[2] : '';
+      const tzHit = part.match(/\b(KST|JST|HKT|ICT)\b/) || deadline.match(/官方未明示時區|官方未明示时区/);
+      const timezone = tzHit ? (tzHit[1] || '官方未明示时区') : (tzFallback || '未知');
+      const name = /序號|序号/.test(part) ? '序號登記截止' : /購買|购买/.test(part) ? '購買截止' : /先行/.test(part) ? '先行截止' : '截止';
+      out.push({ name, date, time, timezone, sort: date + 'T' + (time || '99:99') });
+    }
+  }
+  return out;
+}
+function nextDeadlineOf(ev, today){
+  const list = parseDeadlineCandidates(ev).filter(x => x.date >= today).sort((a,b)=>a.sort.localeCompare(b.sort));
+  return list[0] || null;
+}
+function pickNextDeadlineBar(events, today){
+  let best = null;
+  for(const ev of Array.isArray(events) ? events : []){
+    if(!ev || typeof ev.date !== 'string' || ev.date < today) continue;
+    const node = nextDeadlineOf(ev, today);
+    if(!node) continue;
+    if(!best || node.sort < best.node.sort) best = { ev, node };
+  }
+  return best;
+}
+function renderNextDeadlineBar(events){
+  const bar = document.getElementById('nextDeadlineBar');
+  if(!bar) return;
+  const today = typeof sourceToday === 'string' && sourceToday ? sourceToday
+    : new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+  const hit = pickNextDeadlineBar(events, today);
+  if(!hit){ bar.hidden = true; bar.innerHTML = ''; return; }
+  const when = [hit.node.date, hit.node.time].filter(Boolean).join(' ');
+  bar.hidden = false;
+  bar.innerHTML = '<b>'+escapeHtml(uiT('下一截止節點'))+'</b><span>'+
+    escapeHtml(displayText(hit.ev.title))+' · '+escapeHtml(hit.node.name)+' · '+
+    escapeHtml(when)+' · '+escapeHtml(hit.node.timezone)+'</span>';
+}
+function officialEntryHtml(ev){
+  const url = skeletonText(ev && ev.official_url);
+  if(!url || safeUrl(url)==='#' || !/^https:\/\//i.test(url)) return '';
+  return '<a class="btn btn-ghost" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(uiT('官方入口'))+' ↗</a>';
+}
+function renderDetailSkeleton(ev){
+  if(!ev || typeof ev !== 'object') return '';
+  const today = typeof sourceToday === 'string' && sourceToday ? sourceToday
+    : new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+  const sections = [];
+  const status = eventStatusLabel(ev);
+  const next = nextDeadlineOf(ev, today);
+  if(status || next){
+    const bits = [];
+    if(status) bits.push('<p>'+escapeHtml(uiT('狀態'))+'：'+escapeHtml(status)+'</p>');
+    if(next) bits.push('<p>'+escapeHtml(uiT('下一節點'))+'：'+escapeHtml(next.name)+' · '+escapeHtml([next.date,next.time].filter(Boolean).join(' '))+' · '+escapeHtml(next.timezone)+'</p>');
+    sections.push('<section class="detail-skel" data-skel="status"><h4>'+escapeHtml(uiT('狀態與下一節點'))+'</h4>'+bits.join('')+'</section>');
+  }
+  const eligibility = skeletonText(ev.eligibility);
+  const lottery = parseDeadlineCandidates(ev);
+  if(eligibility || lottery.length){
+    const bits = [];
+    if(eligibility) bits.push('<p>'+escapeHtml(displayText(eligibility))+'</p>');
+    if(lottery.length) bits.push('<ul>'+lottery.map(n=>'<li>'+escapeHtml(n.name)+' · '+escapeHtml([n.date,n.time].filter(Boolean).join(' '))+' · '+escapeHtml(n.timezone)+'</li>').join('')+'</ul>');
+    sections.push('<section class="detail-skel" data-skel="eligibility"><h4>'+escapeHtml(uiT('資格與抽選節點'))+'</h4>'+bits.join('')+'</section>');
+  }
+  const price = skeletonText(ev.price) || (ev.kopis && skeletonText(ev.kopis.prices)) || '';
+  if(price) sections.push('<section class="detail-skel" data-skel="price"><h4>'+escapeHtml(uiT('費用'))+'</h4><p>'+escapeHtml(displayText(price))+'</p></section>');
+  const official = officialEntryHtml(ev);
+  if(official) sections.push('<section class="detail-skel" data-skel="official"><h4>'+escapeHtml(uiT('官方入口'))+'</h4><p>'+official+'</p></section>');
+  const docs = Array.isArray(ev.documents) ? ev.documents.filter(x=>skeletonText(x)).map(x=>skeletonText(x)) : (skeletonText(ev.documents) ? [skeletonText(ev.documents)] : []);
+  if(docs.length) sections.push('<section class="detail-skel" data-skel="documents"><h4>'+escapeHtml(uiT('證件'))+'</h4><ul>'+docs.map(x=>'<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ul></section>');
+  const transport = Array.isArray(ev.transport) ? ev.transport.filter(x=>skeletonText(x)).map(x=>skeletonText(x)) : (skeletonText(ev.transport) ? [skeletonText(ev.transport)] : (Array.isArray(ev.route) ? ev.route.filter(x=>skeletonText(x)) : []));
+  if(transport.length) sections.push('<section class="detail-skel" data-skel="transport"><h4>'+escapeHtml(uiT('交通'))+'</h4><ul>'+transport.map(x=>'<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ul></section>');
+  const steps = Array.isArray(ev.steps) ? ev.steps.filter(x=>skeletonText(x)).map(x=>skeletonText(x)) : (skeletonText(ev.steps) ? [skeletonText(ev.steps)] : []);
+  if(steps.length) sections.push('<section class="detail-skel" data-skel="steps"><h4>'+escapeHtml(uiT('步驟清單'))+'</h4><ol>'+steps.map(x=>'<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ol></section>');
+  // spots[] / reminders[] / votes[] / fanhubTopicId 預留，本輪不顯示。
+  const source = skeletonText(ev.source) || skeletonText(ev.sourceUrl) || skeletonText(ev.official_url);
+  const verifiedAt = skeletonText(ev.verifiedAt);
+  if(source || verifiedAt){
+    const bits = [];
+    bits.push('<p>'+escapeHtml(uiT('來源'))+'：'+escapeHtml(source || '未知')+'</p>');
+    bits.push('<p>'+escapeHtml(uiT('核實日'))+'：'+escapeHtml(verifiedAt || '未知')+'</p>');
+    sections.push('<section class="detail-skel" data-skel="source"><h4>'+escapeHtml(uiT('來源與核實日'))+'</h4>'+bits.join('')+'</section>');
+  }
+  return sections.join('');
+}
+/* DETAIL-SKELETON-END */
 
 /* ---------- 詳情彈窗（Stage-1 不關聯社群貼文） ---------- */
 function renderStage1FiveQuestions(ev){
@@ -2253,7 +2393,7 @@ function renderStage1FiveQuestions(ev){
     <h4 data-ui-text="下一步">下一步</h4>
     <p class="ui-v2-step">${changed?uiT("留意主辦方最新公告"):qHow}</p>
     <p><b data-ui-text="截止時間：">截止時間：</b>${changed?uiT("待重新確認"):qDeadline}</p>
-    ${changed?"":`<div class="ui-v2-official">${eventEntry(ev)}</div>`}
+    ${changed || /官方入口待核/.test(eventEntry(ev)) ? "" : `<div class="ui-v2-official">${eventEntry(ev)}</div>`}
     <details class="ui-v2-five"><summary data-ui-text="參與條件與活動時間">參與條件與活動時間</summary><div class="kv-box">
     <div class="kv"><b data-ui-text="何時舉行？">何時舉行？</b><span>${qWhen}</span></div>
     <div class="kv"><b data-ui-text="在哪裡舉行？">在哪裡舉行？</b><span>${qWhere}</span></div>
@@ -2297,6 +2437,7 @@ function openDetail(id, preferSnapshot){
       <p class="detail-trust">${escapeHtml(trustLine(ev))}</p>
     </div>
     ${ev.archiveNote?.text ? `<p class="archive-note" data-archive-note="${escapeHtml(ev.archiveNote.kind||'')}">${escapeHtml(ev.archiveNote.text)}</p>` : ''}
+    ${renderDetailSkeleton(ev)}
     ${renderStage1FiveQuestions(ev)}
     <div id="uiV2EventSignals"></div>
     <details class="ui-v2-detail-fold" open><summary data-ui-text="場館與活動資訊">場館與活動資訊</summary>
