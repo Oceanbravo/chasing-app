@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v32'; // 桌面 1080 容器、水印跟容器寬、頭像登入層；私人請求排除不變
+const CACHE_NAME = 'chasing-v33'; // 頭像須雲端確認才算保存、登出清本機身份、空雲端頭像不洗本機
 const CORE_ASSETS = [
   './',
   './index.html',
