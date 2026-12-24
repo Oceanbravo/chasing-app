@@ -12,9 +12,11 @@ const events = JSON.parse(rd('data/events.json')).events;
 const founder = JSON.parse(rd('data/founder-approved.json')).events.map(e => e.legacy);
 const all = [...events, ...founder];
 
-t('158 筆內容未改欄：events 仍無 timezone/nodes 新欄',
-  events.length === 153 && all.length === 158
-  && events.every(e => !('timezone' in e) && !('nodes' in e) && !('spots' in e)));
+t('159 筆：舊 153 筆仍無 timezone/nodes；HelloLive 新筆可帶骨架欄',
+  events.length === 154 && all.length === 159
+  && events.filter(e => e.id !== 'ive-fansign-hellolive-1227')
+    .every(e => !('timezone' in e) && !('nodes' in e) && !('spots' in e))
+  && events.some(e => e.id === 'ive-fansign-hellolive-1227' && Array.isArray(e.nodes) && e.nodes.length === 4));
 
 t('IVE 官网失败不再写成连不上也属正常／静默跳过',
   fetchSrc.includes('按 failed 告警，不记为无更新')

@@ -106,5 +106,5 @@ t('SW v24＋投稿 JS CORE',sw.includes("'chasing-v24'")&&sw.includes('fanhub-su
 const keys=['日期待站子公告','發這場的物料帖','＋ 發帖','我派發','我看到的','編輯整理','登入 / 註冊','有新版，點此刷新','推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。'];
 t('四語關鍵鍵齊',keys.every(k=>lang.includes(JSON.stringify(k)+':[')),keys.filter(k=>!lang.includes(JSON.stringify(k)+':[')).join(','));
 t('本機關注假按鈕屍體已刪',!rd('assets/catalog.mjs').includes('showLocal'));
-t('158 筆（events 153＋簽核 5）',all.length===158);
+t('159 筆（events 154＋簽核 5）',all.length===159);
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

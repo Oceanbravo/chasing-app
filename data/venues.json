@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23",
-  "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位，本檔 7 館皆 permanent。",
+  "updatedAt": "2026-12-24",
+  "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位。既有 7 館未改；本輪新增河內 VEC 1 館。",
   "venues": [
     {
       "id": "kr-goyang-kintex-exhibition-center-1",
@@ -276,6 +276,45 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=MUFG%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%20%E5%9B%BD%E7%AB%8B%E7%AB%B6%E6%8A%80%E5%A0%B4%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%9C%9E%E3%83%B6%E4%B8%98%E7%94%BA10-1",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=MUFG%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%20%E5%9B%BD%E7%AB%8B%E7%AB%B6%E6%8A%80%E5%A0%B4%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%9C%9E%E3%83%B6%E4%B8%98%E7%94%BA10-1"
+      }
+    },
+    {
+      "id": "vn-hanoi-vec",
+      "type": "permanent",
+      "status": "verified",
+      "name": "Vietnam Exposition Center",
+      "nameOriginal": "Trung tâm Triển lãm Việt Nam",
+      "country": "VN",
+      "city": "河內",
+      "lat": 21.0865257,
+      "lng": 105.8626636,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "Vietnam Exposition Center, Tu Lien Bridge Road, Dong Anh, Hanoi",
+      "osm": {
+        "type": "way",
+        "id": 1474567161,
+        "name": "Trung tâm Triển lãm Việt Nam"
+      },
+      "wikidata": "Q141679511",
+      "coordinateBasis": "OSM way 1474567161（VEC 展覽館建築）Nominatim representative point/centroid；Wikidata Q141679511 P625（21.0865, 105.8626）交叉核對。金唱片官方寫 VEC 戶外特設舞台，戶外舞台精確點官方未公布，針代表 VEC 建築，非戶外舞台點",
+      "sources": [
+        "https://www.goldendisc.co.kr/ko/about",
+        "https://vec.global/en",
+        "https://www.openstreetmap.org/way/1474567161",
+        "https://www.wikidata.org/wiki/Q141679511"
+      ],
+      "verifiedAt": "2026-12-24",
+      "eventIds": [
+        "auto-berriz-cal-6b16146202675887c25a5186"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "VEC 戶外特設舞台"
+      ],
+      "navigation": {
+        "provider": "Google",
+        "view": "https://www.google.com/maps/search/?api=1&query=Vietnam%20Exposition%20Center%20Tu%20Lien%20Bridge%20Road%20Dong%20Anh%20Hanoi",
+        "directions": "https://www.google.com/maps/dir/?api=1&destination=Vietnam%20Exposition%20Center%20Tu%20Lien%20Bridge%20Road%20Dong%20Anh%20Hanoi"
       }
     }
   ]

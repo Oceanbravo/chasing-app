@@ -26,16 +26,16 @@ const L = new Function(`
 `)();
 
 // 總數與未來 16
-t('總數 158（events 153＋founder 5）、id 唯一',
-  all.length === 158 && doc.events.length === 153 && new Set(all.map(e => e.id)).size === 158);
+t('總數 159（events 154＋founder 5）、id 唯一',
+  all.length === 159 && doc.events.length === 154 && new Set(all.map(e => e.id)).size === 159);
 const sorted = [...all].sort((a, b) => L.compareEventsForList(a, b, TODAY));
 const future = sorted.filter(e => e.date >= TODAY), past = sorted.filter(e => e.date < TODAY);
-t('未來 16、過去 142', future.length === 16 && past.length === 142, `${future.length}/${past.length}`);
+t('未來 17、過去 142', future.length === 17 && past.length === 142, `${future.length}/${past.length}`);
 t('未來在前升序、過去在後降序、不混排',
-  sorted.slice(0, 16).every(e => e.date >= TODAY) && sorted.slice(16).every(e => e.date < TODAY)
+  sorted.slice(0, 17).every(e => e.date >= TODAY) && sorted.slice(17).every(e => e.date < TODAY)
   && future.every((e, i) => i === 0 || future[i - 1].date <= e.date)
   && past.every((e, i) => i === 0 || past[i - 1].date >= e.date),
-  sorted.slice(0, 16).map(e => e.date).join(','));
+  sorted.slice(0, 17).map(e => e.date).join(','));
 const shuffled = [...all].reverse().sort((a, b) => L.compareEventsForList(a, b, TODAY));
 t('輸入順序反轉結果不變（穩定排序）',
   shuffled.map(e => e.id).join() === sorted.map(e => e.id).join());
@@ -69,12 +69,12 @@ const EXPECT_SHORT = {
   'aespa-20270306-synk-complaexity-japan-tokyo': 'aespa東京巨蛋演唱會',
   'aespa-20270404-synk-complaexity-japan-osaka': 'aespa大阪巨蛋演唱會',
 };
-t('未來 16 全有中文短名、抽查準確',
+t('未來 17 全有中文短名、抽查準確',
   future.every(e => e.shortTitle && !/[ぁ-ヿ가-힯]/.test(e.shortTitle))
   && Object.entries(EXPECT_SHORT).every(([id, s]) => by(id).shortTitle === s),
   future.map(e => e.shortTitle).join('|'));
-t('存量短名 82/158、無短名回退原題',
-  all.filter(e => e.shortTitle).length === 82
+t('存量短名 83/159、無短名回退原題',
+  all.filter(e => e.shortTitle).length === 83
   && L.eventShortTitle({ title: '原題' }) === '原題'
   && L.eventShortTitle(by('ive-encore-0129')) === 'IVE首爾安可演唱會');
 t('curated 與 events 短名一致（共有 id）',
@@ -85,13 +85,16 @@ t('卡片用短名、詳情保留原題接線',
 
 // 信任標識
 const arch = all.filter(e => e.archiveNote);
-t('存檔未二核 76 筆如實標未二核', arch.length === 76
+t('存檔未二核 77 筆如實標未二核', arch.length === 77
   && arch.every(e => L.trustInfo(e).status === '未二核'));
 const PARTIAL2 = ['auto-berriz-2997', 'auto-berriz-cal-6b1f49f07cf2033aa3c8369c'];
-t('未來信任：已核實 14（官方源＋核實日 2026-12-23）／部分 2 待核實',
-  future.filter(e => L.trustInfo(e).status === '已核實').length === 14
-  && future.filter(e => !PARTIAL2.includes(e.id))
+t('未來信任：已核實 15（含 HelloLive 核實日 2026-12-24）／部分 2 待核實',
+  future.filter(e => L.trustInfo(e).status === '已核實').length === 15
+  && future.filter(e => !PARTIAL2.includes(e.id) && e.id !== 'ive-fansign-hellolive-1227')
     .every(e => L.trustInfo(e).source === '官方源' && L.trustInfo(e).verifiedAt === '2026-12-23')
+  && L.trustInfo(by('ive-fansign-hellolive-1227')).source === '官方源'
+  && L.trustInfo(by('ive-fansign-hellolive-1227')).status === '已核實'
+  && L.trustInfo(by('ive-fansign-hellolive-1227')).verifiedAt === '2026-12-24'
   && PARTIAL2.every(id => L.trustInfo(by(id)).status === '待核實' && !L.trustInfo(by(id)).verifiedAt)
   && L.trustInfo(by('auto-berriz-cal-6b16146202675887c25a5186')).status === '已核實',
   future.map(e => e.id + ':' + L.trustInfo(e).status).join('|'));
