@@ -9,8 +9,8 @@ const founder = JSON.parse(rd('data/founder-approved.json'));
 const legacy = founder.events.map(e => e.legacy), all = [...doc.events, ...legacy];
 const by = id => all.find(e => e.id === id), idx = rd('index.html');
 
-t('對賬 158＋國立 2 ＝ 160', all.length === 160 && doc.events.length === 155 && legacy.length === 5, String(all.length));
-t('id 唯一', new Set(all.map(e => e.id)).size === 160);
+t('對賬 153＋簽核 5 ＝ 158', all.length === 158 && doc.events.length === 153 && legacy.length === 5, String(all.length));
+t('id 唯一', new Set(all.map(e => e.id)).size === 158);
 t('隔離 2 筆不在站（events/curated）',
   ['ive-sg-1223','ive-minive-hk-1204'].every(id => !by(id) && !curated.events.some(e => e.id === id)));
 t('恢復 3 筆官方口徑：PUBG 兩筆＋ASEA 已中止（3 app、無 Liz、無二手鏈）',
@@ -35,7 +35,7 @@ t('舊設備：快照丟棄只留 id、清假前 events 整份丟、下架名單
   idx.includes('REMOVED_EVENT_IDS') && idx.includes('收藏只留 id') && idx.includes('staleVersion')
   && !idx.includes('pool.push(item)') && !idx.includes('return current || old'));
 t('12/19 已結束不渲染 WithLIVE 死入口（runtime 守衛）', idx.includes("if(ev.date < today) return link(ev.official_url,'日本官方公告')"));
-t('catalog 註釋不先斬後奏', rd('assets/catalog.mjs').includes('待創始人確認') && !rd('assets/catalog.mjs').includes('限定簽核（恰 5 筆'));
+t('catalog 註釋不先斬後奏', rd('assets/catalog.mjs').includes('2026-12-24 創始人確認') && !rd('assets/catalog.mjs').includes('限定簽核（恰 5 筆'));
 t('profile nickname No.1 暗坑修', rd('assets/profile-cloud.js').includes("f&&f!=='No.1'?f:''"));
 t('Withmuu 官方核實保留：14:00 KST＋應募已截止',
   by('auto-berriz-2997')?.time === '14:00 · KST' && by('auto-berriz-2997').deadline.includes('已截止'));

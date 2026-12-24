@@ -13,7 +13,7 @@ const TODAY = '2026-12-23';
 const future = all.filter(e => e.date >= TODAY), past = all.filter(e => e.date < TODAY);
 
 // 資料未動：總數與未來/過去分界同圓桌輪
-t('資料 160 筆（國立兩場後）、未來 16、過去 144', all.length === 160 && future.length === 16 && past.length === 144,
+t('資料 158 筆（刪兩筆待核後）、未來 16、過去 142', all.length === 158 && future.length === 16 && past.length === 142,
   `${all.length}/${future.length}/${past.length}`);
 
 // 首頁分段：場數在切片前算（不隨載入更多跳變）＋標題帶 sec-count

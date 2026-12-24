@@ -13,9 +13,9 @@ const OFFICIAL = 'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10
 const a = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-03');
 const b = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-04');
 
-t('160 筆（events 155＋founder 5）、id 唯一、未來 16',
-  all.length === 160 && doc.events.length === 155
-  && new Set(all.map(e => e.id)).size === 160
+t('158 筆（events 153＋founder 5）、id 唯一、未來 16',
+  all.length === 158 && doc.events.length === 153
+  && new Set(all.map(e => e.id)).size === 158
   && all.filter(e => e.date >= '2026-12-23').length === 16);
 t('兩場拆兩筆：2027-07-03 六／07-04 日、MUFG、国立、開場15開演17 JST',
   a && b && a.date === '2027-07-03' && b.date === '2027-07-04'
