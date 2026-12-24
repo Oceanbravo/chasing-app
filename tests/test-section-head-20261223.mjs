@@ -63,7 +63,7 @@ t('已結束/{count} 場 四語詞條', lang.includes('"已結束":["已结束",
   && lang.includes('"{count} 場":["{count} 场", "{count} events", "{count}개 행사"]'));
 t('FanHub 保留不砍不隱藏', idx.includes('id="page-fanhub"') && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js') && idx.includes('assets/fan-spots.js'));
-t('SW v28 且無 v27 殘留', sw.includes("'chasing-v28'") && !sw.includes("'chasing-v27'"));
+t('SW v30 且無 v29 殘留', sw.includes("'chasing-v30'") && !sw.includes("'chasing-v29'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

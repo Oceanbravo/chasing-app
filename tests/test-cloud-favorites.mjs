@@ -22,9 +22,10 @@ t('雲端失敗回滾+明示',js.includes('收藏未能寫入雲端，已還原'
 t('確認信/重設 hash 消費且 token 移出網址',js.includes("type')==='recovery'")&&js.includes('history.replaceState'));
 t('錯誤如實映射（密碼錯/未確認/429/網路）',['invalid_credentials','email_not_confirmed','429','network'].every(x=>js.includes(x)));
 t('世代守衛擋登出後舊結果',js.includes('gen!==generation'));
-t('入口：側邊欄+我的+設定表單宿主',idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry')&&idx.includes('id="uiV2Account"'));
+t('入口：側邊欄+我的頭像層+設定說明宿主',idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry')&&idx.includes('id="uiV2Account"')
+  &&idx.includes('data-me-open')&&js.includes('openAccountLayer')&&js.includes('沒有帳號？註冊')&&!js.includes('cloud-login-big')&&!js.includes('id="cloudAuthForm"'));
 t('coordination 讓位真雲端',rd('assets/ui-v2-coordination.js').includes('window.ChasingCloud'));
-t('SW v28+CORE+私人排除',sw.includes("'chasing-v28'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
+t('SW v30+CORE+私人排除',sw.includes("'chasing-v30'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
 t('詳情/設定文案跟上真功能',idx.includes('登入後同步雲端')&&!idx.includes('帳號與雲端同步不可用'));
 const keys=[...js.matchAll(/\bt\('([^']*[\u3400-\u9fff][^']*)'\)/g)].map(m=>m[1]);
 const missing=[...new Set(keys)].filter(k=>!lang.includes(JSON.stringify(k)+':['));
