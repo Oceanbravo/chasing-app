@@ -7,41 +7,47 @@
 <style>
 /* ============ Design tokens ============ */
 :root{
-  --bg:#f7f8fc;
-  --surface:#ffffff;
-  --surface-soft:#f2f4f9;
-  --border:#e9ecf4;
-  --text:#1b1d28;
-  --text-2:#5d6379;
-  --text-3:#959bad;
-  --accent:#567ACE;
-  --accent-soft:#e8eefb;
-  --accent-2:#5fd0b4;
-  --lane:#f0effd;
-  --danger:#ef5a5a;
-  --warn:#f0a93b;
-  --radius-l:22px;
-  --radius-m:16px;
-  --radius-s:12px;
-  --shadow-s:0 1px 2px rgba(23,26,45,.05), 0 6px 18px rgba(23,26,45,.04);
-  --shadow-m:0 2px 4px rgba(23,26,45,.05), 0 16px 40px rgba(23,26,45,.08);
-  --sidebar-bg:#1b1c26;
+  --paper:#F4F1EA;
+  --ink:#16130E;
+  --blue:#567ACE;
+  --mute:#6E685A;
+  --weak:#8A8474;
+  --line:#DAD4C6;
+  --bg:var(--paper);
+  --surface:var(--paper);
+  --surface-soft:var(--paper);
+  --border:var(--line);
+  --text:var(--ink);
+  --text-2:var(--mute);
+  --text-3:var(--weak);
+  --accent:var(--blue);
+  --accent-soft:var(--paper);
+  --accent-2:var(--blue);
+  --lane:var(--paper);
+  --danger:var(--ink);
+  --warn:var(--mute);
+  --radius-l:0;
+  --radius-m:0;
+  --radius-s:0;
+  --shadow-s:none;
+  --shadow-m:none;
+  --sidebar-bg:var(--paper);
   --ease:cubic-bezier(.22,.8,.3,1);
 }
 [data-theme="dark"]{
-  --bg:#12131a;
-  --surface:#1a1c25;
-  --surface-soft:#22242f;
-  --border:#2b2e3c;
-  --text:#f0f1f6;
-  --text-2:#a9aec2;
-  --text-3:#767b90;
-  --accent:#7ea3e8;
-  --accent-soft:#232c44;
-  --danger:#ff7171;
-  --shadow-s:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
-  --shadow-m:0 2px 4px rgba(0,0,0,.3), 0 16px 40px rgba(0,0,0,.35);
-  --sidebar-bg:#0e0f15;
+  --bg:var(--paper);
+  --surface:var(--paper);
+  --surface-soft:var(--paper);
+  --border:var(--line);
+  --text:var(--ink);
+  --text-2:var(--mute);
+  --text-3:var(--weak);
+  --accent:var(--blue);
+  --accent-soft:var(--paper);
+  --danger:var(--ink);
+  --shadow-s:none;
+  --shadow-m:none;
+  --sidebar-bg:var(--paper);
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -59,49 +65,49 @@ input,select,textarea{font-family:inherit}
 /* ============ Shell ============ */
 .app{display:flex;min-height:100vh}
 .sidebar{
-  width:224px;flex-shrink:0;background:var(--sidebar-bg);color:#f2f3f8;
+  width:224px;flex-shrink:0;background:var(--sidebar-bg);color:var(--ink);
   position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 14px 26px;
   display:flex;flex-direction:column;gap:26px;
 }
 .sidebar::-webkit-scrollbar{width:4px}
-.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:0}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px}
 .wordmark{font-style:italic;font-weight:900;letter-spacing:.02em;color:var(--accent);line-height:1;white-space:nowrap;user-select:none}
 .brand-mark{height:28px;font-size:23px;display:flex;align-items:center;flex-shrink:0}
-.brand-name{font-size:19px;font-weight:800;letter-spacing:.5px;color:#fff}
-.brand-sub{font-size:10.5px;color:rgba(255,255,255,.42);letter-spacing:.3px;margin-top:1px}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:.5px;color:var(--ink)}
+.brand-sub{font-size:10.5px;color:var(--weak);letter-spacing:.3px;margin-top:1px}
 
-.nav-label{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.34);padding:0 10px;margin-bottom:8px;font-weight:600}
+.nav-label{font-size:11px;letter-spacing:.14em;color:var(--weak);padding:0 10px;margin-bottom:8px;font-weight:600}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav-item{
   display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;
-  font-size:13.5px;color:rgba(255,255,255,.68);transition:background .18s var(--ease),color .18s var(--ease);
+  font-size:13.5px;color:var(--mute);transition:background .18s var(--ease),color .18s var(--ease);
   text-align:left;width:100%;
 }
-.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
-.nav-item.active{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.nav-item:hover{background:var(--paper);color:var(--ink)}
+.nav-item.active{background:var(--paper);color:var(--blue);font-weight:600}
 .nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:.85}
 
 .bot-btn{
   margin:4px 2px 0;padding:11px 13px;border-radius:14px;width:calc(100% - 4px);
-  background:linear-gradient(135deg,#567ACE,#7ea3e8);color:#fff;font-size:13px;font-weight:700;
+  background:var(--blue);color:var(--paper);font-size:13px;font-weight:700;
   display:flex;align-items:center;justify-content:center;gap:8px;
-  box-shadow:0 8px 20px rgba(86,122,206,.32);transition:transform .18s var(--ease),box-shadow .18s var(--ease);
+  box-shadow:none;transition:transform .18s var(--ease),box-shadow .18s var(--ease);
 }
-.bot-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(86,122,206,.4)}
+.bot-btn:hover{transform:none;box-shadow:none}
 .bot-btn svg{width:15px;height:15px}
-.bot-hint{font-size:10.5px;color:rgba(255,255,255,.38);text-align:center;margin-top:7px;letter-spacing:.02em}
+.bot-hint{font-size:10.5px;color:var(--weak);text-align:center;margin-top:7px;letter-spacing:.02em}
 
 .star-list{display:flex;flex-direction:column;gap:1px}
 .star-row{
   display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;width:100%;
-  font-size:13px;color:rgba(255,255,255,.72);transition:background .16s var(--ease);
+  font-size:13px;color:var(--mute);transition:background .16s var(--ease);
 }
-.star-row:hover{background:rgba(255,255,255,.06);color:#fff}
-.star-row.active{background:rgba(255,255,255,.1);color:#fff}
+.star-row:hover{background:var(--paper);color:var(--ink)}
+.star-row.active{background:var(--paper);color:var(--blue)}
 .avatar{
   width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-  font-size:10px;font-weight:800;color:#fff;letter-spacing:.02em;
+  font-size:10px;font-weight:800;color:var(--paper);letter-spacing:.02em;
 }
 .avatar.lg{width:40px;height:40px;font-size:14px}
 
@@ -142,14 +148,12 @@ input,select,textarea{font-family:inherit}
 /* ============ Hero ============ */
 .hero{
   position:relative;overflow:hidden;border-radius:var(--radius-l);padding:34px 36px;
-  background:linear-gradient(105deg,#e8eefb 0%,#eef3fd 38%,#eafaf5 100%);
-  box-shadow:var(--shadow-s);margin-bottom:22px;
+  background:var(--paper);
+  box-shadow:none;margin-bottom:22px;
 }
-[data-theme="dark"] .hero{background:linear-gradient(105deg,#26233b 0%,#1f2330 55%,#1b2b2a 100%)}
+[data-theme="dark"] .hero{background:var(--paper)}
 .hero:after{
-  content:"";position:absolute;right:-60px;top:-80px;width:340px;height:340px;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,rgba(160,148,255,.45),rgba(120,220,200,.12) 62%,transparent 70%);
-  filter:blur(4px);
+  content:none;
 }
 .hero-inner{position:relative;z-index:1;max-width:560px}
 .hero-logo{height:46px;font-size:38px;display:flex;align-items:center}
@@ -157,7 +161,7 @@ input,select,textarea{font-family:inherit}
 .profile-hero .avatar{cursor:pointer}
 .nickname-input{font-size:20px;font-weight:800;color:var(--text);background:transparent;border:none;outline:none;width:100%;padding:0}
 .nickname-input:focus{border-bottom:1px solid var(--accent)}
-.hero:before{content:"";position:absolute;left:22%;bottom:-90px;width:300px;height:220px;background:radial-gradient(circle,rgba(86,122,206,.16),transparent 68%);filter:blur(10px)}
+.hero:before{content:none}
 .eyebrow{font-size:11px;letter-spacing:.22em;font-weight:700;color:var(--accent);opacity:.9}
 .hero h1{font-size:31px;line-height:1.32;font-weight:800;margin:12px 0 10px;letter-spacing:-.01em}
 .hero p{font-size:13.5px;color:var(--text-2);line-height:1.75}
@@ -282,15 +286,15 @@ input,select,textarea{font-family:inherit}
   font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;
   background:var(--surface-soft);color:var(--text-2);
 }
-.tag.green{background:#e7f8f2;color:#1f9d7d}
-[data-theme="dark"] .tag.green{background:#17322c;color:#5fd0b4}
+.tag.green{background:var(--paper);color:var(--blue)}
+[data-theme="dark"] .tag.green{background:var(--paper);color:var(--blue)}
 .tag.purple{background:var(--accent-soft);color:var(--accent)}
 .ev-place{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2);margin-bottom:14px;flex-wrap:wrap}
 .ev-live{
   margin-left:auto;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:20px;
-  background:#e7f8f2;color:#1f9d7d;cursor:pointer;
+  background:var(--paper);color:var(--blue);cursor:pointer;
 }
-[data-theme="dark"] .ev-live{background:#17322c;color:#5fd0b4}
+[data-theme="dark"] .ev-live{background:var(--paper);color:var(--blue)}
 .ev-rel{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px}
 .ev-rel-head{display:flex;align-items:center;gap:8px;padding:10px 13px;background:var(--accent-soft)}
 .ev-rel-head b{font-size:12.5px;color:var(--accent)}
@@ -305,11 +309,11 @@ input,select,textarea{font-family:inherit}
 .ev-countdown{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;border-radius:12px;background:var(--accent-soft)}
 .ev-countdown b{color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
 .ev-countdown span{color:var(--text-2);font-size:12px}
-.ev-ticket{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;border-radius:12px;background:rgba(239,90,90,.10);border:1px solid rgba(239,90,90,.35)}
+.ev-ticket{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;border-radius:0;background:var(--paper);border:1px solid var(--line)}
 .ev-ticket b{color:var(--danger);font-size:14px;font-variant-numeric:tabular-nums}
 .ev-ticket span{color:var(--text-2);font-size:12px}
 .ev-ticket .btn{height:30px;font-size:12px;padding:0 11px;margin-left:auto}
-.ticket-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px;padding:13px 16px;border-radius:14px;background:rgba(239,90,90,.10);border:1px solid rgba(239,90,90,.4);cursor:pointer}
+.ticket-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px;padding:13px 16px;border-radius:0;background:var(--paper);border:1px solid var(--line);cursor:pointer}
 .ticket-banner b{color:var(--danger);font-size:14.5px;font-variant-numeric:tabular-nums}
 .ticket-banner span{color:var(--text-2);font-size:12.5px}
 .ev-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -319,7 +323,7 @@ input,select,textarea{font-family:inherit}
   transition:transform .16s var(--ease),filter .16s var(--ease),background .16s var(--ease);
 }
 .btn:active{transform:scale(.98)}
-.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(86,122,206,.28)}
+.btn-primary{background:var(--accent);color:var(--paper);box-shadow:none}
 .btn-primary:hover{filter:brightness(1.06)}
 .btn-ghost{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
@@ -346,21 +350,21 @@ input,select,textarea{font-family:inherit}
 
 /* ============ Safety banner ============ */
 .safety{
-  display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:14px;margin-bottom:16px;
-  background:linear-gradient(90deg,#fff4e8,#fff9f2);border:1px solid #ffe1bc;
+  display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:0;margin-bottom:16px;
+  background:var(--paper);border:1px solid var(--line);
 }
-[data-theme="dark"] .safety{background:linear-gradient(90deg,#2c2318,#231d16);border-color:#463520}
-.safety-ico{width:30px;height:30px;border-radius:9px;background:#ffb547;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+[data-theme="dark"] .safety{background:var(--paper);border-color:var(--line)}
+.safety-ico{width:30px;height:30px;border-radius:0;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .safety-ico svg{width:17px;height:17px}
-.safety-txt{font-size:12.5px;color:#8a5a12;line-height:1.6;flex:1}
-[data-theme="dark"] .safety-txt{color:#e0b071}
+.safety-txt{font-size:12.5px;color:var(--ink);line-height:1.6;flex:1}
+[data-theme="dark"] .safety-txt{color:var(--ink)}
 .safety-txt b{font-weight:800}
 .safety-btn{
-  flex-shrink:0;padding:7px 14px;border-radius:9px;background:#fff;border:1px solid #ffcf94;
-  font-size:12px;font-weight:700;color:#b8721c;transition:all .16s var(--ease);
+  flex-shrink:0;padding:7px 14px;border-radius:0;background:var(--paper);border:1px solid var(--line);
+  font-size:12px;font-weight:700;color:var(--ink);transition:all .16s var(--ease);
 }
-[data-theme="dark"] .safety-btn{background:#3a2c1c;border-color:#5c4527;color:#e0b071}
-.safety-btn:hover{background:#ffb547;color:#fff;border-color:#ffb547}
+[data-theme="dark"] .safety-btn{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.safety-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
 /* ============ Generic panel ============ */
 .panel{
@@ -394,7 +398,7 @@ input,select,textarea{font-family:inherit}
 .vote-head span{font-size:11.5px;color:var(--text-3)}
 .vote-card p{font-size:12.5px;color:var(--text-2);line-height:1.7;flex:1}
 .bar{height:5px;border-radius:3px;background:var(--surface-soft);overflow:hidden}
-.bar>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.bar>i{display:block;height:100%;border-radius:0;background:var(--accent)}
 
 /* ============ Calendar ============ */
 .cal-wrap{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow-s)}
@@ -413,10 +417,10 @@ input,select,textarea{font-family:inherit}
 .cal-cell.has{position:relative}
 .cal-cell .lane{
   position:absolute;left:5px;right:5px;bottom:6px;height:15px;border-radius:4px;
-  background:var(--lane);color:#5b52b8;font-size:9.5px;font-weight:700;font-style:normal;
+  background:var(--lane);color:var(--blue);font-size:9.5px;font-weight:700;font-style:normal;
   line-height:15px;text-align:center;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
 }
-[data-theme="dark"] .cal-cell .lane{background:#2f2a52;color:#b3a9ff}
+[data-theme="dark"] .cal-cell .lane{background:var(--paper);color:var(--blue)}
 .cal-cell.has{background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer}
 .cal-cell.has:hover{border-color:var(--accent)}
 .cal-cell.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -441,8 +445,8 @@ input,select,textarea{font-family:inherit}
 .ugc-item b{font-size:13.5px}
 .ugc-item .sub{font-size:11.5px;color:var(--text-3);margin:2px 0 6px}
 .ugc-item p{font-size:12.5px;color:var(--text-2);line-height:1.65}
-.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:#e7f8f2;color:#1f9d7d;margin-left:6px}
-.badge.pending{background:#fff4e8;color:#b8721c}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:0;background:var(--paper);color:var(--blue);margin-left:6px}
+.badge.pending{background:var(--paper);color:var(--weak)}
 
 
 /* ============ UGC 地图 ============ */
@@ -473,7 +477,7 @@ input,select,textarea{font-family:inherit}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .map-chip:hover{border-color:var(--accent);color:var(--accent)}
-.map-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.map-chip.on{background:var(--accent);color:var(--paper);border-color:var(--accent)}
 .map-empty{font-size:11.5px;color:var(--text-3)}
 .map-detail{border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 14px}
 .map-detail b{display:block;font-size:13px;color:var(--text);margin-bottom:3px}
@@ -487,11 +491,11 @@ input,select,textarea{font-family:inherit}
 .pin:hover{transform:translate(-50%,-100%) scale(1.08);z-index:5}
 .pin .dot{
   width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(45deg);
-  background:var(--accent);box-shadow:0 6px 14px rgba(86,122,206,.45);
+  background:var(--accent);box-shadow:none;
   display:flex;align-items:center;justify-content:center;
 }
-.pin .dot>span{transform:rotate(-45deg);font-size:10.5px;font-weight:800;color:#fff;letter-spacing:-.02em}
-.pin.green .dot{background:#2fbf9b;box-shadow:0 6px 14px rgba(47,191,155,.42)}
+.pin .dot>span{transform:rotate(-45deg);font-size:10.5px;font-weight:800;color:var(--paper);letter-spacing:-.02em}
+.pin.green .dot{background:var(--blue);box-shadow:none}
 .pin.new .dot:after{
   content:"";position:absolute;inset:-6px;border-radius:inherit;border:2px solid var(--accent);
   animation:ping 1.6s ease-out infinite;
@@ -545,7 +549,7 @@ input,select,textarea{font-family:inherit}
 .ugc-tab:hover{color:var(--text)}
 .ugc-tab.active{background:var(--accent-soft);color:var(--accent)}
 .ugc-tab-n{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:20px;background:var(--surface-soft);color:var(--text-3)}
-.ugc-tab.active .ugc-tab-n{background:var(--accent);color:#fff}
+.ugc-tab.active .ugc-tab-n{background:var(--accent);color:var(--paper)}
 .ugc-pane{display:none}
 .ugc-pane.active{display:block;animation:fadeUp .3s var(--ease) both}
 @media (max-width:520px){
@@ -573,10 +577,10 @@ input,select,textarea{font-family:inherit}
 .mk-top b{font-size:13.5px;display:block;line-height:1.35}
 .mk-top span{font-size:11px;color:var(--text-3)}
 .mk-type{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);align-self:flex-start}
-.mk-type.give{background:#e7f8f2;color:#1f9d7d}
-[data-theme="dark"] .mk-type.give{background:#17322c;color:#5fd0b4}
-.mk-type.swap{background:#fff4e8;color:#b8721c}
-[data-theme="dark"] .mk-type.swap{background:#2c2318;color:#e0b071}
+.mk-type.give{background:var(--paper);color:var(--blue)}
+[data-theme="dark"] .mk-type.give{background:var(--paper);color:var(--blue)}
+.mk-type.swap{background:var(--paper);color:var(--mute)}
+[data-theme="dark"] .mk-type.swap{background:var(--paper);color:var(--mute)}
 .mk-card p{font-size:12.5px;color:var(--text-2);line-height:1.65}
 .mk-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-3);margin-top:auto;padding-top:9px;border-top:1px dashed var(--border)}
 .mk-meta .btn{height:30px;padding:0 12px;font-size:12px;margin-left:auto}
@@ -597,7 +601,7 @@ input,select,textarea{font-family:inherit}
 .gd-main span{font-size:11.5px;color:var(--text-3)}
 .gd-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
 .gd-price{font-size:14px;font-weight:800;color:var(--text)}
-.gd-price.free{color:#1f9d7d}
+.gd-price.free{color:var(--blue)}
 .gd-cond{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--surface-soft);color:var(--text-2)}
 @media (max-width:520px){
   .gd-item{flex-wrap:wrap}
@@ -608,7 +612,7 @@ input,select,textarea{font-family:inherit}
 /* 粉丝团频道 */
 .fc-join{
   margin-left:auto;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:8px;
-  background:var(--accent);color:#fff;transition:all .16s var(--ease);
+  background:var(--accent);color:var(--paper);transition:all .16s var(--ease);
 }
 .fc-join.on{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
 .fc-channel{font-size:11.5px;font-weight:700;color:var(--text);padding:5px 11px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
@@ -633,24 +637,24 @@ input,select,textarea{font-family:inherit}
 .contact-post b{display:block;font-size:13px;color:var(--text);margin-bottom:3px}
 .contact-post span{display:block;font-size:11.5px;color:var(--text-3);margin-bottom:5px}
 .contact-post em{font-size:11px;font-style:normal;color:var(--accent);font-weight:700}
-.contact-warn{background:#fff4e8;border-radius:10px;padding:11px 13px;font-size:11.5px;line-height:1.7;color:#8a5a12}
-[data-theme="dark"] .contact-warn{background:#2c2318;color:#e0b071}
-.contact-warn b{color:#b8721c}
-[data-theme="dark"] .contact-warn b{color:#f0b465}
+.contact-warn{background:var(--paper);border:1px solid var(--line);border-radius:0;padding:11px 13px;font-size:11.5px;line-height:1.7;color:var(--ink)}
+[data-theme="dark"] .contact-warn{background:var(--paper);color:var(--ink)}
+.contact-warn b{color:var(--ink)}
+[data-theme="dark"] .contact-warn b{color:var(--ink)}
 .th-list{display:flex;flex-direction:column;gap:8px}
 .th-item{display:flex;align-items:center;gap:11px;padding:12px;border-radius:12px;background:var(--surface-soft);cursor:pointer;transition:all .16s var(--ease)}
 .th-item:hover{background:var(--accent-soft)}
-.th-avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.th-avatar{width:34px;height:34px;border-radius:0;background:var(--accent);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
 .th-main{min-width:0;flex:1}
 .th-main b{display:block;font-size:12.5px;color:var(--text);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th-main span{font-size:11.5px;color:var(--text-3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .th-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
 .th-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px}
-.th-badge.pending{background:#fff4e8;color:#b8721c}
-.th-badge.accepted{background:#e7f8f2;color:#1f9d7d}
-.th-badge.declined{background:#fdeaea;color:#c0392b}
-[data-theme="dark"] .th-badge.pending{background:#2c2318;color:#e0b071}
-[data-theme="dark"] .th-badge.accepted{background:#17322c;color:#5fd0b4}
+.th-badge.pending{background:var(--paper);color:var(--weak)}
+.th-badge.accepted{background:var(--paper);color:var(--blue)}
+.th-badge.declined{background:var(--paper);color:var(--ink)}
+[data-theme="dark"] .th-badge.pending{background:var(--paper);color:var(--weak)}
+[data-theme="dark"] .th-badge.accepted{background:var(--paper);color:var(--blue)}
 .th-time{font-size:10px;color:var(--text-3)}
 .th-meta{font-size:11.5px;color:var(--text-3);margin-bottom:12px}
 .th-msg{margin-bottom:10px;display:flex;flex-direction:column;gap:4px}
@@ -659,8 +663,8 @@ input,select,textarea{font-family:inherit}
 .th-msg em{font-size:10.5px;color:var(--text-3);font-style:normal}
 .th-msg.mine em{text-align:right}
 .th-tip{background:var(--surface-soft);border-radius:10px;padding:11px 13px;font-size:11.5px;color:var(--text-2);line-height:1.7;margin-bottom:12px}
-.th-ok{background:#e7f8f2;color:#1f9d7d;border-radius:10px;padding:11px 13px;font-size:12px;font-weight:700;margin-bottom:12px}
-[data-theme="dark"] .th-ok{background:#17322c;color:#5fd0b4}
+.th-ok{background:var(--paper);color:var(--blue);border-radius:0;padding:11px 13px;font-size:12px;font-weight:700;margin-bottom:12px}
+[data-theme="dark"] .th-ok{background:var(--paper);color:var(--blue)}
 .th-actions{display:flex;gap:8px}
 .th-actions .btn{flex:1;height:38px;font-size:12.5px}
 .dot-badge{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--danger);display:none}
@@ -683,9 +687,9 @@ input,select,textarea{font-family:inherit}
 .claim-sub{font-size:11.5px;color:var(--text-3)}
 .claim-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
 .claim-status{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:20px}
-.claim-status.pending{background:#fff4e8;color:#b8721c}
+.claim-status.pending{background:var(--paper);color:var(--weak)}
 .claim-status.used{background:var(--surface-soft);color:var(--text-3)}
-[data-theme="dark"] .claim-status.pending{background:#2c2318;color:#e0b071}
+[data-theme="dark"] .claim-status.pending{background:var(--paper);color:var(--weak)}
 .claim-time{font-size:10px;color:var(--text-3)}
 .claim-inline{
   font-family:"SF Mono",Menlo,monospace;font-size:11px;font-weight:800;color:var(--accent);
@@ -705,14 +709,14 @@ input,select,textarea{font-family:inherit}
 .credit:hover{border-color:var(--accent);color:var(--accent)}
 .credit b{color:var(--text);font-size:10.5px}
 .credit.new{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.stars{letter-spacing:.5px;font-size:10px;color:#f0a93b}
+.stars{letter-spacing:.5px;font-size:10px;color:var(--blue)}
 .stars i{color:var(--border);font-style:normal}
 .cr-head{display:flex;align-items:center;gap:11px}
 .cr-head span:last-child{font-size:14px;font-weight:800;color:var(--text)}
 .cr-head small{display:block;font-size:11px;font-weight:500;color:var(--text-3);margin-top:3px}
 .cr-avatar{
   width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-  font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#567ACE,#7ea3e8);
+  font-size:14px;font-weight:800;color:var(--paper);background:var(--blue);
 }
 .cr-score{display:flex;align-items:center;gap:16px;background:var(--surface-soft);border-radius:14px;padding:16px;margin-bottom:14px}
 .cr-num{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--text);line-height:1}
@@ -736,11 +740,11 @@ input,select,textarea{font-family:inherit}
   font-size:30px;line-height:1;color:var(--border);transition:all .14s var(--ease);padding:0 2px;
 }
 .review-stars button:hover{transform:scale(1.12)}
-.review-stars button.on{color:#f0a93b;text-shadow:0 3px 10px rgba(240,169,59,.4)}
+.review-stars button.on{color:var(--blue);text-shadow:none}
 
 /* ============ Profile ============ */
 .profile-hero{display:flex;align-items:center;gap:16px;margin-bottom:6px}
-.profile-hero .avatar{width:62px;height:62px;font-size:20px;background:linear-gradient(135deg,#567ACE,#7ea3e8)}
+.profile-hero .avatar{width:62px;height:62px;font-size:20px;background:var(--blue)}
 .profile-hero h2{font-size:19px;font-weight:800}
 .profile-hero p{font-size:12.5px;color:var(--text-3);margin-top:4px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--border)}
@@ -751,20 +755,20 @@ input,select,textarea{font-family:inherit}
 .seg button{padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--text-2);transition:all .16s var(--ease);white-space:nowrap}
 .seg button.on{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-s)}
 .switch{width:44px;height:25px;border-radius:13px;background:var(--border);position:relative;flex-shrink:0;transition:background .2s var(--ease)}
-.switch:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:0;background:var(--paper);box-shadow:none;transition:transform .2s var(--ease)}
 .switch.on{background:var(--accent)}
 .switch.on:after{transform:translateX(19px)}
 
 /* ============ Modal ============ */
 .overlay{
-  position:fixed;inset:0;background:rgba(20,22,34,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  position:fixed;inset:0;background:var(--ink);opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none;
   display:none;align-items:center;justify-content:center;padding:20px;z-index:200;
 }
 .overlay.show{display:flex;animation:fadeIn .2s var(--ease) both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .modal{
   background:var(--surface);border-radius:22px;width:100%;max-width:520px;max-height:88vh;overflow:hidden;
-  box-shadow:0 24px 70px rgba(20,22,40,.28);display:flex;flex-direction:column;
+  box-shadow:none;display:flex;flex-direction:column;
   animation:pop .26s var(--ease) both;
 }
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
@@ -774,7 +778,7 @@ input,select,textarea{font-family:inherit}
   width:30px;height:30px;border-radius:50%;background:var(--surface-soft);color:var(--text-2);
   font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .16s var(--ease);
 }
-.modal-close:hover{background:var(--danger);color:#fff}
+.modal-close:hover{background:var(--danger);color:var(--paper)}
 .modal-body{padding:0 22px 22px;overflow-y:auto;font-size:13px;color:var(--text-2);line-height:1.7}
 .modal-foot{padding:14px 22px 20px;display:flex;gap:10px;border-top:1px solid var(--border)}
 .modal-foot .btn{flex:1}
@@ -814,16 +818,16 @@ input,select,textarea{font-family:inherit}
 .detail-map{
   border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:12px 0 14px;background:var(--surface-soft);
 }
-.dm-stage{position:relative;height:168px;background:#eef2fb}
-[data-theme="dark"] .dm-stage{background:#161a26}
+.dm-stage{position:relative;height:168px;background:var(--paper)}
+[data-theme="dark"] .dm-stage{background:var(--paper)}
 .dm-stage svg{position:absolute;inset:0;width:100%;height:100%}
 .dm-pin{
   position:absolute;left:50%;top:52%;transform:translate(-50%,-100%);
   width:30px;height:30px;border-radius:50% 50% 50% 4px;rotate:45deg;
-  background:var(--accent);box-shadow:0 8px 18px rgba(86,122,206,.45);
+  background:var(--accent);box-shadow:none;
   display:flex;align-items:center;justify-content:center;z-index:2;
 }
-.dm-pin>span{rotate:-45deg;font-size:11px;font-weight:800;color:#fff}
+.dm-pin>span{rotate:-45deg;font-size:11px;font-weight:800;color:var(--paper)}
 .dm-pin:after{
   content:"";position:absolute;inset:-7px;border-radius:inherit;border:2px solid var(--accent);
   animation:ping 1.8s ease-out infinite;
@@ -832,7 +836,7 @@ input,select,textarea{font-family:inherit}
   position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:8px;font-size:10.5px;font-weight:800;
   background:var(--surface);color:var(--text);border:1px solid var(--border);z-index:3;
 }
-.dm-scale{position:absolute;right:10px;bottom:8px;font-size:9.5px;color:#8f9bb5;letter-spacing:.05em}
+.dm-scale{position:absolute;right:10px;bottom:8px;font-size:9.5px;color:var(--weak);letter-spacing:.05em}
 .dm-addr{
   display:flex;gap:8px;align-items:flex-start;padding:11px 13px;font-size:12px;color:var(--text-2);
   border-top:1px solid var(--border);background:var(--surface);line-height:1.6;
@@ -854,10 +858,10 @@ input,select,textarea{font-family:inherit}
   background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow-s);
 }
 .gm-key{
-  position:absolute;right:8px;bottom:6px;z-index:2;font-size:9px;color:#8f9bb5;
-  background:rgba(255,255,255,.82);padding:2px 6px;border-radius:5px;
+  position:absolute;right:8px;bottom:6px;z-index:2;font-size:9px;color:var(--weak);
+  background:var(--paper);padding:2px 6px;border-radius:0;
 }
-[data-theme="dark"] .gm-key{background:rgba(20,22,32,.7);color:#9aa3bd}
+[data-theme="dark"] .gm-key{background:var(--paper);color:var(--weak)}
 .detail-map{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:12px 0 14px;background:var(--surface)}
 .detail-map .gm-wrap{border:0;border-radius:0}
 .detail-map-foot{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);flex-wrap:wrap}
@@ -865,21 +869,21 @@ input,select,textarea{font-family:inherit}
 
 /* terminal */
 .terminal{
-  background:#12131a;border-radius:14px;padding:16px;font-family:"SF Mono",Menlo,Consolas,monospace;
-  font-size:11.5px;line-height:1.9;color:#8be9c0;height:250px;overflow-y:auto;
+  background:var(--ink);border-radius:0;padding:16px;font-family:"SF Mono",Menlo,Consolas,monospace;
+  font-size:11.5px;line-height:1.9;color:var(--paper);height:250px;overflow-y:auto;
 }
 .terminal div{white-space:pre-wrap;word-break:break-all;opacity:0;animation:lineIn .3s var(--ease) forwards}
-.terminal div.err{color:#ff8f8f}
-.terminal div.ok{color:#a8b4ff}
+.terminal div.err{color:var(--paper)}
+.terminal div.ok{color:var(--ticket-time,#8FB0EA)}
 @keyframes lineIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 .progress{height:4px;border-radius:2px;background:var(--surface-soft);margin-top:14px;overflow:hidden}
-.progress>i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#567ACE,#5fd0b4);transition:width .3s linear}
+.progress>i{display:block;height:100%;width:0;border-radius:0;background:var(--blue);transition:width .3s linear}
 
 /* toast */
 #toastBox{position:fixed;right:22px;bottom:22px;z-index:400;display:flex;flex-direction:column;gap:9px}
 .toast{
   background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;
-  box-shadow:0 14px 34px rgba(0,0,0,.22);animation:toastIn .3s var(--ease) both;max-width:320px;
+  box-shadow:none;animation:toastIn .3s var(--ease) both;max-width:320px;
 }
 @keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
@@ -895,7 +899,7 @@ input,select,textarea{font-family:inherit}
 }
 .tabbar button svg{width:20px;height:20px}
 .tabbar button.active{color:var(--accent)}
-.scrim{position:fixed;inset:0;background:rgba(16,18,28,.5);z-index:140;display:none}
+.scrim{position:fixed;inset:0;background:var(--ink);z-index:140;display:none}
 .scrim.show{display:block;animation:fadeIn .2s var(--ease) both}
 
 @media (max-width:1240px){
@@ -1037,13 +1041,22 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 發現行程 ---------- -->
       <section class="page active" id="page-discover">
-        <h1 class="ui-v2-brand">Chase your star, go beyond</h1>
-        <p id="dataUpdatedAt" class="ui-v2-muted" role="status"></p>
-        <div id="nextDeadlineBar" class="next-deadline-bar" hidden role="status"></div>
-        <div class="sec-head ui-v2-home-head">
-          <h2><span data-ui-text="近期活動">近期活動</span> <span class="sec-count" id="homeEventCount"></span></h2>
-          <button class="sec-link" onclick="switchPage('calendar')" data-ui-text="查看時間軸 →">查看時間軸 →</button>
+        <div class="e3-folio">
+          <span id="homeFolioCities">VOL.01</span>
+          <time id="homeFolioDate"></time>
         </div>
+        <header class="e3-mast">
+          <div class="e3-watermark" id="homeWatermark" aria-hidden="true">*</div>
+          <h1 class="e3-wordmark">CHASING<sup class="e3-star">*</sup></h1>
+          <div class="e3-mast-sub">
+            <p class="e3-tagline">chase your star, go beyond</p>
+            <button type="button" class="e3-lang" id="homeLangBtn" aria-label="介面語言">繁中</button>
+          </div>
+        </header>
+        <div class="e3-artists" id="homeArtistRow" role="tablist" aria-label="藝人"></div>
+        <p id="dataUpdatedAt" class="ui-v2-muted" role="status"></p>
+        <div id="nextDeadlineBar" class="next-deadline-bar e3-ticket" hidden></div>
+        <span class="sec-count" id="homeEventCount" hidden></span>
         <div class="feed">
           <div>
             <div class="toolbar">
@@ -1124,7 +1137,7 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- MULTITRACK + existing month calendar ---------- -->
       <section class="page" id="page-calendar">
-        <div class="r04-pagehead"><div class="folio">02 / TIMELINE</div><h1>MULTITRACK</h1></div>
+        <div class="r04-pagehead"><div class="folio">02 / TIMELINE</div><h1 data-ui-text="時間軸">時間軸</h1></div>
         <div id="r04TimelinePanel"></div>
         <details class="ui-v2-month"><summary data-ui-text="完整行程日曆">完整行程日曆</summary>
         <div class="cal-wrap">
@@ -1161,6 +1174,8 @@ input,select,textarea{font-family:inherit}
           <button onclick="switchPage('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span data-ui-text="設定">設定</span></button>
           <button onclick="switchPage('lineup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 14.8c1.9.8 3 2.4 3 5.2"/></svg><span data-ui-text="藝人名錄">藝人名錄</span></button>
           <button onclick="switchPage('fanhub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg><span data-ui-text="FanHub 物料">FanHub 物料</span></button>
+          <button onclick="switchPage('spots')"><span data-ui-text="場館">場館</span></button>
+          <!-- E3 底欄預留：地圖／收藏功能未就緒，不渲染假按鈕。掛載點：data-tab-slot="map" / data-tab-slot="saved" -->
         </div>
         <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
         <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title"><span data-ui-text="已收藏行程">已收藏行程</span> <span class="sec-count" id="r04PlanCount"></span></h2><div id="r04PlanList" class="r04-plan-list"></div></section>
@@ -1229,7 +1244,7 @@ input,select,textarea{font-family:inherit}
   <div class="modal">
     <div class="modal-head"><h3>安全提示</h3><button class="modal-close" onclick="closeModal('reportModal')">×</button></div>
     <div class="modal-body">
-      <div style="background:#fff4e8;border-radius:12px;padding:13px 15px;font-size:12.5px;color:#8a5a12;line-height:1.7">
+      <div style="background:var(--paper);border:1px solid var(--line);border-radius:0;padding:13px 15px;font-size:12.5px;color:var(--ink);line-height:1.7">
         <b>請記住：</b>主辦方不會私訊索要押金、代搶費用或證件照片，也不會要求加私人聯絡方式轉賬。遇到「內部票、代搶、墊付」請直接停止聯絡，並向原平台或當地警方求助。
       </div>
       <p style="font-size:12.5px;line-height:1.7;margin-top:14px">目前未提供線上舉報或糾錯提交，本頁不會收集或送出任何資料。</p>
@@ -1244,11 +1259,10 @@ input,select,textarea{font-family:inherit}
 <div class="scrim" id="scrim" onclick="toggleSidebar(false)"></div>
 
 <nav class="tabbar" aria-label="手機主要導覽" data-ui-aria="主要導覽"><div class="tabbar-in">
-  <button class="active" data-tab="discover" onclick="switchPage('discover')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span data-ui-text="首頁">首頁</span></button>
-  <button class="" data-tab="calendar" onclick="switchPage('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-ui-text="時間軸">時間軸</span></button>
-  <button class="" data-tab="spots" onclick="switchPage('spots')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-ui-text="場館">場館</span></button>
-  <button class="" data-tab="fanhub" onclick="switchPage('fanhub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg><span data-ui-text="FanHub">FanHub</span></button>
-  <button class="" data-tab="profile" onclick="switchPage('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span data-ui-text="我的">我的</span></button>
+  <button class="active" data-tab="discover" onclick="switchPage('discover')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="首頁">首頁</span></button>
+  <button class="" data-tab="calendar" onclick="switchPage('calendar')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="活動">活動</span></button>
+  <button class="" data-tab="profile" onclick="switchPage('profile')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="我的">我的</span></button>
+  <!-- E3 底欄預留：地圖 data-tab-slot="map"、收藏 data-tab-slot="saved"。功能未就緒，不顯示、不放假按鈕。 -->
 </div></nav>
 
 <script>
@@ -1256,15 +1270,15 @@ const uiT=window.ChasingLocale?.t ?? (source=>source);
 /* =====================================================================
    核心資料：ChasingDatabase
    ===================================================================== */
-const PALETTE = ['#567ACE','#5fd0b4','#f0a93b','#ef7c8e','#56a8f5','#a97cf0','#48c9a9','#f58f6a'];
+const PALETTE = ['#567ACE','#16130E','#6E685A','#8A8474'];
 
 /* 活动范围：韩国 / 亚洲 / 全球 */
 window.ChasingDatabase = {
   /* 只列站上有真行程的團；bio／通用票務與投票首頁等假欄位已於 2026-12-21 清假輪刪除。 */
   stars: [
     { id:'s1', name:'IVE',   initials:'IV', color:'#567ACE', category:'Kpop', region:'韩国' },
-    { id:'s2', name:'aespa', initials:'AE', color:'#5fd0b4', category:'Kpop', region:'韩国' },
-    { id:'s4', name:'TWICE', initials:'TW', color:'#f0a93b', category:'Kpop', region:'韩国' }
+    { id:'s2', name:'aespa', initials:'AE', color:'#567ACE', category:'Kpop', region:'韩国' },
+    { id:'s4', name:'TWICE', initials:'TW', color:'#567ACE', category:'Kpop', region:'韩国' }
   ],
   events: []
 };
@@ -1503,7 +1517,8 @@ function switchPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   target.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
-  document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===(page==='settings'||page==='lineup'?'profile':page)));
+  document.body.dataset.page = page;
+  document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===(page==='settings'||page==='lineup'||page==='spots'||page==='fanhub'?'profile':page)));
   document.getElementById('crumbNow').textContent = uiT(PAGE_TITLES[page] || '');
   toggleSidebar(false);
   if(page === 'calendar') renderCalendar();
@@ -1518,7 +1533,22 @@ function toggleSwitch(el){ el.classList.toggle('on'); }
 /* ---------- 侧边栏明星 ---------- */
 /* （A02-R02）renderStars 安全渲染：s.name/initials/color 跳脫與白名單，移除內聯 JS 字串拼接 */
 // 文字包不代表已開放其他藝人。只轉換顯示文字，保留原始比對鍵和日文。
-function visibleStars(){return ChasingDatabase.stars.filter(s=>['IVE','aespa','TWICE'].includes(s.name));}
+function eventArtistKey(ev){
+  const title = `${ev && ev.shortTitle || ''} ${ev && ev.title || ''}`;
+  if(ev && ev.star === 'TWICE' && /NAYEON/i.test(title)) return 'NAYEON';
+  return ev && ev.star || '';
+}
+function visibleStars(){
+  const names = [], seen = new Set();
+  const push = name => { if(name && !seen.has(name)){ seen.add(name); names.push(name); } };
+  (ChasingDatabase.events || []).forEach(ev => { if(ev && !REMOVED_EVENT_IDS.has(ev.id)) push(eventArtistKey(ev)); });
+  (ChasingDatabase.stars || []).forEach(s => push(s && s.name));
+  return names.map(name => (ChasingDatabase.stars || []).find(s => s.name === name) || { id:name, name, initials:String(name).slice(0,2).toUpperCase(), color:'#567ACE' });
+}
+function eventMatchesStarFilter(ev){
+  if(!state.filterStars.length) return true;
+  return state.filterStars.includes(eventArtistKey(ev));
+}
 const displayWords = {"不参加":"不參加","不在来源内":"不在來源內","不提前公开":"不提前公開","不是见面活动":"不是見面活動","不要向陌生人转账购买":"不要向陌生人轉賬購買","不要购买二手转让票":"不要購買二手轉讓票","不要购买所谓":"不要購買所謂","不要购买非官方渠道的所谓":"不要購買非官方渠道的所謂","不要购买非官方渠道的门票":"不要購買非官方渠道的門票","不要轻信代购":"不要輕信代購","不要轻信收费代订":"不要輕信收費代訂","与":"與","与池昌旭共同主持":"與池昌旭共同主持","与爱宝乐园合作的":"與愛寶樂園合作的","与粉丝一起听新歌":"與粉絲一起聽新歌","与粉丝互动":"與粉絲互動","专辑将于":"專輯將於","东京":"東京","东京站":"東京站","东京都新宿区霞丘町":"東京都新宿區霞丘町","东大门设计广场":"東大門設計廣場","两场":"兩場","两场演出均在":"兩場演出均在","个别分销写":"個別分銷寫","中国时间":"中國時間","为":"為","为正规":"為正規","主题内容":"主題內容","主题活动开幕":"主題活動開幕","举行":"舉行","于":"於","亚洲":"亞洲","亨元共同担任":"亨元共同擔任","京畿道高阳市一山":"京畿道高陽市一山","京畿道龙仁市爱宝乐园":"京畿道龍仁市愛寶樂園","人工条目优先":"人工條目優先","人工核实文件":"人工覈實文件","人气歌谣":"人氣歌謠","仁川中区永宗岛":"仁川中區永宗島","仅通过":"僅通過","以园区官方指引为准":"以園區官方指引為準","以官方公告为准":"以官方公告為準","以官方公告的入场与直播指引为准":"以官方公告的入場與直播指引為準","以官方公告的入场指引为准":"以官方公告的入場指引為準","以官方公告的展出时间为准":"以官方公告的展出時間為準","以官方公告的录制安排为准":"以官方公告的錄制安排為準","以官方公告的播出安排为准":"以官方公告的播出安排為準","以官方公告的播出时间为准":"以官方公告的播出時間為準","以官方公告的演出安排为准":"以官方公告的演出安排為準","以官方公告的演出时间为准":"以官方公告的演出時間為準","以官方公告的现场安排为准":"以官方公告的現場安排為準","以官方渠道购票为准":"以官方渠道購票為準","以官方渠道购票入园":"以官方渠道購票入園","以官方渠道购票参观":"以官方渠道購票參觀","以展方公告的开放时间为准":"以展方公告的開放時間為準","以展方官方指引为准":"以展方官方指引為準","以当日为准":"以當日為準","以承办平台公告为准":"以承辦平台公告為準","以来源链接的官方口径为准":"以來源鏈接的官方口徑為準","以爱宝乐园与":"以愛寶樂園與","以球队与":"以球隊與","企划的首支单曲":"企划的首支單曲","伊斯坦布尔":"伊斯坦布爾","会展中心":"會展中心","伤心的咸味":"傷心的咸味","先行曲公开":"先行曲公開","先行曲发布":"先行曲發佈","先行曲已于":"先行曲已於","入围":"入圍","全炫茂计划":"全炫茂計劃","全球独家直播":"全球獨家直播","公开":"公開","公开厅":"公開廳","公开行程":"公開行程","共享行程数据":"共享行程數據","关注":"關注","具体入场时间以官方公告为准":"具體入場時間以官方公告為準","具体开演时间待官方公布":"具體開演時間待官方公佈","内部名额":"內部名額","出席大邱世界大师田径锦标赛开幕式庆祝演唱会":"出席大邱世界大師田徑錦標賽開幕式慶祝演唱會","出道五周年直播":"出道五週年直播","出道五周年纪念直播":"出道五週年紀念直播","分钟":"分鐘","剧集":"劇集","加勒比湾":"加勒比灣","加勒比湾水上乐园":"加勒比灣水上樂園","勿信付费代投":"勿信付費代投","北京时间":"北京時間","北京时间公开":"北京時間公開","单日指定席票":"單日指定席票","原创剧":"原創劇","参与":"參與","参与投票":"參與投票","发售":"發售","发售日以多家零售商一致口径为准":"發售日以多家零售商一致口徑為準","发售纪念签售会":"發售紀念簽售會","发售纪念视频通话签售会":"發售紀念視頻通話簽售會","可通过":"可通過","号出口":"號出口","号线":"號線","号铺":"號鋪","合并而成":"合併而成","听歌会":"聽歌會","周五":"週五","周末剧":"週末劇","周边发售":"周邊發售","团体不参与演出":"團體不參與演出","国内最后一次":"國內最後一次","土耳其伊斯坦布尔":"土耳其伊斯坦布爾","地铁":"地鐵","墨尔本":"墨爾本","墨尔本站":"墨爾本站","多为骗局":"多為騙局","多伦多":"多倫多","多伦多站":"多倫多站","大奖":"大獎","大邱世界大师田径锦标赛开幕式庆祝演唱会":"大邱世界大師田徑錦標賽開幕式慶祝演唱會","奥克兰":"奧克蘭","奥克兰站":"奧克蘭站","奥斯汀":"奧斯汀","奥斯汀站":"奧斯汀站","奥林匹克公园站":"奧林匹克公園站","媒体展":"媒體展","安俞真与张元英的媒体展":"安俞真與張元英的媒體展","安俞真为":"安俞真為","安俞真担任当日":"安俞真擔任當日","安俞真献唱":"安俞真獻唱","官方公告的安排为准":"官方公告的安排為準","官方公告的开放安排为准":"官方公告的開放安排為準","官方公告等时间公布":"官方公告等時間公佈","官方指引为准":"官方指引為準","官方渠道购票":"官方渠道購票","官网":"官網","官网公告":"官網公告","实名制":"實名制","实名购票":"實名購票","宣传":"宣傳","将于":"將於","届":"屆","届金唱片大奖":"屆金唱片大獎","展览":"展覽","已于":"已於","帕赛":"帕賽","带英文字幕":"帶英文字幕","平台为":"平台為","年历":"年歷","年周边套装":"年周邊套裝","年末舞台不设公开售票渠道":"年末舞台不設公開售票渠道","并获":"並獲","广州":"廣州","开卖":"開賣","开启":"開啓","开启预售":"開啓預售","开场":"開場","开始":"開始","开幕":"開幕","开幕式":"開幕式","开幕式演出时间尚未公布":"開幕式演出時間尚未公佈","开幕式现场":"開幕式現場","开演":"開演","张元英":"張元英","张元英与金载沅共同担任当日":"張元英與金載沅共同擔任當日","张元英为纽约大都会队对阵洛杉矶道奇队的比赛开球":"張元英為紐約大都會隊對陣洛杉磯道奇隊的比賽開球","张元英担任主持":"張元英擔任主持","张元英纽约大都会队开球":"張元英紐約大都會隊開球","张元英连续第六年担任":"張元英連續第六年擔任","当地时间":"當地時間","待核实":"待覈實","待确认":"待確認","快船队主场比赛现场":"快船隊主場比賽現場","快船队比赛":"快船隊比賽","快闪店":"快閃店","快闪店不设门票代抢":"快閃店不設門票代搶","快闪店开幕":"快閃店開幕","快闪店现场舞台":"快閃店現場舞台","总决赛":"總決賽","惊人的星期六":"驚人的星期六","成灿共同主持":"成燦共同主持","我的挑剔经理":"我的挑剔經理","户外免费观赏":"戶外免費觀賞","户外区域":"戶外區域","打开":"打開","打歌现场票":"打歌現場票","打歌舞台不设公开入场":"打歌舞台不設公開入場","承办平台":"承辦平台","投票免费":"投票免費","护照原件":"護照原件","担任":"擔任","拜托了冰箱":"拜託了冰箱","新馆公开厅":"新館公開廳","无需到场":"無需到場","日公开":"日公開","日历":"日曆","日双版本同步公开":"日雙版本同步公開","日另设现场舞台":"日另設現場舞台","日在伊斯坦布尔举行":"日在伊斯坦布爾舉行","日开始":"日開始","日本国立竞技场":"日本國立競技場","日本官方网站":"日本官方網站","日正式发售":"日正式發售","时间与场地以来源链接为准":"時間與場地以來源鏈接為準","时间与场地待官方公布":"時間與場地待官方公佈","最佳女团":"最佳女團","最后的胜者":"最後的勝者","月実施会場":"月実施會場","未公布":"未公佈","未经人工核实":"未經人工覈實","未能说出口的话":"未能說出口的話","楼":"樓","歌谣大战第一日演出":"歌謠大戰第一日演出","正式发售":"正式發售","正规":"正規","死亡游戏":"死亡遊戲","每小时由":"每小時由","毛骨悚然的恋爱":"毛骨悚然的戀愛","水木剧":"水木劇","没有这两个的官方账号":"沒有這兩個的官方賬號","洛杉矶":"洛杉磯","洛杉矶站":"洛杉磯站","洛杉矶英格尔伍德":"洛杉磯英格爾伍德","活动有机会获得":"活動有機會獲得","混音版发售":"混音版發售","混音版音源公开":"混音版音源公開","温哥华":"溫哥華","温哥华站":"溫哥華站","演出顺序不提前公布":"演出順序不提前公佈","演出顺序当日公布":"演出順序當日公佈","演唱会":"演唱會","演唱首支个人":"演唱首支個人","澳门":"澳門","澳门站":"澳門站","灯光秀":"燈光秀","灯光秀在":"燈光秀在","灯光秀推出":"燈光秀推出","炊事兵传奇":"炊事兵傳奇","爱宝乐园":"愛寶樂園","版本专辑":"版本專輯","特别版":"特別版","特辑舞台":"特輯舞台","献唱":"獻唱","现场名额":"現場名額","现场演出":"現場演出","现场舞台":"現場舞台","现场舞台在":"現場舞台在","现场舞台需提前报名抽选":"現場舞台需提前報名抽選","现场观览票":"現場觀覽票","现身":"現身","现身首尔圣水洞":"現身首爾聖水洞","电视播出":"電視播出","留意主办方":"留意主辦方","登村洞公开厅":"登村洞公開廳","登陆香港":"登陸香港","的入场安排公告":"的入場安排公告","直播于":"直播於","社区":"社區","社区播出":"社區播出","社长之耳是驴耳朵":"社長之耳是驢耳朵","秘书珍":"秘書珍","税込":"稅込","端同日上线":"端同日上線","第一轮投票":"第一輪投票","第一轮正式投票":"第一輪正式投票","第二场另设线上直播":"第二場另設線上直播","第二场设线上直播":"第二場設線上直播","第二次世界巡演首尔安可场第一场":"第二次世界巡演首爾安可場第一場","第二次世界巡演首尔安可场第三场":"第二次世界巡演首爾安可場第三場","第二次世界巡演首尔安可场第二场":"第二次世界巡演首爾安可場第二場","第四次粉丝演唱会":"第四次粉絲演唱會","签售会":"簽售會","签售会以承办平台公告的参加方式为准":"簽售會以承辦平台公告的參加方式為準","粉丝俱乐部预售":"粉絲俱樂部預售","粉丝演唱会":"粉絲演唱會","粉丝见面会":"粉絲見面會","红毯":"紅毯","纽瓦克":"紐瓦克","纽瓦克站":"紐瓦克站","纽约":"紐約","纽约皇后区花旗球场":"紐約皇后區花旗球場","线上":"線上","线上发售":"線上發售","线上听歌会":"線上聽歌會","线上投票":"線上投票","线上播出":"線上播出","线上直播":"線上直播","线上聊天活动":"線上聊天活動","线下以官方公告的入场指引为准":"線下以官方公告的入場指引為準","线下快闪店在":"線下快閃店在","综艺":"綜藝","美国":"美國","聊天活动":"聊天活動","联名快闪店":"聯名快閃店","自动抓取":"自動抓取","自动更新":"自動更新","英格尔伍德":"英格爾伍德","获":"獲","营业时间":"營業時間","蒙特利尔":"蒙特利爾","蒙特利尔站":"蒙特利爾站","西雅图":"西雅圖","西雅图站":"西雅圖站","见来源链接":"見來源鏈接","见面名额":"見面名額","观看直播":"觀看直播","警惕倒卖签售名额":"警惕倒賣簽售名額","警惕假货与非官方代购":"警惕假貨與非官方代購","警惕非官方代订":"警惕非官方代訂","警惕非官方链接":"警惕非官方鏈接","警惕高价二手票与假票":"警惕高價二手票與假票","警惕黄牛与假票":"警惕黃牛與假票","认准官方商城与授权零售商":"認准官方商城與授權零售商","认准官方投票入口":"認准官方投票入口","请勿购买二手票":"請勿購買二手票","谨防假票":"謹防假票","谨防要求私下汇款的票商":"謹防要求私下匯款的票商","辑":"輯","这是":"這是","这是商品发售":"這是商品發售","这是快闪店":"這是快閃店","通过官方渠道收听与购买":"通過官方渠道收聽與購買","通过官方渠道观看":"通過官方渠道觀看","通过官方渠道购买":"通過官方渠道購買","通过官方渠道购票与观看":"通過官方渠道購票與觀看","通过承办平台官方渠道参与":"通過承辦平台官方渠道參與","都是骗局":"都是騙局","门票已售罄":"門票已售罄","青岛":"青島","韩":"韓","韩国":"韓國","音乐中心":"音樂中心","音乐节":"音樂節","音乐谈话节目":"音樂談話節目","音乐银行":"音樂銀行","音源公开":"音源公開","音源已在各大平台上线":"音源已在各大平台上線","颁奖礼":"頒獎禮","预售":"預售","预售期":"預售期","预定":"預定","首尔":"首爾","首尔中区":"首爾中區","首尔九老区高尺天空巨蛋":"首爾九老區高尺天空巨蛋","首尔永登浦区汝矣岛":"首爾永登浦區汝矣島","首尔江西区登村洞":"首爾江西區登村洞","首尔特别市城东区圣水洞":"首爾特別市城東區聖水洞","首尔特别市松坡区奥林匹克路":"首爾特別市松坡區奧林匹克路","首尔麻浦区上岩洞":"首爾麻浦區上岩洞","首演与":"首演與","香港快闪店":"香港快閃店","马尼拉":"馬尼拉","马尼拉站":"馬尼拉站","高阳":"高陽","高雄国家体育场":"高雄國家體育場","龙仁":"龍仁"};
 function displayText(v){
   if(typeof v!=='string'||/[ぁ-ヿ]/.test(v)) return v;
@@ -1552,14 +1582,41 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingStarDelegated){
   window.__chasingStarDelegated = true;
   document.addEventListener('click', function(e){
+    const home = e.target && e.target.closest ? e.target.closest('[data-home-star]') : null;
+    if(home){
+      const name = home.getAttribute('data-home-star') || '';
+      if(!name) clearStarFilter();
+      else { state.filterStars = [name]; syncStarSelect(); renderStars(); renderChips(); renderEvents(); renderCalendar(); }
+      return;
+    }
     const btn = e.target && e.target.closest ? e.target.closest('[data-pick-star]') : null;
     if(btn) pickStar(btn.getAttribute('data-pick-star'));
   });
 }
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingHomeChrome){
+  window.__chasingHomeChrome = true;
+  document.addEventListener('click', function(e){
+    const lang = e.target && e.target.closest ? e.target.closest('#homeLangBtn') : null;
+    if(!lang || !window.ChasingLocale) return;
+    const order = ['zh-Hant','zh-Hans','en','ko'];
+    const cur = window.ChasingLocale.language || 'zh-Hant';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    window.ChasingLocale.setLanguage(next);
+  });
+  window.addEventListener('chasing-language-change', function(){
+    try{ renderStars(); renderChips(); renderEvents(true); renderCalendar(); }catch(_){}
+  });
+  setInterval(function(){
+    const bar = document.getElementById('nextDeadlineBar');
+    const el = bar && bar.querySelector('[data-deadline-remain]');
+    if(!el || bar.hidden) return;
+    const remain = deadlineRemainText({ date: bar.dataset.deadlineDate, time: bar.dataset.deadlineTime, timezone: bar.dataset.deadlineTz });
+    if(remain) el.textContent = uiT('還剩') + ' ' + remain;
+  }, 1000);
+}
 function pickStar(name, stay){
-  const i = state.filterStars.indexOf(name);
-  if(i >= 0) state.filterStars.splice(i, 1);
-  else state.filterStars.push(name);
+  if(state.filterStars.length === 1 && state.filterStars[0] === name) state.filterStars = [];
+  else state.filterStars = name ? [name] : [];
   syncStarSelect();
   renderStars(); renderChips(); renderEvents(); renderCalendar();
   if(!stay) switchPage('discover');
@@ -1579,15 +1636,100 @@ function starChip(s, stay){
   return `<button class="chip ${state.filterStars.includes(s.name)?'on':''}" data-action="pick-star" data-arg="${escapeHtml(s.name)}" data-stay="${stay?'1':'0'}">
       <span class="avatar" style="background:${safeColor(s.color)}">${escapeHtml(s.initials)}</span>${escapeHtml(s.name)}</button>`;
 }
+function cityEnglish(city){
+  const raw = String(city || '').trim();
+  if(!raw || /未公布|未公佈|待確認|待确认|線上|线上/.test(raw)) return '';
+  const map = {
+    '首尔':'SEOUL','首爾':'SEOUL','东京':'TOKYO','東京':'TOKYO','大阪':'OSAKA','台北':'TAIPEI',
+    '香港':'HONG KONG','澳门':'MACAU','澳門':'MACAU','广州':'GUANGZHOU','廣州':'GUANGZHOU',
+    '上海':'SHANGHAI','青岛':'QINGDAO','青島':'QINGDAO','高雄':'KAOHSIUNG','仁川':'INCHEON',
+    '釜山':'BUSAN','大邱':'DAEGU','高陽':'GOYANG','高阳':'GOYANG','龙仁':'YONGIN','龍仁':'YONGIN',
+    '埼玉':'SAITAMA','河內':'HANOI','河内':'HANOI','洛杉矶':'LOS ANGELES','洛杉磯':'LOS ANGELES',
+    '吉隆坡':'KUALA LUMPUR','马尼拉':'MANILA','馬尼拉':'MANILA','新加坡':'SINGAPORE',
+    '悉尼':'SYDNEY','墨尔本':'MELBOURNE','墨爾本':'MELBOURNE','奥克兰':'AUCKLAND','奧克蘭':'AUCKLAND',
+    '奥克兰（美国）':'OAKLAND','奧克蘭（美國）':'OAKLAND','多伦多':'TORONTO','多倫多':'TORONTO',
+    '蒙特利尔':'MONTREAL','蒙特利爾':'MONTREAL','纽瓦克':'NEWARK','紐瓦克':'NEWARK','纽约':'NEW YORK','紐約':'NEW YORK',
+    '奥斯汀':'AUSTIN','奧斯汀':'AUSTIN','西雅图':'SEATTLE','西雅圖':'SEATTLE','温哥华':'VANCOUVER','溫哥華':'VANCOUVER',
+    '伊斯坦布尔':'ISTANBUL','伊斯坦布爾':'ISTANBUL'
+  };
+  return map[raw] || raw.toUpperCase();
+}
+function homeArtistLabel(){
+  return state.filterStars.length === 1 ? state.filterStars[0] : '';
+}
+function watermarkSize(name){
+  const n = Math.max(String(name || '').length, 1);
+  return Math.max(42, Math.round(118 * 3 / Math.max(n, 3)));
+}
+function renderHomeChrome(){
+  const today = shanghaiToday();
+  const artist = homeArtistLabel();
+  const folio = document.getElementById('homeFolioCities');
+  const dateEl = document.getElementById('homeFolioDate');
+  if(dateEl) dateEl.textContent = today;
+  if(folio){
+    const cities = [];
+    const seen = new Set();
+    (ChasingDatabase.events || []).forEach(ev => {
+      if(!ev || REMOVED_EVENT_IDS.has(ev.id)) return;
+      if(safeDateSep(ev.date,'-') < today) return;
+      if(artist && !eventMatchesStarFilter(ev)) return;
+      const en = cityEnglish(ev.city);
+      if(en && !seen.has(en)){ seen.add(en); cities.push(en); }
+    });
+    folio.innerHTML = cities.length ? `VOL.01 — ${escapeHtml(cities.join(' · '))}` : 'VOL.01';
+  }
+  const mark = document.getElementById('homeWatermark');
+  if(mark){
+    const next = artist || '*';
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const apply = () => {
+      mark.textContent = next;
+      mark.style.fontSize = next === '*' ? '72px' : watermarkSize(next) + 'px';
+      mark.classList.toggle('is-star', next === '*');
+      mark.classList.remove('is-fading');
+    };
+    if(mark.textContent !== next && !reduce){
+      mark.classList.add('is-fading');
+      setTimeout(apply, 160);
+    }else apply();
+  }
+  const row = document.getElementById('homeArtistRow');
+  if(row){
+    const current = homeArtistLabel();
+    let html = `<button type="button" class="e3-artist${current?'':' is-on'}" data-home-star="">${uiT('全部')}${current?'':'<span class="e3-star">*</span>'}</button>`;
+    html += visibleStars().map(s => {
+      const on = current === s.name;
+      return `<button type="button" class="e3-artist${on?' is-on':''}" data-home-star="${escapeHtml(s.name)}">${escapeHtml(s.name)}${on?'<span class="e3-star">*</span>':''}</button>`;
+    }).join('');
+    row.innerHTML = html;
+  }
+  const langBtn = document.getElementById('homeLangBtn');
+  if(langBtn){
+    const lang = window.ChasingLocale?.language || 'zh-Hant';
+    langBtn.textContent = lang === 'zh-Hans' ? '简中' : lang === 'en' ? 'EN' : lang === 'ko' ? '한' : '繁中';
+  }
+}
+function homeStatusLabel(ev, past){
+  if(past) return { text: uiT('已結束'), kind:'ended' };
+  const t = trustInfo(ev);
+  if(t.status === '已核實' || t.status === '已人工核實' || t.status === '簽核上站' || ev.status === '已核' || ev.status === 'verified')
+    return { text: uiT('已核'), kind:'ok' };
+  return { text: uiT('待核'), kind:'pending' };
+}
+function homeDateParts(ev){
+  const p = parseSafeDate(ev && ev.date);
+  const md = p ? `${String(p.m).padStart(2,'0')}.${String(p.d).padStart(2,'0')}` : '--.--';
+  const tz = (typeof eventTimezoneLabel === 'function' ? eventTimezoneLabel(ev) : '') || '';
+  return { md, week: weekdayLabel(ev && ev.date), time: eventTimeLabel(ev), tz: tz === '未知' ? '' : tz };
+}
 function renderChips(){
+  renderHomeChrome();
   const box = document.getElementById('starChips');
   if(box){
-    const list = visibleStars().slice(0, 4);
+    const list = visibleStars();
     let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">${uiT('全部')}</button>`;
     html += list.map(s => starChip(s, false)).join('');
-    if(visibleStars().length > 4){
-      html += `<button class="chip plain dashed" onclick="switchPage('lineup')">+ 更多</button>`;
-    }
     box.innerHTML = html;
   }
   const cal = document.getElementById('calStarChips');
@@ -2168,7 +2310,7 @@ function renderEvents(keepPage=false){
   const scope = document.getElementById('filterScope')?.value || '';
   const sourceToday = shanghaiToday();
   let list = [...pool].sort((a,b)=>compareEventsForList(a,b,sourceToday));
-  if(state.filterStars.length) list = list.filter(e => state.filterStars.includes(e.star));
+  if(state.filterStars.length) list = list.filter(e => eventMatchesStarFilter(e));
   if(state.filterType) list = list.filter(e => (Array.isArray(e.tags)?e.tags:[]).includes(state.filterType));
   if(scope) list = list.filter(e => (e.scope || e.region) === scope);
   if(kw) list = list.filter(e => eventMatchesSearch(e, kw));
@@ -2198,7 +2340,10 @@ function renderEvents(keepPage=false){
   for (const e of list) sectionCounts[safeDateSep(e.date,'-') >= sourceToday ? 'upcoming' : 'past']++;
   var hec = document.getElementById('homeEventCount');
   if (hec) hec.textContent = uiT('{count} 場', { count: list.length });
-  renderNextDeadlineBar(typeof ChasingDatabase !== 'undefined' ? ChasingDatabase.events : list);
+  renderHomeChrome();
+  const deadlinePool = (typeof ChasingDatabase !== 'undefined' ? ChasingDatabase.events : list)
+    .filter(e => !state.filterStars.length || eventMatchesStarFilter(e));
+  renderNextDeadlineBar(deadlinePool);
   const wrap = document.getElementById('eventList');
   // 完成所有篩選後才切頁，確保末頁命中也能出現在第一頁。
   const more=document.getElementById('moreEvents');
@@ -2209,24 +2354,39 @@ function renderEvents(keepPage=false){
     // 離線且完全沒有行程資料（無快取、無本地資料）時顯示離線空狀態，
     // 而不是一般的「沒有符合條件」；其餘情況保持原有文案不變。
     var offlineNoData = !navigator.onLine && !getEventsCachedAt() && !ChasingDatabase.events.length;
-    wrap.innerHTML = `<div class="panel"><div class="empty">${offlineNoData ? uiT('離線且無快取行程，請連線後再試。') : (kw ? uiT('沒有找到相關行程，試試成員名、城市或活動類型。') : uiT('沒有符合條件的行程。'))}</div></div>`;
+    const emptyArtist = state.filterStars.length && !kw;
+    wrap.innerHTML = `<div class="empty e3-empty">${offlineNoData ? uiT('離線且無快取行程，請連線後再試。') : (kw ? uiT('沒有找到相關行程，試試成員名、城市或活動類型。') : (emptyArtist ? uiT('此藝人目前沒有已核活動。') : uiT('沒有符合條件的行程。')))}</div>`;
     return;
   }
   let section = '';
   wrap.innerHTML = list.map(ev => {
-    const when=[fmtDateWeekday(ev.date),eventTimeLabel(ev)];
     const where=[ev.city,ev.location].filter(Boolean).map(displayText).join(' · ')||uiT('場館待官方確認');
     const kind=ev.cancelled||ev.status==='cancelled'?'活動取消':ev.postponed||ev.status==='postponed'?'活動延期':'';
     const sec = safeDateSep(ev.date,'-') >= sourceToday ? 'upcoming' : 'past';
+    const num = sec === 'upcoming' ? '01' : '02';
     const head = sec !== section
-      ? `<h3 class="list-section-head${sec === 'past' ? ' is-past' : ''}">${uiT(sec === 'upcoming' ? '即將舉行' : '過去活動')} <span class="sec-count">${uiT('{count} 場', { count: sectionCounts[sec] })}</span></h3>` : '';
+      ? `<h3 class="list-section-head${sec === 'past' ? ' is-past' : ''}"><span class="e3-sec-num">${num}</span> ${uiT(sec === 'upcoming' ? '即將舉行' : '過去活動')} <span class="sec-count">${uiT('{count} 場', { count: sectionCounts[sec] })}</span></h3>` : '';
     section = sec;
-    return head + `<article class="ev ui-v2-home-event${sec === 'past' ? ' is-past' : ''}">
-      <div class="ui-v2-home-date"><b>${escapeHtml(when[0])}</b><span>${escapeHtml(when[1])}</span></div>
+    const parts = homeDateParts(ev);
+    const near = sec === 'upcoming' && (() => {
+      const tp = parseSafeDate(sourceToday); if(!tp) return false;
+      const limit = new Date(Date.UTC(tp.y, tp.m-1, tp.d+7)).toISOString().slice(0,10);
+      const day = safeDateSep(ev.date,'-');
+      return day >= sourceToday && day <= limit;
+    })();
+    const status = homeStatusLabel(ev, sec === 'past');
+    const next = sec === 'upcoming' ? nextDeadlineOf(ev, sourceToday) : null;
+    const deadlineLine = next
+      ? `<p class="e3-deadline"><span class="e3-star">*</span> <b>${escapeHtml(next.name)} ${escapeHtml([next.date, next.time].filter(Boolean).join(' '))}</b></p>`
+      : '';
+    return head + `<article class="ev ui-v2-home-event${sec === 'past' ? ' is-past' : ''}${near ? ' is-near' : ''}">
+      <div class="ui-v2-home-date"><b>${escapeHtml(parts.md)}</b><span>${escapeHtml(parts.week)}</span><span>${escapeHtml(parts.tz)}</span></div>
       <div>
-        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(eventShortTitle(ev)))} <span aria-hidden="true">›</span></button>${sec === 'past' ? `<span class="ev-ended">${uiT('已結束')}</span>` : ''}</h3>
-        <p>${escapeHtml(where)}</p>
+        <h3><button type="button" data-open-detail="${escapeHtml(ev.id)}"${!ChasingDatabase.events.includes(ev)?' data-snapshot="1"':''}>${escapeHtml(displayText(eventShortTitle(ev)))}</button>${sec === 'past' ? `<span class="ev-ended">${uiT('已結束')}</span>` : ''}</h3>
+        <p class="e3-time">${escapeHtml(parts.time)}</p>
+        <p class="e3-meta"><span class="e3-status e3-status-${status.kind}">${escapeHtml(status.text)}</span> ${escapeHtml(where)}</p>
         <p class="ev-trust">${escapeHtml(trustLine(ev))}</p>
+        ${deadlineLine}
         ${kind?`<p class="ui-v2-event-status">${uiT(kind)}</p>`:''}
       </div>
     </article>`;
@@ -2302,18 +2462,47 @@ function pickNextDeadlineBar(events, today){
   }
   return best;
 }
+function deadlineTs(node){
+  if(!node || !node.date || !node.time) return null;
+  const tz = node.timezone;
+  const offset = tz === 'HKT' ? 8 : tz === 'ICT' ? 7 : (tz === 'KST' || tz === 'JST') ? 9 : null;
+  if(offset == null) return null;
+  const p = typeof parseSafeDate === 'function' ? parseSafeDate(node.date) : null;
+  const m = String(node.time).match(/^(\d{2}):(\d{2})$/);
+  if(!p || !m) return null;
+  return Date.UTC(p.y, p.m-1, p.d, Number(m[1]) - offset, Number(m[2]));
+}
+function deadlineRemainText(node, now){
+  const ts = deadlineTs(node);
+  if(ts == null) return '';
+  const diff = ts - (now == null ? Date.now() : now);
+  if(diff <= 0) return '00:00:00';
+  const sec = Math.floor(diff / 1000);
+  const hh = String(Math.floor(sec / 3600)).padStart(2,'0');
+  const mm = String(Math.floor(sec % 3600 / 60)).padStart(2,'0');
+  const ss = String(sec % 60).padStart(2,'0');
+  return hh + ':' + mm + ':' + ss;
+}
 function renderNextDeadlineBar(events){
   const bar = document.getElementById('nextDeadlineBar');
   if(!bar) return;
   const today = typeof sourceToday === 'string' && sourceToday ? sourceToday
     : new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
   const hit = pickNextDeadlineBar(events, today);
-  if(!hit){ bar.hidden = true; bar.innerHTML = ''; return; }
+  if(!hit){ bar.hidden = true; bar.innerHTML = ''; bar.removeAttribute('data-open-detail'); return; }
   const when = [hit.node.date, hit.node.time].filter(Boolean).join(' ');
+  const remain = deadlineRemainText(hit.node);
   bar.hidden = false;
-  bar.innerHTML = '<b>'+escapeHtml(uiT('下一截止節點'))+'</b><span>'+
-    escapeHtml(displayText(hit.ev.title))+' · '+escapeHtml(hit.node.name)+' · '+
-    escapeHtml(when)+' · '+escapeHtml(hit.node.timezone)+'</span>';
+  bar.setAttribute('data-open-detail', hit.ev.id);
+  bar.setAttribute('role', 'link');
+  bar.innerHTML = '<div class="e3-ticket-top"><span>'+escapeHtml(uiT('下一截止'))+' · DEADLINE</span>'+
+    (remain ? '<span class="e3-ticket-remain" data-deadline-remain="1">'+escapeHtml(uiT('還剩'))+' '+escapeHtml(remain)+'</span>' : '<span class="e3-ticket-remain">'+escapeHtml(hit.node.timezone)+'</span>')+
+    '</div><div class="e3-ticket-time">'+escapeHtml(when)+'</div>'+
+    '<div class="e3-ticket-title">'+escapeHtml(displayText(eventShortTitle(hit.ev)))+'</div>'+
+    '<div class="e3-ticket-barcode" aria-hidden="true"></div>';
+  bar.dataset.deadlineDate = hit.node.date;
+  bar.dataset.deadlineTime = hit.node.time || '';
+  bar.dataset.deadlineTz = hit.node.timezone || '';
 }
 function officialEntryHtml(ev){
   const url = skeletonText(ev && ev.official_url);
@@ -2503,7 +2692,7 @@ function renderCalendar(){
   const days = new Date(y, m+1, 0).getDate();
   const evByDay = {};
   ChasingDatabase.events.forEach(ev => {
-    if(state.filterStars.length && !state.filterStars.includes(ev.star)) return;
+    if(state.filterStars.length && !eventMatchesStarFilter(ev)) return;
     // 行程以來源民用日分組，避免 UTC 午夜跨日。
     const d = parseSafeDate(ev.date);
     if(d && d.y===y && d.m===m+1) (evByDay[d.d] ||= []).push(ev);
@@ -2539,7 +2728,7 @@ function miniCard(ev){
 function showDayEvents(day){
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
   const list = ChasingDatabase.events.filter(ev => {
-    if(state.filterStars.length && !state.filterStars.includes(ev.star)) return false;
+    if(state.filterStars.length && !eventMatchesStarFilter(ev)) return false;
     // 行程以來源民用日分組，避免 UTC 午夜跨日。
     const d = parseSafeDate(ev.date);
     return d && d.y===y && d.m===m+1 && d.d===day;
@@ -2847,6 +3036,7 @@ function init(){
 
   loadDatabase();
 
+  document.body.dataset.page = 'discover';
   renderStars(); renderFilterOptions(); renderChips(); renderTypeFilters(); renderEvents();
   renderCalendar(); // Stage-1 停用區不渲染，避免隱藏資料進入 DOM
   loadProfile();

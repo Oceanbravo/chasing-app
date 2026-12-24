@@ -22,14 +22,16 @@ t('頂部主導航關閉',css.includes('.r04-global-nav{display:none!important}'
 // 手機底欄
 const tabbar=html.split('<nav class="tabbar"')[1].split('</nav>')[0];
 const tabs=[...tabbar.matchAll(/data-tab="(\w+)"/g)].map(m=>m[1]);
-t('底欄 5 格 首頁/時間軸/場館/FanHub/我的',tabs.join()=== 'discover,calendar,spots,fanhub,profile',tabs.join());
-t('底欄每格有圖標＋標籤',(tabbar.match(/<svg/g)||[]).length===5&&(tabbar.match(/data-ui-text/g)||[]).length>=5);
+t('底欄 3 格 首頁/活動/我的',tabs.join()=== 'discover,calendar,profile',tabs.join());
+t('底欄每格有標籤＋細星號掛點',(tabbar.match(/e3-tab-star/g)||[]).length===3&&(tabbar.match(/data-ui-text/g)||[]).length>=3);
+t('底欄預留地圖／收藏掛載點且無假按鈕',html.includes('data-tab-slot="map"')&&html.includes('data-tab-slot="saved"')
+  &&!tabbar.includes('data-tab="spots"')&&!tabbar.includes('data-tab="fanhub"'));
 t('底欄 fixed 底部＋安全區',/@media\(max-width:768px\)[\s\S]*\.tabbar\{display:block!important;position:fixed;left:0;right:0;bottom:0/.test(css)
   &&css.includes('padding-bottom:env(safe-area-inset-bottom)'));
 t('觸控 ≥44px',css.includes('min-height:56px')&&css.includes('height:64px'));
 t('內容底部留白不被遮',css.includes('padding-bottom:calc(92px + env(safe-area-inset-bottom))'));
-t('當前頁品牌色 #567ACE',css.includes('.tabbar button.active{color:#567ACE}'));
-t('設定/藝人高亮我的',html.includes("page==='settings'||page==='lineup'?'profile':page"));
+t('當前頁墨黑',css.includes('.tabbar button.active{color:var(--ink,#16130E)}')&&css.includes('.tabbar button.active{color:var(--ink)}'));
+t('設定/藝人/場館/FanHub 高亮我的',html.includes("page==='settings'||page==='lineup'||page==='spots'||page==='fanhub'?'profile':page"));
 t('MY PLAN 有設定＋藝人＋FanHub 明顯入口',html.includes('class="plan-links"')
   &&/plan-links[\s\S]{0,900}switchPage\('settings'\)[\s\S]{0,900}switchPage\('lineup'\)[\s\S]{0,900}switchPage\('fanhub'\)/.test(html));
 
@@ -80,6 +82,6 @@ t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&ht
 // 四語＋SW
 for(const k of ['FanHub 物料','我的','怎麼發帖','＋ 發帖','有新版，點此刷新'])
   t('四語鍵 '+k,lang.includes(JSON.stringify(k)+':['));
-t('SW v24＋layout.css CORE',sw.includes("'chasing-v24'")&&sw.includes('./assets/layout.css'));
+t('SW v26＋layout.css CORE',sw.includes("'chasing-v26'")&&sw.includes('./assets/layout.css'));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

@@ -157,11 +157,10 @@ t('SBS 按鈕標籤官方網站（指向官網首頁、非公告頁）',
   idx.includes("link(ev.official_url,'SBS 官方網站')") && !idx.includes('SBS 官方公告'));
 
 // FanHub 保留不砍不隱藏
-t('FanHub 頁面/底欄/投稿入口仍在',
-  idx.includes('id="page-fanhub"') && idx.includes('data-tab="fanhub"')
-  && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
+t('FanHub 頁面/我的入口/投稿入口仍在',
+  idx.includes('id="page-fanhub"') && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js'));
-t('SW v24', sw.includes("'chasing-v24'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
+t('SW v26', sw.includes("'chasing-v26'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

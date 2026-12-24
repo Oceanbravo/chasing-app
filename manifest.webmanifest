@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "standalone",
   "theme_color": "#567ACE",
-  "background_color": "#1b1c26",
+  "background_color": "#F4F1EA",
   "description": "偶像行程與參與資訊；未核實來源會明確標示待核。",
   "icons": [
     {

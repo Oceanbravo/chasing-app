@@ -1,22 +1,22 @@
 /* 真地圖：品牌色 #567ACE 唯一錨點，控件跟站一致、克制。 */
-.venue-map-canvas{height:220px;position:relative;background:var(--surface-soft,#eef1f6)}
-#r04VenueMap{position:relative;min-height:300px;height:100%;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface-soft,#eef1f6)}
+.venue-map-canvas{height:220px;position:relative;background:var(--paper,#F4F1EA)}
+#r04VenueMap{position:relative;min-height:300px;height:100%;border:1px solid var(--border);border-radius:0;overflow:hidden;background:var(--paper,#F4F1EA)}
 @media(max-width:900px){#r04VenueMap{min-height:250px}}
 @media(max-width:640px){#r04VenueMap{min-height:215px}.venue-map-canvas{height:200px}}
 .venue-map-canvas:focus-visible,#r04VenueMap:focus-visible{outline:2px solid #567ACE;outline-offset:2px}
-.venue-map-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--muted);font-size:13px;background:var(--surface-soft,#eef1f6)}
+.venue-map-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--mute,#6E685A);font-size:13px;background:var(--paper,#F4F1EA)}
 .venue-map-tabs{display:flex;gap:6px;padding:10px 10px 0;flex-wrap:wrap}
-.venue-map-tabs button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
-.venue-map-tabs button[aria-selected="true"]{background:#567ACE;border-color:#567ACE;color:#fff}
+.venue-map-tabs button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:0;padding:6px 12px;font-size:13px;cursor:pointer;min-height:44px}
+.venue-map-tabs button[aria-selected="true"]{background:#567ACE;border-color:#567ACE;color:#F4F1EA}
 .venue-map-tabs button:focus-visible{outline:2px solid #567ACE;outline-offset:2px}
 .venue-map-tabs small{opacity:.8}
 .venue-map-name{padding:10px 12px 0;font-weight:700}
 .venue-map-dates{padding:2px 12px 0;color:var(--muted);font-size:12.5px}
 .venue-map-address{padding:4px 12px 10px;color:var(--muted);font-size:13px}
 .venue-map-actions{display:flex;gap:8px;flex-wrap:wrap}
-.venue-map-popup{font-size:13px;line-height:1.5;color:#17202e;max-width:240px}
+.venue-map-popup{font-size:13px;line-height:1.5;color:var(--ink,#16130E);max-width:240px}
 .venue-map-popup .venue-map-actions{margin-top:8px}
 .venue-map-popup .btn{font-size:12px;padding:5px 10px}
 /* MapLibre 控件收斂成站內樣式，attribution 保留（OSM/OpenFreeMap 授權） */
-.maplibregl-ctrl-group{border:1px solid var(--border);border-radius:10px;box-shadow:none;overflow:hidden}
+.maplibregl-ctrl-group{border:1px solid var(--border);border-radius:0;box-shadow:none;overflow:hidden}
 .maplibregl-ctrl-attrib{font-size:10px}

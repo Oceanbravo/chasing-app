@@ -105,7 +105,7 @@
   function addPins(map,list,onPick){
     map.addSource('chasing-venues',{type:'geojson',data:geojson(list,null)});
     map.addLayer({id:'chasing-pins-halo',type:'circle',source:'chasing-venues',
-      paint:{'circle-radius':11,'circle-color':'#ffffff','circle-opacity':['case',['==',['get','dim'],1],0.45,0.95],
+      paint:{'circle-radius':11,'circle-color':'#F4F1EA','circle-opacity':['case',['==',['get','dim'],1],0.45,0.95],
         'circle-stroke-color':BRAND,'circle-stroke-width':1.5,'circle-stroke-opacity':['case',['==',['get','dim'],1],0.35,1]}});
     map.addLayer({id:'chasing-pins',type:'circle',source:'chasing-venues',
       paint:{'circle-radius':6,'circle-color':BRAND,'circle-opacity':['case',['==',['get','dim'],1],0.3,1]}});
