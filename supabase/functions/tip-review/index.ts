@@ -53,11 +53,31 @@ export async function handleTipReview(req, deps = {}) {
   } catch (_) {
     return jsonResponse(400, { error: "bad_payload" });
   }
+  const adminIds = String(envGet("SLACK_ADMIN_USER_IDS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (adminIds.length && !adminIds.includes(String(payload?.user?.id ?? ""))) {
+    return jsonResponse(403, { error: "not_admin" });
+  }
   const action = payload?.actions?.[0];
   const tipId = String(action?.value ?? "");
+  const isPost = action?.action_id === "post_takedown" || action?.action_id === "post_keep";
   const decision = action?.action_id === "tip_approve" ? "approved"
-    : action?.action_id === "tip_reject" ? "rejected" : "";
+    : action?.action_id === "tip_reject" ? "rejected"
+    : action?.action_id === "post_takedown" ? "rejected"
+    : action?.action_id === "post_keep" ? "keep" : "";
   if (!decision || !/^[0-9a-f-]{36}$/i.test(tipId)) return jsonResponse(400, { error: "bad_action" });
+  const who = payload?.user?.username ? `@${payload.user.username}` : "管理員";
+  if (decision === "keep") {
+    if (payload?.response_url) {
+      try {
+        await fetchImpl(payload.response_url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ replace_original: true, text: `已保留 ✅（${who}）帖子 ${tipId.slice(0, 8)}` }),
+        });
+      } catch (_) { log("tip-review response_url failed"); }
+    }
+    return jsonResponse(200, { ok: true, changed: false, kept: true });
+  }
 
   const supabaseUrl = String(envGet("SUPABASE_URL") ?? "").replace(/\/$/, "");
   const serviceKey = String(envGet("SUPABASE_SERVICE_ROLE_KEY") ?? "");
@@ -66,7 +86,8 @@ export async function handleTipReview(req, deps = {}) {
   let patchRes;
   try {
     patchRes = await fetchImpl(
-      `${supabaseUrl}/rest/v1/event_tips?id=eq.${tipId}&status=eq.pending`,
+      isPost ? `${supabaseUrl}/rest/v1/posts?id=eq.${tipId}&status=eq.published`
+        : `${supabaseUrl}/rest/v1/event_tips?id=eq.${tipId}&status=eq.pending`,
       {
         method: "PATCH",
         headers: {
@@ -75,7 +96,7 @@ export async function handleTipReview(req, deps = {}) {
           "content-type": "application/json",
           prefer: "return=representation",
         },
-        body: JSON.stringify({ status: decision, reviewed_at: new Date(nowSec * 1000).toISOString() }),
+        body: JSON.stringify(isPost ? { status: decision } : { status: decision, reviewed_at: new Date(nowSec * 1000).toISOString() }),
       },
     );
   } catch (_) {
@@ -88,9 +109,9 @@ export async function handleTipReview(req, deps = {}) {
   }
   const rows = await patchRes.json().catch(() => []);
   const changed = Array.isArray(rows) && rows.length > 0;
-  const who = payload?.user?.username ? `@${payload.user.username}` : "管理員";
-  const label = decision === "approved" ? "已通過 ✅" : "已拒絕 ❌";
-  const text = changed ? `${label}（${who}）線索 ${tipId.slice(0, 8)}` : `這條已被處理過，狀態未改（${who}）`;
+  const label = isPost ? "已下架 ❌" : decision === "approved" ? "已通過 ✅" : "已拒絕 ❌";
+  const noun = isPost ? "帖子" : "線索";
+  const text = changed ? `${label}（${who}）${noun} ${tipId.slice(0, 8)}` : `這條已被處理過，狀態未改（${who}）`;
 
   if (payload?.response_url) {
     try {
