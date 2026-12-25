@@ -23,7 +23,8 @@ body{background:var(--ui-v2-paper,var(--bg));color:var(--ui-v2-ink,var(--text))}
 .r04-artist-index h2 button{font:inherit;font-size:clamp(28px,4vw,36px);font-weight:800;line-height:1.1;color:inherit}
 .r04-artist-index h2 button:focus-visible,.r04-data-row h3 button:focus-visible{outline:2px solid var(--accent-2);outline-offset:4px}
 .ui-v2-members{list-style:none;display:flex;flex-wrap:wrap;gap:9px 16px;padding:0;margin:12px 0 14px}
-.ui-v2-members li{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;min-width:0;max-width:100%;padding:0 0 5px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.ui-v2-members li{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;min-width:0;max-width:100%;padding:0;border:0;background:transparent;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;cursor:default}
+.r04-artist-index h2 button{min-height:44px}
 .ui-v2-members li small{font-size:11px;font-weight:400;color:var(--text-2)}
 .r04-event-list h2,.ui-v2-places-title h2,#page-profile section h2,#uiV2Account h2,.ui-v2-settings-group h2,.ui-v2-settings-title{font-size:18px;margin:18px 0 10px}
 .r04-data-row p,.r04-data-time,.r04-spot-meta,.r04-plan-row .meta,.r04-plan-row .status{font-size:13px;line-height:1.5}

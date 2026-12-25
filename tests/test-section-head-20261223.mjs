@@ -40,10 +40,9 @@ t('我的計劃過去收藏 is-past＋已結束＋計數位',
   && idx.includes('id="r04PlanCount"') && r04.includes("t('{count} 筆',{count:rows.length})"));
 
 // 所有分段標題場數：藝人總數/即將/過往、時間軸時區/未確認、場館索引
-t('藝人頁分段場數（總/即將/過往）', r04.includes("t('{count} 場',{count:upcoming.length+past.length})")
-  && r04.includes("t('{count} 場',{count:upcoming.length})")
-  && r04.includes("t('{count} 場',{count:past.length})")
-  && r04.includes('<h3 class="list-section-head">'));
+t('藝人頁不再渲染尾部行程列表', !r04.includes("t('{artist} 行程'")
+  && !idx.includes('id="r04LineupEvents"')
+  && r04.includes('data-lineup-star'));
 t('時間軸時區/未確認分段場數', r04.includes("t('{count} 場',{count:zoneEvents.length})")
   && r04.includes("t('{count} 場',{count:unknown.length})"));
 t('場館索引計數套 sec-count', idx.includes('<span id="r04SpotCount" class="sec-count"></span>'));
@@ -51,8 +50,8 @@ t('場館索引計數套 sec-count', idx.includes('<span id="r04SpotCount" class
 // CSS：大字加粗＋粗分隔線＋吸頂（手機避頂欄）＋過去降透明灰化
 t('分段標題 20px/900＋細線', css.includes('font-size:20px;font-weight:900')
   && css.includes('border-bottom:1px solid var(--line,var(--border))'));
-t('列表分段吸頂＋手機 top 56px', css.includes('position:sticky;top:var(--sec-sticky-top)')
-  && css.includes('@media(max-width:768px){:root{--sec-sticky-top:56px}}')
+t('列表分段吸頂＋手機 top 含安全區', css.includes('position:sticky;top:var(--sec-sticky-top)')
+  && css.includes('@media(max-width:768px){:root{--sec-sticky-top:calc(56px + env(safe-area-inset-top))}}')
   && css.includes('.list-section-head,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3'));
 t('過去整體 opacity .42 灰化', css.includes('opacity:.42;filter:none')
   && css.includes('.ev.is-past:hover'));
@@ -63,7 +62,7 @@ t('已結束/{count} 場 四語詞條', lang.includes('"已結束":["已结束",
   && lang.includes('"{count} 場":["{count} 场", "{count} events", "{count}개 행사"]'));
 t('FanHub 保留不砍不隱藏', idx.includes('id="page-fanhub"') && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js') && idx.includes('assets/fan-spots.js'));
-t('SW v36 且無 v34 殘留', sw.includes("'chasing-v36'") && !sw.includes("'chasing-v34'"));
+t('SW v37 且無 v34 殘留', sw.includes("'chasing-v37'") && !sw.includes("'chasing-v34'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

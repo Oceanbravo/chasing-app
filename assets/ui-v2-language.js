@@ -148,6 +148,7 @@
     "地圖 ↗":["地图 ↗", "Map ↗", "지도 ↗"],
     "導航 ↗":["导航 ↗", "Directions ↗", "길찾기 ↗"],
     "地區待官方確認":["地区待官方确认", "Location to be confirmed", "지역 미확정"],
+    "場館官方未公開":["场馆官方未公开", "Venue not announced", "공연장 미공개"],
     "未有可驗證地圖入口":["没有可核实的地图入口", "No verified map link", "확인된 지도 링크 없음"],
     "相關行程":["相关行程", "Related events", "관련 일정"],
     "正式行程沒有符合條件的具體地點。":["正式行程中没有符合条件的具体地点。", "No matching venues in the confirmed schedule.", "확인된 일정에 일치하는 공연장이 없습니다."],

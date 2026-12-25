@@ -125,6 +125,6 @@ t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('f
   && html.includes('eventMatchesStarFilter(e)')
   && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
   && css.includes('.e3-ticket[hidden]{display:none}'));
-t('SW v36＋layout.css CORE',sw.includes("'chasing-v36'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
+t('SW v37＋layout.css CORE',sw.includes("'chasing-v37'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
