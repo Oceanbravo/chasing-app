@@ -90,3 +90,21 @@
 .fan-checkin-badge{color:#567ACE;font-weight:800}
 .fan-checkin-reply{color:var(--text-2);font-weight:400}
 .fan-checkin-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* 評論區微博式版式（2026-12-26 創始人選 1+2）：頭像左、內容右、時間小字、回復折疊 */
+.fan-checkin{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.fan-checkin-avatar{flex:0 0 36px;width:36px;height:36px;border-radius:50%;object-fit:cover}
+.fan-checkin-avatar-fallback{display:flex;align-items:center;justify-content:center;background:#567ACE;color:#F4F1EA;font-weight:800;font-size:15px}
+.fan-checkin-main{flex:1;min-width:0;display:grid;gap:3px}
+.fan-checkin-text{white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.fan-checkin-imglink{justify-self:start}
+.fan-checkin-img{display:block;max-width:min(220px,100%);max-height:220px;object-fit:cover}
+.fan-checkin-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:2px}
+.fan-checkin-time{color:var(--text-2);font-size:12px}
+.fan-checkin-meta-actions{display:flex;gap:14px}
+.fan-checkin-act{background:none;border:0;padding:2px 0;color:var(--text-2);font-size:13px;cursor:pointer}
+.fan-replies-toggle{background:none;border:0;padding:6px 0 6px 46px;color:#567ACE;font-size:13px;cursor:pointer;text-align:left}
+.fan-replies{margin-left:46px}
+.fan-replies .fan-checkin{border-bottom:0;padding:8px 0}
+.fan-replies .fan-checkin-avatar{flex-basis:28px;width:28px;height:28px;font-size:12px}
+.fan-checkin-nick{overflow-wrap:anywhere}
+.fan-checkin-act,.fan-replies-toggle{min-height:32px}
