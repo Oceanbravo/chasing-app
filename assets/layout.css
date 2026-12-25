@@ -174,7 +174,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 }
 .e3-folio span{min-width:0;overflow-wrap:anywhere}
 .e3-folio time{white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
-.e3-mast{position:relative;padding:14px 0 8px;overflow:hidden;min-height:92px;max-width:100%}
+.e3-mast{position:relative;padding:14px 0 0;overflow:hidden;min-height:92px;max-width:100%}
 .e3-watermark{
   position:absolute;right:8px;top:0;z-index:0;pointer-events:none;
   max-width:100%;overflow:visible;white-space:nowrap;
@@ -199,12 +199,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
   color:var(--ink);font-size:13px;font-weight:700;
 }
 .e3-artists{
-  display:flex;gap:4px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;
+  display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
 }
 .e3-artists::-webkit-scrollbar{display:none}
 .e3-artist{
-  flex:0 0 auto;min-height:44px;padding:0 12px;border:0;background:transparent;
+  flex:0 0 auto;min-width:44px;min-height:44px;padding:0 12px;border:0;background:transparent;
   color:var(--weak);font-size:15px;font-weight:700;white-space:nowrap;
 }
 .e3-artist.is-on{color:var(--ink)}
@@ -265,10 +265,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 #page-discover .toolbar .field,#page-discover .sel,#page-discover .btn{
   border-radius:0;box-shadow:none;min-height:44px;border-color:var(--line);background:var(--paper);color:var(--ink);
 }
-#page-discover .ui-v2-filters{border:0;border-radius:0;box-shadow:none;background:transparent}
-#page-discover .ui-v2-filters summary{
-  min-height:44px;display:list-item;padding:12px 0;border-radius:0;box-shadow:none;color:var(--ink);
-}
+#page-discover #dataUpdatedAt{margin:2px 0 0;padding:0;line-height:1.35}
+#page-discover .feed > div > .toolbar{margin-bottom:6px}
+#page-discover .ui-v2-filters{border:0;border-radius:0;box-shadow:none;background:transparent;padding:4px 0 8px}
+#page-discover .ui-v2-filters .toolbar{margin-bottom:10px}
 #page-discover label:has(#favoritesOnly),#page-discover .sec-link{
   min-height:44px;display:flex;align-items:center;
 }

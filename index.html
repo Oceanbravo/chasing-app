@@ -1053,7 +1053,6 @@ input,select,textarea{font-family:inherit}
             <button type="button" class="e3-lang" id="homeLangBtn" aria-label="介面語言">繁中</button>
           </div>
         </header>
-        <div class="e3-artists" id="homeArtistRow" role="tablist" aria-label="藝人"></div>
         <p id="dataUpdatedAt" class="ui-v2-muted" role="status"></p>
         <div id="nextDeadlineBar" class="next-deadline-bar e3-ticket" hidden></div>
         <span class="sec-count" id="homeEventCount" hidden></span>
@@ -1065,7 +1064,9 @@ input,select,textarea{font-family:inherit}
                 <input id="searchInput" placeholder="搜尋團體、活動或場館" data-ui-placeholder="搜尋團體、活動或場館" oninput="renderEvents()">
               </label>
             </div>
-            <details class="ui-v2-filters"><summary data-ui-text="篩選">篩選</summary><div class="toolbar">
+            <div class="e3-artists" id="homeArtistRow" role="tablist" aria-label="藝人"></div>
+            <div class="ui-v2-filters">
+            <div class="toolbar">
               <select class="sel" id="filterStar" onchange="pickStarFromSelect()"><option value="" data-ui-text="全部藝人">全部藝人</option></select>
               <select class="sel" id="filterScope" onchange="renderEvents()">
                 <option value="" data-ui-text="全部地區">全部地區</option>
@@ -1085,7 +1086,7 @@ input,select,textarea{font-family:inherit}
             <div class="chip-row" id="typeFilters"></div>
             <label><input type="checkbox" id="favoritesOnly" onchange="renderEvents()"> <span data-ui-text="只看收藏">只看收藏</span></label>
             <button class="sec-link" onclick="resetEventFilters()" data-ui-text="清除篩選">清除篩選</button>
-            </details>
+            </div>
             <div id="starChips" hidden></div>
             <div id="scheduleNotice" role="status" hidden></div>
             <div class="event-list" id="eventList"></div>
@@ -1582,7 +1583,7 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
     if(home){
       const name = home.getAttribute('data-home-star') || '';
       if(!name) clearStarFilter();
-      else { state.filterStars = [name]; syncStarSelect(); renderStars(); renderChips(); renderEvents(); renderCalendar(); }
+      else { state.filterStars = [name]; syncStarSelect(); renderStars(); renderChips(); renderEvents(); renderCalendar(); renderHomeChrome(); }
       return;
     }
     const btn = e.target && e.target.closest ? e.target.closest('[data-pick-star]') : null;
@@ -1614,7 +1615,7 @@ function pickStar(name, stay){
   if(state.filterStars.length === 1 && state.filterStars[0] === name) state.filterStars = [];
   else state.filterStars = name ? [name] : [];
   syncStarSelect();
-  renderStars(); renderChips(); renderEvents(); renderCalendar();
+  renderStars(); renderChips(); renderEvents(); renderCalendar(); renderHomeChrome();
   if(!stay) switchPage('discover');
 }
 function syncStarSelect(){
@@ -1624,7 +1625,8 @@ function syncStarSelect(){
 function pickStarFromSelect(){
   const v = document.getElementById('filterStar')?.value || '';
   state.filterStars = v ? [v] : [];
-  renderStars(); renderChips(); renderEvents(); renderCalendar();
+  syncStarSelect();
+  renderStars(); renderChips(); renderEvents(); renderCalendar(); renderHomeChrome();
 }
 
 /* ---------- 顶部艺人 chips ---------- */
@@ -1789,7 +1791,7 @@ function renderChips(){
     cal.innerHTML = html;
   }
 }
-function clearStarFilter(){ state.filterStars=[]; syncStarSelect(); renderStars(); renderChips(); renderEvents(); renderCalendar(); }
+function clearStarFilter(){ state.filterStars=[]; syncStarSelect(); renderStars(); renderChips(); renderEvents(); renderCalendar(); renderHomeChrome(); }
 
 /* ---------- 类型筛选 chips（按标签筛：演唱会 / 签售会 / 快闪店 …） ---------- */
 const TYPE_FILTERS = ['演唱会','签售会','粉丝见面会','快闪店','颁奖礼','音乐节','打歌舞台','年末舞台','周边发售'];
@@ -2391,9 +2393,7 @@ function renderEvents(keepPage=false){
   var hec = document.getElementById('homeEventCount');
   if (hec) hec.textContent = uiT('{count} 場', { count: list.length });
   renderHomeChrome();
-  const deadlinePool = (typeof ChasingDatabase !== 'undefined' ? ChasingDatabase.events : list)
-    .filter(e => !state.filterStars.length || eventMatchesStarFilter(e));
-  renderNextDeadlineBar(deadlinePool);
+  renderNextDeadlineBar(homeDeadlinePool());
   const wrap = document.getElementById('eventList');
   // 完成所有篩選後才切頁，確保末頁命中也能出現在第一頁。
   const more=document.getElementById('moreEvents');
@@ -2531,6 +2531,11 @@ function deadlineRemainText(node, now){
   const mm = String(Math.floor(sec % 3600 / 60)).padStart(2,'0');
   const ss = String(sec % 60).padStart(2,'0');
   return hh + ':' + mm + ':' + ss;
+}
+function homeDeadlinePool(){
+  const events = (typeof ChasingDatabase !== 'undefined' && Array.isArray(ChasingDatabase.events))
+    ? ChasingDatabase.events : [];
+  return events.filter(e => e && !REMOVED_EVENT_IDS.has(e.id) && (!state.filterStars.length || eventMatchesStarFilter(e)));
 }
 function renderNextDeadlineBar(events){
   const bar = document.getElementById('nextDeadlineBar');

@@ -76,8 +76,36 @@ t('首页下一截止取未来活动最近节点',
   barHit ? `${barHit.ev.id} ${barHit.node.date} ${barHit.node.time} ${barHit.node.timezone}` : 'none');
 t('没有可解析截止则整条不显示', api.pickNextDeadlineBar([{ id: 'x', title: '无截止', date: '2027-01-01' }], '2026-12-24') == null);
 
+const artistKey = ev => {
+  const title = `${ev && ev.shortTitle || ''} ${ev && ev.title || ''}`;
+  if (ev && ev.star === 'TWICE' && /NAYEON/i.test(title)) return 'NAYEON';
+  return ev && ev.star || '';
+};
+const artistPool = name => all.filter(e => artistKey(e) === name);
+const todayBar = '2026-12-25';
+const allHit = api.pickNextDeadlineBar(all, todayBar);
+const iveHit = api.pickNextDeadlineBar(artistPool('IVE'), todayBar);
+const aespaHit = api.pickNextDeadlineBar(artistPool('aespa'), todayBar);
+const nayeonHit = api.pickNextDeadlineBar(artistPool('NAYEON'), todayBar);
+const twiceHit = api.pickNextDeadlineBar(artistPool('TWICE'), todayBar);
+t('全部：全站最近截止是 NAYEON 序號登記',
+  !!allHit && allHit.ev.id === 'nayeon-mg-tokyo-20270123' && allHit.node.date === '2026-12-25' && allHit.node.time === '18:00',
+  allHit ? `${allHit.ev.id} ${allHit.node.date} ${allHit.node.time}` : 'none');
+t('IVE：只看 IVE 未來截止，取 HelloLive 應募',
+  !!iveHit && iveHit.ev.id === 'ive-fansign-hellolive-1227' && iveHit.node.date === '2026-12-25',
+  iveHit ? `${iveHit.ev.id} ${iveHit.node.date} ${iveHit.node.time}` : 'none');
+t('aespa：無未來截止則不取票根', aespaHit == null, aespaHit ? aespaHit.ev.id : '');
+t('NAYEON：只看 NAYEON 截止',
+  !!nayeonHit && nayeonHit.ev.id === 'nayeon-mg-tokyo-20270123',
+  nayeonHit ? nayeonHit.ev.id : 'none');
+t('TWICE：無對應已核活動則不取票根', twiceHit == null && artistPool('TWICE').length === 0);
+t('未知時區不算倒計時', idx.includes("if(offset == null) return null;")
+  && idx.includes("if(ts == null) return '';")
+  && !idx.includes("escapeHtml(hit.node.timezone)"));
+
 t('首页有下一截止节点容器且无数据时 hidden',
-  idx.includes('id="nextDeadlineBar"') && idx.includes('renderNextDeadlineBar'));
+  idx.includes('id="nextDeadlineBar"') && idx.includes('renderNextDeadlineBar')
+  && idx.includes('homeDeadlinePool()'));
 t('详情接入九区骨架', idx.includes('renderDetailSkeleton(ev)'));
 
 console.log('\n--- live source probe ---');
