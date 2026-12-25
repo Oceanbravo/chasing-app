@@ -44,9 +44,10 @@ t('本轮不改前端、数据、event_tips 权限草稿',
 
 function adaptTipToSlack(source) {
   return source
+    .replace('export async function handleTipToSlack', 'async function handleTipToSlack')
     .replace(/if \(typeof Deno !== "undefined" && typeof Deno\.serve === "function"\) \{\n  Deno\.serve\(\(req\) => handleTipToSlack\(req\)\);\n\}\n?/, '')
     .replace(/function readEnv\(name\) \{\n  try \{\n    return Deno\.env\.get\(name\) \?\? "";\n  \} catch \(_\) \{\n    return "";\n  \}\n\}\n\n/, 'function readEnv() { return ""; }\n\n')
-    + '\nexport { handleTipToSlack, buildSlackText };\n';
+    + '\nexport { handleTipToSlack };\n';
 }
 
 const adapted = adaptTipToSlack(src);
@@ -208,7 +209,7 @@ const pending = {
   });
   const json = await res.json();
   t('Slack 非 200 时函数返回 502 并记录状态码',
-    res.status === 502 && json.status === 500 && logs.some((line) => line.includes('500')));
+    res.status === 502 && json.error === 'slack_failed' && logs.some((line) => line.includes('500')));
   t('Slack 失败日志不含 webhook URL 或密钥',
     logs.every((line) => !line.includes(SLACK) && !line.includes(SECRET) && !line.includes('example.invalid')));
 }
