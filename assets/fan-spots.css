@@ -81,3 +81,9 @@
 #fsSupport{display:grid;gap:10px;margin-top:12px}
 #fsSupport label{display:grid;gap:6px}
 #fanhubSubmitModal [hidden]{display:none!important}
+
+.fan-checkins{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;display:grid;gap:10px}
+.fan-checkins-head{font-weight:800;color:#567ACE}
+.fan-checkin{display:grid;gap:4px}
+.fan-checkin-nick{font-weight:750}
+.fan-checkin-btn{justify-self:start}

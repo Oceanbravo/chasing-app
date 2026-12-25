@@ -127,14 +127,16 @@
     if(!row||typeof row!=='object'||typeof row.id!=='string'||typeof row.star_id!=='string'||!row.star_id)return null;
     let b={}; try{ b=JSON.parse(row.body||'{}')||{}; }catch(_){ b={description:String(row.body||'')}; }
     if(b.v!==1&&!b.description)b={description:String(row.body||row.title||'')};
-    const description=String(b.description||row.title||'').trim();
-    if(!description)return null;
+    const description=String(b.reportType==='checkin'?(b.description||''):(b.description||row.title||'')).trim();
+    if(!description&&!(b.reportType==='checkin'&&fanPostHttpsOrNull(b.imageUrl)))return null;
     return {id:row.id,source:'cloud',eventId:String(b.eventId||row.star_id),eventIds:null,
       title:String(row.title||description.split('\n')[0]||'物料帖').slice(0,80),
       nickname:String(b.nickname||'粉絲').slice(0,60),description:description.slice(0,2000),
-      reportType:['seen','support'].includes(b.reportType)?b.reportType:'give',
+      reportType:['seen','support','checkin'].includes(b.reportType)?b.reportType:'give',
       supportKind:['cafe','light','screen','metro','other'].includes(b.supportKind)?b.supportKind:'other',
-      artist:String(b.artist||'').slice(0,60),city:String(b.city||'').slice(0,60),
+      artist:String(b.artist||'').slice(0,60),group:String(b.group||'').slice(0,30),
+      member:String(b.member||'').slice(0,30),parentId:String(b.parentId||'').slice(0,40),
+      city:String(b.city||'').slice(0,60),
       startDate:/^\d{4}-\d{2}-\d{2}$/.test(b.startDate||'')?b.startDate:'',
       endDate:/^\d{4}-\d{2}-\d{2}$/.test(b.endDate||'')?b.endDate:'',
       dealType:row.deal_type==='trade'?'trade':'free',
@@ -189,6 +191,16 @@
         ${p.conditions?`<div class="fan-post-conditions">${esc(p.conditions)}</div>`:''}
         ${p.imageUrl?`<img class="fan-post-img" loading="lazy" alt="" src="${esc(p.imageUrl)}">`:''}
         ${placeLine?`<div class="fan-post-place">${esc(placeLine)}</div>`:''}
+        ${p.reportType==='support'?`<div class="fan-checkins">
+          <div class="fan-checkins-head">${esc(t('打卡 {count}',{count:(p.checkins||[]).length}))}</div>
+          ${(p.checkins||[]).map(c=>`<div class="fan-checkin">
+            <span class="fan-checkin-nick">${esc(c.nickname)}</span>
+            ${c.description?`<span class="fan-checkin-text">${esc(c.description)}</span>`:''}
+            ${c.imageUrl?`<img class="fan-post-img" loading="lazy" alt="" src="${esc(c.imageUrl)}">`:''}
+            ${o.uid&&c.authorId===o.uid?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(c.id)}">${esc(t('刪除我的打卡'))}</button>`:''}
+          </div>`).join('')}
+          <button type="button" class="btn btn-ghost fan-checkin-btn" data-fan-checkin="${esc(p.id)}" data-fan-checkin-star="${esc(p.eventId)}" data-fan-checkin-title="${esc(title)}">${esc(t('我打卡了'))}</button>
+        </div>`:''}
         <div class="fan-post-foot">
           ${p.sourceUrl?`<a target="_blank" rel="noopener noreferrer" href="${esc(p.sourceUrl)}" data-ui-text="查看原帖 ↗">${esc(t('查看原帖 ↗'))}</a>`:''}
           ${o.own?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(p.id)}" data-ui-text="刪除我的帖子">${esc(t('刪除我的帖子'))}</button>`:''}
@@ -204,13 +216,17 @@
       if(filterEventId?r.ev.id!==filterEventId:(Array.isArray(s.eventIds)&&s.eventId!==r.ev.id))continue;
       if(!posts.some(p=>p.id==='static-'+s.id))posts.push(fanPostFromStatic(s));
     }
+    const checkins=[];
     for(const row of (cloudRows||[])){
       const p=fanPostParseCloud(row);
       if(!p||p.status!=='published')continue;
+      if(p.reportType==='checkin'){ checkins.push(p); continue; }
       if(p.reportType!=='support'&&!future.has(p.eventId))continue;
       if(filterEventId&&p.eventId!==filterEventId)continue;
       posts.push(p);
     }
+    for(const post of posts)post.checkins=checkins.filter(c=>c.parentId===post.id)
+      .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
     const key=p=>{ const v=String(p.createdAt||'');
       // 編輯整理只有日期：按當日 00:00（+08）排，同日雲端新帖自然在前
       return Date.parse(v.length===10?v+'T00:00:00+08:00':v)||0; };
@@ -227,7 +243,8 @@
       .then(r=>r.ok?r.json():null).then(d=>validateFanSpots(d)).catch(()=>null);
     return spotsPromise;
   }
-  let cloudCache=null, feedFilter='', feedType='';
+  let cloudCache=null, feedFilter='', feedType='', feedGroup='', feedMember='';
+  const FAN_GROUP_MEMBERS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','李瑞'],aespa:['Karina','Giselle','Winter','Ningning'],TWICE:['娜璉','定延','Momo','Sana','志效','Mina','多賢','彩瑛','子瑜'],NAYEON:[]};
   async function loadCloud(force){
     if(cloudCache&&!force)return cloudCache;
     const cloud=window.ChasingCloud;
@@ -242,7 +259,7 @@
   function eventLabel(ev){ if(!ev)return ''; const d=fanSpotEventDates(ev); return (d[0]?d[0].slice(5)+' ':'')+(ev.star?ev.star+' · ':'')+disp((typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title)||''); }
   function cardFor(post,events,showEvent){
     const uid=window.ChasingCloud?.session?.()?.user?.id||'';
-    return fanPostCardHtml(post,esc,t,{now:new Date(),own:!!uid&&post.authorId===uid,
+    return fanPostCardHtml(post,esc,t,{now:new Date(),uid,own:!!uid&&post.authorId===uid,
       eventLabel:showEvent&&post.reportType!=='support'?eventLabel(events.find(e=>e.id===post.eventId)):''});
   }
   async function mountDetail(ev,host){
@@ -283,8 +300,18 @@
       <button type="button" class="fan-feed-chip${feedType==='support'?' on':''}" data-fan-type="support" data-ui-text="應援打卡">${esc(t('應援打卡'))}</button>
     </div>`;
     let posts=fanFeedPosts(spots||[],cloud.rows,events,new Date(),feedType==='support'?'':feedFilter);
+    const groupChips=feedType!=='support'?'':`<div class="fan-feed-chips" role="tablist">
+      <button type="button" class="fan-feed-chip${feedGroup?'':' on'}" data-fan-group="">${esc(t('全部團體'))}</button>
+      ${Object.keys(FAN_GROUP_MEMBERS).map(g=>`<button type="button" class="fan-feed-chip${feedGroup===g?' on':''}" data-fan-group="${g}">${g}</button>`).join('')}
+    </div>`+(feedGroup&&FAN_GROUP_MEMBERS[feedGroup].length?`<div class="fan-feed-chips" role="tablist">
+      <button type="button" class="fan-feed-chip${feedMember?'':' on'}" data-fan-member="">${esc(t('全部（含團應援）'))}</button>
+      <button type="button" class="fan-feed-chip${feedMember==='__group'?' on':''}" data-fan-member="__group">${esc(t('只看團應援'))}</button>
+      ${FAN_GROUP_MEMBERS[feedGroup].map(m=>`<button type="button" class="fan-feed-chip${feedMember===m?' on':''}" data-fan-member="${esc(m)}">${esc(m)}</button>`).join('')}
+    </div>`:'');
     if(feedType==='support'){ const today=new Date(); const ts=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-      posts=posts.filter(x=>x.reportType==='support').sort((a,b)=>{
+      posts=posts.filter(x=>x.reportType==='support'
+        &&(!feedGroup||x.group===feedGroup||(!x.group&&String(x.artist||'').startsWith(feedGroup)))
+        &&(!feedMember||(feedMember==='__group'?!x.member:x.member===feedMember))).sort((a,b)=>{
         const ea=a.endDate&&a.endDate<ts, eb=b.endDate&&b.endDate<ts;
         if(ea!==eb)return ea?1:-1;
         return ea?String(b.endDate).localeCompare(String(a.endDate))
@@ -293,7 +320,7 @@
     const body=posts.length?posts.map(x=>cardFor(x,events,!feedFilter)).join('')
       :`<div class="fanhub-empty fan-feed-empty"><p>${esc(t(feedType==='support'?'還沒有應援打卡點。知道生咖、大屏或燈光秀，發第一帖讓大家去打卡。':'還沒有帖子。你會派物料，或現場看到了，都可以發第一帖。'))}</p>
         <button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="${esc(feedFilter)}" data-ui-text="＋ 發帖">＋ 發帖</button></div>`;
-    host.innerHTML=typeChips+(feedType==='support'?'':chips)
+    host.innerHTML=typeChips+(feedType==='support'?groupChips:chips)
       +(cloud.failed?`<p class="fan-spots-note" data-ui-text="雲端帖子暫時載入不了，先顯示編輯整理的。">${esc(t('雲端帖子暫時載入不了，先顯示編輯整理的。'))}</p>`:'')
       +(spots===null?`<p class="fan-spots-note" data-ui-text="編輯整理的物料暫時載入不了。">${esc(t('編輯整理的物料暫時載入不了。'))}</p>`:'')
       +`<div class="fan-feed">${body}</div>
@@ -307,6 +334,10 @@
       if(detail) detail.hidden=!detail.hidden;
       return;
     }
+    const groupChip=e.target.closest?.('[data-fan-group]');
+    if(groupChip){ feedGroup=groupChip.getAttribute('data-fan-group')||''; feedMember=''; mountHub(); return; }
+    const memberChip=e.target.closest?.('[data-fan-member]');
+    if(memberChip){ feedMember=memberChip.getAttribute('data-fan-member')||''; mountHub(); return; }
     const typeChip=e.target.closest?.('[data-fan-type]');
     if(typeChip){ feedType=typeChip.getAttribute('data-fan-type')||''; mountHub(); return; }
     const chip=e.target.closest?.('[data-fan-filter]');

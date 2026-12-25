@@ -6,12 +6,17 @@
 'use strict';
 // FAN-SUBMIT-LOGIC-START（純函數；測試抽出在 node 跑）
 function fanPostClean(v,max){ return typeof v==='string'?v.trim().slice(0,max||300):'';}
+const FAN_GROUPS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','李瑞'],
+  aespa:['Karina','Giselle','Winter','Ningning'],
+  TWICE:['娜璉','定延','Momo','Sana','志效','Mina','多賢','彩瑛','子瑜'],
+  NAYEON:[]};
 function fanPostValidate(input,eventIds){
   const x=input||{};
   const v={eventId:fanPostClean(x.eventId,160),description:fanPostClean(x.description,2000),
-    reportType:['seen','support'].includes(x.reportType)?x.reportType:'give',dealType:x.dealType==='trade'?'trade':'free',
+    reportType:['seen','support','checkin'].includes(x.reportType)?x.reportType:'give',dealType:x.dealType==='trade'?'trade':'free',
     supportKind:['cafe','light','screen','metro','other'].includes(x.supportKind)?x.supportKind:'other',
-    artist:fanPostClean(x.artist,60),city:fanPostClean(x.city,60),
+    artist:fanPostClean(x.artist,60),group:fanPostClean(x.group,30),member:fanPostClean(x.member,30),
+    parentId:fanPostClean(x.parentId,40),parentStar:fanPostClean(x.parentStar,160),city:fanPostClean(x.city,60),
     startDate:fanPostClean(x.startDate,10),endDate:fanPostClean(x.endDate,10),
     place:fanPostClean(x.place,160),timeText:fanPostClean(x.timeText,160),
     sourceUrl:fanPostClean(x.sourceUrl,600),nickname:fanPostClean(x.nickname,60)||'粉絲',
@@ -20,25 +25,31 @@ function fanPostValidate(input,eventIds){
   const dateOk=d=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
     const t=new Date(d+'T00:00:00'); if(Number.isNaN(t.getTime()))return false;
     return t.getFullYear()===+d.slice(0,4)&&t.getMonth()+1===+d.slice(5,7)&&t.getDate()===+d.slice(8,10); };
-  if(v.reportType==='support'){
-    v.eventId='support:'+(v.artist||'IVE');
+  if(v.reportType==='checkin'){
+    if(!/^[0-9a-f-]{36}$/i.test(v.parentId))errors.push('parentId');
+    v.eventId=v.parentStar||('checkin:'+v.parentId);
+  }else if(v.reportType==='support'){
+    if(!Object.prototype.hasOwnProperty.call(FAN_GROUPS,v.group))errors.push('group');
+    else if(v.member&&!FAN_GROUPS[v.group].includes(v.member))errors.push('member');
+    v.artist=v.member?v.group+' · '+v.member:v.group;
+    v.eventId='support:'+v.artist;
     if(!v.city)errors.push('city');
     if(!v.place)errors.push('place');
     if(!dateOk(v.startDate))errors.push('startDate');
     if(v.endDate&&(!dateOk(v.endDate)||v.endDate<v.startDate))errors.push('endDate');
     if(!v.endDate)v.endDate=v.startDate;
   }else if(!v.eventId||(Array.isArray(eventIds)&&!eventIds.includes(v.eventId)))errors.push('eventId');
-  if(!v.description)errors.push('description');
+  if(!v.description&&v.reportType!=='checkin')errors.push('description');
   if(v.sourceUrl){ let ok=false;
     try{ const u=new URL(v.sourceUrl); ok=u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password;}catch(_){}
     if(!ok)errors.push('sourceUrl'); }
   return {ok:!errors.length,errors,value:v};
 }
-function fanPostTitle(v){ return (v.description.split('\n')[0]||'物料帖').slice(0,60);}
+function fanPostTitle(v){ return (v.description.split('\n')[0]||(v.reportType==='checkin'?'打卡':'物料帖')).slice(0,60);}
 function fanPostRow(v,authorId,imageUrl,avatarUrl){
   return {author_id:authorId,kind:'free',star_id:v.eventId,title:fanPostTitle(v),
     body:JSON.stringify({v:1,eventId:v.eventId,reportType:v.reportType,description:v.description,
-      supportKind:v.supportKind,artist:v.artist,city:v.city,startDate:v.startDate,endDate:v.endDate,
+      supportKind:v.supportKind,artist:v.artist,group:v.group,member:v.member,parentId:v.parentId,city:v.city,startDate:v.startDate,endDate:v.endDate,
       conditions:v.conditions||'',sourceUrl:v.sourceUrl||null,nickname:v.nickname,
       imageUrl:imageUrl||null,avatarUrl:avatarUrl||null,seenAt:v.reportType==='seen'?(v.timeText||''):''}),
     deal_type:v.dealType,
@@ -56,7 +67,7 @@ function fanPostBlockedKind(server){
 
 const esc=window.escapeHtml||(s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 const t=k=>window.ChasingLocale?.t(k)??k;
-let rows=[], imageBlob=null, imageUrl='', busy=false, reportType='give';
+let rows=[], imageBlob=null, imageUrl='', busy=false, reportType='give', checkinParent=null;
 const field=id=>document.getElementById(id);
 function close(){ if(typeof window.closeModal==='function')window.closeModal('fanhubSubmitModal');
   else field('fanhubSubmitModal')?.classList.remove('show');}
@@ -94,16 +105,19 @@ function renderBody(eventId){
         <option value="screen" data-ui-text="大屏">大屏</option>
         <option value="metro" data-ui-text="地鐵／公交應援">地鐵／公交應援</option>
         <option value="other" data-ui-text="其他應援">其他應援</option></select></label>
-      <label><span data-ui-text="藝人／成員">藝人／成員</span>
-        <input id="fsArtist" maxlength="60" autocomplete="off" placeholder="IVE／安俞真"></label>
+      <label><span data-ui-text="團體">團體</span><select id="fsGroup">
+        ${Object.keys(FAN_GROUPS).map(g=>`<option value="${g}">${g}</option>`).join('')}</select></label>
+      <label><span data-ui-text="成員（團應援可不選）">成員（團應援可不選）</span>
+        <select id="fsMember"></select></label>
       <label><span data-ui-text="城市">城市</span>
         <input id="fsCity" maxlength="60" autocomplete="off" placeholder="廣州"></label>
       <label><span data-ui-text="開始日期">開始日期</span><input id="fsStart" type="date"></label>
       <label><span data-ui-text="結束日期（同日可留空）">結束日期（同日可留空）</span><input id="fsEnd" type="date"></label>
     </div>
+    <p id="fsCheckinHint" class="fanhub-form-note" hidden></p>
     <textarea id="fsDescription" rows="5" maxlength="2000" data-ui-placeholder="說點什麼：發什麼、怎麼領、還剩多少…" placeholder="說點什麼：發什麼、怎麼領、還剩多少…"></textarea>
     <div class="fan-compose-image">
-      <label class="fan-compose-addimg"><span data-ui-text="＋ 圖片">＋ 圖片</span>
+      <label class="fan-compose-addimg"><span id="fsImageLabel" data-ui-text="＋ 圖片">＋ 圖片</span>
         <input id="fsImage" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
       <span id="fsImagePreview"></span>
     </div>
@@ -132,7 +146,18 @@ function renderBody(eventId){
     field('fsDealLabel').hidden=reportType==='support';
     field('fsPlaceLabel').textContent=reportType==='support'?t('地點（公開地標，必填）'):t('地點（公開地標，留空＝當日公布）');
     field('fsSeenHint').hidden=reportType!=='seen';
+    const isCheckin=reportType==='checkin';
+    host.querySelector('.fan-compose-types').hidden=isCheckin;
+    field('fsMore').hidden=isCheckin;
+    field('fsCheckinHint').hidden=!isCheckin;
+    if(isCheckin)field('fsCheckinHint').textContent=t('打卡「{title}」：發照片或寫一句，會計入打卡數。',{title:checkinParent?.title||''});
+    field('fsImageLabel').textContent=reportType==='support'?t('＋ 效果圖（可選）'):isCheckin?t('＋ 打卡照片'):t('＋ 圖片');
+    field('fsDescription').placeholder=isCheckin?t('打卡感想（可只發照片）'):t('說點什麼：發什麼、怎麼領、還剩多少…');
   };
+  const fillMembers=()=>{ const g=field('fsGroup').value;
+    field('fsMember').innerHTML=`<option value="">${esc(t('全團應援（不選成員）'))}</option>`
+      +(FAN_GROUPS[g]||[]).map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join(''); };
+  field('fsGroup').addEventListener('change',fillMembers); fillMembers();
   applyType();
   host.querySelectorAll('[data-fs-type]').forEach(b=>b.addEventListener('click',()=>{
     reportType=b.dataset.fsType;
@@ -176,15 +201,20 @@ async function publish(){
   const r=fanPostValidate({eventId:field('fsEvent').value,description:field('fsDescription').value,
     reportType,dealType:field('fsDeal').value,place:field('fsPlace').value,timeText:field('fsTime').value,
     sourceUrl:field('fsSource').value,nickname:field('fsNickname').value,
-    supportKind:field('fsSupportKind')?.value,artist:field('fsArtist')?.value,city:field('fsCity')?.value,
+    supportKind:field('fsSupportKind')?.value,group:field('fsGroup')?.value,member:field('fsMember')?.value,
+    parentId:checkinParent?.id||'',parentStar:checkinParent?.star||'',city:field('fsCity')?.value,
     startDate:field('fsStart')?.value,endDate:field('fsEnd')?.value},rows.map(x=>x.ev.id));
+  if(reportType==='checkin'&&!field('fsDescription').value.trim()&&!imageBlob){
+    showError(t('打卡要發照片或寫一句。')); return; }
   if(!r.ok){
     showError(r.errors.includes('description')?t('寫一句話再發。')
       :r.errors.includes('sourceUrl')?t('原帖連結要 https:// 開頭，或留空。')
       :r.errors.includes('city')?t('應援打卡要寫城市。')
       :r.errors.includes('place')?t('應援打卡要寫地點（公開地標）。')
       :r.errors.includes('startDate')?t('應援打卡要選開始日期。')
-      :r.errors.includes('endDate')?t('結束日期不能早於開始日期。'):t('請先選一場活動。'));
+      :r.errors.includes('endDate')?t('結束日期不能早於開始日期。')
+      :r.errors.includes('group')?t('請選團體。')
+      :r.errors.includes('member')?t('成員與團體對不上，請重新選。'):t('請先選一場活動。'));
     if(r.errors.some(e=>['sourceUrl','place','city','startDate','endDate'].includes(e)))field('fsMore').open=true;
     return;
   }
@@ -215,17 +245,20 @@ async function publish(){
     else window.switchPage?.('fanhub');
   }finally{ busy=false; const b=field('fsPublish'); if(b){b.disabled=false; b.textContent=t('發布');} }
 }
-function open(eventId){
-  if(!window.ChasingCloud?.session?.()){ window.ChasingCloud?.openAuth(()=>open(eventId)); return; }
+function open(eventId,checkin){
+  if(!window.ChasingCloud?.session?.()){ window.ChasingCloud?.openAuth(()=>open(eventId,checkin)); return; }
   build();
   rows=window.ChasingFanSpots?.futureRows?.()||[];
-  imageBlob=null; reportType='give';
+  imageBlob=null; checkinParent=checkin||null; reportType=checkin?'checkin':'give';
   renderBody(eventId||'');
   if(typeof window.openModal==='function')window.openModal('fanhubSubmitModal');
   else field('fanhubSubmitModal').classList.add('show');
   setTimeout(()=>field('fsDescription')?.focus({preventScroll:true}),60);
 }
 document.addEventListener('click',e=>{
+  const c=e.target.closest?.('[data-fan-checkin]');
+  if(c){ open('',{id:c.getAttribute('data-fan-checkin'),star:c.getAttribute('data-fan-checkin-star')||'',
+    title:c.getAttribute('data-fan-checkin-title')||''}); return; }
   const b=e.target.closest?.('[data-fanhub-submit]');
   if(b)open(b.getAttribute('data-fanhub-submit')||'');
 });
