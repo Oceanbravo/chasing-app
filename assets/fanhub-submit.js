@@ -13,10 +13,10 @@ const FAN_GROUPS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','�
 function fanPostValidate(input,eventIds){
   const x=input||{};
   const v={eventId:fanPostClean(x.eventId,160),description:fanPostClean(x.description,2000),
-    reportType:['seen','support','checkin'].includes(x.reportType)?x.reportType:'give',dealType:x.dealType==='trade'?'trade':'free',
+    reportType:['seen','support','checkin','comment'].includes(x.reportType)?x.reportType:'give',dealType:x.dealType==='trade'?'trade':'free',
     supportKind:['cafe','light','screen','metro','other'].includes(x.supportKind)?x.supportKind:'other',
     artist:fanPostClean(x.artist,60),group:fanPostClean(x.group,30),member:fanPostClean(x.member,30),
-    parentId:fanPostClean(x.parentId,40),parentStar:fanPostClean(x.parentStar,160),city:fanPostClean(x.city,60),
+    parentId:fanPostClean(x.parentId,80),parentStar:fanPostClean(x.parentStar,160),replyToId:fanPostClean(x.replyToId,80),replyToNick:fanPostClean(x.replyToNick,60),city:fanPostClean(x.city,60),
     startDate:fanPostClean(x.startDate,10),endDate:fanPostClean(x.endDate,10),
     place:fanPostClean(x.place,160),timeText:fanPostClean(x.timeText,160),
     sourceUrl:fanPostClean(x.sourceUrl,600),nickname:fanPostClean(x.nickname,60)||'粉絲',
@@ -25,8 +25,8 @@ function fanPostValidate(input,eventIds){
   const dateOk=d=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
     const t=new Date(d+'T00:00:00'); if(Number.isNaN(t.getTime()))return false;
     return t.getFullYear()===+d.slice(0,4)&&t.getMonth()+1===+d.slice(5,7)&&t.getDate()===+d.slice(8,10); };
-  if(v.reportType==='checkin'){
-    if(!/^[0-9a-f-]{36}$/i.test(v.parentId))errors.push('parentId');
+  if(v.reportType==='checkin'||v.reportType==='comment'){
+    if(!(/^[0-9a-f-]{36}$/i.test(v.parentId)||/^static-[\w-]+$/.test(v.parentId)))errors.push('parentId');
     v.eventId=v.parentStar||('checkin:'+v.parentId);
   }else if(v.reportType==='support'){
     if(!Object.prototype.hasOwnProperty.call(FAN_GROUPS,v.group))errors.push('group');
@@ -39,7 +39,7 @@ function fanPostValidate(input,eventIds){
     if(v.endDate&&(!dateOk(v.endDate)||v.endDate<v.startDate))errors.push('endDate');
     if(!v.endDate)v.endDate=v.startDate;
   }else if(!v.eventId||(Array.isArray(eventIds)&&!eventIds.includes(v.eventId)))errors.push('eventId');
-  if(!v.description&&v.reportType!=='checkin')errors.push('description');
+  if(!v.description&&!['checkin','comment'].includes(v.reportType))errors.push('description');
   if(v.sourceUrl){ let ok=false;
     try{ const u=new URL(v.sourceUrl); ok=u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password;}catch(_){}
     if(!ok)errors.push('sourceUrl'); }
@@ -49,7 +49,7 @@ function fanPostTitle(v){ return (v.description.split('\n')[0]||(v.reportType===
 function fanPostRow(v,authorId,imageUrl,avatarUrl){
   return {author_id:authorId,kind:'free',star_id:v.eventId,title:fanPostTitle(v),
     body:JSON.stringify({v:1,eventId:v.eventId,reportType:v.reportType,description:v.description,
-      supportKind:v.supportKind,artist:v.artist,group:v.group,member:v.member,parentId:v.parentId,city:v.city,startDate:v.startDate,endDate:v.endDate,
+      supportKind:v.supportKind,artist:v.artist,group:v.group,member:v.member,parentId:v.parentId,replyToId:v.replyToId,replyToNick:v.replyToNick,city:v.city,startDate:v.startDate,endDate:v.endDate,
       conditions:v.conditions||'',sourceUrl:v.sourceUrl||null,nickname:v.nickname,
       imageUrl:imageUrl||null,avatarUrl:avatarUrl||null,seenAt:v.reportType==='seen'?(v.timeText||''):''}),
     deal_type:v.dealType,
@@ -150,9 +150,11 @@ function renderBody(eventId){
     host.querySelector('.fan-compose-types').hidden=isCheckin;
     field('fsMore').hidden=isCheckin;
     field('fsCheckinHint').hidden=!isCheckin;
-    if(isCheckin)field('fsCheckinHint').textContent=t('打卡「{title}」：發照片或寫一句，會計入打卡數。',{title:checkinParent?.title||''});
+    if(isCheckin)field('fsCheckinHint').textContent=checkinParent?.replyToNick
+      ?t('回覆 @{nick}：發照片算打卡，寫字算評論。',{nick:checkinParent.replyToNick})
+      :checkinParent?.isSupport?t('「{title}」：發照片算打卡計數，純寫字算評論。',{title:checkinParent?.title||''}):t('評論「{title}」',{title:checkinParent?.title||''});
     field('fsImageLabel').textContent=reportType==='support'?t('＋ 效果圖（可選）'):isCheckin?t('＋ 打卡照片'):t('＋ 圖片');
-    field('fsDescription').placeholder=isCheckin?t('打卡感想（可只發照片）'):t('說點什麼：發什麼、怎麼領、還剩多少…');
+    field('fsDescription').placeholder=isCheckin?t('寫評論，或只發照片打卡'):t('說點什麼：發什麼、怎麼領、還剩多少…');
   };
   const fillMembers=()=>{ const g=field('fsGroup').value;
     field('fsMember').innerHTML=`<option value="">${esc(t('全團應援（不選成員）'))}</option>`
@@ -197,15 +199,16 @@ async function onImage(){
 async function publish(){
   if(busy)return;
   const cloud=window.ChasingCloud, session=cloud?.session?.();
-  if(!session){ close(); cloud?.openAuth(()=>open(field('fsEvent')?.value||'')); return; }
+  if(!session){ close(); const cp=checkinParent; cloud?.openAuth(()=>cp?open('',cp):open(field('fsEvent')?.value||'')); return; }
+  const finalType=reportType==='checkin'?(imageBlob&&checkinParent?.isSupport?'checkin':'comment'):reportType;
   const r=fanPostValidate({eventId:field('fsEvent').value,description:field('fsDescription').value,
-    reportType,dealType:field('fsDeal').value,place:field('fsPlace').value,timeText:field('fsTime').value,
+    reportType:finalType,dealType:field('fsDeal').value,place:field('fsPlace').value,timeText:field('fsTime').value,
     sourceUrl:field('fsSource').value,nickname:field('fsNickname').value,
     supportKind:field('fsSupportKind')?.value,group:field('fsGroup')?.value,member:field('fsMember')?.value,
-    parentId:checkinParent?.id||'',parentStar:checkinParent?.star||'',city:field('fsCity')?.value,
+    parentId:checkinParent?.id||'',parentStar:checkinParent?.star||'',replyToId:checkinParent?.replyToId||'',replyToNick:checkinParent?.replyToNick||'',city:field('fsCity')?.value,
     startDate:field('fsStart')?.value,endDate:field('fsEnd')?.value},rows.map(x=>x.ev.id));
   if(reportType==='checkin'&&!field('fsDescription').value.trim()&&!imageBlob){
-    showError(t('打卡要發照片或寫一句。')); return; }
+    showError(t('發照片算打卡，寫一句算評論，至少一樣。')); return; }
   if(!r.ok){
     showError(r.errors.includes('description')?t('寫一句話再發。')
       :r.errors.includes('sourceUrl')?t('原帖連結要 https:// 開頭，或留空。')
@@ -256,8 +259,14 @@ function open(eventId,checkin){
   setTimeout(()=>field('fsDescription')?.focus({preventScroll:true}),60);
 }
 document.addEventListener('click',e=>{
+  const rp=e.target.closest?.('[data-fan-reply]');
+  if(rp){ open('',{id:rp.getAttribute('data-fan-reply'),star:rp.getAttribute('data-fan-reply-star')||'',
+    title:rp.getAttribute('data-fan-reply-title')||'',isSupport:rp.getAttribute('data-fan-reply-support')==='1',
+    replyToId:rp.getAttribute('data-fan-reply-to')||'',
+    replyToNick:rp.getAttribute('data-fan-reply-nick')||''}); return; }
   const c=e.target.closest?.('[data-fan-checkin]');
   if(c){ open('',{id:c.getAttribute('data-fan-checkin'),star:c.getAttribute('data-fan-checkin-star')||'',
+    isSupport:c.getAttribute('data-fan-checkin-support')==='1',
     title:c.getAttribute('data-fan-checkin-title')||''}); return; }
   const b=e.target.closest?.('[data-fanhub-submit]');
   if(b)open(b.getAttribute('data-fanhub-submit')||'');

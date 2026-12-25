@@ -127,15 +127,15 @@
     if(!row||typeof row!=='object'||typeof row.id!=='string'||typeof row.star_id!=='string'||!row.star_id)return null;
     let b={}; try{ b=JSON.parse(row.body||'{}')||{}; }catch(_){ b={description:String(row.body||'')}; }
     if(b.v!==1&&!b.description)b={description:String(row.body||row.title||'')};
-    const description=String(b.reportType==='checkin'?(b.description||''):(b.description||row.title||'')).trim();
-    if(!description&&!(b.reportType==='checkin'&&fanPostHttpsOrNull(b.imageUrl)))return null;
+    const description=String(['checkin','comment'].includes(b.reportType)?(b.description||''):(b.description||row.title||'')).trim();
+    if(!description&&!(['checkin','comment'].includes(b.reportType)&&fanPostHttpsOrNull(b.imageUrl)))return null;
     return {id:row.id,source:'cloud',eventId:String(b.eventId||row.star_id),eventIds:null,
       title:String(row.title||description.split('\n')[0]||'物料帖').slice(0,80),
       nickname:String(b.nickname||'粉絲').slice(0,60),description:description.slice(0,2000),
-      reportType:['seen','support','checkin'].includes(b.reportType)?b.reportType:'give',
+      reportType:['seen','support','checkin','comment'].includes(b.reportType)?b.reportType:'give',
       supportKind:['cafe','light','screen','metro','other'].includes(b.supportKind)?b.supportKind:'other',
       artist:String(b.artist||'').slice(0,60),group:String(b.group||'').slice(0,30),
-      member:String(b.member||'').slice(0,30),parentId:String(b.parentId||'').slice(0,40),
+      member:String(b.member||'').slice(0,30),parentId:String(b.parentId||'').slice(0,80),replyToId:String(b.replyToId||'').slice(0,80),replyToNick:String(b.replyToNick||'').slice(0,60),
       city:String(b.city||'').slice(0,60),
       startDate:/^\d{4}-\d{2}-\d{2}$/.test(b.startDate||'')?b.startDate:'',
       endDate:/^\d{4}-\d{2}-\d{2}$/.test(b.endDate||'')?b.endDate:'',
@@ -191,16 +191,24 @@
         ${p.conditions?`<div class="fan-post-conditions">${esc(p.conditions)}</div>`:''}
         ${p.imageUrl?`<img class="fan-post-img" loading="lazy" alt="" src="${esc(p.imageUrl)}">`:''}
         ${placeLine?`<div class="fan-post-place">${esc(placeLine)}</div>`:''}
-        ${p.reportType==='support'?`<div class="fan-checkins">
-          <div class="fan-checkins-head">${esc(t('打卡 {count}',{count:(p.checkins||[]).length}))}</div>
-          ${(p.checkins||[]).map(c=>`<div class="fan-checkin">
-            <span class="fan-checkin-nick">${esc(c.nickname)}</span>
+        <div class="fan-checkins">
+          <div class="fan-checkins-head">${esc(p.reportType==='support'
+            ?t('打卡 {a} · 評論 {b}',{a:(p.checkins||[]).length,b:(p.comments||[]).filter(c=>!c.imageUrl).length})
+            :t('評論 {b}',{b:(p.comments||[]).length}))}</div>
+          ${(p.comments||[]).map(c=>`<div class="fan-checkin">
+            <span class="fan-checkin-nick">${esc(c.nickname)}${p.reportType==='support'&&c.imageUrl?` <span class="fan-checkin-badge">${esc(t('打卡'))}</span>`:''}${p.authorId&&c.authorId===p.authorId?` <span class="fan-checkin-badge">${esc(t('帖主'))}</span>`:''}${c.replyToNick?` <span class="fan-checkin-reply">${esc(t('回覆'))} @${esc(c.replyToNick)}</span>`:''}</span>
             ${c.description?`<span class="fan-checkin-text">${esc(c.description)}</span>`:''}
             ${c.imageUrl?`<img class="fan-post-img" loading="lazy" alt="" src="${esc(c.imageUrl)}">`:''}
-            ${o.uid&&c.authorId===o.uid?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(c.id)}">${esc(t('刪除我的打卡'))}</button>`:''}
+            <span class="fan-checkin-actions">
+              <button type="button" class="fan-post-delete" data-fan-reply="${esc(p.id)}" data-fan-reply-support="${p.reportType==='support'?'1':''}" data-fan-reply-star="${esc(p.eventId)}" data-fan-reply-title="${esc(title)}" data-fan-reply-to="${esc(c.id)}" data-fan-reply-nick="${esc(c.nickname)}">${esc(t('回覆'))}</button>
+              ${o.uid&&c.authorId===o.uid?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(c.id)}">${esc(t('刪除'))}</button>`:''}
+            </span>
           </div>`).join('')}
-          <button type="button" class="btn btn-ghost fan-checkin-btn" data-fan-checkin="${esc(p.id)}" data-fan-checkin-star="${esc(p.eventId)}" data-fan-checkin-title="${esc(title)}">${esc(t('我打卡了'))}</button>
-        </div>`:''}
+          <span class="fan-checkin-actions">
+            ${p.reportType==='support'?`<button type="button" class="btn btn-ghost fan-checkin-btn" data-fan-checkin="${esc(p.id)}" data-fan-checkin-star="${esc(p.eventId)}" data-fan-checkin-support="1" data-fan-checkin-title="${esc(title)}">${esc(t('我打卡了（發照片）'))}</button>`:''}
+            <button type="button" class="btn btn-ghost fan-checkin-btn" data-fan-checkin="${esc(p.id)}" data-fan-checkin-star="${esc(p.eventId)}" data-fan-checkin-support="${p.reportType==='support'?'1':''}" data-fan-checkin-title="${esc(title)}">${esc(t('寫評論'))}</button>
+          </span>
+        </div>
         <div class="fan-post-foot">
           ${p.sourceUrl?`<a target="_blank" rel="noopener noreferrer" href="${esc(p.sourceUrl)}" data-ui-text="查看原帖 ↗">${esc(t('查看原帖 ↗'))}</a>`:''}
           ${o.own?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(p.id)}" data-ui-text="刪除我的帖子">${esc(t('刪除我的帖子'))}</button>`:''}
@@ -220,13 +228,16 @@
     for(const row of (cloudRows||[])){
       const p=fanPostParseCloud(row);
       if(!p||p.status!=='published')continue;
-      if(p.reportType==='checkin'){ checkins.push(p); continue; }
+      if(p.reportType==='checkin'||p.reportType==='comment'){ checkins.push(p); continue; }
       if(p.reportType!=='support'&&!future.has(p.eventId))continue;
       if(filterEventId&&p.eventId!==filterEventId)continue;
       posts.push(p);
     }
-    for(const post of posts)post.checkins=checkins.filter(c=>c.parentId===post.id)
-      .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+    for(const post of posts){
+      post.comments=checkins.filter(c=>c.parentId===post.id)
+        .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+      post.checkins=post.reportType==='support'?post.comments.filter(c=>c.imageUrl):[];
+    }
     const key=p=>{ const v=String(p.createdAt||'');
       // 編輯整理只有日期：按當日 00:00（+08）排，同日雲端新帖自然在前
       return Date.parse(v.length===10?v+'T00:00:00+08:00':v)||0; };
@@ -269,10 +280,9 @@
     const events=window.ChasingDatabase?.events||[];
     const known=new Set(events.map(e=>e.id));
     const state=spots===null?{kind:'hidden',spots:[],eventId:ev.id}:fanSpotsBlockState(spots,ev,new Date(),known);
-    const cloudPosts=fanFeedPosts([],cloud.rows,events,new Date(),ev.id);
+    const cloudPosts=fanFeedPosts(spots||[],cloud.rows,events,new Date(),ev.id);
     if(state.kind==='hidden'&&!cloudPosts.length){host.innerHTML='';return;}
-    const cards=cloudPosts.map(x=>cardFor(x,events,false)).join('')
-      +(state.spots||[]).map(x=>cardFor(fanPostFromStatic(x),events,false)).join('');
+    const cards=cloudPosts.map(x=>cardFor(x,events,false)).join('');
     host.innerHTML=`<section class="fan-spots" data-fan-spots="${cards?'cards':'empty'}">
       <h5 data-ui-text="場外粉絲物料">${esc(t('場外粉絲物料'))}</h5>
       ${cards||`<div class="fan-spots-empty"><span data-ui-text="這場還沒有場外物料預告。">${esc(t('這場還沒有場外物料預告。'))}</span>

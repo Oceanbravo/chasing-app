@@ -40,7 +40,7 @@ export async function handlePostToSlack(req, deps = {}) {
   }
 
   const inner = parsePostBody(record.body);
-  if (inner.reportType === "checkin") return jsonResponse(200, { ok: true, ignored: true });
+  if (inner.reportType === "checkin" || inner.reportType === "comment") return jsonResponse(200, { ok: true, ignored: true });
   const lines = [
     "FanHub 新帖（已上站）",
     `暱稱：${clip(inner.nickname || "粉絲", 60)}`,

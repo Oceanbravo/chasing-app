@@ -87,3 +87,6 @@
 .fan-checkin{display:grid;gap:4px}
 .fan-checkin-nick{font-weight:750}
 .fan-checkin-btn{justify-self:start}
+.fan-checkin-badge{color:#567ACE;font-weight:800}
+.fan-checkin-reply{color:var(--text-2);font-weight:400}
+.fan-checkin-actions{display:flex;gap:8px;flex-wrap:wrap}
