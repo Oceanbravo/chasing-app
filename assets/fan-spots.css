@@ -65,7 +65,7 @@
 #fanhubSubmitModal .fan-compose label{display:block;font-size:13px;font-weight:650;margin:14px 0 0;color:var(--text-2)}
 #fanhubSubmitModal .fan-compose select,#fanhubSubmitModal .fan-compose input[type="text"],#fanhubSubmitModal .fan-compose input:not([type]),#fanhubSubmitModal .fan-compose input[type="url"]{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:48px;padding:10px 12px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text);font-size:16px}
 #fanhubSubmitModal #fsDescription{display:block;width:100%;box-sizing:border-box;margin-top:14px;min-height:132px;padding:14px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text);font:inherit;font-size:16.5px;line-height:1.7;resize:vertical}
-.fan-compose-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.fan-compose-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
 .fan-compose-types button{min-height:48px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text-2);font-size:15px;font-weight:750}
 .fan-compose-types button.on{background:#567ACE;border-color:#567ACE;color:#F4F1EA}
 .fan-compose-image{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
@@ -77,3 +77,7 @@
 .fan-compose-publish{display:block;width:100%;min-height:52px;margin-top:18px;font-size:16px;font-weight:800;background:#567ACE;border-color:#567ACE;color:#F4F1EA;border-radius:0}
 
 .fan-post-avatar-img{object-fit:cover;background:#F4F1EA}
+
+#fsSupport{display:grid;gap:10px;margin-top:12px}
+#fsSupport label{display:grid;gap:6px}
+#fanhubSubmitModal [hidden]{display:none!important}

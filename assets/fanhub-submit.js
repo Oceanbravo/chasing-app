@@ -9,12 +9,25 @@ function fanPostClean(v,max){ return typeof v==='string'?v.trim().slice(0,max||3
 function fanPostValidate(input,eventIds){
   const x=input||{};
   const v={eventId:fanPostClean(x.eventId,160),description:fanPostClean(x.description,2000),
-    reportType:x.reportType==='seen'?'seen':'give',dealType:x.dealType==='trade'?'trade':'free',
+    reportType:['seen','support'].includes(x.reportType)?x.reportType:'give',dealType:x.dealType==='trade'?'trade':'free',
+    supportKind:['cafe','light','screen','metro','other'].includes(x.supportKind)?x.supportKind:'other',
+    artist:fanPostClean(x.artist,60),city:fanPostClean(x.city,60),
+    startDate:fanPostClean(x.startDate,10),endDate:fanPostClean(x.endDate,10),
     place:fanPostClean(x.place,160),timeText:fanPostClean(x.timeText,160),
     sourceUrl:fanPostClean(x.sourceUrl,600),nickname:fanPostClean(x.nickname,60)||'粉絲',
     conditions:fanPostClean(x.conditions,500)};
   const errors=[];
-  if(!v.eventId||(Array.isArray(eventIds)&&!eventIds.includes(v.eventId)))errors.push('eventId');
+  const dateOk=d=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
+    const t=new Date(d+'T00:00:00'); if(Number.isNaN(t.getTime()))return false;
+    return t.getFullYear()===+d.slice(0,4)&&t.getMonth()+1===+d.slice(5,7)&&t.getDate()===+d.slice(8,10); };
+  if(v.reportType==='support'){
+    v.eventId='support:'+(v.artist||'IVE');
+    if(!v.city)errors.push('city');
+    if(!v.place)errors.push('place');
+    if(!dateOk(v.startDate))errors.push('startDate');
+    if(v.endDate&&(!dateOk(v.endDate)||v.endDate<v.startDate))errors.push('endDate');
+    if(!v.endDate)v.endDate=v.startDate;
+  }else if(!v.eventId||(Array.isArray(eventIds)&&!eventIds.includes(v.eventId)))errors.push('eventId');
   if(!v.description)errors.push('description');
   if(v.sourceUrl){ let ok=false;
     try{ const u=new URL(v.sourceUrl); ok=u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password;}catch(_){}
@@ -25,9 +38,13 @@ function fanPostTitle(v){ return (v.description.split('\n')[0]||'物料帖').sli
 function fanPostRow(v,authorId,imageUrl,avatarUrl){
   return {author_id:authorId,kind:'free',star_id:v.eventId,title:fanPostTitle(v),
     body:JSON.stringify({v:1,eventId:v.eventId,reportType:v.reportType,description:v.description,
+      supportKind:v.supportKind,artist:v.artist,city:v.city,startDate:v.startDate,endDate:v.endDate,
       conditions:v.conditions||'',sourceUrl:v.sourceUrl||null,nickname:v.nickname,
       imageUrl:imageUrl||null,avatarUrl:avatarUrl||null,seenAt:v.reportType==='seen'?(v.timeText||''):''}),
-    deal_type:v.dealType,meet_where:v.place||null,meet_time:v.timeText||null,status:'published'};
+    deal_type:v.dealType,
+    meet_where:v.reportType==='support'?[v.city,v.place].filter(Boolean).join(' · '):(v.place||null),
+    meet_time:v.reportType==='support'?(v.startDate+(v.endDate&&v.endDate!==v.startDate?' – '+v.endDate:'')):(v.timeText||null),
+    status:'published'};
 }
 function fanPostBlockedKind(server){
   const s=String(server||'');
@@ -68,6 +85,21 @@ function renderBody(eventId){
     <div class="fan-compose-types" role="group">
       <button type="button" data-fs-type="give" class="${reportType==='give'?'on':''}" data-ui-text="我派發">我派發</button>
       <button type="button" data-fs-type="seen" class="${reportType==='seen'?'on':''}" data-ui-text="我看到的">我看到的</button>
+      <button type="button" data-fs-type="support" class="${reportType==='support'?'on':''}" data-ui-text="應援打卡">應援打卡</button>
+    </div>
+    <div id="fsSupport" ${reportType==='support'?'':'hidden'}>
+      <label><span data-ui-text="應援類型">應援類型</span><select id="fsSupportKind">
+        <option value="cafe" data-ui-text="生咖">生咖</option>
+        <option value="light" data-ui-text="燈光秀">燈光秀</option>
+        <option value="screen" data-ui-text="大屏">大屏</option>
+        <option value="metro" data-ui-text="地鐵／公交應援">地鐵／公交應援</option>
+        <option value="other" data-ui-text="其他應援">其他應援</option></select></label>
+      <label><span data-ui-text="藝人／成員">藝人／成員</span>
+        <input id="fsArtist" maxlength="60" autocomplete="off" placeholder="IVE／安俞真"></label>
+      <label><span data-ui-text="城市">城市</span>
+        <input id="fsCity" maxlength="60" autocomplete="off" placeholder="廣州"></label>
+      <label><span data-ui-text="開始日期">開始日期</span><input id="fsStart" type="date"></label>
+      <label><span data-ui-text="結束日期（同日可留空）">結束日期（同日可留空）</span><input id="fsEnd" type="date"></label>
     </div>
     <textarea id="fsDescription" rows="5" maxlength="2000" data-ui-placeholder="說點什麼：發什麼、怎麼領、還剩多少…" placeholder="說點什麼：發什麼、怎麼領、還剩多少…"></textarea>
     <div class="fan-compose-image">
@@ -76,12 +108,12 @@ function renderBody(eventId){
       <span id="fsImagePreview"></span>
     </div>
     <p id="fsSeenHint" class="fanhub-form-note" ${reportType==='seen'?'':'hidden'} data-ui-text="目擊建議寫地點和時間，大家才找得到。時間已填現在，可改。">目擊建議寫地點和時間，大家才找得到。時間已填現在，可改。</p>
-    <details id="fsMore" ${reportType==='seen'?'open':''}>
+    <details id="fsMore" ${reportType==='seen'||reportType==='support'?'open':''}>
       <summary data-ui-text="地點、時間、連結（可選）">地點、時間、連結（可選）</summary>
-      <label><span data-ui-text="地點（公開地標，留空＝當日公布）">地點（公開地標，留空＝當日公布）</span>
+      <label><span id="fsPlaceLabel" data-ui-text="地點（公開地標，留空＝當日公布）">地點（公開地標，留空＝當日公布）</span>
         <input id="fsPlace" maxlength="160" autocomplete="off" placeholder="KSPO DOME"></label>
-      <label><span data-ui-text="時間">時間</span><input id="fsTime" maxlength="160" autocomplete="off"></label>
-      <label><span data-ui-text="免費或交換">免費或交換</span><select id="fsDeal">
+      <label id="fsTimeLabel"><span data-ui-text="時間">時間</span><input id="fsTime" maxlength="160" autocomplete="off"></label>
+      <label id="fsDealLabel"><span data-ui-text="免費或交換">免費或交換</span><select id="fsDeal">
         <option value="free" data-ui-text="免費派發">免費派發</option>
         <option value="trade" data-ui-text="交換">交換</option></select></label>
       <label><span data-ui-text="原帖連結（可選，https）">原帖連結（可選，https）</span>
@@ -93,11 +125,21 @@ function renderBody(eventId){
     <p class="fanhub-form-note" data-ui-text="發了立刻展示，自己隨時可刪。只寫公開地標，不要發私人聯絡方式或任何人的即時行蹤。">發了立刻展示，自己隨時可刪。只寫公開地標，不要發私人聯絡方式或任何人的即時行蹤。</p>`;
   if(eventId&&rows.some(r=>r.ev.id===eventId))field('fsEvent').value=eventId;
   if(reportType==='seen'&&!field('fsTime').value)field('fsTime').value=nowText();
+  const applyType=()=>{
+    field('fsSupport').hidden=reportType!=='support';
+    host.querySelector('.fan-compose-event').hidden=reportType==='support';
+    field('fsTimeLabel').hidden=reportType==='support';
+    field('fsDealLabel').hidden=reportType==='support';
+    field('fsPlaceLabel').textContent=reportType==='support'?t('地點（公開地標，必填）'):t('地點（公開地標，留空＝當日公布）');
+    field('fsSeenHint').hidden=reportType!=='seen';
+  };
+  applyType();
   host.querySelectorAll('[data-fs-type]').forEach(b=>b.addEventListener('click',()=>{
     reportType=b.dataset.fsType;
     host.querySelectorAll('[data-fs-type]').forEach(x=>x.classList.toggle('on',x===b));
-    field('fsSeenHint').hidden=reportType!=='seen';
+    applyType();
     if(reportType==='seen'){ field('fsMore').open=true; if(!field('fsTime').value)field('fsTime').value=nowText(); }
+    if(reportType==='support')field('fsMore').open=true;
   }));
   field('fsImage').addEventListener('change',onImage);
   field('fsPublish').addEventListener('click',publish);
@@ -133,11 +175,17 @@ async function publish(){
   if(!session){ close(); cloud?.openAuth(()=>open(field('fsEvent')?.value||'')); return; }
   const r=fanPostValidate({eventId:field('fsEvent').value,description:field('fsDescription').value,
     reportType,dealType:field('fsDeal').value,place:field('fsPlace').value,timeText:field('fsTime').value,
-    sourceUrl:field('fsSource').value,nickname:field('fsNickname').value},rows.map(x=>x.ev.id));
+    sourceUrl:field('fsSource').value,nickname:field('fsNickname').value,
+    supportKind:field('fsSupportKind')?.value,artist:field('fsArtist')?.value,city:field('fsCity')?.value,
+    startDate:field('fsStart')?.value,endDate:field('fsEnd')?.value},rows.map(x=>x.ev.id));
   if(!r.ok){
     showError(r.errors.includes('description')?t('寫一句話再發。')
-      :r.errors.includes('sourceUrl')?t('原帖連結要 https:// 開頭，或留空。'):t('請先選一場活動。'));
-    if(r.errors.includes('sourceUrl'))field('fsMore').open=true;
+      :r.errors.includes('sourceUrl')?t('原帖連結要 https:// 開頭，或留空。')
+      :r.errors.includes('city')?t('應援打卡要寫城市。')
+      :r.errors.includes('place')?t('應援打卡要寫地點（公開地標）。')
+      :r.errors.includes('startDate')?t('應援打卡要選開始日期。')
+      :r.errors.includes('endDate')?t('結束日期不能早於開始日期。'):t('請先選一場活動。'));
+    if(r.errors.some(e=>['sourceUrl','place','city','startDate','endDate'].includes(e)))field('fsMore').open=true;
     return;
   }
   busy=true; const btn=field('fsPublish'); btn.disabled=true; btn.textContent=t('發布中…'); showError('');
