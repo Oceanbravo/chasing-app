@@ -176,7 +176,7 @@
     const placeLine=p.reportType==='support'
       ?[supportKindLabel,p.artist,p.place&&p.city&&p.place.startsWith(p.city)?p.place:[p.city,p.place].filter(Boolean).join(' · '),
         p.startDate?(p.startDate+(p.endDate&&p.endDate!==p.startDate?' – '+p.endDate:'')):'',
-        supportExpired?t('已結束'):''].filter(Boolean).join(' · ')
+        supportExpired?t('已結束'):'',t('粉絲提供 · 非官方，以原帖為準')].filter(Boolean).join(' · ')
       :[p.place,
       p.dateTbd?t('日期待站子公告'):'',
       !p.place&&p.source==='static'&&p.spotStatus==='announced'?t('地點當日公布，請留意原帖更新。'):'',
@@ -193,7 +193,7 @@
         ${placeLine?`<div class="fan-post-place">${esc(placeLine)}</div>`:''}
         <div class="fan-checkins">
           <div class="fan-checkins-head">${esc(p.reportType==='support'
-            ?t('打卡 {a} · 評論 {b}',{a:(p.checkins||[]).length,b:(p.comments||[]).filter(c=>!c.imageUrl).length})
+            ?t('打卡 {a} · 評論 {b}',{a:p.checkinCount??(p.checkins||[]).length,b:(p.comments||[]).filter(c=>!c.imageUrl).length})
             :t('評論 {b}',{b:(p.comments||[]).length}))}</div>
           ${(p.comments||[]).map(c=>`<div class="fan-checkin">
             <span class="fan-checkin-nick">${esc(c.nickname)}${p.reportType==='support'&&c.imageUrl?` <span class="fan-checkin-badge">${esc(t('打卡'))}</span>`:''}${p.authorId&&c.authorId===p.authorId?` <span class="fan-checkin-badge">${esc(t('帖主'))}</span>`:''}${c.replyToNick?` <span class="fan-checkin-reply">${esc(t('回覆'))} @${esc(c.replyToNick)}</span>`:''}</span>
@@ -237,6 +237,7 @@
       post.comments=checkins.filter(c=>c.parentId===post.id)
         .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
       post.checkins=post.reportType==='support'?post.comments.filter(c=>c.imageUrl):[];
+      post.checkinCount=new Set(post.checkins.map(c=>c.authorId||c.id)).size;
     }
     const key=p=>{ const v=String(p.createdAt||'');
       // 編輯整理只有日期：按當日 00:00（+08）排，同日雲端新帖自然在前

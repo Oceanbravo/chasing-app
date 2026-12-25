@@ -52,4 +52,9 @@ const ownerCk={...ckCloud,id:'55555555-5555-4555-8555-555555555555',author_id:cl
 const feed3=L.fanFeedPosts([],[cloud,ownerCk],[],new Date(2026,7,31));
 const card5=L.fanPostCardHtml(feed3[0],esc,(k,v)=>v?k.replace('{a}',v.a).replace('{b}',v.b):k,{now:new Date(2026,7,31)});
 t('帖主自己的评论带帖主徽章',card5.includes('帖主'));
+const dupCk={...ckCloud,id:'66666666-6666-4666-8666-666666666666',created_at:'2026-09-01T14:00:00Z'};
+const feed4=L.fanFeedPosts([],[cloud,ckCloud,dupCk],[],new Date(2026,7,31));
+t('同人多张打卡只计1人',feed4[0].checkins.length===2&&feed4[0].checkinCount===1);
+const card6=L.fanPostCardHtml(feed4[0],esc,(k,v)=>v?k.replace('{a}',v.a).replace('{b}',v.b):k,{now:new Date(2026,7,31)});
+t('应援卡非官方标注+去重计数显示',card6.includes('粉絲提供 · 非官方')&&card6.includes('打卡 1'));
 console.log(`\n${n-f}/${n}`);process.exit(f?1:0);
