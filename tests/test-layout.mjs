@@ -120,6 +120,11 @@ t('藝人行與全部藝人下拉同步', html.includes('function syncStarSelect
   && html.includes("sel.value = state.filterStars.length === 1 ? state.filterStars[0] : ''")
   && html.includes('syncStarSelect();')
   && html.includes('renderHomeChrome();'));
-t('SW v34＋layout.css CORE',sw.includes("'chasing-v34'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v33'"));
+t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('function homeDeadlinePool()')
+  && html.includes('renderNextDeadlineBar(homeDeadlinePool())')
+  && html.includes('eventMatchesStarFilter(e)')
+  && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
+  && css.includes('.e3-ticket[hidden]{display:none}'));
+t('SW v35＋layout.css CORE',sw.includes("'chasing-v35'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

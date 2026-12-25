@@ -2393,9 +2393,7 @@ function renderEvents(keepPage=false){
   var hec = document.getElementById('homeEventCount');
   if (hec) hec.textContent = uiT('{count} 場', { count: list.length });
   renderHomeChrome();
-  const deadlinePool = (typeof ChasingDatabase !== 'undefined' ? ChasingDatabase.events : list)
-    .filter(e => !state.filterStars.length || eventMatchesStarFilter(e));
-  renderNextDeadlineBar(deadlinePool);
+  renderNextDeadlineBar(homeDeadlinePool());
   const wrap = document.getElementById('eventList');
   // 完成所有篩選後才切頁，確保末頁命中也能出現在第一頁。
   const more=document.getElementById('moreEvents');
@@ -2533,6 +2531,11 @@ function deadlineRemainText(node, now){
   const mm = String(Math.floor(sec % 3600 / 60)).padStart(2,'0');
   const ss = String(sec % 60).padStart(2,'0');
   return hh + ':' + mm + ':' + ss;
+}
+function homeDeadlinePool(){
+  const events = (typeof ChasingDatabase !== 'undefined' && Array.isArray(ChasingDatabase.events))
+    ? ChasingDatabase.events : [];
+  return events.filter(e => e && !REMOVED_EVENT_IDS.has(e.id) && (!state.filterStars.length || eventMatchesStarFilter(e)));
 }
 function renderNextDeadlineBar(events){
   const bar = document.getElementById('nextDeadlineBar');
