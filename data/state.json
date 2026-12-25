@@ -4,7 +4,7 @@
   "xSinceId": null,
   "igLastCheck": null,
   "updatedAt": "2026-12-25T11:55:26.780Z",
-  "eventsSHA256": "6bdfdacd58ef45942f60d5801675abca69d9a785607530a2b213b75b1b49e906",
+  "eventsSHA256": "e2e149554222703c28e699cc1ae233ea201c0d6c9d41bb9249d3bd990ede14ed",
   "pendingReview": [
     {
       "id": "auto-berriz-cal-6afd54c06337e3f8d90457e8",
@@ -400,35 +400,6 @@
           "不要向陌生人转账购买，警惕假票"
         ]
       }
-    },
-    {
-      "id": "auto-berriz-cal-6b2c7546f4f3b6eb341a2323",
-      "star": "IVE",
-      "title": "IVE EP [Looks Can Kill] 발매 기념 베이징 팬사인회 – YIZHIYU (레이 불참)",
-      "date": "2027-01-23",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "签售会",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（Berriz 日历），未经人工核实，时间与场地以官方口径为准。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      },
-      "platform": "YIZHIYU"
     },
     {
       "id": "auto-berriz-2962",

@@ -9,8 +9,8 @@ const founder = JSON.parse(rd('data/founder-approved.json'));
 const legacy = founder.events.map(e => e.legacy), all = [...doc.events, ...legacy];
 const by = id => all.find(e => e.id === id), idx = rd('index.html');
 
-t('對賬 154＋簽核 5 ＝ 159', all.length === 159 && doc.events.length === 154 && legacy.length === 5, String(all.length));
-t('id 唯一', new Set(all.map(e => e.id)).size === 159);
+t('對賬 155＋簽核 5 ＝ 160（2026-12-25 加北京簽售）', all.length === 160 && doc.events.length === 155 && legacy.length === 5, String(all.length));
+t('id 唯一', new Set(all.map(e => e.id)).size === 160);
 t('隔離 2 筆不在站（events/curated）',
   ['ive-sg-1223','ive-minive-hk-1204'].every(id => !by(id) && !curated.events.some(e => e.id === id)));
 t('恢復 3 筆官方口徑：PUBG 兩筆＋ASEA 已中止（3 app、無 Liz、無二手鏈）',

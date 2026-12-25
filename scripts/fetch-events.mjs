@@ -270,6 +270,8 @@ const QUARANTINED_IDS = new Set(['ive-sg-1223', 'ive-minive-hk-1204']);
 export const FOUNDER_EXCLUDED_IDS = new Set([
   'auto-berriz-cal-6b07a23690ffb213e402bf5d', // 12-02 Renegade 發布
   'auto-berriz-cal-6b18bbf102675887c25a518c', // 12-16 Rei 綜藝
+  'auto-berriz-cal-6b2c7546f4f3b6eb341a2323', // 2027-01-23 北京簽售日曆版，已核實上站 curated ive-fansign-yizhiyu-beijing-0123，防回流待核誤報
+  'auto-berriz-3049', // 同場 Berriz 公告海報版，已核實上站，防回流待核誤報
 ]);
 export function isFounderExcluded(ev) {
   return Boolean(ev && FOUNDER_EXCLUDED_IDS.has(ev.id));
@@ -685,18 +687,38 @@ async function fetchBerrizNotices() {
       const pub = n.reservedAt ? new Date(n.reservedAt) : now;
       if (!Number.isNaN(pub.getTime()) && now - pub > 45 * 24 * 3600 * 1000) continue; // 45 天前的旧公告不看。
       // 取详情正文：平台、场地、日期多半写在正文里。
-      let bodyText = '';
+      let bodyText = '', bodyHtml = '';
       try {
         const d = await fetchJson(`${BERRIZ_API}/community/${BERRIZ_COMMUNITY_ID}/notices/${n.communityNoticeId}`, { headers });
         const cn = d.data && d.data.communityNotice;
-        if (cn && cn.body) bodyText = stripTags(cn.body);
+        if (cn && cn.body) { bodyHtml = cn.body; bodyText = stripTags(cn.body); }
       } catch (e) {
         warn(`Berriz 公告 ${n.communityNoticeId} 详情读取失败，只用标题解析：`, e.message);
       }
       const text = `${title}\n${bodyText}`;
       const ref = !Number.isNaN(pub.getTime()) ? pub : now;
       const date = extractDate(text, ref);
-      if (!date) continue; // 标题/正文都没有明确的行程日期就不要。
+      if (!date) {
+        // 海报图公告（2026-12-25 北京签售漏报教训）：标题是行程、正文只有图、
+        // 日期全在海报里。以前静默跳过，现在生成待核候选进 pendingReview，
+        // date 暂用公告发布日（KST）占位并打「海报待读」标签，人工读图核实后
+        // 写 curated；可能与 Berriz 日历同场条目重复，人工去重。无图无日期仍跳过。
+        if (!/<img[\s>]/i.test(bodyHtml)) continue;
+        const ev = makeAutoEvent({
+          id: `auto-berriz-${n.communityNoticeId}`,
+          star: 'IVE',
+          title,
+          date: kstDate(ref.toISOString()),
+          sourceUrl: BERRIZ_NOTICE_LIST_URL,
+          venueHint: matchKnownVenue(text),
+          sourceLabel: 'Berriz 公告（海报图）',
+          rawText: text,
+          extraTags: ['海报待读'],
+        });
+        ev.desc = '自动抓取（Berriz 公告海报图），正文无文字日期，date 为公告发布日占位、非活动日期；须人工读海报核实后写 curated，可能与日历同场条目重复。';
+        out.push(ev);
+        continue;
+      }
       out.push(makeAutoEvent({
         id: `auto-berriz-${n.communityNoticeId}`,
         star: 'IVE',

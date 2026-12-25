@@ -38,5 +38,10 @@ jobs:
           IG_CHECK_INTERVAL_HOURS: ${{ vars.IG_CHECK_INTERVAL_HOURS }}
         run: node scripts/fetch-events.mjs
 
+  
+      - name: 待核队列 Slack 通知
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: node scripts/notify-pending.mjs
       - name: 核對雙檔及提交邊界
         run: bash scripts/publish-checked.sh
