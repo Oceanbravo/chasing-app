@@ -380,3 +380,90 @@ html,body{overflow-x:hidden}
   #cloudAuthModal .modal{width:100%;max-width:none;max-height:92vh;border-left:0;border-right:0;border-bottom:0}
 }
 
+/* ============ UI 第二輪：詳情／FanHub／日曆／設定／報料（E3 四色） ============ */
+.detail-title-block{padding:4px 0 12px;border-bottom:2px solid var(--ink)}
+.detail-kicker{font-size:13px;color:var(--mute);letter-spacing:.02em}
+.detail-title{font-size:22px;font-weight:800;line-height:1.35;margin:6px 0;overflow-wrap:anywhere;color:var(--ink)}
+.detail-when,.detail-days{font-size:13.5px;color:var(--ink);line-height:1.55}
+.detail-days{margin-top:4px;font-weight:750}
+.detail-skel{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+.detail-skel h4{font-size:15px;margin:0 0 10px;color:var(--ink);font-weight:800}
+.detail-skel h4 .e3-sec-num{margin-right:8px;color:var(--blue);font-variant-numeric:tabular-nums}
+.detail-skel p,.detail-skel li,.detail-legacy,.detail-source{font-size:14px;line-height:1.65;color:var(--ink)}
+.detail-elig-sum{margin:0 0 12px}
+.detail-round{margin:0 0 12px;padding:0 0 0 12px;border-left:3px solid #DAD4C6}
+.detail-round.is-current{border-left-color:#567ACE}
+.detail-round-name{font-weight:800;margin-bottom:4px}
+.detail-round-deadline b{font-weight:800}
+.detail-official-btn{
+  display:block;width:100%;min-height:48px;margin:0;border:0;border-radius:0;
+  background:var(--ink);color:var(--paper);font-size:16px;font-weight:800;cursor:pointer;text-align:center;line-height:48px;text-decoration:none;
+}
+.detail-official-host{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
+.detail-docs,.detail-steps{margin:0;padding-left:1.2em}
+.detail-source{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.detail-legacy{margin:16px 0 0}
+.tip-credit{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.tip-queue-block{margin:22px 0}
+.tip-queue-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.tip-queue-row b{display:block;margin-bottom:4px}
+.tip-queue-row p{margin:0 0 4px;overflow-wrap:anywhere}
+.tip-queue-row small{color:var(--mute);overflow-wrap:anywhere}
+.tip-field{display:block;margin:12px 0}
+.tip-field span{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.tip-field textarea,.tip-field input{
+  display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;
+  border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:inherit;
+}
+.tip-form-error{color:var(--ink);font-weight:700}
+
+#page-fanhub .fanhub-how{
+  border-left:2px solid var(--ink);background:transparent;padding:10px 0 10px 12px;margin:12px 0 18px;
+}
+#page-fanhub .fanhub-how-action{margin-top:10px}
+#page-fanhub .fanhub-submit-main,#page-fanhub .btn-primary{
+  background:var(--ink);border-color:var(--ink);color:var(--paper);border-radius:0;box-shadow:none;
+}
+.fan-feed{display:block;max-width:none;gap:0}
+.fan-post.fan-post-row{
+  display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:8px;align-items:center;
+  border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;
+  padding:14px 0;box-shadow:none;
+}
+.fan-post-title{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  border:0;background:none;padding:0;margin:0;text-align:left;font:inherit;
+  font-size:16px;font-weight:750;color:var(--ink);min-height:44px;cursor:pointer;
+}
+.fan-post-go{color:var(--mute);font-size:20px;line-height:1}
+.fan-post-detail{grid-column:1 / -1;padding:4px 0 8px}
+.fan-feed-chip{border-radius:0;box-shadow:none;background:transparent;color:var(--ink);border-color:var(--line)}
+.fan-feed-chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fan-post-avatar,.fan-post-tag,.fan-post-tag-seen{display:none}
+
+#page-calendar,#page-settings,#page-fanhub{background:var(--paper);color:var(--ink)}
+#page-calendar .r04-pagehead h1,#page-settings .r04-pagehead h1,#page-fanhub .r04-pagehead h1{
+  font-size:28px;font-weight:800;letter-spacing:-.03em;
+}
+#page-calendar .folio,#page-fanhub .folio,#page-profile .folio{display:none}
+#page-calendar .cal-wrap,#page-calendar .ui-v2-month{
+  border:0;border-radius:0;box-shadow:none;background:transparent;padding:0;
+}
+#page-calendar .cal-cell{
+  border-radius:0;box-shadow:none;background:transparent;border:1px solid var(--line);color:var(--ink);
+}
+#page-calendar .cal-cell.has{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+#page-calendar .cal-cell.today{outline:2px solid var(--blue);outline-offset:-2px}
+#page-calendar .cal-cell .lane{background:transparent;color:var(--blue);border-radius:0}
+#page-calendar .cal-mini{
+  display:block;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;
+  background:transparent;padding:12px 0;
+}
+#page-calendar .cal-mini .avatar{display:none}
+#page-calendar .chip,#page-calendar .icon-btn{border-radius:0;box-shadow:none}
+#page-calendar .chip .avatar{display:none}
+#page-settings .switch{border-radius:0;box-shadow:none}
+#page-settings .switch:before{border-radius:0}
+#page-settings h1,#page-settings h2,#page-settings h3{color:var(--ink)}
+#page-settings .btn,#page-settings .sel,#page-settings .panel{border-radius:0;box-shadow:none}
+

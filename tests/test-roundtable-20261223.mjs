@@ -81,7 +81,7 @@ t('curated 與 events 短名一致（共有 id）',
   curated.events.every(e => (e.shortTitle || '') === (by(e.id).shortTitle || '')));
 t('卡片用短名、詳情保留原題接線',
   idx.includes('displayText(eventShortTitle(ev))')
-  && idx.includes('<div class="detail-title">${escapeHtml(displayText(ev.title))}</div>'));
+  && idx.includes('<div class="detail-title">${escapeHtml(displayText(ev.title || eventShortTitle(ev)))}</div>'));
 
 // 信任標識
 const arch = all.filter(e => e.archiveNote);
@@ -120,7 +120,7 @@ t('金唱片 ICT 當地時間卡片標示＋MAISEAT 已開售＋餘票核不到�
 t('Withmuu/MBC 維持待核實口徑（場館未公開/待确认）',
   by('auto-berriz-2997').location === '場館官方未公開'
   && by('auto-berriz-cal-6b1f49f07cf2033aa3c8369c').location === '待确认');
-t('詳情信任行接線、首頁列表不掛來源核實尾巴', idx.includes('class="detail-trust"')
+t('詳情不再重複掛信任行、首頁列表不掛來源核實尾巴', !idx.includes('class="detail-trust"')
   && r04.includes('r04-trust')
   && !idx.includes('<p class="ev-trust">${escapeHtml(trustLine(ev))}</p>')
   && idx.includes("uiT('待確認')") && idx.includes("uiT('已核')") && idx.includes("uiT('已結束')"));
@@ -162,7 +162,7 @@ t('SBS 按鈕標籤官方網站（指向官網首頁、非公告頁）',
 t('FanHub 頁面/我的入口/投稿入口仍在',
   idx.includes('id="page-fanhub"') && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js'));
-t('SW v35', sw.includes("'chasing-v35'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
+t('SW v36', sw.includes("'chasing-v36'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

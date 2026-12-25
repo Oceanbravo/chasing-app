@@ -63,10 +63,10 @@ t('SQL RLS 自己讀寫+profiles 公開讀',sql.includes('auth.uid() = user_id')
 t('登入/恢復/登出事件接線',cloud.includes("emitAuth('merge')")&&cloud.includes("emitAuth('cloud')")
   &&cloud.includes("emitAuth('out')")&&js.includes('chasing-auth-change'));
 t('FanHub 發帖帶雲端暱稱+頭像 URL',submit.includes('ChasingProfileCloud?.nickname')&&submit.includes('avatarUrl:avatarUrl||null'));
-t('帖卡真頭像/首字母+只認本站',spots.includes('fan-post-avatar-img')&&spots.includes('fanPostAvatarOrNull')&&spots.includes('esc(initial)'));
+t('目錄行不渲染帖卡頭像，頭像解析仍只認本站',!spots.includes('fan-post-avatar')&&spots.includes('fanPostAvatarOrNull')&&spots.includes('public\\/avatars\\/'));
 t('舊文案清掉',!idx.includes('暱稱與頭像只存在這台裝置')&&!cloud.includes('仍只在此裝置')&&!idx.includes('本機個人資料'));
 t('設定頁關注開關+同步說明',idx.includes('id="profileFollows"')&&idx.includes('id="profileCloudNote"'));
-t('SW v35+CORE',sw.includes("'chasing-v35'")&&sw.includes('./assets/profile-cloud.js'));
+t('SW v36+CORE',sw.includes("'chasing-v36'")&&sw.includes('./assets/profile-cloud.js'));
 t('語言可程式切換',lang.includes('setLanguage'));
 const keys=[...js.matchAll(/\bt\('([^']*[\u3400-\u9fff][^']*)'\)/g)].map(m=>m[1]);
 const missing=[...new Set(keys)].filter(k=>!lang.includes(JSON.stringify(k)+':['));

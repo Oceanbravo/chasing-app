@@ -130,6 +130,7 @@
     const description=String(b.description||row.title||'').trim();
     if(!description)return null;
     return {id:row.id,source:'cloud',eventId:String(b.eventId||row.star_id),eventIds:null,
+      title:String(row.title||description.split('\n')[0]||'物料帖').slice(0,80),
       nickname:String(b.nickname||'粉絲').slice(0,60),description:description.slice(0,2000),
       reportType:b.reportType==='seen'?'seen':'give',
       dealType:row.deal_type==='trade'?'trade':'free',
@@ -142,6 +143,7 @@
   function fanPostFromStatic(s){
     const bits=[s.title,s.note,s.conditions].filter(Boolean);
     return {id:'static-'+s.id,source:'static',eventId:s.eventId,eventIds:s.eventIds||null,
+      title:String(s.title||'').slice(0,80),
       nickname:s.publisher,description:bits.join('\n'),reportType:'give',dealType:s.kind,
       conditions:'',place:s.placeText||'',timeText:s.dateTbd?'':fanSpotTimeText(s),
       dateTbd:!!s.dateTbd,spotStatus:s.status,verified:s.verified,seenAt:'',sourceUrl:s.sourceUrl,imageUrl:null,
@@ -159,30 +161,26 @@
     return s.slice(0,10);
   }
   function fanPostCardHtml(p,esc,t,opts){
-    const o=opts||{}, now=o.now||new Date();
-    const initial=[...String(p.nickname||'粉')].find(c=>/[^\s@]/.test(c))||'粉';
-    const typeBadge=p.editorial
-      ? `<span class="fan-post-tag fan-post-tag-editorial" data-ui-text="編輯整理">${esc(t('編輯整理'))}</span>`
-      : p.reportType==='seen'
-        ? `<span class="fan-post-tag fan-post-tag-seen" data-ui-text="我看到的">${esc(t('我看到的'))}</span>`
-        : `<span class="fan-post-tag" data-ui-text="我派發">${esc(t('我派發'))}</span>`;
+    const o=opts||{};
+    const title=String(p.title|| (p.description||'').split('\n')[0] || t('物料帖')).slice(0,80);
     const placeLine=[p.place,
       p.dateTbd?t('日期待站子公告'):'',
       !p.place&&p.source==='static'&&p.spotStatus==='announced'?t('地點當日公布，請留意原帖更新。'):'',
       p.reportType==='seen'&&(p.seenAt||p.timeText)?t('目擊時間 {time}',{time:p.seenAt||p.timeText}):p.timeText
     ].filter(Boolean).join(' · ');
-    return `<article class="fan-post${p.spotStatus==='soldout'||p.spotStatus==='cancelled'?' fan-post-dim':''}" data-fan-post="${esc(p.id)}">
-      <div class="fan-post-head">${p.avatarUrl?`<img class="fan-post-avatar fan-post-avatar-img" alt="" loading="lazy" src="${esc(p.avatarUrl)}">`:`<span class="fan-post-avatar" aria-hidden="true">${esc(initial)}</span>`}
-        <div class="fan-post-who"><b>${esc(p.nickname)}</b><small>${esc(fanPostRelative(p.createdAt,now,t))}</small></div>
-        ${typeBadge}${p.spotStatus==='soldout'?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="已發完">${esc(t('已發完'))}</span>`:p.spotStatus==='cancelled'?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="已取消">${esc(t('已取消'))}</span>`:''}${p.editorial&&p.verified===false?`<span class="fan-post-tag fan-post-tag-soft" data-ui-text="未核實">${esc(t('未核實'))}</span>`:''}<span class="fan-post-tag fan-post-tag-soft" data-ui-text="${p.dealType==='trade'?'交換':'免費派發'}">${esc(t(p.dealType==='trade'?'交換':'免費派發'))}</span></div>
-      ${o.eventLabel?`<button type="button" class="fan-post-event" data-open-detail="${esc(p.eventId)}"># ${esc(o.eventLabel)}</button>`:''}
-      <div class="fan-post-text">${esc(p.description)}</div>
-      ${p.conditions?`<div class="fan-post-conditions">${esc(p.conditions)}</div>`:''}
-      ${p.imageUrl?`<img class="fan-post-img" loading="lazy" alt="" src="${esc(p.imageUrl)}">`:''}
-      ${placeLine?`<div class="fan-post-place">◎ ${esc(placeLine)}</div>`:''}
-      <div class="fan-post-foot">
-        ${p.sourceUrl?`<a target="_blank" rel="noopener noreferrer" href="${esc(p.sourceUrl)}" data-ui-text="查看原帖 ↗">${esc(t('查看原帖 ↗'))}</a>`:''}
-        ${o.own?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(p.id)}" data-ui-text="刪除我的帖子">${esc(t('刪除我的帖子'))}</button>`:''}
+    return `<article class="fan-post fan-post-row${p.spotStatus==='soldout'||p.spotStatus==='cancelled'?' fan-post-dim':''}" data-fan-post="${esc(p.id)}">
+      <button type="button" class="fan-post-title" data-fan-open="${esc(p.id)}">${esc(title)}</button>
+      <span class="fan-post-go" aria-hidden="true">›</span>
+      <div class="fan-post-detail" hidden>
+        ${o.eventLabel?`<button type="button" class="fan-post-event" data-open-detail="${esc(p.eventId)}">${esc(o.eventLabel)}</button>`:''}
+        <div class="fan-post-text">${esc(p.description)}</div>
+        ${p.conditions?`<div class="fan-post-conditions">${esc(p.conditions)}</div>`:''}
+        ${p.imageUrl?`<img class="fan-post-img" loading="lazy" alt="" src="${esc(p.imageUrl)}">`:''}
+        ${placeLine?`<div class="fan-post-place">${esc(placeLine)}</div>`:''}
+        <div class="fan-post-foot">
+          ${p.sourceUrl?`<a target="_blank" rel="noopener noreferrer" href="${esc(p.sourceUrl)}" data-ui-text="查看原帖 ↗">${esc(t('查看原帖 ↗'))}</a>`:''}
+          ${o.own?`<button type="button" class="fan-post-delete" data-fan-delete="${esc(p.id)}" data-ui-text="刪除我的帖子">${esc(t('刪除我的帖子'))}</button>`:''}
+        </div>
       </div></article>`;
   }
   function fanFeedPosts(staticSpots,cloudRows,events,now,filterEventId){
@@ -277,6 +275,13 @@
       <p class="fan-spots-note" data-ui-text="只寫公開地標，不要發任何人的即時行蹤或私人聯絡方式。">${esc(t('只寫公開地標，不要發任何人的即時行蹤或私人聯絡方式。'))}</p>`;
   }
   document.addEventListener('click',async e=>{
+    const open=e.target.closest?.('[data-fan-open]');
+    if(open){
+      const row=open.closest('.fan-post');
+      const detail=row&&row.querySelector('.fan-post-detail');
+      if(detail) detail.hidden=!detail.hidden;
+      return;
+    }
     const chip=e.target.closest?.('[data-fan-filter]');
     if(chip){ feedFilter=chip.getAttribute('data-fan-filter')||''; mountHub(); return; }
     const del=e.target.closest?.('[data-fan-delete]');
