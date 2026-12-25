@@ -1,0 +1,38 @@
+import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+const review = await import('data:text/javascript,' + encodeURIComponent(readFileSync('supabase/functions/tip-review/index.ts', 'utf8')));
+const forward = await import('data:text/javascript,' + encodeURIComponent(readFileSync('supabase/functions/tip-to-slack/index.ts', 'utf8')));
+let pass = 0, fail = 0;
+const ok = (name, cond) => { cond ? pass++ : fail++; console.log(cond ? 'PASS' : 'FAIL', name); };
+const SECRET = 'test-signing-secret';
+const now = 1798200000;
+function slackReq(actionId, tipId, secret = SECRET, ts = now) {
+  const payload = { actions: [{ action_id: actionId, value: tipId }], user: { username: 'kamen' }, response_url: 'https://hooks.slack.com/actions/test' };
+  const body = new URLSearchParams({ payload: JSON.stringify(payload) }).toString();
+  const sig = 'v0=' + createHmac('sha256', secret).update(`v0:${ts}:${body}`).digest('hex');
+  return new Request('https://x/', { method: 'POST', headers: { 'x-slack-request-timestamp': String(ts), 'x-slack-signature': sig, 'content-type': 'application/x-www-form-urlencoded' }, body });
+}
+const env = (m) => (n) => m[n] ?? '';
+const baseEnv = { SLACK_SIGNING_SECRET: SECRET, SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc' };
+const tipId = '734d0b3d-43ad-4705-9242-7e1e37db0000';
+let calls = [];
+let res = await review.handleTipReview(slackReq('tip_approve', tipId), { envGet: env(baseEnv), nowSec: now, log: () => {}, fetchImpl: async (url, opts) => { calls.push([url, opts]); return url.includes('rest/v1') ? new Response(JSON.stringify([{ id: tipId }]), { status: 200 }) : new Response('ok', { status: 200 }); } });
+ok('approve 200', res.status === 200);
+ok('patch pending only + approved', calls[0][0].includes('status=eq.pending') && JSON.parse(calls[0][1].body).status === 'approved' && !!JSON.parse(calls[0][1].body).reviewed_at);
+ok('response_url replaced', calls[1][0].includes('hooks.slack.com') && JSON.parse(calls[1][1].body).replace_original === true);
+res = await review.handleTipReview(slackReq('tip_approve', tipId, 'wrong'), { envGet: env(baseEnv), nowSec: now, log: () => {}, fetchImpl: async () => { throw new Error('should not call'); } });
+ok('bad signature 401', res.status === 401);
+res = await review.handleTipReview(slackReq('tip_reject', tipId, SECRET, now - 1000), { envGet: env(baseEnv), nowSec: now, log: () => {}, fetchImpl: async () => new Response('[]', { status: 200 }) });
+ok('stale 401', res.status === 401);
+res = await review.handleTipReview(slackReq('tip_reject', tipId), { envGet: env(baseEnv), nowSec: now, log: () => {}, fetchImpl: async (url) => url.includes('rest/v1') ? new Response('[]', { status: 200 }) : new Response('ok', { status: 200 }) });
+ok('already processed changed=false', (await res.json()).changed === false);
+calls = [];
+const fwdReq = () => new Request('https://x/', { method: 'POST', headers: { 'x-tip-secret': 's3cret', 'content-type': 'application/json' }, body: JSON.stringify({ type: 'INSERT', record: { id: tipId, nickname: 'No.901', body: '測試', source_url: 'https://example.com', status: 'pending', created_at: '2026-12-25T12:00:00Z' } }) });
+res = await forward.handleTipToSlack(fwdReq(), { envGet: env({ TIP_WEBHOOK_SECRET: 's3cret', SLACK_BOT_TOKEN: 'xoxb-test', SLACK_CHANNEL_ID: 'C123' }), log: () => {}, fetchImpl: async (url, opts) => { calls.push([url, opts]); return new Response(JSON.stringify({ ok: true }), { status: 200 }); } });
+const sent = JSON.parse(calls[0][1].body);
+ok('forward bot buttons', res.status === 200 && sent.blocks[1].elements[0].action_id === 'tip_approve' && sent.blocks[1].elements[0].value === tipId && sent.blocks[1].elements[1].action_id === 'tip_reject');
+calls = [];
+res = await forward.handleTipToSlack(fwdReq(), { envGet: env({ TIP_WEBHOOK_SECRET: 's3cret', SLACK_WEBHOOK_URL: 'https://hooks.slack.com/services/x' }), log: () => {}, fetchImpl: async (url, opts) => { calls.push([url, opts]); return new Response('ok', { status: 200 }); } });
+ok('forward webhook fallback', res.status === 200 && calls[0][0].includes('hooks.slack.com'));
+console.log(`OK ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);
