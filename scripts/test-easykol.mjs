@@ -129,13 +129,15 @@ function summarizePost(item) {
     'taken_at', 'timestamp', 'postedAt', 'date', 'time',
   ]);
   const url = pick(item, ['url', 'permalink', 'link', 'postUrl', 'tweetUrl', 'shareUrl']);
-  const id = pick(item, ['tweetId', 'id', 'postId', 'shortcode', 'code']);
+  const shortcode = pick(item, ['shortcode', 'code']);
+  const id = pick(item, ['tweetId', 'id', 'postId']) ?? shortcode;
   const media = pick(item, [
     'media', 'mediaUrl', 'mediaUrls', 'imageUrl', 'images', 'videoUrl',
     'thumbnailUrl', 'displayUrl', 'coverUrl', 'mediaType',
   ]);
   return {
     id: id ?? null,
+    shortcode: shortcode ?? null,
     time: time ?? null,
     url: url ?? null,
     hasText: text != null && String(text).length > 0,
@@ -144,6 +146,51 @@ function summarizePost(item) {
     hasMediaField: media != null,
     mediaKind: media == null ? null : Array.isArray(media) ? `array:${media.length}` : typeof media,
     fieldNames: Object.keys(item),
+  };
+}
+
+function postCoverage(items) {
+  const rows = Array.isArray(items) ? items : [];
+  let nonemptyText = 0;
+  let emptyText = 0;
+  let withTime = 0;
+  let withUrl = 0;
+  let withShortcode = 0;
+  let withMedia = 0;
+  for (const item of rows) {
+    const summary = summarizePost(item);
+    if (!summary) continue;
+    if (summary.hasText) nonemptyText += 1;
+    else emptyText += 1;
+    if (summary.time) withTime += 1;
+    if (summary.url) withUrl += 1;
+    if (summary.shortcode) withShortcode += 1;
+    if (summary.hasMediaField) withMedia += 1;
+  }
+  return {
+    count: rows.length,
+    nonemptyText,
+    emptyText,
+    withTime,
+    withUrl,
+    withShortcode,
+    withMedia,
+  };
+}
+
+function publicIdentity(data) {
+  if (!data || typeof data !== 'object') return null;
+  const links = Array.isArray(data.links)
+    ? data.links.filter((item) => typeof item === 'string' && /^https?:\/\//i.test(item))
+    : [];
+  return {
+    username: data.username ?? null,
+    displayName: data.displayName ?? null,
+    verified: data.verified ?? null,
+    followerCount: data.followerCount ?? null,
+    postCount: data.postCount ?? null,
+    links,
+    asOf: data.asOf ?? null,
   };
 }
 
@@ -298,14 +345,40 @@ async function probeX(handle) {
   return {
     platform: 'x',
     handle,
+    identity: publicIdentity(user.json?.data),
     user: publicCallView(user),
     tweetsByUsername: publicCallView(tweetsByUsername),
     tweetsByIds: tweetsByIds ? publicCallView(tweetsByIds) : null,
     listSource,
     tweetCount: tweets.length,
+    coverage: postCoverage(tweets),
     latest: latest ? latest.summary : null,
     freshness: freshness(latest?.summary?.time, fetchedAt),
     asOf: tweetsByUsername.json?.data?.asOf ?? user.json?.data?.asOf ?? null,
+  };
+}
+
+// 官方页上看到的公开帖 ID，只用来查看 /x/tweets 的字段，不能当成发现新帖。
+const OBSERVED_TWEET_IDS = {
+  IVEstarship: '2136356685359018179',
+  IVEstarship_JP: '2134543831924380026',
+};
+
+async function probeObservedTweets() {
+  const ids = Object.values(OBSERVED_TWEET_IDS);
+  const call = await callApi({
+    name: 'x/tweets:observed-ids',
+    path: '/x/tweets',
+    body: { tweetIds: ids },
+  });
+  const tweets = extractList(call.json?.data, ['tweets', 'items', 'posts']);
+  return {
+    note: 'Field inspection of tweet IDs seen on official X pages. Not a discovery result.',
+    ids: OBSERVED_TWEET_IDS,
+    call: publicCallView(call),
+    tweetCount: tweets.length,
+    coverage: postCoverage(tweets),
+    items: tweets.map((item) => summarizePost(item)),
   };
 }
 
@@ -323,7 +396,7 @@ async function probeInstagram(handle) {
   const posts = extractList(postsCall.json?.data, ['posts', 'items', 'medias']);
   const latest = latestByTime(posts);
   let single = null;
-  const shortcode = latest?.summary?.id;
+  const shortcode = latest?.summary?.shortcode;
   if (shortcode) {
     single = await callApi({
       name: `instagram/post:${shortcode}`,
@@ -334,10 +407,12 @@ async function probeInstagram(handle) {
   return {
     platform: 'instagram',
     handle,
+    identity: publicIdentity(user.json?.data),
     user: publicCallView(user),
     posts: publicCallView(postsCall),
     single: single ? publicCallView(single) : null,
     postCount: posts.length,
+    coverage: postCoverage(posts),
     latest: latest ? latest.summary : null,
     singleSummary: single?.json?.data ? summarizePost(single.json.data) : null,
     freshness: freshness(latest?.summary?.time, postsCall.fetchedAt),
@@ -404,6 +479,7 @@ async function main() {
     if (account.platform === 'x') report.accounts.push(await probeX(account.handle));
     else report.accounts.push(await probeInstagram(account.handle));
   }
+  report.observedTweets = await probeObservedTweets();
   report.errors = await probeErrors();
   report.rateLimit = await probeRateLimit();
   report.finishedAt = new Date().toISOString();
