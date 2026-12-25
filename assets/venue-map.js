@@ -128,9 +128,9 @@
     }},12000);
   }
   function navButtons(v){
-    const view=`<a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc(v.navigation.view)}">${esc(t(v.navigation.provider==='Naver'?'在 Naver 地圖中查看 ↗':'在地圖中查看 ↗'))}</a>`;
-    const dir=v.navigation.directions!==v.navigation.view
-      ?`<a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc(v.navigation.directions)}" data-ui-text="規劃路線 ↗">${esc(t('規劃路線 ↗'))}</a>`:'';
+    // 有核實座標一律兩顆：在地圖中查看、規劃路線。Naver 的 view/directions 相同時仍顯示兩顆。
+    const view=`<a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc(v.navigation.view)}">${esc(t('在地圖中查看 ↗'))}</a>`;
+    const dir=`<a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc(v.navigation.directions||v.navigation.view)}" data-ui-text="規劃路線 ↗">${esc(t('規劃路線 ↗'))}</a>`;
     return view+dir;
   }
   function venueText(v,ev){
@@ -147,8 +147,16 @@
     await load();
     if(!host.isConnected)return; // 詳情已換／關閉
     const list=venuesForEventFrom(venues,ev);
-    if(!list.length)return; // 保留「待核實」回退（含東京都内某所）
+    if(!list.length){
+      // 無核實座標：有場館名只留「按場館名稱搜尋」；無場館不渲染該行。
+      const search=typeof venueSearch==='function'?venueSearch(ev):'';
+      if(search){host.classList.remove('detail-map');host.classList.add('detail-map-search');host.innerHTML=search;}
+      else host.remove();
+      return;
+    }
     destroyDetail();
+    host.classList.add('detail-map');
+    host.classList.remove('detail-map-search');
     let current=list[0];
     const tabs=list.length>1?`<div class="venue-map-tabs" role="tablist" aria-label="${esc(t('場館'))}">${list.map((v,i)=>
       `<button type="button" role="tab" data-venue-tab="${esc(v.id)}" aria-selected="${i===0}">${esc(v.name)}${v.sessions.length?` <small>${esc(v.sessions.map(s=>s.date.slice(5)).join(' / '))}</small>`:''}</button>`).join('')}</div>`:'';

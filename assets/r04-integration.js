@@ -29,10 +29,9 @@
       <div><h3><button data-open-detail="${esc(ev.id)}">${esc((short?cjk(short):t('活動名稱待官方確認')))} <span aria-hidden="true">›</span></button>${past?`<span class="ev-ended">${esc(t('已結束'))}</span>`:''}</h3><p>${esc(location)}</p>${trust}</div>
     </article>`;
   }
-  let artistSelection='';
   function renderR04Lineup(){
-    const host=$('#r04LineupEvents'), artistHost=$('#r04LineupArtist');
-    if(!host||!artistHost||!window.ChasingDatabase)return;
+    const artistHost=$('#r04LineupArtist');
+    if(!artistHost||!window.ChasingDatabase)return;
     const {catalog,account}=window.ChasingUIV2.read(), q=sText($('#r04LineupSearch')?.value).toLowerCase();
     // Use approved identities from Muse. Only the baseline live IVE display can fall back to existing data.
     const artists=[...catalog.artists.values()].map(a=>({...a,connected:true}));
@@ -42,45 +41,86 @@
       artists.unshift({id:'baseline:IVE',name:'IVE',aliases:[],members:members.map(m=>({name:m.names?.en||m.name,nameZhHant:m.names?.zh||''})).filter(m=>m.name),connected:false});
     }
     const list=artists.filter(a=>[a.name,...a.aliases,...a.members.flatMap(m=>[m.name,m.nameZhHant])].some(s=>s.toLowerCase().includes(q)));
-    const artist=list.find(a=>a.id===artistSelection)||list[0];
-    if(artist&&!artistSelection)artistSelection=artist.id;
     artistHost.innerHTML=list.map((a,i)=>{
-      const active=a===artist, followed=account.followedArtistIds.includes(a.id);
-      const follow=active&&a.connected&&account.auth==='signed-in'&&window.ChasingUIV2.hasAction('setFollow')?
+      const followed=account.followedArtistIds.includes(a.id);
+      const follow=a.connected&&account.auth==='signed-in'&&window.ChasingUIV2.hasAction('setFollow')?
         `<button class="btn btn-ghost" data-ui-action="setFollow" data-artist-id="${esc(a.id)}" data-enabled="${!followed}" aria-pressed="${followed}"${navigator.onLine===false?' disabled':''}>${t(followed?'取消關注':'關注')}</button>`:'';
+      const members=a.members.length?`<ul class="ui-v2-members" aria-label="${esc(t('{artist} 成員',{artist:a.name}))}" role="list">${a.members.map(m=>`<li><span>${esc(m.name)}</span>${m.nameZhHant&&m.nameZhHant!==m.name?` <small lang="zh-Hant">${esc(m.nameZhHant)}</small>`:''}</li>`).join('')}</ul>`:'';
       return `<section class="r04-artist-index">
         <span class="num">${String(i+1).padStart(2,'0')}</span>
-        <div><h2><button type="button" data-ui-artist="${esc(a.id)}" aria-expanded="${active}">${esc(a.name)}</button></h2>
-        ${active?`${a.members.length?`<ul class="ui-v2-members" aria-label="${esc(t('{artist} 成員',{artist:a.name}))}" role="list">${a.members.map(m=>`<li><span>${esc(m.name)}</span>${m.nameZhHant&&m.nameZhHant!==m.name?` <small lang="zh-Hant">${esc(m.nameZhHant)}</small>`:''}</li>`).join('')}</ul>`:''}
-        ${follow}</div>`:'</div>'}</section>`;
+        <div><h2><button type="button" data-lineup-star="${esc(a.name)}">${esc(a.name)}</button></h2>
+        ${members}${follow}</div></section>`;
     }).join('')||'<p class="r04-empty" data-ui-text="尚無符合條件的正式藝人資料。">尚無符合條件的正式藝人資料。</p>';
-    if(!artist){host.replaceChildren();return;}
-    const result=ChasingDatabase.events.filter(e=>(artist.name==='IVE'&&e.star==='IVE')||
-      (artist.connected&&catalog.events.get(e.id)?.artistIds.includes(artist.id)));
-    const d=e=>safeDateSep(e.date,'-'), now=isoToday();
-    const cmp=(a,b)=>typeof compareEventsForList==='function'?compareEventsForList(a,b,now):d(a).localeCompare(d(b));
-    const upcoming=result.filter(e=>validDate(e.date)&&d(e)>=now).sort(cmp);
-    const past=result.filter(e=>validDate(e.date)&&d(e)<now).sort(cmp);
-    host.innerHTML=`<h2>${esc(t('{artist} 行程',{artist:artist.name}))} <span class="sec-count">${esc(t('{count} 場',{count:upcoming.length+past.length}))}</span></h2>${upcoming.length?`<h3 class="list-section-head">${esc(t('即將舉行'))} <span class="sec-count">${esc(t('{count} 場',{count:upcoming.length}))}</span></h3>`+upcoming.map(r04EventCard).join(''):'<p class="r04-empty" data-ui-text="尚無近期正式行程。">尚無近期正式行程。</p>'}${past.length?`<details class="ui-v2-fold"><summary>${esc(t('過往行程'))} <span class="sec-count">${esc(t('{count} 場',{count:past.length}))}</span></summary>${past.map(r04EventCard).join('')}</details>`:''}`;
   }
   // R04-VENUE-LOGIC-START (pure; static test extracts this block and runs it in node)
   function r04PlaceExcluded(v){
     const s=typeof v==='string'?v.trim():'';
     if(!s)return true;
     if(/^(未公布|未公佈|待確認|待确认|待核|待覈實|待核实|未知|TBA\b|TBD\b)/i.test(s))return true;
+    if(/^(場館官方未公開|场馆官方未公开)$/.test(s))return true;
     return /(線上|线上|\bonline\b|某所|都内某|市内某|會場未定|会场未定|未定)/i.test(s); // 東京都内某所等模糊地點不進地點索引
+  }
+  function r04FoldPlace(v){
+    return String(v||'').trim().toLowerCase().replace(/[\s·・,，.。()（）\[\]【】\-_/]/g,'');
+  }
+  function r04HanFold(v){
+    return r04FoldPlace(v).replace(/尔/g,'爾').replace(/东/g,'東').replace(/馆/g,'館').replace(/场/g,'場').replace(/国/g,'國').replace(/竞/g,'競');
+  }
+  function r04SamePlace(a,b){
+    const x=r04HanFold(a), y=r04HanFold(b);
+    return !!x && x===y;
+  }
+  function r04VenueNameMissing(name,city){
+    const n=typeof name==='string'?name.trim():'';
+    if(r04PlaceExcluded(n))return true;
+    return !!(city && r04SamePlace(n,city));
+  }
+  function r04VenueGroupKey(name){
+    const raw=String(name||''), fold=r04HanFold(raw);
+    if(/kyocera|京セラ|京瓷/.test(raw)||/kyocera|京セラ|京瓷/.test(fold))return 'g:kyocera-dome';
+    if(/tokyodome|東京ドーム|东京巨蛋|東京巨蛋/.test(fold)||/tokyo\s*dome/i.test(raw))return 'g:tokyo-dome';
+    if(/mufg/.test(fold)||/国立競技場|国立竞技场|國立競技場/.test(raw))return 'g:mufg-kokuritsu';
+    if(/gocheok|高尺天空/.test(fold)||/gocheok/i.test(raw))return 'g:gocheok';
+    return 'n:'+fold;
+  }
+  function r04VenueLabel(names){
+    const uniq=[];
+    for(const n of names||[]){
+      const s=typeof n==='string'?n.trim():'';
+      if(s&&!uniq.some(x=>r04FoldPlace(x)===r04FoldPlace(s)))uniq.push(s);
+    }
+    if(!uniq.length)return '';
+    const score=n=>{
+      const han=(n.match(/[\u4e00-\u9fff]/g)||[]).length;
+      const kana=/[ぁ-ヿ]/.test(n);
+      return han*8+(kana?0:4)+(/[A-Za-z]/.test(n)&&han?1:0);
+    };
+    const ranked=[...uniq].sort((a,b)=>score(b)-score(a)||b.length-a.length);
+    const primary=ranked[0];
+    const extras=ranked.slice(1).filter(n=>{
+      const p=primary.toLowerCase(), q=n.toLowerCase();
+      return !p.includes(q)&&!q.includes(p);
+    });
+    return extras.length?primary+'（'+extras.join('／')+'）':primary;
   }
   function r04VenueRowsFrom(events){
     const by=new Map();const t=v=>typeof v==='string'?v.trim():'';
     for(const ev of events||[]){
       const name=t(ev.location),city=t(ev.city),country=t(ev.country);
       // 正式資料目前無 country 欄：保持空字串，不虛構、不用 scope 冒充國家。
-      if(r04PlaceExcluded(name)||r04PlaceExcluded(city))continue;
-      const key=[name,city,country].map(x=>x.toLocaleLowerCase()).join('\u0000');
-      if(!by.has(key))by.set(key,{name,city,country,address:t(ev.address),events:[]});
-      const item=by.get(key);item.events.push(ev);if(!item.address&&ev.address)item.address=t(ev.address);
+      // 場館名為空、或與城市名相同（含簡繁），不生成場館行。
+      if(r04VenueNameMissing(name,city)||r04PlaceExcluded(city))continue;
+      const group=r04VenueGroupKey(name);
+      const key=group.startsWith('g:')?group:group+'\u0000'+r04HanFold(city);
+      if(!by.has(key))by.set(key,{name,names:[],city,country,address:t(ev.address),events:[]});
+      const item=by.get(key);
+      if(!item.names.includes(name))item.names.push(name);
+      item.events.push(ev);
+      if(!item.address&&ev.address)item.address=t(ev.address);
+      if(!item.city&&city)item.city=city;
     }
-    return [...by.values()].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')||a.city.localeCompare(b.city,'zh-Hant')||a.country.localeCompare(b.country,'zh-Hant'));
+    return [...by.values()].map(item=>{item.name=r04VenueLabel(item.names);return item;})
+      .sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')||a.city.localeCompare(b.city,'zh-Hant')||a.country.localeCompare(b.country,'zh-Hant'));
   }
   // R04-VENUE-LOGIC-END
   function r04VenueRows(){return r04VenueRowsFrom(ChasingDatabase.events);}
@@ -90,9 +130,12 @@
     const all=r04VenueRows();const rows=all.filter(v=>[v.name,v.city,v.country,v.address].join(' ').toLowerCase().includes(query));
     const counter=$('#r04SpotCount');if(counter)counter.textContent=t('{count} 筆',{count:rows.length});
     host.innerHTML=rows.length?rows.map((v,i)=>{
-      const ev=v.events[0];const venue=window.ChasingVenueMap?.venueForLocation(v.name);
-      const nav=venue?window.ChasingVenueMap.navButtons(venue):venueSearch(ev);
-      return `<article class="r04-spot"><span class="r04-spot-num">${String(i+1).padStart(2,'0')}</span><div><div class="r04-spot-name">${esc(cjk(v.name))}</div><div class="r04-spot-meta">${esc(cjk([v.city,v.country,v.address].filter(Boolean).join(' · ')||t('地區待官方確認')))}</div><div class="r04-row-actions">${nav||'<span class="event-meta" data-ui-text="未有可驗證地圖入口">未有可驗證地圖入口</span>'}<button class="btn btn-ghost" data-open-detail="${esc(ev.id)}" data-ui-text="相關行程">相關行程</button></div></div></article>`;
+      const ev=v.events[0];
+      let venue=null;
+      for(const n of v.names||[v.name]){venue=window.ChasingVenueMap?.venueForLocation(n);if(venue)break;}
+      if(!venue)for(const item of v.events){const hits=window.ChasingVenueMap?.venuesForEvent?.(item)||[];if(hits[0]){venue=hits[0];break;}}
+      const nav=venue?window.ChasingVenueMap.navButtons(venue):(typeof venueSearch==='function'?venueSearch(ev):'');
+      return `<article class="r04-spot"><span class="r04-spot-num">${String(i+1).padStart(2,'0')}</span><div><div class="r04-spot-name">${esc(cjk(v.name))}</div><div class="r04-spot-meta">${esc(cjk([v.city,v.country,v.address].filter(Boolean).join(' · ')||t('地區待官方確認')))}</div><div class="r04-row-actions">${nav}<button class="btn btn-ghost" data-open-detail="${esc(ev.id)}" data-ui-text="相關行程">相關行程</button></div></div></article>`;
     }).join(''):'<div class="r04-empty" data-ui-text="正式行程沒有符合條件的具體地點。">正式行程沒有符合條件的具體地點。</div>';
   }
   function renderR04Timeline(){
@@ -173,11 +216,13 @@
   document.addEventListener('input',e=>{if(e.target.id==='r04LineupSearch')renderR04Lineup();if(e.target.id==='r04SpotSearch')renderR04Spots();});
   document.addEventListener('change',e=>{if(e.target.id==='r04TimelineDate'){timelineDate=e.target.value;renderR04Timeline();}});
   document.addEventListener('click',e=>{
-    const b=e.target.closest?.('[data-ui-artist]');
-    if(b){artistSelection=b.dataset.uiArtist;renderR04Lineup();$('#r04LineupEvents h2')?.scrollIntoView({block:'nearest'});}
+    const b=e.target.closest?.('[data-lineup-star]');
+    if(!b)return;
+    const name=b.getAttribute('data-lineup-star')||'';
+    if(typeof selectHomeArtist==='function')selectHomeArtist(name);
   });
   document.addEventListener('click',e=>{const rem=e.target.closest('[data-remove-saved]');if(rem&&typeof saved!=='undefined'){try{const m=readSaved();m.delete(rem.dataset.removeSaved);localStorage.setItem(savedKey,JSON.stringify([...m].map(([id,item])=>item||id)));saved=m;renderR04Plan();}catch(_){toast('本機收藏資料受到保護，未能移除');}}});
-  window.R04Integration={venueRows:r04VenueRows,venueRowsFrom:r04VenueRowsFrom,placeExcluded:r04PlaceExcluded,renderLineup:renderR04Lineup,renderSpots:renderR04Spots,renderTimeline:renderR04Timeline,renderPlan:renderR04Plan};
+  window.R04Integration={venueRows:r04VenueRows,venueRowsFrom:r04VenueRowsFrom,placeExcluded:r04PlaceExcluded,venueNameMissing:r04VenueNameMissing,renderLineup:renderR04Lineup,renderSpots:renderR04Spots,renderTimeline:renderR04Timeline,renderPlan:renderR04Plan};
   window.addEventListener('chasing-language-change',()=>{
     renderTypeFilters();
     renderChips();
