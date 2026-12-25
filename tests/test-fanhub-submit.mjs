@@ -68,7 +68,7 @@ t('雲端 XSS/假圖連結擋',(()=>{const x=L.fanPostParseCloud({...cloudRow,bo
   const h=L.fanPostCardHtml(x,esc,tt,{now:NOW}); return !h.includes('<script>')&&!h.includes('javascript:')&&!h.includes('<b>n</b>');})());
 
 // 接線：登入彈窗/我的頂部/圖片/刪除/SW/SQL
-t('未登入點發帖直接彈登入、登入後回來',subJs.includes("openAuth(()=>open(eventId))")&&cloudJs.includes('cloudAuthModal')&&cloudJs.includes('authCallback'));
+t('未登入點發帖直接彈登入、登入後回來',subJs.includes("openAuth(()=>open(eventId,checkin))")&&cloudJs.includes('cloudAuthModal')&&cloudJs.includes('authCallback'));
 t('我的頁頭像登入層+登入後層內登出',cloudJs.includes('data-me-open')&&cloudJs.includes('點頭像登入，同步收藏與暱稱')&&cloudJs.includes('openAccountLayer')&&cloudJs.includes("data-cloud-action=\"signout\""));
 t('圖片壓縮 max1600/jpeg/3MB+預覽',subJs.includes('1600')&&subJs.includes("'image/jpeg'")&&subJs.includes('3*1024*1024')&&subJs.includes('fsImagePreview'));
 t('Storage 自己資料夾+publishable+Bearer',cloudJs.includes("/storage/v1/object/fan-spots/")&&cloudJs.includes("session.user.id+'/'")&&cloudJs.includes('uploadFanImage'));
