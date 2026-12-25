@@ -75,6 +75,11 @@ t('東京國立下一節點讀 applyEnd，抽選輪不漏截止',
   api.parseDeadlineCandidates(tokyo).some(n => n.date === '2027-01-07' && n.time === '23:59')
   && tokyoHtml.includes('2026-12-23 18:00–2027-01-07 23:59')
   && tokyoHtml.includes('官方未公布'));
+t('東京國立 05 只出編號步驟，不重複清單',
+  tokyoHtml.includes('detail-steps') && !tokyoHtml.includes('detail-docs')
+  && (tokyoHtml.match(/全電子票/g) || []).length === 1);
+t('詳情不再重複演出藝人塊',
+  !rd('assets/ui-v2-coordination.js').includes('ui-v2-performers'));
 const hello = events.find(e => e.id === 'ive-fansign-hellolive-1227');
 const helloHtml = api.renderDetailSkeleton(hello);
 t('HelloLive 既有 nodes 不編結果入金官方未公布',

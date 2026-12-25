@@ -2715,7 +2715,7 @@ function renderDetailSkeleton(ev){
   const official = officialEntryHtml(ev);
   if(official) sections.push('<section class="detail-skel" data-skel="official"><h4><span class="e3-sec-num">04</span> '+escapeHtml(uiT('官方入口'))+'</h4>'+official+'</section>');
   const steps = detailStepItems(ev);
-  const docs = detailDocumentItems(ev).filter(d => !steps.some(s => s.includes(d) || d.includes(s)));
+  const docs = steps.length ? [] : detailDocumentItems(ev);
   if(docs.length || steps.length){
     const bits = [];
     if(docs.length) bits.push('<ul class="detail-docs">'+docs.map(x => '<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ul>');

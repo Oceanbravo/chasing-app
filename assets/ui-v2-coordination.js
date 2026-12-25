@@ -60,7 +60,6 @@
     const sessions=!ev.sessions?.length&&info?.sessions.length?`<details class="ui-v2-detail-fold"><summary data-ui-text="子場次詳情">子場次詳情</summary>
       ${info.sessions.map(s=>`<details class="ui-v2-session"><summary>${esc(s.label)}</summary><p>${esc(s.timeLabel||t('時間待官方確認'))}</p>${s.artistIds.length?`<p>${names(s.artistIds)}</p>`:''}${kind==='cancelled'?'':reminder(ev,s.id,account)}</details>`).join('')}</details>`:'';
     host.innerHTML=`${kind?`<div class="ui-v2-change"><b>${t(label[kind])}</b>${notice?.summary?`<p>${esc(notice.summary)}</p>`:''}</div>`:''}
-      ${participants?`<div class="ui-v2-performers"><b data-ui-text="演出藝人">演出藝人</b><p>${participants}</p></div>`:''}
       ${sessions}
       ${info&&kind!=='cancelled'?`<div class="ui-v2-action-row">${reminder(ev,null,account)}</div>`:''}`;
   }
