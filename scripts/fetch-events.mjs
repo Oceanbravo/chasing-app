@@ -272,6 +272,25 @@ export const FOUNDER_EXCLUDED_IDS = new Set([
   'auto-berriz-cal-6b18bbf102675887c25a518c', // 12-16 Rei 綜藝
   'auto-berriz-cal-6b2c7546f4f3b6eb341a2323', // 2027-01-23 北京簽售日曆版，已核實上站 curated ive-fansign-yizhiyu-beijing-0123，防回流待核誤報
   'auto-berriz-3049', // 同場 Berriz 公告海報版，已核實上站，防回流待核誤報
+  // 2026-12-26 清待核積壓 18 條：全部已有 curated 對應條目（或已判定不上），防回流
+  'auto-berriz-cal-6afd54c06337e3f8d90457e8',
+  'auto-berriz-cal-6afec68590ffb213e402bf2a',
+  'auto-berriz-cal-6af429c72d7ec342cd8f6834',
+  'auto-berriz-cal-6b039d6690ffb213e402bf42',
+  'auto-berriz-cal-6afec6a1547873971150da27',
+  'auto-berriz-cal-6b04ffa05b871688bed640ff',
+  'auto-berriz-2884',
+  'auto-berriz-cal-6af6aef22d7ec342cd8f6844',
+  'auto-berriz-cal-6b1a0ea1719aa89886961edb',
+  'auto-berriz-cal-6af13b76419ea001ab0b3ce9',
+  'auto-berriz-cal-6b20ae72057892e1853fb649',
+  'auto-berriz-3033',
+  'auto-berriz-cal-6b28efd7eda1c9eaf391b102',
+  'auto-berriz-cal-6b28b28d36de9f29b18ea848',
+  'auto-berriz-2962',
+  'auto-berriz-cal-6affd53d8bf2626f73af4f1b',
+  'auto-berriz-cal-6affd55090ffb213e402bf30',
+  'auto-berriz-cal-6affd56690ffb213e402bf31',
 ]);
 export function isFounderExcluded(ev) {
   return Boolean(ev && FOUNDER_EXCLUDED_IDS.has(ev.id));
