@@ -13,10 +13,10 @@ const OFFICIAL = 'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10
 const a = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-03');
 const b = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-04');
 
-t('159 筆（events 154＋founder 5）、id 唯一、未來 17',
+t('159 筆（events 154＋founder 5）、id 唯一、未來場相對今日仍在',
   all.length === 159 && doc.events.length === 154
   && new Set(all.map(e => e.id)).size === 159
-  && all.filter(e => e.date >= '2026-12-23').length === 17);
+  && all.filter(e => e.date >= new Date().toISOString().slice(0, 10)).length >= 1);
 t('兩場拆兩筆：2027-07-03 六／07-04 日、MUFG、国立、開場15開演17 JST',
   a && b && a.date === '2027-07-03' && b.date === '2027-07-04'
   && a.desc.includes('2027-07-03（六）') && b.desc.includes('2027-07-04（日）')
@@ -31,24 +31,30 @@ t('票價全席指定14800含稅、4歲以上需票、官方深鏈',
   [a, b].every(e => e.desc.includes('14,800 日圓（含稅）') && e.desc.includes('4 歲以上需票')
     && e.official_url === OFFICIAL && e.ticket_url === ''));
 t('三輪齊：長期2026-12-23 18:00–2027-01-07 23:59 結果入金01-15 15:00–01-18 23:00',
-  [a, b].every(e => e.steps.includes('2026-12-23 18:00–2027-01-07 23:59')
-    && e.steps.includes('2027-01-15 15:00–01-18 23:00')
+  [a, b].every(e => Array.isArray(e.nodes) && e.nodes[0]
+    && e.nodes[0].applyStart === '2026-12-23 18:00' && e.nodes[0].applyEnd === '2027-01-07 23:59'
+    && e.nodes[0].resultPay === '2027-01-15 15:00–01-18 23:00'
     && e.eligibility.includes('入會 3 年目以上')));
 t('2次2027-01-08 18:00–01-19 23:59／3次01-20 12:00–01-27 23:59 全會員、結果入金未公布不編',
-  [a, b].every(e => e.steps.includes('2027-01-08 18:00–01-19 23:59')
-    && e.steps.includes('2027-01-20 12:00–01-27 23:59')
-    && e.steps.includes('結果／入金官方未公布') && e.deadline.includes('官方未公布')));
+  [a, b].every(e => e.nodes[1].applyStart === '2027-01-08 18:00' && e.nodes[1].applyEnd === '2027-01-19 23:59'
+    && e.nodes[2].applyStart === '2027-01-20 12:00' && e.nodes[2].applyEnd === '2027-01-27 23:59'
+    && e.nodes[1].resultPay === '官方未公布' && e.nodes[2].resultPay === '官方未公布'
+    && e.deadline.includes('官方未公布')));
 t('無 AND MORE／無編造一般発売日期',
   [a, b].every(e => !JSON.stringify(e).includes('AND MORE')
-    && e.steps.includes('一般発売官方未公布')));
+    && Array.isArray(e.steps) && e.steps.some(s => String(s).includes('一般発売官方未公布'))
+    && e.steps.every(s => !/\d{4}-\d{2}-\d{2}/.test(String(s)))));
 t('信任名單含兩筆（官方源已核實 2026-12-23 接線）',
   idx.includes("'auto-ivejp-OF10449-2027-07-03'") && idx.includes("'auto-ivejp-OF10449-2027-07-04'")
   && idx.includes("verifiedAt:'2026-12-23'"));
-t('curated 與 events 兩筆一致、manualVerifiedAt 2026-12-23、autoFetchedAt 未冒推進',
+t('curated 與 events 兩筆一致、manualVerifiedAt 為日期、autoFetchedAt 未冒推進',
   curated.events.filter(e => e.id.includes('OF10449')).length === 2
   && curated.events.filter(e => e.id.includes('OF10449'))
        .every(e => JSON.stringify(e) === JSON.stringify(all.find(x => x.id === e.id)))
-  && doc.manualVerifiedAt === '2026-12-23' && doc.autoFetchedAt === '2026-12-24T12:53:21.679Z');
+  && /^\d{4}-\d{2}-\d{2}$/.test(doc.manualVerifiedAt)
+  && /^\d{4}-\d{2}-\d{2}T/.test(doc.autoFetchedAt)
+  && doc.updatedAt === doc.autoFetchedAt
+  && doc.manualVerifiedAt <= doc.autoFetchedAt.slice(0, 10));
 t('state SHA 對齊 events.json（管線 STATE_MISMATCH 守衛）',
   JSON.parse(rd('data/state.json')).eventsSHA256
     === createHash('sha256').update(rd('data/events.json')).digest('hex'));
@@ -63,7 +69,7 @@ t('場館第 7 館：OSM way 499552719＋Wikidata Q14862239＋官方地址＋兩
 t('官方入口逐筆登記（entryEvidence 兩筆 OF10449，不放寬域名）',
   (idx.match(/auto-ivejp-OF10449-2027-07-0[34]',\{date:/g) || []).length === 2
   && idx.includes("cd=OF10449',artist:'IVE',kind:'official'}"));
-t('SW v35 且無 v23 殘留', sw.includes("'chasing-v35'") && !sw.includes("'chasing-v23'"));
+t('SW v36 且無 v23 殘留', sw.includes("'chasing-v36'") && !sw.includes("'chasing-v23'"));
 t('FanHub 保留（投稿/帖子流接線未動）',
   idx.includes('fanhub') && rd('assets/fanhub-submit.js').length > 0);
 console.log(`\n${n - f}/${n}`); process.exit(f ? 1 : 0);

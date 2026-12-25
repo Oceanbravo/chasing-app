@@ -21,8 +21,9 @@ t('全部流餐車只出現一次（編輯整理）',L.fanFeedPosts(spots,[],all
   &&L.fanFeedPosts(spots,[],all,NOW)[0].editorial===true);
 t('篩三場任一場都看得到餐車',truck.eventIds.every(id=>L.fanFeedPosts(spots,[],all,NOW,id).length===1));
 const card=L.fanPostCardHtml(L.fanPostFromStatic(truck),esc,tt,{now:NOW});
-t('餐車卡：編輯整理+日期待公告+菜單+50份+原帖',card.includes('編輯整理')&&card.includes('日期待站子公告')
-  &&card.includes('鯛魚燒')&&card.includes('50 份')&&card.includes('threads.com')&&card.includes('fan-post-avatar'));
+t('餐車卡：目錄行只露標題，展開後日期待公告+菜單+50份+原帖',
+  card.includes('fan-post-title')&&!card.includes('fan-post-avatar')&&card.includes('日期待站子公告')
+  &&card.includes('鯛魚燒')&&card.includes('50 份')&&card.includes('threads.com'));
 
 // 發帖驗證：只有活動+一句話必填
 const ids=all.map(e=>e.id);
@@ -51,9 +52,10 @@ const cloudRow={id:'p1',author_id:'uid-1',kind:'free',star_id:'ive-encore-0130',
   status:'published',deal_type:'free',meet_where:row.meet_where,meet_time:row.meet_time,created_at:'2026-12-21T04:30:00Z'};
 const post=L.fanPostParseCloud(cloudRow);
 const pc=L.fanPostCardHtml(post,esc,tt,{now:new Date('2026-12-21T05:00:00Z'),own:true,eventLabel:'01-30 IVE'});
-t('雲端卡：大圖+暱稱頭像+相對時間+目擊標記時間+地點+標籤+刪鈕',pc.includes('fan-post-img')&&pc.includes('阿真')
-  &&pc.includes('30 分鐘前')&&pc.includes('我看到的')&&pc.includes('目擊時間 2027-01-30 14:20')
-  &&pc.includes('正門廣場')&&pc.includes('# 01-30 IVE')&&pc.includes('data-fan-delete="p1"'));
+t('雲端卡：目錄行只露標題，展開後大圖+目擊時間+地點+場次+刪鈕',
+  pc.includes('fan-post-title')&&!pc.includes('fan-post-avatar')&&pc.includes('fan-post-img')
+  &&pc.includes('目擊時間 2027-01-30 14:20')&&pc.includes('正門廣場')
+  &&pc.includes('01-30 IVE')&&pc.includes('data-fan-delete="p1"'));
 t('別人的帖無刪鈕、無原帖不掛死連結',!L.fanPostCardHtml(post,esc,tt,{now:NOW}).includes('data-fan-delete')
   &&!pc.includes('查看原帖'));
 t('相對時間',L.fanPostRelative('2026-12-21T04:59:30Z',new Date('2026-12-21T05:00:00Z'),tt)==='剛剛'
@@ -102,7 +104,7 @@ t('關注/提醒按鈕只在有真 provider 時渲染',rd('assets/r04-integratio
   &&rd('assets/ui-v2-coordination.js').includes("hasAction('setReminder')"));
 t('無假成功 toast（可見路徑）',!idx.includes("toast('已同步")&&!idx.includes('提醒已開啟')&&!idx.includes('已送出舉報'));
 t('發帖頂按鈕＋script 接線',idx.includes('fanhub-submit-main')&&idx.includes('assets/fanhub-submit.js'));
-t('SW v35＋投稿 JS CORE',sw.includes("'chasing-v35'")&&sw.includes('fanhub-submit.js'));
+t('SW v36＋投稿 JS CORE',sw.includes("'chasing-v36'")&&sw.includes('fanhub-submit.js'));
 const keys=['日期待站子公告','發這場的物料帖','＋ 發帖','我派發','我看到的','編輯整理','登入 / 註冊','有新版，點此刷新','推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。'];
 t('四語關鍵鍵齊',keys.every(k=>lang.includes(JSON.stringify(k)+':[')),keys.filter(k=>!lang.includes(JSON.stringify(k)+':[')).join(','));
 t('本機關注假按鈕屍體已刪',!rd('assets/catalog.mjs').includes('showLocal'));

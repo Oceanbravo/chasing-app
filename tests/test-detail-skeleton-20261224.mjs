@@ -12,11 +12,12 @@ const events = JSON.parse(rd('data/events.json')).events;
 const founder = JSON.parse(rd('data/founder-approved.json')).events.map(e => e.legacy);
 const all = [...events, ...founder];
 
-t('159 筆：舊 153 筆仍無 timezone/nodes；HelloLive 新筆可帶骨架欄',
+t('159 筆：HelloLive 與東京國立兩場可帶骨架欄，其餘舊筆仍無 timezone/nodes',
   events.length === 154 && all.length === 159
-  && events.filter(e => e.id !== 'ive-fansign-hellolive-1227')
+  && events.filter(e => e.id !== 'ive-fansign-hellolive-1227' && !e.id.includes('OF10449'))
     .every(e => !('timezone' in e) && !('nodes' in e) && !('spots' in e))
-  && events.some(e => e.id === 'ive-fansign-hellolive-1227' && Array.isArray(e.nodes) && e.nodes.length === 4));
+  && events.some(e => e.id === 'ive-fansign-hellolive-1227' && Array.isArray(e.nodes) && e.nodes.length === 4)
+  && events.filter(e => e.id.includes('OF10449')).every(e => Array.isArray(e.nodes) && e.nodes.length === 3 && e.price && Array.isArray(e.steps)));
 
 t('IVE 官网失败不再写成连不上也属正常／静默跳过',
   fetchSrc.includes('按 failed 告警，不记为无更新')
@@ -52,23 +53,34 @@ const filled = {
   status: 'verified', timezone: '未知',
   eligibility: '會員可申請',
   deadline: '序號登記至 2027-01-15 18:00',
-  price: '未知',
+  price: { official: '全席指定 1,000 日圓（含稅）' },
   official_url: 'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449',
   documents: ['護照'],
   transport: ['地鐵'],
-  steps: '先申請再付款',
+  steps: ['先申請再付款'],
+  nodes: [{ round: 1, name: '先行', eligibility: '會員', applyStart: '2027-01-01 18:00', applyEnd: '2027-01-15 18:00', resultPay: '官方未公布', timezone: '官方未明示时区' }],
   source: '官方源', verifiedAt: '2026-12-23',
   spots: [{ name: '不應顯示' }], reminders: [1], votes: [1], fanhubTopicId: 'x',
 };
 const filledHtml = api.renderDetailSkeleton(filled);
-const order = ['status', 'eligibility', 'price', 'official', 'documents', 'transport', 'steps', 'source']
+const order = ['status', 'eligibility', 'price', 'official', 'steps', 'source']
   .map(k => filledHtml.indexOf(`data-skel="${k}"`));
 t('有資料分区按固定顺序渲染', order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), filledHtml);
+t('未知费用不渲染、不出现未知占位',
+  !api.renderDetailSkeleton({ ...filled, price: '未知' }).includes('data-skel="price"')
+  && !filledHtml.includes('未知'));
+t('旧条目无结构化数据只降级一段文字',
+  (() => {
+    const html = api.renderDetailSkeleton({ id: 'legacy-1', title: '舊條目', date: '2027-03-01', desc: '只出現一次的說明', official_url: '', eligibility: '不應再重複' });
+    return html.includes('只出現一次的說明') && (html.match(/只出現一次的說明/g) || []).length === 1 && !html.includes('不應再重複');
+  })());
 t('预留 spots/reminders/votes/fanhubTopicId 不显示',
   !filledHtml.includes('不應顯示') && !filledHtml.includes('fanhubTopicId') && !filledHtml.includes('data-skel="spots"'));
 t('official_url 有值才出现官方入口按钮',
   filledHtml.includes('href="https://ive-official.jp/mob/news/newsShw.php?site=DIVE&amp;cd=OF10449"')
   || filledHtml.includes('href="https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449"'));
+t('官方入口为墨黑按钮并显示域名',
+  filledHtml.includes('detail-official-btn') && filledHtml.includes('ive-official.jp'));
 
 const barHit = api.pickNextDeadlineBar(all, '2026-12-24');
 t('首页下一截止取未来活动最近节点',

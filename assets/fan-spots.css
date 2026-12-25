@@ -36,8 +36,8 @@
 .fan-feed-chips::-webkit-scrollbar{display:none}
 .fan-feed-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text-2);font-size:13px;font-weight:650}
 .fan-feed-chip.on{background:#567ACE;border-color:#567ACE;color:#F4F1EA}
-.fan-feed{display:grid;gap:12px;max-width:640px}
-.fan-post{border:1px solid var(--border);border-radius:0;background:var(--surface);padding:14px}
+.fan-feed{display:block;max-width:none}
+.fan-post{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:14px 0}
 .fan-post-dim{opacity:.6}
 .fan-post-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fan-post-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:0;background:#567ACE;color:#F4F1EA;display:grid;place-items:center;font-weight:800;font-size:16px}

@@ -1138,7 +1138,7 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- MULTITRACK + existing month calendar ---------- -->
       <section class="page" id="page-calendar">
-        <div class="r04-pagehead"><div class="folio">02 / TIMELINE</div><h1 data-ui-text="時間軸">時間軸</h1></div>
+        <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="時間軸">時間軸</h1></div>
         <div id="r04TimelinePanel"></div>
         <details class="ui-v2-month"><summary data-ui-text="完整行程日曆">完整行程日曆</summary>
         <div class="cal-wrap">
@@ -1158,10 +1158,10 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- FanHub：場外粉絲物料彙總（2026-12-21 新頁；舊假後端頁已於清假輪刪除） ---------- -->
       <section class="page" id="page-fanhub">
-        <div class="r04-pagehead"><div class="folio">05 / FAN GOODS</div><h1>FanHub</h1></div>
-        <p class="fanhub-intro" data-ui-text="場外物料超話：派發預告和現場目擊都在這裡，最新在前。">場外物料超話：派發預告和現場目擊都在這裡，最新在前。</p>
+        <div class="r04-pagehead e3-pagehead"><h1>FanHub<sup class="e3-star">*</sup></h1></div>
+        <p class="fanhub-intro" data-ui-text="場外物料：派發預告和現場目擊都在這裡，最新在前。">場外物料：派發預告和現場目擊都在這裡，最新在前。</p>
         <div class="fanhub-how"><b data-ui-text="怎麼發帖">怎麼發帖</b> · <span data-ui-text="郵箱登入就能發：你派的，或你現場看到的，發了立刻展示。">郵箱登入就能發：你派的，或你現場看到的，發了立刻展示。</span> <span data-ui-text="只寫公開地標，自己隨時可刪。">只寫公開地標，自己隨時可刪。</span>
-          <div style="margin-top:10px"><button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="" data-ui-text="＋ 發帖">＋ 發帖</button></div></div>
+          <div class="fanhub-how-action"><button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="" data-ui-text="＋ 發帖">＋ 發帖</button></div></div>
         <div id="fanhubList"></div>
       </section>
 
@@ -1176,8 +1176,8 @@ input,select,textarea{font-family:inherit}
             </span>
           </button>
         </div>
-        <div class="r04-pagehead ui-v2-plan-head">
-          <div><div class="folio">04 / LOCAL</div><h1 data-ui-text="我的計畫">我的計畫</h1></div>
+        <div class="r04-pagehead ui-v2-plan-head e3-pagehead">
+          <div><h1 data-ui-text="我的計畫">我的計畫</h1></div>
         </div>
         <div class="plan-links">
           <button onclick="switchPage('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span data-ui-text="設定">設定</span></button>
@@ -1188,6 +1188,12 @@ input,select,textarea{font-family:inherit}
         </div>
         <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
         <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title"><span data-ui-text="已收藏行程">已收藏行程</span> <span class="sec-count" id="r04PlanCount"></span></h2><div id="r04PlanList" class="r04-plan-list"></div></section>
+        <section aria-labelledby="tipQueueTitle" class="tip-queue-block">
+          <h2 id="tipQueueTitle"><span data-ui-text="我的線索">我的線索</span></h2>
+          <p class="ui-v2-muted" data-ui-text="登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。">登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。</p>
+          <button type="button" class="btn btn-primary" data-tip-event="" data-ui-text="提供線索">提供線索</button>
+          <div id="tipQueueList" class="tip-queue-list"></div>
+        </section>
       </section>
       <section class="page" id="page-settings">
         <button class="sec-link ui-v2-back" onclick="switchPage('profile')" data-ui-text="‹ 我的計畫">‹ 我的計畫</button>
@@ -1235,6 +1241,19 @@ input,select,textarea{font-family:inherit}
   <div class="modal">
     <div class="modal-head"><h3 id="detailTitle">行程詳情</h3><button class="modal-close" aria-label="關閉" data-ui-aria="關閉" onclick="closeModal('detailModal')">×</button></div>
     <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="tipModal">
+  <div class="modal">
+    <div class="modal-head"><h3 data-ui-text="提供線索">提供線索</h3><button class="modal-close" type="button" data-tip-close aria-label="關閉">×</button></div>
+    <div class="modal-body">
+      <p class="ui-v2-muted" data-ui-text="登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。">登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。</p>
+      <label class="tip-field"><span data-ui-text="線索內容">線索內容</span><textarea id="tipBody" rows="5" maxlength="2000"></textarea></label>
+      <label class="tip-field"><span data-ui-text="來源連結">來源連結</span><input id="tipSource" type="url" inputmode="url" placeholder="https://"></label>
+      <p id="tipFormError" class="tip-form-error" hidden></p>
+      <button type="button" class="btn btn-primary detail-official-btn" id="tipSubmitBtn" data-ui-text="提交線索">提交線索</button>
+    </div>
   </div>
 </div>
 
@@ -1541,6 +1560,7 @@ function visibleStars(){
   const push = name => { if(name && !seen.has(name)){ seen.add(name); names.push(name); } };
   (ChasingDatabase.events || []).forEach(ev => { if(ev && !REMOVED_EVENT_IDS.has(ev.id)) push(eventArtistKey(ev)); });
   (ChasingDatabase.stars || []).forEach(s => push(s && s.name));
+  if((ChasingDatabase.events || []).some(ev => ev && !REMOVED_EVENT_IDS.has(ev.id) && eventArtistKey(ev) === 'NAYEON')) push('NAYEON');
   return names.map(name => (ChasingDatabase.stars || []).find(s => s.name === name) || { id:name, name, initials:String(name).slice(0,2).toUpperCase(), color:'#567ACE' });
 }
 function eventMatchesStarFilter(ev){
@@ -1818,7 +1838,7 @@ function pickType(t){
 /* ---------- 筛选下拉 ---------- */
 function renderFilterOptions(){
   const sel = document.getElementById('filterStar');
-  sel.innerHTML = `<option value="">全部藝人</option>` + visibleStars().map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+  sel.innerHTML = `<option value="" data-ui-text="全部藝人">${uiT('全部藝人')}</option>` + visibleStars().map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
   sel.value = state.filterStars.length === 1 ? state.filterStars[0] : '';
 }
 
@@ -1836,10 +1856,11 @@ function migrateEventId(id){ return EVENT_ID_MIGRATIONS[id] || id; }
 const REMOVED_EVENT_IDS = new Set(['ive-sg-1223','ive-minive-hk-1204']);
 function validScheduleItem(e){
   const strings = a => a == null || (Array.isArray(a) && a.every(v=>typeof v==='string'));
+  const stepsOk = e.steps == null || typeof e.steps === 'string' || strings(e.steps);
   return e && ['id','title','star'].every(k=>typeof e[k]==='string' && e[k].trim()) &&
     parseSafeDate(e.date) && ['time','location','city','scope','region','ticket_url','desc','platform',
-      'eligibility','steps','deadline','official_url','sourceUrl','shortTitle'].every(k=>e[k]==null || typeof e[k]==='string') &&
-    strings(e.tags) && strings(e.route) && (!e.guide || (typeof e.guide==='object' && !Array.isArray(e.guide) &&
+      'eligibility','deadline','official_url','sourceUrl','shortTitle'].every(k=>e[k]==null || typeof e[k]==='string') &&
+    stepsOk && strings(e.tags) && strings(e.route) && (!e.guide || (typeof e.guide==='object' && !Array.isArray(e.guide) &&
       strings(e.guide.checklist) && strings(e.guide.security)));
 }
 function readSaved(){
@@ -2405,7 +2426,11 @@ function renderEvents(keepPage=false){
     // 而不是一般的「沒有符合條件」；其餘情況保持原有文案不變。
     var offlineNoData = !navigator.onLine && !getEventsCachedAt() && !ChasingDatabase.events.length;
     const emptyArtist = state.filterStars.length && !kw;
-    wrap.innerHTML = `<div class="empty e3-empty">${offlineNoData ? uiT('離線且無快取行程，請連線後再試。') : (kw ? uiT('沒有找到相關行程，試試成員名、城市或活動類型。') : (emptyArtist ? uiT('此藝人目前沒有已核活動。') : uiT('沒有符合條件的行程。')))}</div>`;
+    const emptyCopy = offlineNoData ? uiT('離線且無快取行程，請連線後再試。') : (kw ? uiT('沒有找到相關行程，試試成員名、城市或活動類型。') : (emptyArtist ? uiT('此藝人目前沒有已核活動。') : uiT('沒有符合條件的行程。')));
+    const emptyHead = emptyArtist
+      ? `<h3 class="list-section-head"><span class="e3-sec-num">01</span> ${uiT('即將舉行')} <span class="sec-count">${uiT('{count} 場', { count: 0 })}</span></h3>`
+      : '';
+    wrap.innerHTML = `${emptyHead}<div class="empty e3-empty">${emptyCopy}</div>`;
     return;
   }
   let section = '';
@@ -2473,7 +2498,7 @@ function parseDeadlineCandidates(ev){
     for(const n of ev.nodes){
       if(!n || typeof n !== 'object') continue;
       const name = skeletonText(n.name) || '截止';
-      const end = skeletonText(n.end) || skeletonText(n.start);
+      const end = skeletonText(n.applyEnd) || skeletonText(n.end) || skeletonText(n.applyStart) || skeletonText(n.start);
       if(!end) continue;
       const m = end.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}))?/);
       if(!m) continue;
@@ -2558,51 +2583,147 @@ function renderNextDeadlineBar(events){
   bar.dataset.deadlineTime = hit.node.time || '';
   bar.dataset.deadlineTz = hit.node.timezone || '';
 }
+function officialHost(url){
+  try{ return new URL(url).hostname.replace(/^www\./,''); }catch(_){ return ''; }
+}
 function officialEntryHtml(ev){
   const url = skeletonText(ev && ev.official_url);
   if(!url || safeUrl(url)==='#' || !/^https:\/\//i.test(url)) return '';
-  return '<a class="btn btn-ghost" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(uiT('官方入口'))+' ↗</a>';
+  const host = officialHost(url);
+  return '<a class="detail-official-btn" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(uiT('官方入口'))+'</a>'
+    + (host ? '<p class="detail-official-host">'+escapeHtml(host)+'</p>' : '');
+}
+function isPlaceholderText(v){
+  return /^(未知|待確認|待确认|待核|TBA|TBD)$/i.test(String(v || '').trim());
+}
+function priceText(ev){
+  const p = ev && ev.price;
+  if(p && typeof p === 'object' && !Array.isArray(p)){
+    const official = skeletonText(p.official);
+    if(!official || isPlaceholderText(official)) return '';
+    const note = skeletonText(p.note);
+    return note && !isPlaceholderText(note) ? official + ' · ' + note : official;
+  }
+  const s = skeletonText(typeof p === 'string' ? p : '') || (ev && ev.kopis && skeletonText(ev.kopis.prices)) || '';
+  if(!s || isPlaceholderText(s)) return '';
+  return s;
+}
+function hasStructuredDetail(ev){
+  if(!ev || typeof ev !== 'object') return false;
+  if(Array.isArray(ev.nodes) && ev.nodes.length) return true;
+  if(ev.price && typeof ev.price === 'object' && !Array.isArray(ev.price)) return true;
+  if(Array.isArray(ev.steps) && ev.steps.length) return true;
+  return false;
+}
+function nodeEndDate(n){
+  const end = skeletonText(n && (n.applyEnd || n.end || n.applyStart || n.start));
+  const m = end.match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : '';
+}
+function currentNodeIndex(nodes, today){
+  if(!Array.isArray(nodes) || !nodes.length) return -1;
+  for(let i = 0; i < nodes.length; i++){
+    const d = nodeEndDate(nodes[i]);
+    if(d && d >= today) return i;
+  }
+  return nodes.length - 1;
+}
+function nodeApplyRange(n){
+  const a = skeletonText(n && (n.applyStart || n.start));
+  const b = skeletonText(n && (n.applyEnd || n.end));
+  if(a && b && a !== b) return a + '–' + b;
+  return a || b || '';
+}
+function isLotteryNode(n){
+  return !!(n && typeof n === 'object' && (n.round || skeletonText(n.applyStart) || skeletonText(n.applyEnd) || skeletonText(n.resultPay) || skeletonText(n.eligibility)));
+}
+function renderLotteryRounds(ev, today){
+  const nodes = Array.isArray(ev && ev.nodes) ? ev.nodes.filter(n => n && typeof n === 'object') : [];
+  if(!nodes.length) return '';
+  const cur = currentNodeIndex(nodes, today);
+  return nodes.map((n, i) => {
+    const num = n.round || (i + 1);
+    const name = skeletonText(n.name);
+    const elig = skeletonText(n.eligibility);
+    const range = nodeApplyRange(n);
+    const tz = skeletonText(n.timezone);
+    const lottery = isLotteryNode(n);
+    const result = skeletonText(n.resultPay);
+    return '<div class="detail-round'+(i === cur ? ' is-current' : '')+'">'
+      + '<div class="detail-round-name">'+escapeHtml(String(num))+'　'+escapeHtml(displayText(name))+'</div>'
+      + (elig ? '<p>'+escapeHtml(uiT('資格'))+'：'+escapeHtml(displayText(elig))+'</p>' : '')
+      + (range ? '<p class="detail-round-deadline"><b>'+(lottery ? escapeHtml(uiT('申請'))+' ' : '')+escapeHtml(range)+(tz ? ' · '+escapeHtml(tz) : '')+'</b></p>' : '')
+      + (lottery ? '<p>'+escapeHtml(uiT('結果／入金'))+'：'+escapeHtml(displayText(result || uiT('官方未公布')))+'</p>' : '')
+      + '</div>';
+  }).join('');
+}
+function detailStepItems(ev){
+  if(Array.isArray(ev && ev.steps)) return ev.steps.filter(x => skeletonText(x)).map(x => skeletonText(x));
+  const raw = skeletonText(ev && ev.steps);
+  if(!raw) return [];
+  return raw.split(/[。；;]/).map(s => s.trim()).filter(Boolean);
+}
+function detailDocumentItems(ev){
+  if(Array.isArray(ev && ev.documents)) return ev.documents.filter(x => skeletonText(x)).map(x => skeletonText(x));
+  if(skeletonText(ev && ev.documents)) return [skeletonText(ev.documents)];
+  const chk = ev && ev.guide && Array.isArray(ev.guide.checklist) ? ev.guide.checklist : [];
+  return chk.filter(x => skeletonText(x)).map(x => skeletonText(x));
+}
+function detailSourceLine(ev){
+  const source = skeletonText(ev && ev.source) || skeletonText(ev && ev.sourceUrl) || skeletonText(ev && ev.official_url);
+  const verifiedAt = skeletonText(ev && ev.verifiedAt);
+  if(!source && !verifiedAt) return '';
+  const bits = [];
+  if(source && !isPlaceholderText(source)) bits.push(escapeHtml(uiT('來源'))+'：'+escapeHtml(source));
+  if(verifiedAt && !isPlaceholderText(verifiedAt)) bits.push(escapeHtml(uiT('核實日'))+'：'+escapeHtml(verifiedAt));
+  if(!bits.length) return '';
+  return '<p class="detail-source" data-skel="source">'+bits.join(' · ')+'</p>';
 }
 function renderDetailSkeleton(ev){
   if(!ev || typeof ev !== 'object') return '';
   const today = typeof sourceToday === 'string' && sourceToday ? sourceToday
     : new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+  if(!hasStructuredDetail(ev)){
+    const bits = [];
+    const desc = skeletonText(ev.desc);
+    if(desc) bits.push('<p class="detail-legacy" data-skel="legacy">'+escapeHtml(displayText(desc))+'</p>');
+    const official = officialEntryHtml(ev);
+    if(official) bits.push('<section class="detail-skel" data-skel="official"><h4><span class="e3-sec-num">04</span> '+escapeHtml(uiT('官方入口'))+'</h4>'+official+'</section>');
+    const src = detailSourceLine(ev);
+    if(src) bits.push(src);
+    return bits.join('');
+  }
   const sections = [];
   const status = eventStatusLabel(ev);
   const next = nextDeadlineOf(ev, today);
   if(status || next){
     const bits = [];
     if(status) bits.push('<p>'+escapeHtml(uiT('狀態'))+'：'+escapeHtml(status)+'</p>');
-    if(next) bits.push('<p>'+escapeHtml(uiT('下一節點'))+'：'+escapeHtml(next.name)+' · '+escapeHtml([next.date,next.time].filter(Boolean).join(' '))+' · '+escapeHtml(next.timezone)+'</p>');
-    sections.push('<section class="detail-skel" data-skel="status"><h4>'+escapeHtml(uiT('狀態與下一節點'))+'</h4>'+bits.join('')+'</section>');
+    if(next) bits.push('<p>'+escapeHtml(uiT('下一節點'))+'：'+escapeHtml(next.name)+' · '+escapeHtml([next.date, next.time].filter(Boolean).join(' '))+(next.timezone && !isPlaceholderText(next.timezone) ? ' · '+escapeHtml(next.timezone) : '')+'</p>');
+    sections.push('<section class="detail-skel" data-skel="status"><h4><span class="e3-sec-num">01</span> '+escapeHtml(uiT('狀態與下一節點'))+'</h4>'+bits.join('')+'</section>');
   }
   const eligibility = skeletonText(ev.eligibility);
-  const lottery = parseDeadlineCandidates(ev);
-  if(eligibility || lottery.length){
+  const rounds = renderLotteryRounds(ev, today);
+  if(eligibility || rounds){
     const bits = [];
-    if(eligibility) bits.push('<p>'+escapeHtml(displayText(eligibility))+'</p>');
-    if(lottery.length) bits.push('<ul>'+lottery.map(n=>'<li>'+escapeHtml(n.name)+' · '+escapeHtml([n.date,n.time].filter(Boolean).join(' '))+' · '+escapeHtml(n.timezone)+'</li>').join('')+'</ul>');
-    sections.push('<section class="detail-skel" data-skel="eligibility"><h4>'+escapeHtml(uiT('資格與抽選節點'))+'</h4>'+bits.join('')+'</section>');
+    if(eligibility) bits.push('<p class="detail-elig-sum">'+escapeHtml(displayText(eligibility))+'</p>');
+    if(rounds) bits.push(rounds);
+    sections.push('<section class="detail-skel" data-skel="eligibility"><h4><span class="e3-sec-num">02</span> '+escapeHtml(uiT('資格與抽選'))+'</h4>'+bits.join('')+'</section>');
   }
-  const price = skeletonText(ev.price) || (ev.kopis && skeletonText(ev.kopis.prices)) || '';
-  if(price) sections.push('<section class="detail-skel" data-skel="price"><h4>'+escapeHtml(uiT('費用'))+'</h4><p>'+escapeHtml(displayText(price))+'</p></section>');
+  const price = priceText(ev);
+  if(price) sections.push('<section class="detail-skel" data-skel="price"><h4><span class="e3-sec-num">03</span> '+escapeHtml(uiT('費用'))+'</h4><p>'+escapeHtml(displayText(price))+'</p></section>');
   const official = officialEntryHtml(ev);
-  if(official) sections.push('<section class="detail-skel" data-skel="official"><h4>'+escapeHtml(uiT('官方入口'))+'</h4><p>'+official+'</p></section>');
-  const docs = Array.isArray(ev.documents) ? ev.documents.filter(x=>skeletonText(x)).map(x=>skeletonText(x)) : (skeletonText(ev.documents) ? [skeletonText(ev.documents)] : []);
-  if(docs.length) sections.push('<section class="detail-skel" data-skel="documents"><h4>'+escapeHtml(uiT('證件'))+'</h4><ul>'+docs.map(x=>'<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ul></section>');
-  const transport = Array.isArray(ev.transport) ? ev.transport.filter(x=>skeletonText(x)).map(x=>skeletonText(x)) : (skeletonText(ev.transport) ? [skeletonText(ev.transport)] : (Array.isArray(ev.route) ? ev.route.filter(x=>skeletonText(x)) : []));
-  if(transport.length) sections.push('<section class="detail-skel" data-skel="transport"><h4>'+escapeHtml(uiT('交通'))+'</h4><ul>'+transport.map(x=>'<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ul></section>');
-  const steps = Array.isArray(ev.steps) ? ev.steps.filter(x=>skeletonText(x)).map(x=>skeletonText(x)) : (skeletonText(ev.steps) ? [skeletonText(ev.steps)] : []);
-  if(steps.length) sections.push('<section class="detail-skel" data-skel="steps"><h4>'+escapeHtml(uiT('步驟清單'))+'</h4><ol>'+steps.map(x=>'<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ol></section>');
-  // spots[] / reminders[] / votes[] / fanhubTopicId 預留，本輪不顯示。
-  const source = skeletonText(ev.source) || skeletonText(ev.sourceUrl) || skeletonText(ev.official_url);
-  const verifiedAt = skeletonText(ev.verifiedAt);
-  if(source || verifiedAt){
+  if(official) sections.push('<section class="detail-skel" data-skel="official"><h4><span class="e3-sec-num">04</span> '+escapeHtml(uiT('官方入口'))+'</h4>'+official+'</section>');
+  const steps = detailStepItems(ev);
+  const docs = detailDocumentItems(ev).filter(d => !steps.some(s => s.includes(d) || d.includes(s)));
+  if(docs.length || steps.length){
     const bits = [];
-    bits.push('<p>'+escapeHtml(uiT('來源'))+'：'+escapeHtml(source || '未知')+'</p>');
-    bits.push('<p>'+escapeHtml(uiT('核實日'))+'：'+escapeHtml(verifiedAt || '未知')+'</p>');
-    sections.push('<section class="detail-skel" data-skel="source"><h4>'+escapeHtml(uiT('來源與核實日'))+'</h4>'+bits.join('')+'</section>');
+    if(docs.length) bits.push('<ul class="detail-docs">'+docs.map(x => '<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ul>');
+    if(steps.length) bits.push('<ol class="detail-steps">'+steps.map(x => '<li>'+escapeHtml(displayText(x))+'</li>').join('')+'</ol>');
+    sections.push('<section class="detail-skel" data-skel="steps"><h4><span class="e3-sec-num">05</span> '+escapeHtml(uiT('證件與步驟'))+'</h4>'+bits.join('')+'</section>');
   }
+  const src = detailSourceLine(ev);
+  if(src) sections.push(src);
   return sections.join('');
 }
 /* DETAIL-SKELETON-END */
@@ -2663,58 +2784,51 @@ function kopisFacts(ev){
     '<div class="kv"><b>'+name+'</b><span>'+escapeHtml(value)+'</span></div>').join('')+
     '<small>출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr) · PF309127 · 核對 '+escapeHtml(String(k.verifiedAt).slice(0,10))+'</small></div>';
 }
+function meetDaysLabel(ev){
+  const today = shanghaiToday();
+  const a = parseSafeDate(ev && ev.date), b = parseSafeDate(today);
+  if(!a || !b) return '';
+  const diff = Math.round((Date.UTC(a.y, a.m-1, a.d) - Date.UTC(b.y, b.m-1, b.d)) / 86400000);
+  if(diff > 0) return uiT('距見面 {count} 天', { count: diff });
+  if(diff === 0) return uiT('今天見面');
+  return uiT('已結束');
+}
+function detailTimezoneLabel(ev){
+  const tz = typeof eventTimezoneLabel === 'function' ? eventTimezoneLabel(ev) : '';
+  if(!tz || /^(未知|待確認|待确认)$/.test(tz)) return uiT('官方未明示时区');
+  return tz;
+}
 function openDetail(id, preferSnapshot){
   const ev=selectedEvent(id, preferSnapshot);
   const active=ChasingDatabase.events.includes(ev);
   if(!ev){ toast(uiT('找不到該行程')); return; }
   document.getElementById('detailTitle').textContent = uiT(active?'行程詳情':'歷史快照 · 非目前行程');
-
-  const chk = (ev.guide?.checklist||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
-  const sec = (ev.guide?.security||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
-  const routes = (ev.route||[]).map(x=>`<li>${escapeHtml(displayText(x))}</li>`).join('');
-  const scope = ev.scope || ev.region || '全球';
-  // 真地圖閘門在 assets/venue-map.js：venues.json 逐館證據＋eventIds／location 明示連結。
-  // 正式資料無 country 欄，不用 scope 冒充；未核實 route 不隨地圖放出。
+  const artist = eventArtistKey(ev) || ev.star || '';
+  const city = ev.city && !/^(待確認|待确认|未知)$/.test(String(ev.city).trim()) ? displayText(ev.city) : '';
+  const venue = ev.location && !/^(待確認|待确认|未知)$/.test(String(ev.location).trim()) ? displayText(ev.location) : '';
+  const timeLabel = eventTimeLabel(ev);
+  const tzLabel = detailTimezoneLabel(ev);
+  const when = [fmtDateWeekday(ev.date), timeLabel, (tzLabel && timeLabel && String(timeLabel).includes(tzLabel)) ? '' : tzLabel, venue].filter(Boolean).join(' · ');
+  const days = meetDaysLabel(ev);
 
   document.getElementById('detailBody').innerHTML = `
-    <div class="ui-v2-detail-header">
-      <div class="ui-v2-muted">${escapeHtml(displayText(ev.star))}</div>
-      ${eventShortTitle(ev) !== ev.title ? `<div class="detail-short">${escapeHtml(displayText(eventShortTitle(ev)))}</div>` : ''}
-      <div class="detail-title">${escapeHtml(displayText(ev.title))}</div>
-      <div class="ui-v2-muted">${fmtDateWeekday(ev.date)} · ${escapeHtml(eventTimeLabel(ev))}</div>
-      <p class="detail-trust">${escapeHtml(trustLine(ev))}</p>
+    <div class="ui-v2-detail-header detail-title-block">
+      <div class="detail-kicker">${escapeHtml(displayText(artist))}${city ? ' · ' + escapeHtml(city) : ''}</div>
+      <div class="detail-title">${escapeHtml(displayText(ev.title || eventShortTitle(ev)))}</div>
+      <div class="detail-when">${escapeHtml(when)}</div>
+      ${days ? `<div class="detail-days">${escapeHtml(days)}</div>` : ''}
     </div>
     ${ev.archiveNote?.text ? `<p class="archive-note" data-archive-note="${escapeHtml(ev.archiveNote.kind||'')}">${escapeHtml(ev.archiveNote.text)}</p>` : ''}
     ${renderDetailSkeleton(ev)}
-    ${renderStage1FiveQuestions(ev)}
     <div id="uiV2EventSignals"></div>
-    <details class="ui-v2-detail-fold" open><summary data-ui-text="場館與活動資訊">場館與活動資訊</summary>
-    ${ev.id==="auto-ivejp-OF10447-2026-12-19" && ev.address && ev.address!==ev.location ? `<div class="kv"><b data-ui-text="地址">地址</b><span>${escapeHtml(ev.address)}</span></div>` : ""}
-    ${ticketHtml(ev)}
-      ${eventCountdownHtml(ev)}
-    ${kopisFacts(ev) || `<div data-venue-fallback class="kv"><b data-ui-text="場館">場館</b><span>${escapeHtml((ev.location?displayText(ev.location):uiT('待核')))}${escapeHtml(displayText(ev.city ? ' · ' + ev.city : ''))}</span></div>`}
-    <div class="kv"><b data-ui-text="活動範圍">活動範圍</b><span>${escapeHtml(eventLabel(scope))}</span></div>
-    <div class="kv"><b data-ui-text="類型">類型</b><span>${escapeHtml(visibleTags(ev).map(eventLabel).join(' · '))}</span></div>
-    ${ev.platform ? `<div class="kv"><b data-ui-text="簽售平台">簽售平台</b><span>${escapeHtml(ev.platform)}</span></div>` : ''}
-    <!-- 只使用原始場館，不以城市推算座標。 -->
-    <div class="detail-map" data-venue-map-host>
-        <div class="map-unverified" style="padding:18px 16px;text-align:center;color:var(--muted);font-size:13px">
-          <span data-ui-text="場館位置待核實，暫不提供確定地圖導航與到場交通指引。">場館位置待核實，暫不提供確定地圖導航與到場交通指引。</span>${venueSearch(ev)}
-        </div>
-    </div>
+    <div data-event-tips-credit="${escapeHtml(ev.id)}"></div>
+    <div class="detail-map" data-venue-map-host></div>
     <div data-fan-spots-host></div>
-    </details>
-    ${sessionsHtml(ev)}
-    <details class="ui-v2-detail-fold"><summary data-ui-text="活動說明與安全提示">活動說明與安全提示</summary>
-    <div class="detail-desc">${escapeHtml(displayText(ev.desc))}</div>
-    ${chk ? `<div class="detail-list ok"><h5 data-ui-text="入場必備清單">入場必備清單</h5><ul>${chk}</ul></div>` : ''}
-    ${sec ? `<div class="detail-list warn"><h5 data-ui-text="安全與防騙提示">安全與防騙提示</h5><ul>${sec}</ul></div>` : ''}
-
-    </details>
     <div class="ui-v2-detail-actions">
       ${active||saved.has(ev.id)?`<button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${uiT(saved.has(ev.id)?'取消收藏':'收藏')}</button>`:''}
       <button class="btn btn-ghost" data-add-calendar="${escapeHtml(ev.id)}"${preferSnapshot&&!active?' data-snapshot="1"':''} data-ui-text="加入日曆">加入日曆</button>
       ${active&&!preferSnapshot?`<button class="btn btn-ghost" data-share-event="${escapeHtml(ev.id)}" data-ui-text="分享">分享</button>`:''}
+      ${active&&!preferSnapshot?`<button class="btn btn-ghost" data-tip-event="${escapeHtml(ev.id)}" data-ui-text="提供線索">提供線索</button>`:''}
     </div>
     <p class="fan-spots-note" data-ui-text="收藏：未登入只存這台裝置，登入後同步雲端；提醒請用「加入日曆」，本站沒有推送。">收藏：未登入只存這台裝置，登入後同步雲端；提醒請用「加入日曆」，本站沒有推送。</p>`;
   window.renderChasingUIV2Event?.(ev, active && !preferSnapshot);
@@ -2771,11 +2885,9 @@ function miniCard(ev){
   const star = ChasingDatabase.stars.find(s=>s.name===ev.star) || { color:'#567ACE', initials:'CH' };
   const miniPast = safeDateSep(ev.date,'-') < shanghaiToday();
   return `<div class="cal-mini${miniPast ? ' is-past' : ''}" data-open-detail="${escapeHtml(ev.id)}">
-    <span class="avatar" style="background:${safeColor(star.color)}">${escapeHtml(star.initials)}</span>
     <div style="min-width:0">
-      <b>${escapeHtml(ev.star)} · ${escapeHtml(displayText(eventShortTitle(ev)))}${miniPast ? ` <span class="ev-ended">${uiT('已結束')}</span>` : ''}</b>
+      <b>${escapeHtml(eventArtistKey(ev) || ev.star)} · ${escapeHtml(displayText(eventShortTitle(ev)))}${miniPast ? ` <span class="ev-ended">${uiT('已結束')}</span>` : ''}</b>
       <span>${fmtDateWeekday(ev.date)} · ${escapeHtml(eventTimeLabel(ev))} · ${escapeHtml(displayText(ev.location || '待核'))}</span>
-      <span>${escapeHtml(trustLine(ev))}</span>
     </div>
   </div>`;
 }
@@ -3058,6 +3170,7 @@ function loadSharedEvents(){
       var prevEvents = ChasingDatabase.events;
       ChasingDatabase.events = data.events;
       try{
+        renderStars(); renderFilterOptions(); renderChips(); renderHomeChrome();
         renderEvents();
         renderCalendar();
         commit();
@@ -3162,6 +3275,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/fanhub-submit.js"></script>
 <script src="assets/cloud-favorites.js"></script>
 <script src="assets/profile-cloud.js"></script>
+<script src="assets/event-tips.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) {

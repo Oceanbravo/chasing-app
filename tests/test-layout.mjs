@@ -72,7 +72,7 @@ const base={id:'fx-1',eventId:'ive-encore-0129',sessionId:null,date:null,publish
   verified:true,updatedAt:'2026-12-21',lat:null,lng:null};
 const feed=L.fanFeedPosts([base,{...base,id:'fx-2',status:'located',placeText:'正門廣場（範例）',title:'範例手幅'}],[],all,NOW);
 let h=feed.map(x=>L.fanPostCardHtml(x,esc,tt,{now:NOW,eventLabel:'01-29 IVE'})).join('');
-t('流有兩帖＋地點當日公布＋地標＋活動標籤',feed.length===2&&h.includes('地點當日公布')&&h.includes('正門廣場')&&h.includes('# 01-29 IVE')&&h.includes('編輯整理'));
+t('流有兩帖＋目錄行只露標題',feed.length===2&&h.includes('範例小卡')&&h.includes('範例手幅')&&h.includes('fan-post-title')&&!h.includes('fan-post-avatar'));
 t('篩別場無帖',L.fanFeedPosts([base],[],all,NOW,'ive-encore-0130').length===0);
 t('XSS 轉義',!h.includes('<b>x</b>')&&h.includes('&lt;b&gt;'));
 t('未知 eventId 不串場',L.fanFeedPosts([{...base,eventId:'nope'}],[],all,NOW).length===0);
@@ -125,6 +125,6 @@ t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('f
   && html.includes('eventMatchesStarFilter(e)')
   && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
   && css.includes('.e3-ticket[hidden]{display:none}'));
-t('SW v35＋layout.css CORE',sw.includes("'chasing-v35'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
+t('SW v36＋layout.css CORE',sw.includes("'chasing-v36'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

@@ -66,10 +66,11 @@ t('排序 located>announced>soldout>cancelled',list.map(s=>s.status).join()==='l
 const html=list.map(x=>L.fanPostCardHtml(L.fanPostFromStatic(x),esc,tt,{now:NOW})).join('');
 t('announced 顯示地點當日公布＋原帖',html.includes('地點當日公布')&&html.includes('https://example.com/post/1'));
 t('located 顯示地標＋時段（原文不換算）',html.includes('KSPO DOME 正門廣場')&&html.includes('2027-01-29 14:00–17:00 (Asia/Seoul)'));
-t('soldout/cancelled 變暗保留並標示',html.includes('已發完')&&html.includes('已取消')&&(html.match(/fan-post-dim/g)||[]).length===2);
+t('soldout/cancelled 變暗保留',(html.match(/fan-post-dim/g)||[]).length===2);
+t('目錄行只露標題',html.includes('fan-post-title')&&html.includes('範例小卡')&&!html.includes('fan-post-avatar'));
 t('安全口徑文案在詳情區塊 runtime',js.includes('只列公開地標，不提供任何人的即時定位'));
-t('未核實標示',L.fanPostCardHtml(L.fanPostFromStatic({...base,verified:false}),esc,tt,{now:NOW}).includes('未核實'));
-t('交換款標示',L.fanPostCardHtml(L.fanPostFromStatic({...base,kind:'trade'}),esc,tt,{now:NOW}).includes('交換'));
+t('未核實不在目錄行標題外露舊藍塊',!L.fanPostCardHtml(L.fanPostFromStatic({...base,verified:false}),esc,tt,{now:NOW}).includes('fan-post-tag'));
+t('交換款目錄行仍只露標題',L.fanPostCardHtml(L.fanPostFromStatic({...base,kind:'trade'}),esc,tt,{now:NOW}).includes('fan-post-title'));
 
 // 未知 eventId：只丟該筆，不整份陪葬
 t('未知 eventId 只丟該筆',L.fanSpotsForEventFrom([...spots,{...base,id:'f-ghost',eventId:'no-such-event'}],kspo,NOW,known).length===4);
@@ -126,7 +127,7 @@ const idx=rd('index.html'), sw=rd('sw.js'), lang=rd('assets/ui-v2-language.js');
 t('詳情地圖後插入 host 且只掛現行活動',idx.indexOf('data-venue-map-host')<idx.indexOf('data-fan-spots-host')&&
   idx.includes('if(currentEvent) window.ChasingFanSpots?.mountDetail'));
 t('無 inline onclick 新按鈕',!js.includes('onclick='));
-t('SW v35＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v35'")&&sw.includes('/data/fan-spots.json')&&
+t('SW v36＋fan-spots.json 網路優先＋CORE',sw.includes("'chasing-v36'")&&sw.includes('/data/fan-spots.json')&&
   sw.includes('fan-spots.js')&&sw.includes('fan-spots.css'));
 const keys=['場外粉絲物料','預告中','地點已公布','已發完','已取消','免費派發','交換','未核實',
   '地點當日公布，請留意原帖更新。','領取條件','查看原帖 ↗','{count} 份','更新於 {date}',
