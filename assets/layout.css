@@ -472,3 +472,4 @@ html,body{overflow-x:hidden}
 #page-settings h1,#page-settings h2,#page-settings h3{color:var(--ink)}
 #page-settings .btn,#page-settings .sel,#page-settings .panel{border-radius:0;box-shadow:none}
 
+.e3-deadline.is-expired{color:var(--muted,#8A8474)}

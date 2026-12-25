@@ -2456,9 +2456,12 @@ function renderEvents(keepPage=false){
     })();
     const status = homeStatusLabel(ev, sec === 'past');
     const next = sec === 'upcoming' ? nextDeadlineOf(ev, sourceToday) : null;
+    const expired = sec === 'upcoming' && !next ? latestExpiredDeadlineOf(ev, sourceToday) : null;
     const deadlineLine = next
       ? `<p class="e3-deadline"><span class="e3-star">*</span> <b>${escapeHtml(next.name)} ${escapeHtml([next.date, next.time].filter(Boolean).join(' '))}</b></p>`
-      : '';
+      : expired
+        ? `<p class="e3-deadline is-expired"><span class="e3-star">*</span> ${escapeHtml(expired.name)} ${escapeHtml([expired.date, expired.time].filter(Boolean).join(' '))}</p>`
+        : '';
     return head + `<article class="ev ui-v2-home-event${sec === 'past' ? ' is-past' : ''}${near ? ' is-near' : ''}">
       <div class="ui-v2-home-date"><b>${escapeHtml(parts.md)}</b><span>${escapeHtml(parts.week)}</span><span>${escapeHtml(parts.tz)}</span></div>
       <div>
@@ -2527,9 +2530,32 @@ function parseDeadlineCandidates(ev){
   }
   return out;
 }
-function nextDeadlineOf(ev, today){
-  const list = parseDeadlineCandidates(ev).filter(x => x.date >= today).sort((a,b)=>a.sort.localeCompare(b.sort));
+function deadlineAlreadyPassed(node, today, nowMs){
+  if(node.date < today) return true;
+  if(node.date > today || !node.time) return false;
+  const ts = deadlineTs(node);
+  if(ts != null) return ts <= (nowMs == null ? Date.now() : nowMs);
+  // 官方未明示時區：不對外斷言時區，僅以台北/上海牆鐘判斷同日時刻是否已過，避免橫幅整日掛著過期截止。
+  const wall = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false}).format(nowMs == null ? Date.now() : nowMs);
+  return node.time <= wall;
+}
+function nextDeadlineOf(ev, today, nowMs){
+  const list = parseDeadlineCandidates(ev).filter(x => !deadlineAlreadyPassed(x, today, nowMs)).sort((a,b)=>a.sort.localeCompare(b.sort));
   return list[0] || null;
+}
+function latestExpiredDeadlineOf(ev, today){
+  const deadline = skeletonText(ev && ev.deadline);
+  if(!deadline) return null;
+  const out = [];
+  for(const part of deadline.split(/[；;。]/)){
+    if(!/已截止/.test(part)) continue;
+    const m = part.match(/(\d{4}-\d{2}-\d{2})(?:\s+|T)?(\d{2}:\d{2})?/);
+    if(!m || m[1] > today) continue;
+    const name = /序號|序号/.test(part) ? '序號登記已截止' : /應募|应募/.test(part) ? '應募已截止' : /購買|购买/.test(part) ? '購買已截止' : '已截止';
+    out.push({ name, date:m[1], time:m[2] || '', sort:m[1] + 'T' + (m[2] || '99:99') });
+  }
+  out.sort((a,b)=>b.sort.localeCompare(a.sort));
+  return out[0] || null;
 }
 function pickNextDeadlineBar(events, today){
   let best = null;

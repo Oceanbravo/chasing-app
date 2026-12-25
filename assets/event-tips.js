@@ -131,7 +131,19 @@
       host.innerHTML = list.map(r => '<p class="tip-credit">'+esc(tipCreditLine(r.nickname))+'</p>').join('');
     }catch(_){ host.innerHTML = ''; }
   }
+  let tipSubmitting = false;
   async function submitTip(){
+    if(tipSubmitting) return;
+    tipSubmitting = true;
+    const submitBtn = field('tipSubmitBtn');
+    if(submitBtn){ submitBtn.disabled = true; submitBtn.setAttribute('aria-disabled', 'true'); }
+    try{ await submitTipOnce(); }
+    finally{
+      tipSubmitting = false;
+      if(submitBtn){ submitBtn.disabled = false; submitBtn.removeAttribute('aria-disabled'); }
+    }
+  }
+  async function submitTipOnce(){
     const errEl = field('tipFormError');
     const showErr = msg => { if(errEl){ errEl.hidden = false; errEl.textContent = msg; } };
     if(!session()){ showErr(t('請先登入再提交線索。')); window.ChasingCloud?.openAuth?.(); return; }
