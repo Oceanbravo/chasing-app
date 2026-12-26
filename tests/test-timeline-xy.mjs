@@ -22,3 +22,16 @@ assert(rows.every((r,i)=>!i||r.angle-rows[i-1].angle>=32));
 assert.deepEqual(timelineRows([{time:'18:00'},{time:'12:00'},{}]).map(r=>r.angle),[180,240,272]);
 assert.equal(days.length,604);
 console.log('Timeline dates, starts, spacing, unknown times OK');
+
+// Sample the shared projection at the centre, halfway and both edges.
+const projection=runtime.slice(runtime.indexOf('  const depth=width'),runtime.indexOf('  let disposeTimeline'));
+const bend=new Function(projection+'return bend;')();
+for(const width of [350,984]){
+  assert.equal(bend(0,width),0);
+  const edge=bend(width/2,width);
+  assert(edge>width*.07&&edge<width*.12);
+  assert.equal(bend(width/4,width),edge/4);
+  assert.equal(bend(-width/2,width),edge);
+}
+assert.equal((runtime.match(/\$\{rail\}/g)||[]).length,2);
+assert.match(read('assets/layout.css'),/\.xy-strip \.xy-rail\{[^}]*scaleY\(-1\)/);
