@@ -178,11 +178,20 @@
       if(!owner || !window.ChasingCloud?.authed) return [];
     }
     try{
-      const rows = await window.ChasingCloud.authed(
-        '/rest/v1/notifications?select=id,actor_name,type,post_id,post_title,body,read_at,created_at'
-        + '&user_id=eq.' + encodeURIComponent(sess.user.id)
+      const query = fields => window.ChasingCloud.authed(
+        '/rest/v1/notifications?select=' + fields
+        + '&user_id=eq.' + encodeURIComponent(owner)
         + '&order=created_at.desc&limit=50'
       );
+      const fields = 'id,actor_name,type,post_id,post_title,body,read_at,created_at';
+      let rows;
+      try{
+        rows = await query(fields + ',comment_id');
+      }catch(error){
+        // Keep the inbox usable while the database is still on the previous schema.
+        if(error?.code !== '42703' || request !== notifRequest) throw error;
+        rows = await query(fields);
+      }
       if(request !== notifRequest || session()?.user?.id !== owner) return [];
       const list = Array.isArray(rows) ? rows : [];
       if(hasLoadedNotifsOnce){
@@ -255,7 +264,7 @@
   async function openNotification(notifId, postId){
     const item = notifications.find(n => String(n.id) === String(notifId));
     const id = item?.post_id || postId;
-    if(id) window.switchPage('fanhub', { notificationPost: id });
+    if(id) window.switchPage('fanhub', { notificationPost: id, notificationComment: item?.comment_id || '' });
     else window.toast?.(t('帖子已刪除或下架。'));
     if(item && !item.read_at && window.ChasingCloud?.authed){
       item.read_at = new Date().toISOString();
