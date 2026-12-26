@@ -18,5 +18,5 @@ assert.match(me,/type === 'reply'\) return t\('發表了回覆'\)/);
 assert.match(me,/notifTypeText\(item.type\)/);
 assert.match(me,/notifTypeText\(n.type\)/);
 assert.ok(read('assets/ui-v2-language.js').includes('"發表了回覆":['));
-assert.ok(read('sw.js').includes("'chasing-v52'"));
-console.log('PASS reply routing contract, reply copy, SW v52');
+assert.ok(read('sw.js').includes("'chasing-v53'"));
+console.log('PASS reply routing contract, reply copy, SW v53');

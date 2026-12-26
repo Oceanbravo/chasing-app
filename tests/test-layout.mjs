@@ -135,6 +135,7 @@ t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('f
   && html.includes('eventMatchesStarFilter(e)')
   && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
   && css.includes('.e3-ticket[hidden]{display:none}'));
-t('SW v52＋layout.css CORE',sw.includes("'chasing-v52'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v40'"));
+t('SW v53＋layout.css CORE',sw.includes("'chasing-v53'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v40'"));
+t('深色漸變固定層（iOS 不用 background-attachment:fixed）',css.includes('html[data-theme="dark"] body::before')&&css.includes('position:fixed;inset:0;z-index:-1')&&!css.includes('background-attachment:fixed;'));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
