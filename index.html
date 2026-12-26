@@ -2642,7 +2642,7 @@ function parseDeadlineCandidates(ev){
     for(const n of ev.nodes){
       if(!n || typeof n !== 'object') continue;
       const name = skeletonText(n.name) || '截止';
-      const end = skeletonText(n.applyEnd) || skeletonText(n.end) || skeletonText(n.applyStart) || skeletonText(n.start);
+      const end = skeletonText(n.applyEnd) || skeletonText(n.end); // 只取截止，活動開始（applyStart）不是截止，票根不取
       if(!end) continue;
       const m = end.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}))?/);
       if(!m) continue;
@@ -2706,7 +2706,7 @@ function pickNextDeadlineBar(events, today){
 function deadlineTs(node){
   if(!node || !node.date || !node.time) return null;
   const tz = node.timezone;
-  const offset = tz === 'HKT' ? 8 : tz === 'ICT' ? 7 : (tz === 'KST' || tz === 'JST') ? 9 : null;
+  const offset = (tz === 'HKT' || tz === 'Asia/Shanghai' || tz === '北京時間' || tz === '北京时间') ? 8 : tz === 'ICT' ? 7 : (tz === 'KST' || tz === 'JST') ? 9 : null;
   if(offset == null) return null;
   const p = typeof parseSafeDate === 'function' ? parseSafeDate(node.date) : null;
   const m = String(node.time).match(/^(\d{2}):(\d{2})$/);
