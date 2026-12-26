@@ -497,11 +497,11 @@ html,body{overflow-x:hidden}
 }
 .edition-section>span{color:var(--blue);font-weight:800}
 .edition-section small{margin-left:auto;font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap}
-.edition-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid var(--line)}
+.edition-tabs{display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 18px;border-bottom:1px solid var(--line)}
 .edition-tabs button,.edition-extra summary,#settingsLogout button,.edition-action{
   min-height:44px;font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;
 }
-.edition-tabs button{font-weight:600;border-bottom:3px solid transparent;padding-top:3px}
+.edition-tabs button{flex:0 0 auto;white-space:nowrap;font-weight:600;border-bottom:3px solid transparent;padding-top:3px}
 .edition-tabs button[aria-pressed=true]{border-color:var(--blue);font-weight:800}
 .edition-action,.edition-extra summary{color:var(--blue);font-weight:600}
 .edition-extra summary{display:flex;align-items:center;list-style:none}
