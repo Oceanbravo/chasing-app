@@ -36,13 +36,13 @@ jobs:
           # 可选，不填用默认值：Apify Actor apify/instagram-profile-scraper；IG 每 2 小时查一次。
           APIFY_ACTOR_ID: ${{ secrets.APIFY_ACTOR_ID }}
           IG_CHECK_INTERVAL_HOURS: ${{ vars.IG_CHECK_INTERVAL_HOURS }}
+          KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
         run: node scripts/fetch-events.mjs
 
   
       - name: 待核队列 Slack 通知
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
         run: node scripts/notify-pending.mjs
       - name: 核對雙檔及提交邊界
         run: bash scripts/publish-checked.sh
