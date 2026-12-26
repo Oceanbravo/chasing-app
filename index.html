@@ -2642,7 +2642,8 @@ function parseDeadlineCandidates(ev){
     for(const n of ev.nodes){
       if(!n || typeof n !== 'object') continue;
       const name = skeletonText(n.name) || '截止';
-      const end = skeletonText(n.applyEnd) || skeletonText(n.end); // 只取截止，活動開始（applyStart）不是截止，票根不取
+      if(!/截止|應募|招募|登記|入金|受付|先行|申請/.test(name)) continue; // 節點類型過濾：簽售/合影/結果公布等開始時間不是截止
+      const end = skeletonText(n.applyEnd) || skeletonText(n.end);
       if(!end) continue;
       const m = end.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}))?/);
       if(!m) continue;
