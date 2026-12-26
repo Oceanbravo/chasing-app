@@ -2787,9 +2787,9 @@ function renderEvents(keepPage=false){
     const next = sec === 'upcoming' ? nextDeadlineOf(ev, sourceToday) : null;
     const expired = sec === 'upcoming' && !next ? latestExpiredDeadlineOf(ev, sourceToday) : null;
     const deadlineLine = next
-      ? `<p class="e3-deadline"><span class="e3-star">*</span> <b>${escapeHtml(next.name)} ${escapeHtml([next.date, next.time].filter(Boolean).join(' '))}</b></p>`
+      ? `<p class="e3-deadline"><span class="e3-star">*</span> <b>${escapeHtml(next.name)} ${escapeHtml([next.date, next.time, deadlineTzLabel(next.timezone)].filter(Boolean).join(' '))}</b></p>`
       : expired
-        ? `<p class="e3-deadline is-expired"><span class="e3-star">*</span> ${escapeHtml(expired.name)} ${escapeHtml([expired.date, expired.time].filter(Boolean).join(' '))}</p>`
+        ? `<p class="e3-deadline is-expired"><span class="e3-star">*</span> ${escapeHtml(expired.name)} ${escapeHtml([expired.date, expired.time, deadlineTzLabel(expired.timezone)].filter(Boolean).join(' '))}</p>`
         : '';
     return head + `<article class="ev ui-v2-home-event${sec === 'past' ? ' is-past' : ''}${near ? ' is-near' : ''}">
       <div class="ui-v2-home-date"><b>${escapeHtml(parts.md)}</b><span>${escapeHtml(parts.week)}</span><span>${escapeHtml(parts.tz)}</span></div>
@@ -2923,6 +2923,16 @@ function homeDeadlinePool(){
     ? ChasingDatabase.events : [];
   return events.filter(e => e && !REMOVED_EVENT_IDS.has(e.id) && (!state.filterStars.length || eventMatchesStarFilter(e)));
 }
+function deadlineTzLabel(tz){
+  const t=String(tz||'').trim();
+  if(!t||t==='未知') return '';
+  if(/官方未明示/.test(t)) return '官方未明示时区';
+  if(/Asia\/Shanghai|Asia\/Taipei|CST|北京时间|台北/.test(t)) return '北京时间';
+  if(/Asia\/Seoul|KST/.test(t)) return 'KST';
+  if(/Asia\/Tokyo|JST/.test(t)) return 'JST';
+  if(/Asia\/Hong_Kong|HKT/.test(t)) return 'HKT';
+  return t;
+}
 function renderNextDeadlineBar(events){
   const bar = document.getElementById('nextDeadlineBar');
   if(!bar) return;
@@ -2930,7 +2940,7 @@ function renderNextDeadlineBar(events){
     : new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
   const hit = pickNextDeadlineBar(events, today);
   if(!hit){ bar.hidden = true; bar.innerHTML = ''; bar.removeAttribute('data-open-detail'); return; }
-  const when = [hit.node.date, hit.node.time].filter(Boolean).join(' ');
+  const when = [hit.node.date, hit.node.time, deadlineTzLabel(hit.node.timezone)].filter(Boolean).join(' ');
   const remain = deadlineRemainText(hit.node);
   bar.hidden = false;
   bar.setAttribute('data-open-detail', hit.ev.id);
