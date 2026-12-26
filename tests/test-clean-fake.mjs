@@ -140,6 +140,7 @@ t('資料日期顯示 updatedAt、不說最新', idx.includes('id="dataUpdatedAt
 t('收藏舊 id 遷移 3/6（本機＋雲端）', idx.includes('EVENT_ID_MIGRATIONS')
   && rd('assets/cloud-favorites.js').includes('migrateEventId'));
 t('SW v51', rd('sw.js').includes("'chasing-v51'"));
+t('deadlineTzLabel 精確匹配不誤標 ACST', idx.includes("t==='Asia/Shanghai'") && idx.includes(String.raw`\bCST\b`) && !idx.includes('Taipei|CST'));
 
 // 第二輪退回 4 項
 t('G1 aespa 四場 FC2次入金已截止翻頁（2026-12-23 圓桌輪）＋一般先行 premium 対象外、無催入金話',
