@@ -62,12 +62,9 @@
     const langText = currentLangLabel();
     const meLang = document.getElementById('meLangLabel');
     if(meLang) meLang.textContent = langText;
-    const setLang = document.getElementById('settingsLangValue');
-    if(setLang) setLang.textContent = langText;
-
     const themeMode = currentThemeMode();
-    const setTheme = document.getElementById('settingsThemeValue');
-    if(setTheme) setTheme.textContent = t(THEME_LABELS[themeMode] || '跟隨系統');
+    const meTheme = document.getElementById('meThemeLabel');
+    if(meTheme) meTheme.textContent = t(THEME_LABELS[themeMode] || '跟隨系統');
 
     const emailEl = document.getElementById('settingsAccountEmail');
     const sess = session();

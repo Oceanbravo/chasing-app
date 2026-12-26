@@ -1226,6 +1226,11 @@ input,select,textarea{font-family:inherit}
                 <span class="me-row-value" id="meLangLabel">繁體中文</span>
                 <span class="me-row-arrow" aria-hidden="true">›</span>
               </button>
+              <button type="button" class="me-row" data-open-theme-picker>
+                <span class="me-row-label" data-ui-text="外觀">外觀</span>
+                <span class="me-row-value" id="meThemeLabel">跟隨系統</span>
+                <span class="me-row-arrow" aria-hidden="true">›</span>
+              </button>
             </div>
             <div class="me-group">
               <button type="button" class="me-row" data-open-help>
@@ -1327,16 +1332,6 @@ input,select,textarea{font-family:inherit}
               <span class="me-row-label" data-ui-text="設定密碼">設定密碼</span>
               <span class="me-row-arrow" aria-hidden="true">›</span>
             </button>
-            <button type="button" class="me-row" data-open-lang-picker>
-              <span class="me-row-label" data-ui-text="語言">語言</span>
-              <span class="me-row-value" id="settingsLangValue">繁體中文</span>
-              <span class="me-row-arrow" aria-hidden="true">›</span>
-            </button>
-            <button type="button" class="me-row" data-open-theme-picker>
-              <span class="me-row-label" data-ui-text="外觀">外觀</span>
-              <span class="me-row-value" id="settingsThemeValue" data-ui-text="跟隨系統">跟隨系統</span>
-              <span class="me-row-arrow" aria-hidden="true">›</span>
-            </button>
           </div>
           <div class="me-group">
             <button type="button" class="me-row" data-open-local-data>
@@ -1350,7 +1345,7 @@ input,select,textarea{font-family:inherit}
           </div>
         </div>
 
-        <!-- 保留舊掛點供語言/頭像/深色模式邏輯綁定 -->
+        <!-- 保留舊掛點供語言/頭像邏輯綁定 -->
         <div hidden>
           <span class="me-avatar" id="settingsAvatar" aria-hidden="true"></span>
           <b id="settingsName"></b><span id="settingsHint"></span>
