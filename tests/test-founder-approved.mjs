@@ -97,7 +97,7 @@ for (const [e, url, kind] of [
 }
 t("visibleStars 改資料驅動、不再寫死三團", html.includes("function visibleStars()") && html.includes("eventArtistKey") && !html.includes("['IVE','aespa','TWICE'].includes(s.name)"));
 const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-t("SW v41 且簽核檔 no-store", sw.includes("'chasing-v44'") && sw.includes("/data/founder-approved.json"));
+t("SW v41 且簽核檔 no-store", sw.includes("'chasing-v45'") && sw.includes("/data/founder-approved.json"));
 t("events.json 154 筆全 IVE、無 vote_url、隔離 2 筆不在",
   snapshot.events.length === 154 && snapshot.events.every(r => r.star === "IVE" && !("vote_url" in r))
   && !snapshot.events.some(r => ["ive-sg-1223","ive-minive-hk-1204"].includes(r.id)));

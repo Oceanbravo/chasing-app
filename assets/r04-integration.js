@@ -155,132 +155,191 @@
       return [{ev,zone,minute:Number(parts[1])*60+Number(parts[2]),label:s.label}];
     });
   }
-  function timelineGap(minutes){
-    // A minimum row protects near-simultaneous labels. Cap long gaps.
-    return Math.max(62,Math.min(138,minutes*1.8));
-  }
-  function timelineTrack(rows,unknown){
-    const artist=ev=>eventArtistKey(ev)||t('待確認');
-    const lanes=[...new Set(rows.map(r=>artist(r.ev)))];
-    const minutes=[...new Set(rows.map(r=>r.minute))].sort((a,b)=>a-b);
-    const sessions=rows.some(r=>r.label);
-    const count=sessions?t('{count} 個子場次',{count:rows.length}):t('{count} 場',{count:new Set(rows.map(r=>r.ev.id)).size});
-    const heading=unknown?t('時間待官方確認'):rows[0].zone;
-    const tracks=minutes.map((minute,i)=>{
-      const height=i+1<minutes.length?timelineGap(minutes[i+1]-minute):0;
-      const stamp=unknown?'—':[Math.floor(minute/60),minute%60].map(n=>String(n).padStart(2,'0')).join(':');
-      return `<div class="xy-tick" style="min-height:${height}px">
-        <time>${stamp}</time>
-        ${lanes.map(name=>`<div>${rows.filter(r=>r.minute===minute&&artist(r.ev)===name).map(({ev,label})=>{
-          const title=cjk(eventShortTitle(ev));
-          const note=[label?title:cjk(ev.city||''),timelineDate<isoToday()?t('已結束'):''].filter(Boolean).join(' · ');
-          return `<button class="xy-node${timelineDate<isoToday()?' is-past':''}" data-open-detail="${esc(ev.id)}">
-            <b>${esc(label||title)}</b>${note?`<small>${esc(note)}</small>`:''}</button>`;
-        }).join('')}</div>`).join('')}
-      </div>`;
-    }).join('');
-    return `<section class="xy-track" style="--lanes:${lanes.length}">
-      <h3>${esc(heading)} <small class="${sessions?'xy-sessions':''}">${esc(count)}</small></h3>
-      <div class="xy-lanes"><span></span>${lanes.map(name=>`<b>${esc(name)}</b>`).join('')}</div>
-      ${tracks}</section>`;
-  }
-  function timelineAgenda(events){
-    const zones=new Map(),unknown=[];
-    for(const ev of events){
+  function timelineRows(events){
+    const rows=events.flatMap(ev=>{
       const starts=timelineStarts(ev);
-      if(!starts.length)unknown.push({ev,minute:null});
-      for(const row of starts){
-        if(!zones.has(row.zone))zones.set(row.zone,[]);
-        zones.get(row.zone).push(row);
-      }
+      return starts.length?starts:[{ev,minute:null}];
+    }).sort((a,b)=>(a.minute??1440)-(b.minute??1440));
+    // Map a civil day to one turn. Spread close neighbours without changing their times.
+    let previous;
+    for(const row of rows){
+      // Keep the adjacent stop in reach, including starts without a published time.
+      const gap=row.minute===null?32:(row.minute-previous?.minute)/4;
+      row.angle=previous?previous.angle+Math.min(60,Math.max(32,gap)):(row.minute??1440)/4;
+      previous=row;
+      row.clock=row.minute===null?'—':[Math.floor(row.minute/60),row.minute%60]
+        .map(n=>String(n).padStart(2,'0')).join(':');
     }
-    const date=new Date(timelineDate).toLocaleDateString(document.documentElement.lang,
-      {timeZone:'UTC',year:'numeric',month:'long',day:'numeric',weekday:'long'});
-    return `<h2 class="xy-day">${esc(date)}<small>${esc(t('{count} 場',{count:events.length}))}</small></h2>`+
-      [...zones.values()].map(rows=>timelineTrack(rows,false)).join('')+
-      (unknown.length?timelineTrack(unknown,true):'')+
-      (events.length?'':`<p class="edition-empty">${esc(t('這一天暫無行程'))}</p>`);
+    return rows;
   }
 
+  // Both axes use the same fixed 60 Hz spring, independent of display refresh.
+  function timelineMotion(el,positions,start,pixels,paint){
+    const clamp=x=>Math.max(positions[0],Math.min(positions.at(-1),x));
+    const nearest=x=>positions.reduce((best,v,i)=>Math.abs(x-v)<Math.abs(x-positions[best])?i:best,0);
+    let x=positions[start],target=x,velocity=0,frame=0,last=0,drag=null,moved=false;
+    function stop(){cancelAnimationFrame(frame);frame=0;}
+    function tick(now){
+      if(!el.isConnected)return;
+      for(let n=0;n<5&&now-last>=16.66;n++){
+        velocity=(velocity+(target-x)*.13)*.74;
+        x=clamp(x+velocity);
+        last+=16.66;
+      }
+      if(Math.abs(target-x)+Math.abs(velocity)<.002){
+        x=target; velocity=0; frame=0;
+      }else frame=requestAnimationFrame(tick);
+      paint(x,nearest(x));
+    }
+    function go(i,speed=0){
+      stop();
+      target=positions[Math.max(0,Math.min(positions.length-1,i))];
+      velocity=speed;
+      last=performance.now();
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+        x=target; paint(x,nearest(x));
+      }else frame=requestAnimationFrame(tick);
+    }
+    el.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      stop(); moved=false; velocity=0;
+      drag={id:e.pointerId,origin:e.clientX,prev:e.clientX,time:e.timeStamp};
+    };
+    el.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return;
+      if(!moved&&Math.abs(e.clientX-drag.origin)<5)return;
+      moved=true;
+      el.setPointerCapture(e.pointerId);
+      const dx=(drag.prev-e.clientX)/pixels();
+      velocity=.4*velocity+.6*dx*16.66/Math.max(8,e.timeStamp-drag.time);
+      x=clamp(x+dx);
+      drag.prev=e.clientX;drag.time=e.timeStamp;
+      paint(x,nearest(x));
+    };
+    el.onpointerup=el.onpointercancel=el.onpointerleave=e=>{
+      if(drag?.id!==e.pointerId)return;
+      const speed=moved&&e.type==='pointerup'&&e.timeStamp-drag.time<90?velocity:0;
+      drag=null;
+      go(nearest(x+speed*4),speed);
+    };
+    el.addEventListener('click',e=>{
+      if(moved&&e.detail){e.stopImmediatePropagation();e.preventDefault();}
+    },true);
+    el.onkeydown=e=>{
+      const delta={ArrowLeft:-1,ArrowRight:1,PageUp:-7,PageDown:7}[e.key];
+      if(delta){e.preventDefault();go(nearest(target)+delta);}
+      if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:positions.length-1);}
+    };
+    paint(x,start);
+    return {go,stop,refresh:()=>paint(x,nearest(x))};
+  }
+
+  let disposeTimeline;
   function renderR04Timeline(){
     const host=$('#r04TimelinePanel');
     if(!host?.getClientRects().length||!window.ChasingDatabase)return;
+    disposeTimeline?.();
     const byDate=new Map();
     for(const ev of ChasingDatabase.events){
       if(!validDate(ev.date))continue;
       if(!byDate.has(ev.date))byDate.set(ev.date,[]);
       byDate.get(ev.date).push(ev);
     }
-    const today=isoToday();
-    const days=timelineDays(byDate.keys(),today);
-    const weekday=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',timeZone:'UTC'});
-    host.innerHTML=`<div class="xy-ruler">
-      <div class="xy-strip" role="group" aria-label="${esc(t('日期與場次'))}">
-        ${days.map(date=>{
-          const count=byDate.get(date)?.length||0;
-          return `<button data-date="${esc(date)}" tabindex="-1" aria-label="${esc(date)} · ${esc(t('{count} 場',{count}))}">
-            <small>${esc(date===today?t('今天'):weekday.format(new Date(date)))}</small>
-            <b>${date.slice(5).replace('-','.')}</b><small>${esc(t('{count} 場',{count}))}</small>
-          </button>`;
-        }).join('')}
-      </div></div><div class="xy-agenda" aria-live="polite"></div>`;
-    const strip=host.querySelector('.xy-strip');
-    const agenda=host.querySelector('.xy-agenda');
-    const buttons=strip.children;
-    let active=-1;
-    const step=()=>buttons[0].getBoundingClientRect().width;
-    function select(index){
-      if(index===active||!buttons[index])return;
-      if(active>=0){
-        buttons[active].removeAttribute('aria-current');
-        buttons[active].tabIndex=-1;
+    const today=isoToday(),days=timelineDays(byDate.keys(),today);
+    const month=new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'long',timeZone:'UTC'});
+    host.innerHTML=`<div class="xy-month"></div>
+      <div class="xy-strip" role="group" tabindex="0" aria-label="${esc(t('日期與場次'))}"></div>
+      <div class="xy-agenda"></div>`;
+    const strip=host.querySelector('.xy-strip'),agenda=host.querySelector('.xy-agenda');
+    const cache=new Map();
+    const rowsFor=date=>{
+      if(!cache.has(date))cache.set(date,timelineRows(byDate.get(date)||[]));
+      return cache.get(date);
+    };
+    let active=-1,orbit;
+    function showDay(index){
+      orbit?.stop();orbit=null;
+      active=index;timelineDate=days[index];
+      host.querySelector('.xy-month').textContent=month.format(new Date(timelineDate));
+      const rows=rowsFor(timelineDate);
+      const next=days.findIndex((d,i)=>i>index&&byDate.has(d));
+      agenda.innerHTML=`<div class="xy-arc" tabindex="0" role="group" aria-label="${esc(t('時間軸'))}">
+        <div class="xy-ring"></div>
+        ${rows.map((row,i)=>`<button data-point="${i}" aria-label="${esc(row.clock+' '+(row.label||row.ev.title))}"><time>${row.clock}</time></button>`).join('')}
+        <div class="xy-focus${timelineDate<today?' is-past':''}" aria-live="polite"></div></div>
+        <div class="xy-next"></div>`;
+      const arc=agenda.firstElementChild,focus=arc.lastElementChild,bar=agenda.lastElementChild;
+      function nextBar(i){
+        const same=i+1<rows.length,day=same?index:next;
+        if(day<0){bar.textContent=t('暫無下一場');return;}
+        const row=rowsFor(days[day])[same?i+1:0];
+        bar.innerHTML=`<button><small>${esc(t('下一場'))}　${days[day]}　${row.clock}</small>
+          <b>${esc(cjk(row.label||row.ev.title))}</b></button>`;
+        bar.firstElementChild.onclick=()=>same?orbit.go(i+1):ruler.go(day);
       }
-      active=index;
-      timelineDate=days[index];
-      buttons[index].setAttribute('aria-current','date');
-      buttons[index].tabIndex=0;
-      agenda.innerHTML=timelineAgenda(byDate.get(timelineDate)||[]);
+      if(!rows.length){
+        focus.innerHTML=`<p>${esc(t('這一天暫無行程'))}</p>`+
+          (next<0?'':`<button>${esc(t('下一場'))}　${days[next]} →</button>`);
+        if(next>=0)focus.lastElementChild.onclick=()=>ruler.go(next);
+        nextBar(-1);return;
+      }
+      const points=arc.querySelectorAll('[data-point]');
+      let current=-1;
+      const radius=()=>Math.max(125,Math.min(335,arc.clientWidth*.445));
+      orbit=timelineMotion(arc,rows.map(r=>r.angle),0,()=>radius()*Math.PI/180,(angle,i)=>{
+        const r=radius();
+        arc.style.setProperty('--radius',r+'px');
+        points.forEach((p,j)=>{
+          const a=(rows[j].angle-angle)*Math.PI/180;
+          p.hidden=Math.abs(a)>1.24;
+          p.style.transform=`translate(-50%,-50%) translate(${r*Math.sin(a)}px,${r*(1-Math.cos(a))}px)`;
+          p.classList.toggle('selected',i===j);
+          if(i===j)p.dataset.openDetail=rows[j].ev.id;else delete p.dataset.openDetail;
+        });
+        if(i===current)return;
+        current=i;
+        const {ev,label,zone}=rows[i];
+        focus.innerHTML=`<button data-open-detail="${esc(ev.id)}">
+          <small>${esc(zone||t('時間待官方確認'))}${timelineDate<today?' · '+esc(t('已結束')):''}</small>
+          <strong>${esc(cjk(ev.title))}</strong>${label?`<span>${esc(cjk(label))}</span>`:''}</button>`;
+        nextBar(i);
+      });
+      points.forEach((p,i)=>p.onclick=()=>{if(current!==i)orbit.go(i);});
     }
-    function center(index){
-      select(Math.max(0,Math.min(days.length-1,index)));
-      strip.scrollLeft=active*step();
-    }
+    const step=()=>Math.min(82,Math.max(54,strip.clientWidth/12));
+    const nodes=new Map();
     const initial=days.indexOf(timelineDate);
-    center(initial<0?days.indexOf(today):initial);
-    strip.onscroll=()=>{
-      const width=step();
-      if(width)select(Math.round(strip.scrollLeft/width));
-    };
-    strip.onkeydown=e=>{
-      const delta={ArrowLeft:-1,ArrowRight:1,PageUp:-7,PageDown:7}[e.key];
-      if(!delta)return;
-      e.preventDefault();
-      center(active+delta);
-      buttons[active].focus({preventScroll:true});
-    };
-    // Native momentum on touch/trackpads. Mouse dragging works without a scrollbar.
-    let origin,dragged=false;
-    strip.onpointerdown=e=>{
-      dragged=false;
-      if(e.pointerType==='mouse'&&e.button===0)origin={x:e.clientX,left:strip.scrollLeft};
-    };
-    strip.onpointermove=e=>{
-      if(!origin||!(e.buttons&1))return;
-      const dx=e.clientX-origin.x;
-      if(!dragged&&Math.abs(dx)<4)return;
-      dragged=true;
-      strip.setPointerCapture(e.pointerId);
-      strip.classList.add('dragging');
-      strip.scrollLeft=origin.left-dx;
-    };
-    strip.onpointerup=strip.onpointercancel=()=>{
-      origin=null;
-      strip.classList.remove('dragging');
-    };
-    strip.onclick=e=>{
-      const btn=e.target.closest('[data-date]');
-      if(btn&&(!dragged||!e.detail))center(days.indexOf(btn.dataset.date));
-    };
+    const ruler=timelineMotion(strip,days.map((_,i)=>i),initial<0?days.indexOf(today):initial,step,(x,index)=>{
+      const span=Math.max(3,Math.ceil(strip.clientWidth/step()*.64));
+      for(const [i,node] of nodes){
+        if(Math.abs(i-x)>span){node.remove();nodes.delete(i);}
+      }
+      for(let i=Math.max(0,Math.ceil(x-span));i<=Math.min(days.length-1,x+span);i++){
+        let node=nodes.get(i);
+        if(!node){
+          node=document.createElement('button');
+          const date=days[i],count=t('{count} 場',{count:byDate.get(date)?.length||0});
+          node.dataset.date=date;node.tabIndex=-1;
+          node.setAttribute('aria-label',date+' · '+count);
+          node.innerHTML=`<b>${date.slice(-2)}</b><small>${esc(count)}</small>`;
+          node.onclick=()=>ruler.go(i);
+          strip.append(node);nodes.set(i,node);
+        }
+        const u=(i-x)/span,d=Math.abs(u),a=u*74,rad=a*Math.PI/180;
+        const lift=Math.exp(-Math.pow((i-x)*1.18,2));
+        const scale=.42+.58*(1-d)+.37*lift;
+        const dx=span*step()*Math.sin(rad)/1.292;
+        node.style.transform=`translate(-50%,-50%) translate3d(${dx}px,${-9*lift}px,${35*lift-105*d*d}px) rotateY(${a}deg) scale(${scale})`;
+        node.style.filter=d<.02?"none":`blur(${2.2*d*d}px)`;
+        node.style.opacity=1-d*d;
+        node.lastElementChild.style.opacity=Math.max(0,1-Math.abs(i-x)*.75);
+        if(i===index)node.setAttribute('aria-current','date');else node.removeAttribute('aria-current');
+      }
+      if(active!==index)showDay(index);
+    });
+    const resize=new ResizeObserver(()=>{ruler.refresh();orbit?.refresh();});
+    resize.observe(strip);
+    disposeTimeline=()=>{resize.disconnect();ruler.stop();orbit?.stop();};
   }
   // Only intercept the shared Today control while the timeline is visible.
   $('#page-calendar .edition-action')?.addEventListener('click',e=>{

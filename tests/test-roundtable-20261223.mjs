@@ -39,10 +39,9 @@ t('未來在前升序、過去在後降序、不混排',
 const shuffled = [...all].reverse().sort((a, b) => L.compareEventsForList(a, b, TODAY));
 t('輸入順序反轉結果不變（穩定排序）',
   shuffled.map(e => e.id).join() === sorted.map(e => e.id).join());
-t('首頁分段標題＋時間軸未來/過去分組接線',
+t('首頁分段標題＋時間軸日期切換接線',
   idx.includes("sec === 'upcoming' ? '即將舉行' : '過去活動'")
-  && r04.includes("optgroup label=\"${esc(t('即將舉行'))}\"")
-  && r04.includes("optgroup label=\"${esc(t('過去活動'))}\""));
+  && r04.includes("timelineDate=days[index]") && r04.includes("showDay(index)"));
 
 // 星期（按活動日期本身，UTC 民用日）
 t('星期：2026-12-24 週四、2027-01-29 週五、2027-03-06 週六、2027-04-04 週日',
@@ -162,7 +161,7 @@ t('SBS 按鈕標籤官方網站（指向官網首頁、非公告頁）',
 t('FanHub 頁面/我的入口/投稿入口仍在',
   idx.includes('id="page-fanhub"') && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js'));
-t('SW v41', sw.includes("'chasing-v44'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
+t('SW v41', sw.includes("'chasing-v45'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

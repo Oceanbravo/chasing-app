@@ -35,7 +35,7 @@ const idx=rd('index.html'), r04=rd('assets/r04-integration.js'), sw=rd('sw.js');
 t('venueSearch 排除某所',/某所/.test(idx.split('function venueSearch')[1].split('\n}')[0]));
 t('r04PlaceExcluded 排除某所',/某所/.test(r04.split('function r04PlaceExcluded')[1].split('\n  }')[0]));
 t('線上/待確認無地圖',all.filter(e=>/线上|待确认/.test(e.location||'')).every(e=>!venuesForEventFrom(vs,e).length));
-t('SW v41+venues 網路優先+CORE',sw.includes("'chasing-v44'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
+t('SW v41+venues 網路優先+CORE',sw.includes("'chasing-v45'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
 t('MapLibre 釘 4.7.1 懶加載(首頁無 CDN script)',js.includes("MAPLIBRE='4.7.1'")&&!idx.includes('unpkg.com/maplibre'));
 t('OpenFreeMap liberty+attribution 保留',js.includes('tiles.openfreemap.org/styles/liberty')&&!js.includes('attributionControl:false'));
 t('品牌色針 #567ACE+單焦點變暗',js.includes('#567ACE')&&js.includes("'dim'"));

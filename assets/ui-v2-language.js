@@ -4,6 +4,8 @@
   const codes=['zh-Hant','zh-Hans','en','ko'];
   const key='chasing-ui-language';
   const labels={
+    "下一場":["下一场","Next event","다음 일정"],
+    "暫無下一場":["暂无下一场","No later events","다음 일정 없음"],
     "{count} 個子場次":["{count} 个子场次","{count} sessions","{count}개 세션"],
     "時區待確認":["时区待确认","Time zone unconfirmed","시간대 미확정"],
     "尚未登入":["尚未登录", "Signed out", "로그아웃 상태"],
