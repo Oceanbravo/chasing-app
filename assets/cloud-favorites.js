@@ -58,7 +58,7 @@
     }
     return data;
   }
-  function errorText(e){
+  function errorText(e,includeServer=true){
     const code=String(e?.code||''), server=String(e?.server||'');
     let msg='';
     if(code==='network')msg=t('連不上雲端（網路或地區限制）：收藏仍在本機，稍後再試。');
@@ -69,7 +69,7 @@
     else if(code==='weak_password'||/password should|password is too/i.test(server))msg=t('密碼不符合伺服器要求，請改長一點再試。');
     else if(/invalid.*email|email.*invalid/i.test(code+' '+server))msg=t('郵箱格式不正確。');
     else msg=t('雲端操作未完成，請稍後再試。');
-    return server&&code!=='network'?msg+'（'+server+'）':msg;
+    return includeServer&&server&&code!=='network'?msg+'（'+server+'）':msg;
   }
   async function refreshSession(){
     if(!session?.refresh_token)throw Object.assign(new Error('no session'),{code:'session_expired'});
@@ -237,19 +237,38 @@
   /* ---------- Auth 動作 ---------- */
   async function signIn(email,password){
     const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    await finishLogin(data);
+  }
+  async function finishLogin(data){
     const s=sessionFrom(data);
     if(!s)throw new Error('bad session shape');
+    otpEmail=''; resendAt=0;
     generation++; recovery=false; storeSession(s);
     const ok=await syncFavorites('merge'); emitAuth('merge');
     if(ok){ notice=t('登入成功，收藏已同步。'); noticeKind='ok'; renderAll(); }
   }
-  async function signUp(email,password){
-    const data=await request('/auth/v1/signup?redirect_to='+encodeURIComponent(redirectTo()),
-      {method:'POST',body:{email,password}});
-    const s=sessionFrom(data);
-    if(s){ generation++; storeSession(s); await syncFavorites('merge'); emitAuth('merge'); return; }
-    notice=t('註冊完成，請查郵箱點確認信連結，再回來登入。如果點完跳到打不開的頁面，確認通常已經生效，直接回本站登入即可。');
-    noticeKind='ok';
+  let otpEmail='', resendAt=0, countdown;
+  async function signInWithOtp(email){
+    if(email.toLowerCase()!==otpEmail.toLowerCase() || Date.now()>=resendAt){
+      await request('/auth/v1/otp',{method:'POST',body:{email,create_user:true}});
+      otpEmail=email;
+      resendAt=Date.now()+60000;
+    }
+    layerMode='verify';
+    renderLayer();
+    document.getElementById('cloudCode').focus();
+  }
+  async function verifyOtp(token){
+    const data=await request('/auth/v1/verify',{method:'POST',body:{email:otpEmail,token,type:'email'}});
+    await finishLogin(data);
+  }
+  function tickResend(){
+    const button=document.getElementById('cloudResend');
+    if(!button)return;
+    const seconds=Math.max(0,Math.ceil((resendAt-Date.now())/1000));
+    button.disabled=seconds>0;
+    button.textContent=t('重新寄送')+(seconds?' ('+seconds+'s)':'');
+    if(seconds)countdown=setTimeout(tickResend,500);
   }
   async function recover(email){
     await request('/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo()),
@@ -264,6 +283,9 @@
   }
   async function updatePassword(password){
     await authed('/auth/v1/user',{method:'PUT',body:{password}});
+    if(!recovery){
+      notice=t('密碼已更新。'); noticeKind='ok'; return;
+    }
     generation++; recovery=false; storeSession(null); syncState='idle';
     notice=t('密碼已更新，請用新密碼登入。'); noticeKind='ok'; emitAuth('out');
   }
@@ -365,17 +387,22 @@
   }
   function renderLayer(){
     const div=layerHost();
-    const title=recovery&&session?t('設定新密碼')
+    clearTimeout(countdown);
+    const setting=session&&(recovery||layerMode==='set');
+    const title=setting?t('設定新密碼')
       :session?t('個人資料')
-      :layerMode==='register'?t('註冊')
+      :layerMode==='verify'?t('輸入驗證碼')
+      :layerMode==='login'?t('登入 / 註冊')
       :layerMode==='recover'?t('忘記密碼')
       :t('登入');
     let body='';
-    if(recovery&&session){
+    if(setting){
       body=`<p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
         <form class="cloud-form cloud-modal-form" id="cloudModalForm">
           <label for="cloudNewPassword">${esc(t('新密碼'))}</label>
           <input id="cloudNewPassword" type="password" autocomplete="new-password" required>
+          <label for="cloudConfirm">${esc(t('再次輸入新密碼'))}</label>
+          <input id="cloudConfirm" type="password" autocomplete="new-password" required>
           <button type="submit" class="cloud-modal-main">${esc(t('儲存新密碼'))}</button>
         </form>`;
     }else if(session){
@@ -392,44 +419,47 @@
           <button type="submit" class="cloud-modal-main">${esc(t('儲存'))}</button>
         </form>
         <button type="button" class="auth-logout" data-cloud-action="signout">${esc(t('登出'))}</button>`;
-    }else if(layerMode==='recover'){
-      body=`<p class="ui-v2-muted">${esc(t('填郵箱後寄重設信。'))}</p>
-        <p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
-        <form class="cloud-form cloud-modal-form" id="cloudModalForm">
-          <label for="cloudModalEmail">${esc(t('郵箱'))}</label>
-          <input id="cloudModalEmail" type="email" autocomplete="email" inputmode="email" required>
-          <button type="submit" class="cloud-modal-main">${esc(t('寄重設信'))}</button>
-        </form>
-        <div class="auth-links"><button type="button" data-auth-mode="login">${esc(t('返回登入'))}</button></div>`;
     }else{
-      const submit=layerMode==='register'?t('註冊'):t('登入');
-      body=`<p id="cloudModalNotice" class="cloud-notice" role="status" aria-live="polite" hidden></p>
+      const verify=layerMode==='verify', password=layerMode==='password', reset=layerMode==='recover';
+      const submit=verify?'驗證並登入':password?'登入':reset?'寄重設信':'寄送驗證碼';
+      body=`<p id="cloudModalNotice" class="cloud-notice" role="status" hidden></p>
+        ${reset?'<p>'+esc(t('填郵箱後寄重設信。'))+'</p>':''}
         <form class="cloud-form cloud-modal-form" id="cloudModalForm">
-          <label for="cloudModalEmail">${esc(t('郵箱'))}</label>
-          <input id="cloudModalEmail" type="email" autocomplete="email" inputmode="email" required>
-          <label for="cloudModalPassword">${esc(t('密碼'))}</label>
-          ${layerMode==='register'
-            ? '<input id="cloudModalPassword" type="password" autocomplete="new-password">'
-            : '<input id="cloudModalPassword" type="password" autocomplete="current-password">'}
-          <button type="submit" class="cloud-modal-main">${esc(submit)}</button>
+          ${verify?`<p class="otp-address">${esc(otpEmail)}</p>
+            <label for="cloudCode">${esc(t('6 位數驗證碼'))}</label>
+            <input id="cloudCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">`
+          :`<label for="cloudModalEmail">${esc(t('郵箱'))}</label>
+            <input id="cloudModalEmail" type="email" autocomplete="email" required>`}
+          ${password?`<label for="cloudModalPassword">${esc(t('密碼'))}</label>
+            <input id="cloudModalPassword" type="password" autocomplete="current-password">`:''}
+          <button type="submit" class="cloud-modal-main">${esc(t(submit))}</button>
         </form>
         <div class="auth-links">
-          ${layerMode==='register'
-            ? `<button type="button" data-auth-mode="login">${esc(t('返回登入'))}</button>`
-            : `<button type="button" data-auth-mode="register">${esc(t('沒有帳號？註冊'))}</button>
-               <button type="button" data-auth-mode="recover">${esc(t('忘記密碼'))}</button>`}
+          ${verify?`<button type="button" id="cloudResend" disabled></button>`:''}
+          ${layerMode==='login'?`<button type="button" data-auth-mode="password">${esc(t('使用密碼登入'))}</button>`
+            :`<button type="button" data-auth-mode="login">${esc(t('返回登入'))}</button>`}
+          ${reset?'':`<button type="button" data-auth-mode="recover">${esc(t('忘記密碼'))}</button>`}
         </div>`;
     }
     div.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head"><h3>${esc(title)}</h3>
       <button class="modal-close" type="button" data-cloud-close aria-label="${esc(t('關閉'))}">×</button></div>
       <div class="modal-body">${body}</div></div>`;
-    div.querySelector('#cloudModalForm')?.addEventListener('submit',e=>{
-      e.preventDefault();
-      modalRun(recovery&&session?'update-password':layerMode==='register'?'signup':layerMode==='recover'?'recover':'signin');
-    });
+    const form=div.querySelector('#cloudModalForm');
+    if(form){
+      form.noValidate=true;
+      form.addEventListener('submit',e=>{
+        e.preventDefault();
+        modalRun(setting?'update-password':layerMode);
+      });
+    }
+    tickResend();
+    div.querySelector('#cloudResend')?.addEventListener('click',()=>modalRun('resend'));
     div.querySelector('#cloudProfileForm')?.addEventListener('submit',e=>{ e.preventDefault(); saveProfileLayer(); });
-    div.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{ layerMode=b.dataset.authMode; renderLayer(); }));
+    div.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{ if(busy)return;
+      const email=div.querySelector('#cloudModalEmail')?.value??otpEmail;
+      layerMode=b.dataset.authMode; renderLayer();
+      div.querySelector('#cloudModalEmail').value=email; }));
     div.querySelector('[data-auth-pick]')?.addEventListener('click',()=>document.getElementById('authAvatarFile')?.click());
     div.querySelector('#authAvatarFile')?.addEventListener('change',e=>{
       const f=e.target.files?.[0]; if(!f)return;
@@ -468,21 +498,26 @@
     const newPassword=document.getElementById('cloudNewPassword')?.value||'';
     notice=''; noticeKind='';
     try{
-      if(action==='recover'&&!email)throw Object.assign(new Error(),{plain:t('請先填郵箱，再點忘記密碼。')});
-      if(['signin','signup'].includes(action)&&(!email||!password))
-        throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
-      if(action==='update-password'&&!newPassword)throw Object.assign(new Error(),{plain:t('請填郵箱和密碼。')});
+      const code=document.getElementById('cloudCode')?.value.trim();
+      if(['login','password','recover'].includes(action)&&(!email||!document.getElementById('cloudModalEmail').validity.valid))
+        return layerNotice(t('郵箱格式不正確。'),'error');
+      if(action==='password'&&!password)return layerNotice(t('請填郵箱和密碼。'),'error');
+      if(action==='verify'&&!/^\d{6}$/.test(code))return layerNotice(t('請輸入 6 位數驗證碼。'),'error');
+      if(action==='update-password'&&(!newPassword||newPassword!==document.getElementById('cloudConfirm').value))
+        return layerNotice(t('請輸入兩次相同的新密碼。'),'error');
       busy=true; layerNotice('');
-      if(action==='signin')await signIn(email,password);
-      else if(action==='signup')await signUp(email,password);
+      if(action==='login'||action==='resend')return await signInWithOtp(action==='login'?email:otpEmail);
+      if(action==='password')await signIn(email,password);
+      else if(action==='verify')await verifyOtp(code);
       else if(action==='update-password')await updatePassword(newPassword);
       else await recover(email);
       if(session&&action!=='update-password'){
         const cb=authCallback; authCallback=null; closeAuth(); renderAll(); cb?.(); return;
       }
       layerNotice(notice,noticeKind||'ok');
-      if(action==='update-password'){ renderLayer(); layerNotice(notice,noticeKind||'ok'); }
-    }catch(e){ layerNotice(e.plain||errorText(e),'error'); }
+      if(action==='update-password'){ layerMode=session?'profile':'login'; renderLayer(); layerNotice(notice,noticeKind||'ok'); }
+    }catch(e){ layerNotice(action==='verify'&&[400,401,403,422].includes(e.status)
+        ?t('驗證碼錯誤或已過期，請重新輸入或重寄。'):errorText(e,false),'error'); }
     finally{ busy=false; renderAll(); }
   }
   async function saveProfileLayer(){
@@ -544,8 +579,17 @@
     return true;
   }
   async function init(){
+    document.getElementById('settingsPassword')?.addEventListener('click',()=>{
+      if(!session)return openAuth(openPassword);
+      openPassword();
+    });
+    function openPassword(){ layerMode='set'; renderLayer(); showLayer(); }
     session=loadSession(); renderAll();
-    if(await consumeHash()){ renderAll(); return; }
+    if(await consumeHash()){
+      renderAll();
+      if(noticeKind==='error'){ openAccountLayer(); layerNotice(t('確認或重設連結已失效，請重新寄一封。'),'error'); }
+      return;
+    }
     if(!session)return;
     for(let i=0;i<40&&!(window.ChasingDatabase?.events?.length);i++)
       await new Promise(r=>setTimeout(r,250)); // 等活動載入，雲端獨有收藏才有快照

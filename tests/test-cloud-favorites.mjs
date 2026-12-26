@@ -8,7 +8,7 @@ t('只用 publishable key，無 secret/service_role/JWT',js.includes('sb_publish
   !/sb_secret_|service_role|eyJ[A-Za-z0-9_-]{20,}/.test(js));
 t('publishable 只放 apikey，不當 Bearer',js.includes('apikey:PUBLISHABLE_KEY')&&!js.includes("'Bearer '+PUBLISHABLE_KEY"));
 t('零 CDN/第三方 SDK',!/unpkg|cdn\.|supabase-js|import\(|from 'http/.test(js.replace(/\/\*[\s\S]*?\*\//,'')));
-t('Auth REST 四端點+refresh+user',['/auth/v1/signup','/auth/v1/token?grant_type=password',
+t('Auth REST 驗證碼端點+refresh+user',['/auth/v1/otp','/auth/v1/verify','/auth/v1/token?grant_type=password',
   '/auth/v1/token?grant_type=refresh_token','/auth/v1/recover','/auth/v1/logout','/auth/v1/user'].every(x=>js.includes(x)));
 t('redirect_to 回本站（非寫死 localhost）',js.includes('redirect_to=')&&js.includes('location.origin+location.pathname')&&!js.includes('localhost'));
 t('收藏只送 user_id/event_id（4 欄表）',js.includes('({user_id:session.user.id,event_id})')&&
@@ -23,9 +23,9 @@ t('確認信/重設 hash 消費且 token 移出網址',js.includes("type')==='re
 t('錯誤如實映射（密碼錯/未確認/429/網路）',['invalid_credentials','email_not_confirmed','429','network'].every(x=>js.includes(x)));
 t('世代守衛擋登出後舊結果',js.includes('gen!==generation'));
 t('入口：側邊欄+我的頭像層，設定頁無帳號表單',idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry')&&!idx.includes('id="uiV2Account"')
-  &&idx.includes('data-me-open')&&js.includes('openAccountLayer')&&js.includes('沒有帳號？註冊')&&!js.includes('cloud-login-big')&&!js.includes('id="cloudAuthForm"'));
+  &&idx.includes('data-me-open')&&js.includes('openAccountLayer')&&js.includes('使用密碼登入')&&!js.includes('cloud-login-big')&&!js.includes('id="cloudAuthForm"'));
 t('coordination 讓位真雲端',rd('assets/ui-v2-coordination.js').includes('window.ChasingCloud'));
-t('SW v41+CORE+私人排除',sw.includes("'chasing-v43'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
+t('SW v44+CORE+私人排除',sw.includes("'chasing-v44'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
 t('登出刊頭不帶暱稱、保存頭像要雲端確認',js.includes("session?nicknameNow():''")&&js.includes('result?.cloud')
   &&!js.includes("layerNotice(t('已儲存'),'ok')"));
 t('詳情/設定文案跟上真功能',idx.includes('登入後同步雲端')&&!idx.includes('帳號與雲端同步不可用'));
@@ -33,4 +33,8 @@ const keys=[...js.matchAll(/\bt\('([^']*[\u3400-\u9fff][^']*)'\)/g)].map(m=>m[1]
 const missing=[...new Set(keys)].filter(k=>!lang.includes(JSON.stringify(k)+':['));
 t('雲端四語鍵全齊（繁鍵+簡英韓）',missing.length===0,missing.join(' | '));
 t('表單密碼欄 type=password+autocomplete',js.includes('type="password" autocomplete="current-password"')&&js.includes('autocomplete="new-password"'));
+t('OTP 自動註冊與 email 驗碼',js.includes('create_user:true')&&js.includes("token,type:'email'")&&!js.includes('/auth/v1/signup'));
+t('六位碼與重寄冷卻',js.includes('autocomplete="one-time-code"')&&js.includes('Date.now()+60000')&&js.includes('button.disabled=seconds>0'));
+t('設定及重設共用二次確認',idx.includes('id="settingsPassword"')&&js.includes("newPassword!==document.getElementById('cloudConfirm').value")&&js.includes("p.get('type')==='recovery'"));
+t('驗證碼樣式離線可用',sw.includes('./assets/code-entry.css')&&idx.includes('assets/code-entry.css'));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
