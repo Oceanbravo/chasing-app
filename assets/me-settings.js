@@ -69,13 +69,6 @@
     const setTheme = document.getElementById('settingsThemeValue');
     if(setTheme) setTheme.textContent = t(THEME_LABELS[themeMode] || '跟隨系統');
 
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const meSwitch = document.getElementById('meThemeSwitch');
-    if(meSwitch){
-      meSwitch.classList.toggle('on', isDark);
-      meSwitch.setAttribute('aria-checked', String(isDark));
-    }
-
     const emailEl = document.getElementById('settingsAccountEmail');
     const sess = session();
     if(emailEl) emailEl.textContent = sess ? (sess.user?.email || t('郵箱')) : t('未登入');

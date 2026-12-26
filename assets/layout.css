@@ -2,7 +2,7 @@
    根因：r04.css 把 .sidebar display:none!important 並改頂欄；其手機 .tabbar 只在 ≤640px
    出現，又被後載入的 ui-v2-coordination.css ≤640px 規則（頂部 grid 導航＋.tabbar{display:none}）
    蓋掉，所以手機只剩頂部導航。本檔最後載入，統一為：
-   ≥769px 側邊欄（主導航＋底部設定），≤768px 固定底欄 4 格（首頁/活動/FanHub/我的），頂部只留 logo＋深淺色。 */
+   ≥769px 側邊欄（主導航＋底部設定），≤768px 固定底欄 4 格（首頁/活動/FanHub/我的），頂部只留 logo。 */
 .r04-global-nav{display:none!important}
 
 /* ---- FanHub ---- */
@@ -377,10 +377,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 [data-theme="dark"] #calGrid [aria-current] span{outline-color:var(--blue)}
 [data-theme="dark"] #calGrid [aria-pressed=true] span{color:var(--blue)}
 [data-theme="dark"] .settings-delete-link,[data-theme="dark"] .delete-error{color:#E57373}
-[data-theme="dark"] .switch.me-rect-switch.on{background:var(--blue);border-color:var(--blue)}
-[data-theme="dark"] .switch.me-rect-switch.on:before{background:var(--paper);border-color:var(--blue)}
-[data-theme="dark"] .switch.me-rect-switch{background:var(--surface-soft);border-color:var(--line)}
-[data-theme="dark"] .switch.me-rect-switch:before{background:var(--ink);border-color:var(--ink)}
 [data-theme="dark"] #r04TimelinePanel .xy-strip [aria-current] b{text-shadow:0 5px 12px rgba(143,168,196,.38)}
 [data-theme="dark"] #r04TimelinePanel .xy-arc .selected time{text-shadow:0 3px 9px rgba(143,168,196,.35)}
 [data-theme="dark"] #r04TimelinePanel .xy-focus strong{text-shadow:0 5px 12px rgba(143,168,196,.35)}
@@ -935,38 +931,6 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
   font-size:20px;
   line-height:1;
   color:var(--mute);
-}
-
-/* 直角深色模式開關 */
-.switch.me-rect-switch{
-  position:relative;
-  flex:0 0 48px;
-  width:48px;
-  height:26px;
-  border-radius:0!important;
-  background:var(--line);
-  border:1px solid var(--ink);
-  padding:0;
-  cursor:pointer;
-}
-.switch.me-rect-switch:before{
-  content:"";
-  position:absolute;
-  top:2px;
-  left:2px;
-  width:20px;
-  height:20px;
-  border-radius:0!important;
-  background:var(--paper);
-  border:1px solid var(--ink);
-  transition:transform .16s ease;
-}
-.switch.me-rect-switch.on{
-  background:var(--ink);
-}
-.switch.me-rect-switch.on:before{
-  transform:translateX(22px);
-  background:var(--paper);
 }
 
 /* ---- 子分頁頭部（左上返回箭頭 + 居中標題，無底線） ---- */

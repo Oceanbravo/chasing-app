@@ -1030,11 +1030,6 @@ input,select,textarea{font-family:inherit}
         <button data-r04-route="profile" onclick="switchPage('profile')" data-ui-text="我的">我的</button>
       </nav>
       <div class="crumbs"><b id="crumbNow">HOME</b></div>
-      <div class="topbar-right">
-        <button class="icon-btn" onclick="toggleThemeQuick()" title="切換深淺色" aria-label="切換深淺色">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
-        </button>
-      </div>
     </header>
 
     <div class="content">
@@ -1231,10 +1226,6 @@ input,select,textarea{font-family:inherit}
                 <span class="me-row-value" id="meLangLabel">繁體中文</span>
                 <span class="me-row-arrow" aria-hidden="true">›</span>
               </button>
-              <div class="me-row me-row-static">
-                <span class="me-row-label" data-ui-text="深色模式">深色模式</span>
-                <button type="button" class="switch me-rect-switch" id="meThemeSwitch" role="switch" aria-checked="false" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button>
-              </div>
             </div>
             <div class="me-group">
               <button type="button" class="me-row" data-open-help>
@@ -1372,7 +1363,6 @@ input,select,textarea{font-family:inherit}
             <option value="ko" lang="ko">한국어</option>
           </select>
           <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status"></p>
-          <button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button>
           <p id="profileCloudNote"></p>
           <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
           <div id="profileFollows"></div>
@@ -3335,21 +3325,9 @@ function applyTheme(mode){
     if(btn) btn.classList.toggle('on', k.toLowerCase()===mode);
   });
   try{ localStorage.setItem('chasing-theme', mode); }catch(_){}
-  syncThemeSwitch();
-}
-function setThemeMode(mode){ applyTheme(mode); toast('主題已切換為：' + ({light:'淺色',dark:'深色',auto:'跟隨系統'})[mode]); }
-function toggleThemeQuick(){
-  const now = document.documentElement.getAttribute('data-theme');
-  applyTheme(now === 'dark' ? 'light' : 'dark');
-}
-function syncThemeSwitch(){
-  var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  var sw = document.getElementById('themeSwitch'); if(sw) sw.classList.toggle('on', isDark);
-  var msw = document.getElementById('meThemeSwitch');
-  if(msw){ msw.classList.toggle('on', isDark); msw.setAttribute('aria-checked', String(isDark)); }
   window.ChasingMeSettings?.refresh?.();
 }
-
+function setThemeMode(mode){ applyTheme(mode); toast('主題已切換為：' + ({light:'淺色',dark:'深色',auto:'跟隨系統'})[mode]); }
 /* ---------- 资料：头像 / 昵称（本地保存，預設空值） ---------- */
 function loadProfile(){
   try{
