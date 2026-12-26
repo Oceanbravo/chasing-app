@@ -97,7 +97,7 @@
 .fan-checkin-main{flex:1;min-width:0;display:grid;gap:3px}
 .fan-checkin-text{white-space:pre-wrap;word-break:break-word;line-height:1.5}
 .fan-checkin-imglink{justify-self:start}
-.fan-checkin-img{display:block;max-width:min(220px,100%);max-height:220px;object-fit:cover}
+.fan-checkin-img{display:block;max-width:min(168px,100%);max-height:168px;object-fit:cover}
 .fan-checkin-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:2px}
 .fan-checkin-time{color:var(--text-2);font-size:12px}
 .fan-checkin-meta-actions{display:flex;gap:14px}
