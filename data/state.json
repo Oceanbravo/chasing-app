@@ -3,9 +3,39 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-25T23:17:23.856Z",
-  "eventsSHA256": "8bb053207788e09d882c13e84da8409cdf7ea61caf98b9edf6331d108dbe0ea6",
-  "pendingReview": [],
+  "updatedAt": "2026-12-26T02:48:36.663Z",
+  "eventsSHA256": "5cbbf7014289576cd0c68aa8d155a160bbc18748b33c2a0a1f268ccde8c6c933",
+  "pendingReview": [
+    {
+      "id": "auto-kopis-PF309127",
+      "star": "IVE",
+      "title": "IVE WORLD TOUR: SHOW WHAT I AM (앵콜)",
+      "date": "2027-01-29",
+      "time": "금요일(19:30), 토요일(18:00), 일요일(16:00)",
+      "location": "올림픽공원 (KSPO DOME(체조경기장))",
+      "scope": "亚洲",
+      "city": "待确认",
+      "category": "Kpop",
+      "tags": [
+        "KOPIS",
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（KOPIS 候选发现），未经人工核实，绝不自动上站。KOPIS ID PF309127；期间 2027.01.29 — 2027.01.31（期间不展开为每日场次，逐场日期待人工核）；场馆 올림픽공원 (KSPO DOME(체조경기장))；票价 VIP석 198,000원, 일반석 154,000원, 시야제한석 154,000원；状态 공연예정。出处: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)",
+      "address": "올림픽공원 (KSPO DOME(체조경기장))",
+      "route": [],
+      "ticket_url": "https://www.kopis.or.kr/",
+      "guide": {
+        "checklist": [
+          "以官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      },
+      "endDate": "2027-01-31"
+    }
+  ],
   "sources": {
     "fetchX": {
       "errors": [],
@@ -45,7 +75,14 @@
       "errors": [],
       "status": "ok",
       "count": 2
+    },
+    "fetchKopis": {
+      "errors": [],
+      "status": "ok",
+      "count": 1
     }
   },
-  "notifiedPendingIds": []
+  "notifiedPendingIds": [
+    "auto-kopis-PF309127"
+  ]
 }
