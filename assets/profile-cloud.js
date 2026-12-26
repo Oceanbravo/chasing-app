@@ -151,6 +151,11 @@
     paintAvatar(document.getElementById('meAvatar'),av,nick);
     const nameEl=document.getElementById('meNickname');
     if(nameEl) nameEl.textContent=nick||t('暱稱');
+    paintAvatar(document.getElementById('settingsAvatar'),av,nick);
+    const name=document.getElementById('settingsName');
+    const hint=document.getElementById('settingsHint');
+    if(name)name.textContent=loggedIn?(nick||t('已登入')):t('尚未登入');
+    if(hint)hint.textContent=t(loggedIn?'點按頭像編輯個人資料':'點頭像登入，同步收藏與暱稱');
     renderFollows(); renderSyncNote();
   }
   function renderSyncNote(){
@@ -363,7 +368,7 @@
       return out;
     };
   }
-  window.addEventListener('chasing-language-change',()=>{ if(session()&&!applying)pushPrefsQuiet(); renderSyncNote(); });
+  window.addEventListener('chasing-language-change',()=>{ if(session()&&!applying)pushPrefsQuiet(); showProfile(); });
   window.addEventListener('chasing-auth-change',e=>{
     if(e.detail?.mode==='out'){
       ready=false; clearIdentityCache(); showProfile();

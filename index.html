@@ -1136,31 +1136,37 @@ input,select,textarea{font-family:inherit}
       </section>
 
       <!-- ---------- MULTITRACK + existing month calendar ---------- -->
-      <section class="page" id="page-calendar">
-        <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="時間軸">時間軸</h1></div>
-        <div id="r04TimelinePanel"></div>
-        <details class="ui-v2-month"><summary data-ui-text="完整行程日曆">完整行程日曆</summary>
-        <div class="cal-wrap">
-          <div class="chips" id="calStarChips" style="margin-bottom:10px"></div>
-          <div class="cal-head">
-            <b id="calLabel">—</b>
-            <div class="cal-nav">
-              <button class="icon-btn" onclick="shiftMonth(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-              <button class="icon-btn" onclick="shiftMonth(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
-            </div>
-          </div>
-          <div class="cal-grid" id="calGrid"></div>
-          <div class="cal-side" id="calSide"></div>
+      <section class="page edition" id="page-calendar">
+        <header class="edition-mast"><span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span></header>
+        <div class="edition-title">
+          <h1 data-ui-text="日曆">日曆</h1>
+          <button class="edition-action" onclick="calendarToday()" data-ui-text="今天">今天</button>
         </div>
+        <div class="month-layout">
+          <div>
+            <div class="month-tools">
+              <b id="calLabel"></b>
+              <button onclick="shiftMonth(-1)" data-ui-text="上月">上月</button>
+              <button onclick="shiftMonth(1)" data-ui-text="下月">下月</button>
+            </div>
+            <div id="calGrid"></div>
+            <div id="calDeadline"></div>
+          </div>
+          <div id="calSide" aria-live="polite"></div>
+        </div>
+        <details class="edition-extra">
+          <summary data-ui-text="時間軸">時間軸</summary>
+          <div id="r04TimelinePanel"></div>
         </details>
       </section>
 
       <!-- ---------- FanHub：場外粉絲物料彙總（2026-12-21 新頁；舊假後端頁已於清假輪刪除） ---------- -->
-      <section class="page" id="page-fanhub">
-        <div class="r04-pagehead e3-pagehead"><h1>FanHub<sup class="e3-star">*</sup></h1></div>
-        <p class="fanhub-intro" data-ui-text="場外物料和線下應援打卡都在這裡：派發預告、現場目擊、生咖／大屏／燈光秀。">場外物料和線下應援打卡都在這裡：派發預告、現場目擊、生咖／大屏／燈光秀。</p>
-        <div class="fanhub-how"><b data-ui-text="怎麼發帖">怎麼發帖</b> · <span data-ui-text="郵箱登入就能發：你派的、你現場看到的，或你辦／知道的應援打卡點，發了立刻展示。">郵箱登入就能發：你派的、你現場看到的，或你辦／知道的應援打卡點，發了立刻展示。</span> <span data-ui-text="只寫公開地標，自己隨時可刪。">只寫公開地標，自己隨時可刪。</span>
-          <div class="fanhub-how-action"><button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="" data-ui-text="＋ 發帖">＋ 發帖</button></div></div>
+      <section class="page edition" id="page-fanhub">
+        <header class="edition-mast"><span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span></header>
+        <div class="edition-title">
+          <h1>FanHub</h1>
+          <button class="fanhub-submit-main" data-fanhub-submit="" data-ui-text="發帖">發帖</button>
+        </div>
         <div id="fanhubList"></div>
       </section>
 
@@ -1194,42 +1200,54 @@ input,select,textarea{font-family:inherit}
           <div id="tipQueueList" class="tip-queue-list"></div>
         </section>
       </section>
-      <section class="page" id="page-settings">
-        <button class="sec-link ui-v2-back" onclick="switchPage('profile')" data-ui-text="‹ 我的計畫">‹ 我的計畫</button>
-        <div class="r04-pagehead"><h1 data-ui-text="設定">設定</h1></div>
-        <div class="ui-v2-settings-group"><h2 data-ui-text="顯示">顯示</h2>
-          <div class="row ui-v2-language-row">
-            <div class="lbl"><label for="uiV2Language"><b data-ui-text="介面語言">介面語言</b></label></div>
-            <select class="sel" id="uiV2Language" aria-describedby="uiV2LanguageStatus">
+      <section class="page edition" id="page-settings">
+        <header class="edition-mast"><span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span></header>
+        <div class="edition-title"><h1 data-ui-text="設定">設定</h1></div>
+        <button class="me-mast" data-me-open>
+          <span class="me-avatar" id="settingsAvatar" aria-hidden="true"></span>
+          <span class="me-mast-copy"><b id="settingsName"></b><span id="settingsHint"></span></span>
+        </button>
+        <div id="settingsSaved"></div>
+        <h2 class="edition-section"><span>02</span><b data-ui-text="語言">語言</b></h2>
+        <div class="edition-tabs" id="languageTabs"></div>
+        <h2 class="edition-section"><span>03</span><b data-ui-text="關於 CHASING">關於 CHASING</b></h2>
+        <div class="edition-about">
+          <span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span>
+          <p data-ui-text="K-pop 線下活動指南">K-pop 線下活動指南</p>
+        </div>
+        <details class="edition-extra">
+          <summary data-ui-text="更多設定">更多設定</summary>
+          <div class="ui-v2-settings-group">
+            <select hidden id="uiV2Language" aria-describedby="uiV2LanguageStatus">
               <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
               <option value="zh-Hans" lang="zh-Hans">简体中文</option>
               <option value="en" lang="en">English</option>
               <option value="ko" lang="ko">한국어</option>
             </select>
+            <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status"></p>
+            <div class="row"><div class="lbl"><b data-ui-text="深色模式">深色模式</b></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button></div>
           </div>
-          <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status">登入後同步雲端；未登入只存這台裝置。</p>
-          <div class="row"><div class="lbl"><b data-ui-text="深色模式">深色模式</b></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button></div>
-        </div>
-        <h2 class="ui-v2-settings-title" data-ui-text="個人資料">個人資料</h2>
-        <div class="ui-v2-local-profile">
-          <p class="ui-v2-muted" data-ui-text="頭像與暱稱請點「我的」頁上方頭像修改。">頭像與暱稱請點「我的」頁上方頭像修改。</p>
-          <p class="ui-v2-muted" id="profileCloudNote"></p>
-          <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
-          <h3 data-ui-text="關注藝人">關注藝人</h3>
-          <div id="profileFollows"></div>
-          <p class="ui-v2-muted" data-ui-text="關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。">關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。</p>
-        </div>
-        <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          <h2 class="ui-v2-settings-title" data-ui-text="個人資料">個人資料</h2>
+          <div class="ui-v2-local-profile">
+            <p class="ui-v2-muted" id="profileCloudNote"></p>
+            <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
+            <h3 data-ui-text="關注藝人">關注藝人</h3>
+            <div id="profileFollows"></div>
+            <p class="ui-v2-muted" data-ui-text="關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。">關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。</p>
+          </div>
+          <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
 
-        <section aria-label="提醒與通知" data-ui-aria="提醒與通知"><h2 data-ui-text="提醒與通知">提醒與通知</h2>
-          <p class="ui-v2-muted" data-ui-text="推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。">推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。</p>
-          <p class="ui-v2-muted" data-ui-text="留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。">留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。</p></section>
+          <section aria-label="提醒與通知" data-ui-aria="提醒與通知"><h2 data-ui-text="提醒與通知">提醒與通知</h2>
+            <p class="ui-v2-muted" data-ui-text="推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。">推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。</p>
+            <p class="ui-v2-muted" data-ui-text="留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。">留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。</p></section>
 
-        <div class="panel">
-          <div class="panel-head"><div><h3 data-ui-text="本機資料">本機資料</h3></div></div>
-          <div class="row"><div class="lbl"><b data-ui-text="匯出資料庫">匯出資料庫</b><span data-ui-text="包含目前載入的藝人與行程資料">包含目前載入的藝人與行程資料</span></div><button class="btn btn-ghost" onclick="exportDatabase()" data-ui-text="匯出 JSON">匯出 JSON</button></div>
-          <div class="row"><div class="lbl"><b data-ui-text="安全提示">安全提示</b><span data-ui-text="發現假票、黃牛、詐騙線索">發現假票、黃牛、詐騙線索</span></div><button class="btn btn-ghost" onclick="openReportModal()" data-ui-text="查看">查看</button></div>
-        </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3 data-ui-text="本機資料">本機資料</h3></div></div>
+            <div class="row"><div class="lbl"><b data-ui-text="匯出資料庫">匯出資料庫</b><span data-ui-text="包含目前載入的藝人與行程資料">包含目前載入的藝人與行程資料</span></div><button class="btn btn-ghost" onclick="exportDatabase()" data-ui-text="匯出 JSON">匯出 JSON</button></div>
+            <div class="row"><div class="lbl"><b data-ui-text="安全提示">安全提示</b><span data-ui-text="發現假票、黃牛、詐騙線索">發現假票、黃牛、詐騙線索</span></div><button class="btn btn-ghost" onclick="openReportModal()" data-ui-text="查看">查看</button></div>
+          </div>
+        </details>
+        <div id="settingsLogout"></div>
       </section>
     </div>
   </div>
@@ -1808,12 +1826,6 @@ function renderChips(){
     let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">${uiT('全部')}</button>`;
     html += list.map(s => starChip(s, false)).join('');
     box.innerHTML = html;
-  }
-  const cal = document.getElementById('calStarChips');
-  if(cal){
-    let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">${uiT('全部')}</button>`;
-    html += visibleStars().map(s => starChip(s, true)).join('');
-    cal.innerHTML = html;
   }
 }
 function clearStarFilter(){ state.filterStars=[]; syncStarSelect(); renderStars(); renderChips(); renderEvents(); renderCalendar(); renderHomeChrome(); }
@@ -2886,56 +2898,85 @@ function openDetail(id, preferSnapshot){
 let calCursor = new Date();
 function shiftMonth(delta){
   calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+delta, 1);
+  renderCalendar(true);
+}
+function calendarToday(){
+  calCursor = new Date();
   renderCalendar();
 }
-function renderCalendar(){
-  renderChips();
-  const y = calCursor.getFullYear(), m = calCursor.getMonth();
-  document.getElementById('calLabel').textContent = new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'long'}).format(calCursor);
-  const first = new Date(y, m, 1).getDay();
-  const days = new Date(y, m+1, 0).getDate();
-  const evByDay = {};
-  ChasingDatabase.events.forEach(ev => {
-    if(state.filterStars.length && !eventMatchesStarFilter(ev)) return;
-    // 行程以來源民用日分組，避免 UTC 午夜跨日。
-    const d = parseSafeDate(ev.date);
-    if(d && d.y===y && d.m===m+1) (evByDay[d.d] ||= []).push(ev);
-  });
-  const today = new Date();
-  let html = Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'narrow',timeZone:'UTC'}).format(new Date(Date.UTC(2024,0,7+i)))).map(d=>`<div class="cal-dow">${d}</div>`).join('');
-  for(let i=0;i<first;i++) html += `<div class="cal-cell blank"></div>`;
-  for(let d=1; d<=days; d++){
-    const has = !!evByDay[d];
-    const isToday = today.getFullYear()===y && today.getMonth()===m && today.getDate()===d;
-    const lane = has ? evByDay[d][0].star : '';
-    html += `<div class="cal-cell ${has?'has':''} ${isToday?'today':''}" ${has?`onclick="showDayEvents(${d})"`:''}>
-      <span>${d}</span>${has?`<em class="lane">${escapeHtml(lane)}</em>`:''}</div>`;
+function calendarDeadline(events){
+  // 只收明確截止或申請結束，不能把公布結果、演出或開放時間當截止。
+  const candidates=[];
+  const today=shanghaiToday();
+  for(const ev of events){
+    if(ev.date<today || !Array.isArray(ev.nodes))continue;
+    for(const n of ev.nodes){
+      if(!n || !(n.applyEnd || /截止/.test(n.name)))continue;
+      const [node]=parseDeadlineCandidates({nodes:[{name:n.name,end:n.applyEnd||n.end,timezone:n.timezone}]});
+      if(!node || !parseSafeDate(node.date))continue;
+      const instant=deadlineTs({...node,timezone:node.timezone==='Asia/Shanghai'?'HKT':node.timezone});
+      if(instant==null ? node.date<today : instant<=Date.now())continue;
+      candidates.push({ev,node,instant});
+    }
   }
-  document.getElementById('calGrid').innerHTML = html;
-  const firstDay = Object.keys(evByDay).map(Number).sort((a,b)=>a-b)[0];
-  document.getElementById('calSide').innerHTML = firstDay
-    ? `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px"> ${uiT('本月首個行程')} · ${fmtDateWeekday(`${y}-${m+1}-${firstDay}`)}</div>` + [...evByDay[firstDay]].sort((a,b)=>compareEventsForList(a,b,shanghaiToday())).map(ev=>miniCard(ev)).join('')
-    : `<div class="empty">${uiT(state.filterStars.length ? '所選藝人本月暫無行程' : '本月暫無行程')}</div>`;
+  return candidates.sort((a,b)=>a.instant!=null&&b.instant!=null
+    ?a.instant-b.instant:a.node.sort.localeCompare(b.node.sort))[0];
 }
-function miniCard(ev){
-  const star = ChasingDatabase.stars.find(s=>s.name===ev.star) || { color:'#567ACE', initials:'CH' };
-  const miniPast = safeDateSep(ev.date,'-') < shanghaiToday();
-  return `<div class="cal-mini${miniPast ? ' is-past' : ''}" data-open-detail="${escapeHtml(ev.id)}">
-    <div style="min-width:0">
-      <b>${escapeHtml(eventArtistKey(ev) || ev.star)} · ${escapeHtml(displayText(eventShortTitle(ev)))}${miniPast ? ` <span class="ev-ended">${uiT('已結束')}</span>` : ''}</b>
-      <span>${fmtDateWeekday(ev.date)} · ${escapeHtml(eventTimeLabel(ev))} · ${escapeHtml(displayText(ev.location || '待核'))}</span>
-    </div>
-  </div>`;
+function renderCalendar(selectFirst=false){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  const lang=document.documentElement.lang;
+  const events=ChasingDatabase.events;
+  const byDay=new Map();
+  for(const ev of events){
+    const date=parseSafeDate(ev.date);
+    if(!date || date.y!==y || date.m!==m+1)continue;
+    if(!byDay.has(date.d))byDay.set(date.d,[]);
+    byDay.get(date.d).push(ev);
+  }
+  if(selectFirst===true && byDay.size)calCursor.setDate(Math.min(...byDay.keys()));
+  const day=calCursor.getDate(), today=new Date();
+  document.getElementById('calLabel').textContent=calCursor.toLocaleDateString(lang,{year:'numeric',month:'long'});
+  const weekday=new Intl.DateTimeFormat(lang,{weekday:'narrow'});
+  let html=Array.from({length:7},(_,i)=>`<span>${weekday.format(new Date(2024,0,1+i))}</span>`).join('');
+  const first=(new Date(y,m,1).getDay()+6)%7;
+  for(let i=0;i<first;i++)html+='<i></i>';
+  const days=new Date(y,m+1,0).getDate();
+  for(let d=1;d<=days;d++){
+    const current=today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
+    html+=`<button class="${byDay.has(d)?'has':''}" aria-pressed="${day===d}" ${current?'aria-current="date"':''}
+      onclick="showDayEvents(${d})"><span>${String(d).padStart(2,'0')}</span></button>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+  const next=calendarDeadline(events);
+  const bar=document.getElementById('calDeadline');
+  bar.innerHTML='';
+  if(next){
+    const {ev,node}=next;
+    bar.innerHTML=`<small>${uiT('下一個截止')}</small>
+      <button data-open-detail="${escapeHtml(ev.id)}">
+        <b>${escapeHtml(node.date.slice(5).replace('-','.'))} ${escapeHtml(node.time)}
+          <small>${escapeHtml(node.timezone)}</small></b>
+        <span>${escapeHtml(eventArtistKey(ev))} · ${escapeHtml(node.name)}</span>
+      </button>`;
+  }
+  const rows=(byDay.get(day)||[]).sort((a,b)=>compareEventsForList(a,b,shanghaiToday()));
+  const label=lang.startsWith('zh')?`${m+1}月${day}日 ${calCursor.toLocaleDateString(lang,{weekday:'long'})}`
+    :calCursor.toLocaleDateString(lang,{month:'short',day:'numeric',weekday:'long'});
+  document.getElementById('calSide').innerHTML=`<h2 class="edition-section"><span>01</span><b>${escapeHtml(label)}</b>
+    <small>${uiT('{count} 場',{count:rows.length})}</small></h2>`+
+    (rows.length?rows.map(ev=>{
+      const past=ev.date<shanghaiToday();
+      return `<button class="day-event${past?' is-past':''}" data-open-detail="${escapeHtml(ev.id)}">
+      <time title="${escapeHtml(fmtDateWeekday(ev.date))}">${escapeHtml(ev.date.slice(5).replace('-','.'))}</time>
+      <b>${escapeHtml(eventArtistKey(ev))}<small>${escapeHtml(displayText(eventShortTitle(ev)))}</small></b>
+      <span>${escapeHtml(displayText(ev.city||''))}${past?`<small>${uiT('已結束')}</small>`:''}</span></button>`;
+    }).join(''):
+      `<p class="edition-empty">${uiT(byDay.size?'這一天暫無行程':'本月暫無行程')}</p>`);
 }
 function showDayEvents(day){
-  const y = calCursor.getFullYear(), m = calCursor.getMonth();
-  const list = ChasingDatabase.events.filter(ev => {
-    if(state.filterStars.length && !eventMatchesStarFilter(ev)) return false;
-    // 行程以來源民用日分組，避免 UTC 午夜跨日。
-    const d = parseSafeDate(ev.date);
-    return d && d.y===y && d.m===m+1 && d.d===day;
-  });
-  document.getElementById('calSide').innerHTML = `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">${fmtDateWeekday(`${y}-${m+1}-${day}`)} · ${uiT('{count} 個行程',{count:list.length})}</div>` + [...list].sort((a,b)=>compareEventsForList(a,b,shanghaiToday())).map(miniCard).join('');
+  calCursor.setDate(day);
+  renderCalendar();
+  document.querySelector('#calGrid [aria-pressed=true]').focus({preventScroll:true});
 }
 
 /* ---------- 举报 ---------- */

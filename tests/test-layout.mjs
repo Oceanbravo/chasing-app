@@ -47,7 +47,7 @@ t('桌面底欄隱藏／手機側邊欄隱藏',css.includes('.tabbar{display:non
 // FanHub 真頁，舊假後端不復活
 t('page-fanhub 存在＋彙總容器',html.includes('id="page-fanhub"')&&html.includes('id="fanhubList"'));
 const hubSec=html.split('id="page-fanhub"')[1].split('</section>')[0];
-t('發帖真按鈕（郵箱登入即發，無 GitHub）',hubSec.includes('data-fanhub-submit=""')&&hubSec.includes('郵箱登入就能發')&&!hubSec.includes('GitHub'));
+t('發帖真按鈕（郵箱登入即發，無 GitHub）',hubSec.includes('data-fanhub-submit=""')&&hubSec.includes('data-ui-text="發帖"')&&rd('assets/fanhub-submit.js').includes('openAuth(()=>open(eventId,checkin))')&&!hubSec.includes('GitHub'));
 t('fanhub 路由已解封',!html.includes('fanhub:1'));
 t('舊 ugc/vote 仍停用',html.includes('ugc:1, vote:1')&&html.includes('#page-ugc, #page-vote'));
 t('無 data-view=fanhub（會被 Stage-1 CSS 隱藏）',!html.includes('data-view="fanhub"')||html.split('data-view="fanhub"').length===2);
@@ -62,7 +62,7 @@ t('含 aespa 四場各一筆＋NAYEON',rows.filter(r=>r.ev.star==='aespa').lengt
   &&rows.some(r=>r.ev.id==='nayeon-mg-tokyo-20270123'));
 t('過去活動不列',rows.every(r=>r.dates[r.dates.length-1]>='2026-12-21'));
 t('全部流空（無帖）',L.fanFeedPosts([],[],all,NOW).length===0);
-t('chips/空態/安全口徑在 runtime',js.includes('data-fan-filter')&&js.includes('還沒有帖子')&&js.includes('只寫公開地標'));
+t('chips/空態/安全口徑在 runtime',js.includes('data-fan-type')&&js.includes('data-fan-group')&&js.includes('data-fan-member')&&js.includes('暫時沒有符合條件的帖子')&&js.includes('只寫公開地標'));
 t('大阪場在 rows（以前找不到）',rows.find(r=>r.ev.id==='aespa-20270403-synk-complaexity-japan-osaka').dates.join()==='2027-04-03');
 
 // fixture 卡片（只在測試內）
@@ -73,6 +73,12 @@ const base={id:'fx-1',eventId:'ive-encore-0129',sessionId:null,date:null,publish
 const feed=L.fanFeedPosts([base,{...base,id:'fx-2',status:'located',placeText:'正門廣場（範例）',title:'範例手幅'}],[],all,NOW);
 let h=feed.map(x=>L.fanPostCardHtml(x,esc,tt,{now:NOW,eventLabel:'01-29 IVE'})).join('');
 t('流有兩帖＋目錄行只露標題',feed.length===2&&h.includes('範例小卡')&&h.includes('範例手幅')&&h.includes('fan-post-title')&&!h.includes('fan-post-avatar'));
+const summary=L.fanPostCardHtml(feed[0],esc,tt,{directory:true}).split('fan-post-detail')[0];
+t('目錄標題單行，帶作者與日期，內容仍收合',summary.includes('fan-summary')&&summary.includes('@fixture')&&summary.includes('12.21')
+  &&summary.includes('aria-expanded="false"')&&css.includes('white-space:nowrap;text-overflow:ellipsis'));
+const later=new Date('2028-01-01T12:00:00Z');
+t('過期物料僅目錄保留，詳情下架',L.fanFeedPosts([base],[],all,later,'',true)[0]?.ended===true
+  &&L.fanFeedPosts([base],[],all,later,base.eventId).length===0);
 t('篩別場無帖',L.fanFeedPosts([base],[],all,NOW,'ive-encore-0130').length===0);
 t('XSS 轉義',!h.includes('<b>x</b>')&&h.includes('&lt;b&gt;'));
 t('未知 eventId 不串場',L.fanFeedPosts([{...base,eventId:'nope'}],[],all,NOW).length===0);
@@ -125,6 +131,6 @@ t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('f
   && html.includes('eventMatchesStarFilter(e)')
   && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
   && css.includes('.e3-ticket[hidden]{display:none}'));
-t('SW v39＋layout.css CORE',sw.includes("'chasing-v39'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
+t('SW v40＋layout.css CORE',sw.includes("'chasing-v40'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
