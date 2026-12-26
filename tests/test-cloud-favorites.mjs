@@ -25,7 +25,7 @@ t('世代守衛擋登出後舊結果',js.includes('gen!==generation'));
 t('入口：側邊欄+我的頭像層，設定頁無帳號表單',idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry')&&!idx.includes('id="uiV2Account"')
   &&idx.includes('data-me-open')&&js.includes('openAccountLayer')&&js.includes('沒有帳號？註冊')&&!js.includes('cloud-login-big')&&!js.includes('id="cloudAuthForm"'));
 t('coordination 讓位真雲端',rd('assets/ui-v2-coordination.js').includes('window.ChasingCloud'));
-t('SW v41+CORE+私人排除',sw.includes("'chasing-v42'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
+t('SW v41+CORE+私人排除',sw.includes("'chasing-v43'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
 t('登出刊頭不帶暱稱、保存頭像要雲端確認',js.includes("session?nicknameNow():''")&&js.includes('result?.cloud')
   &&!js.includes("layerNotice(t('已儲存'),'ok')"));
 t('詳情/設定文案跟上真功能',idx.includes('登入後同步雲端')&&!idx.includes('帳號與雲端同步不可用'));

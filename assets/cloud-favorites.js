@@ -286,23 +286,28 @@
   function renderMasthead(){
     const host=document.getElementById('cloudProfileEntry'); if(!host)return;
     const nick=session?nicknameNow():'';
-    host.innerHTML=`<button type="button" class="me-mast" data-me-open>
-      <span class="me-avatar" id="meAvatar" aria-hidden="true">${session?'':'<span class="e3-star">*</span>'}</span>
-      <span class="me-mast-copy">
-        <b id="meNickname">${esc(nick||t('暱稱'))}</b>
-        <span id="meStatus">${esc(session?statusLine():t('點頭像登入，同步收藏與暱稱'))}</span>
-      </span>
-    </button>`;
+    const actionLabel=session?t('編輯資料'):t('登入 / 註冊');
+    const displayName=session?(nick||session.user?.email?.split('@')[0]||t('暱稱')):t('未登入');
+    host.innerHTML=`<div class="me-hero">
+      <button type="button" class="me-avatar-btn" data-me-open aria-label="${esc(actionLabel)}">
+        <span class="me-avatar" id="meAvatar" aria-hidden="true">${session?'':'<span class="e3-star">*</span>'}</span>
+      </button>
+      <b class="me-hero-name" id="meNickname">${esc(displayName)}</b>
+      <button type="button" class="me-hero-action" data-me-open>${esc(actionLabel)}</button>
+    </div>`;
     const entry=document.getElementById('settingsSaved');
     const logout=document.getElementById('settingsLogout');
-    if(entry && logout){
-      entry.innerHTML=session?`<button class="edition-section" onclick="switchPage('profile')">
-        <span>01</span><b data-ui-text="我的收藏">${esc(t('我的收藏'))}</b>
-        <small id="settingsCount">${esc(t('{count} 項',{count:saved.size}))}</small></button>`:'';
-      logout.innerHTML=session?`<button data-ui-text="登出">${esc(t('登出'))}</button>`:'';
+    const delBtn=document.getElementById('settingsDeleteAccount');
+    if(entry)entry.innerHTML='';
+    if(logout){
+      logout.innerHTML=session?`<button type="button" class="settings-logout-btn" data-ui-text="退出登入">${esc(t('退出登入'))}</button>`:'';
       if(session)logout.firstElementChild.onclick=()=>run('signout');
     }
+    if(delBtn)delBtn.hidden=!session;
+    const sEmail=document.getElementById('settingsAccountEmail');
+    if(sEmail)sEmail.textContent=session?(session.user?.email||t('郵箱')):t('未登入');
     window.ChasingProfileCloud?.show?.();
+    window.ChasingMeSettings?.refresh?.();
   }
   function renderAll(){
     const line=document.getElementById('uiV2SyncLine'); if(line)line.textContent=session?statusLine():t('本機收藏 · 登入可同步雲端');

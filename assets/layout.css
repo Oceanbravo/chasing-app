@@ -611,3 +611,458 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 .me-login-guide[hidden]{display:none}
 #page-settings .e3-index-row{margin:0}
 
+
+/* ============================================================================
+   2026-12-26 創始人確認基準：全站視覺減線 + 我的 / 設置 / 消息中心
+   紙色 #F4F1EA、墨黑 #16130E、藍 #567ACE、灰階；直角無圓角卡片/膠囊/陰影/漸變
+   （頭像圓形、消息紅點除外）；整頁最多 3 條細線，分組靠留白與字重。
+   ============================================================================ */
+
+/* ---- 全局去圓角 / 去陰影 / 少線 ---- */
+.nav-item,.cloud-form input,.cloud-notice,.btn,.btn-primary,.btn-ghost,.modal,.panel,.field,.sel,.switch,.switch:before,
+.chip,.tag,.cal-cell,.aside-card,.vote-card,.safety,.safety-btn,.safety-ico,.fan-feed-chip,.r04-data-row,.r04-plan-row{
+  border-radius:0!important;
+  box-shadow:none!important;
+  background-image:none!important;
+}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* ---- 底欄：保留 1 條頂部細線，選中藍色 ---- */
+.tabbar{border-top:1px solid var(--line)}
+.tabbar button.active{color:var(--blue)}
+.tabbar button.active .e3-tab-star{display:none}
+.tabbar .e3-tab-star{display:none}
+@media(min-width:769px){
+  .sidebar{border-right:1px solid var(--line)}
+  .sidebar-settings{border-top:0}
+}
+
+/* ---- 首頁（#page-discover）：只保留刊頭 1 條細線 + 列表留白分組 ---- */
+#page-discover .e3-folio{border-bottom:1px solid var(--line)}
+#page-discover .list-section-head,
+#page-discover .ui-v2-fold>summary{
+  border-bottom:0;
+  margin-top:26px;
+  padding-bottom:8px;
+}
+#page-discover .ui-v2-home-event{
+  border-bottom:0;
+  padding:16px 0;
+}
+#page-discover .safety{border:0;padding-left:0;padding-right:0}
+#page-discover .toolbar .field,#page-discover .sel{border:0;border-bottom:1px solid var(--line)}
+
+/* ---- 活動 / 日曆 / 地圖（#page-calendar）：減線至留白 + 選中字重 ---- */
+#page-calendar .edition-mast,
+#page-calendar .edition-section,
+#page-calendar .e3-view-switch,
+#page-calendar #calSide h2,
+#page-calendar .day-event,
+#page-calendar .r04-data-row,
+#page-calendar .r04-event-list>h2,
+#page-calendar .ui-v2-zone>h2,
+#page-calendar .r04-unplaced>h3{
+  border:0!important;
+}
+#page-calendar #calGrid{border:0}
+#page-calendar #calGrid>span{border-bottom:0;color:var(--weak)}
+#page-calendar #calGrid button{border:0}
+#page-calendar .day-event{padding:14px 0}
+#page-calendar .e3-view-switch{margin-bottom:20px}
+#page-calendar .e3-view-switch button{border-bottom:0;color:var(--weak)}
+#page-calendar .e3-view-switch button.is-on{color:var(--blue);font-weight:800}
+#calDeadline b{border-right:0;padding-right:6px}
+@media(max-width:768px){
+  .topbar{border-bottom:0}
+  body[data-page="profile"] .topbar{display:none}
+  body[data-page="profile"] .content{padding-top:calc(8px + env(safe-area-inset-top))}
+}
+
+/* ---- FanHub（#page-fanhub）：去逐行細線，留白 + 字重分組 ---- */
+#page-fanhub .edition-mast,
+#page-fanhub .edition-section,
+#page-fanhub .edition-tabs,
+#page-fanhub .fanhub-event,
+#page-fanhub .fan-post.fan-post-row,
+#page-fanhub .fan-spots>h5{
+  border:0!important;
+}
+#page-fanhub .fanhub-how{border-left:2px solid var(--blue);padding:6px 0 6px 12px}
+#page-fanhub .fan-summary{padding:16px 0}
+#page-fanhub .edition-tabs button{border-bottom:0;color:var(--weak)}
+#page-fanhub .edition-tabs button[aria-pressed=true]{color:var(--blue);font-weight:800}
+
+/* ---- 詳情彈窗（#detailModal）：去逐段細線 ---- */
+.detail-title-block{border-bottom:0;padding:4px 0 18px}
+.detail-skel{border-top:0;margin:22px 0 0;padding:0}
+.detail-source{border-top:0;margin-top:22px;padding-top:0}
+.detail-round{border-left:2px solid var(--line)}
+.detail-round.is-current{border-left-color:var(--blue)}
+
+/* ---- 我的頁（#page-profile）：居中圓頭像 + 三格快捷 + 無線留白分組行 ---- */
+#page-profile{
+  max-width:600px;
+  margin-inline:auto;
+  padding-top:16px;
+}
+.me-hero{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding:14px 0 12px;
+}
+.me-avatar-btn{
+  padding:0;
+  border:0;
+  background:transparent;
+  cursor:pointer;
+}
+#page-profile .me-avatar{
+  width:96px;
+  height:96px;
+  flex:0 0 96px;
+  border-radius:50%!important;
+  border:0;
+  background:var(--line);
+  color:var(--ink);
+  font-size:28px;
+  font-weight:800;
+  overflow:hidden;
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.me-hero-name{
+  margin-top:14px;
+  font-size:24px;
+  font-weight:800;
+  line-height:1.2;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.me-hero-action{
+  margin-top:6px;
+  padding:4px 8px;
+  border:0;
+  background:transparent;
+  color:var(--blue);
+  font-size:14px;
+  font-weight:600;
+  min-height:32px;
+}
+.me-login-guide{
+  margin:0 0 16px;
+  text-align:center;
+  font-size:13px;
+  color:var(--mute);
+  line-height:1.5;
+}
+.me-quick-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:10px 0 24px;
+}
+.me-quick-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 4px;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  min-height:68px;
+}
+.me-quick-icon{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;
+  height:32px;
+  color:var(--ink);
+}
+.me-quick-icon svg{width:26px;height:26px;display:block}
+.me-quick-label{
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.me-msg-badge{
+  position:absolute;
+  top:-5px;
+  right:-9px;
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  border-radius:50%!important;
+  background:#D93025;
+  color:#FFFFFF;
+  font-size:11px;
+  font-weight:700;
+  line-height:18px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.me-msg-badge[hidden]{display:none}
+
+/* ---- 行列表（我的 / 設置通用，零分隔線，靠留白分組） ---- */
+.me-row-list{
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  padding-bottom:24px;
+}
+.me-group{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.me-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:44px;
+  padding:8px 0;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  text-align:left;
+  font-size:16px;
+}
+.me-row-static{cursor:default}
+.me-row-label{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:16px;
+  font-weight:600;
+  color:var(--ink);
+}
+.me-row-value{
+  flex:0 0 auto;
+  font-size:14px;
+  color:var(--mute);
+  white-space:nowrap;
+}
+.me-row-arrow{
+  flex:0 0 auto;
+  font-size:20px;
+  line-height:1;
+  color:var(--mute);
+}
+
+/* 直角深色模式開關 */
+.switch.me-rect-switch{
+  position:relative;
+  flex:0 0 48px;
+  width:48px;
+  height:26px;
+  border-radius:0!important;
+  background:var(--line);
+  border:1px solid var(--ink);
+  padding:0;
+  cursor:pointer;
+}
+.switch.me-rect-switch:before{
+  content:"";
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:20px;
+  height:20px;
+  border-radius:0!important;
+  background:var(--paper);
+  border:1px solid var(--ink);
+  transition:transform .16s ease;
+}
+.switch.me-rect-switch.on{
+  background:var(--ink);
+}
+.switch.me-rect-switch.on:before{
+  transform:translateX(22px);
+  background:var(--paper);
+}
+
+/* ---- 子分頁頭部（左上返回箭頭 + 居中標題，無底線） ---- */
+.subpage-head{
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  align-items:center;
+  min-height:48px;
+  margin-bottom:22px;
+  border:0;
+}
+.subpage-back{
+  width:44px;
+  height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  padding:0;
+}
+.subpage-back svg{width:22px;height:22px}
+.subpage-head h1{
+  margin:0;
+  text-align:center;
+  font-size:18px;
+  font-weight:800;
+  color:var(--ink);
+}
+.subpage-spacer{width:44px;height:44px}
+
+/* ---- 設置頁（#page-settings）：無線行列表 + 底部直角邊框退出鈕 + 紅色註銷小字 ---- */
+#page-settings.edition{
+  max-width:600px;
+  margin-inline:auto;
+  min-height:calc(100vh - 140px);
+  padding-top:8px;
+}
+#page-settings.edition.active{
+  display:flex;
+  flex-direction:column;
+}
+#page-settings .settings-list{
+  flex:1 0 auto;
+  margin-top:8px;
+}
+#page-settings .settings-footer{
+  margin-top:auto;
+  padding:32px 0 18px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+#settingsLogout{width:100%;margin-top:0!important;border-top:0!important}
+#settingsLogout .settings-logout-btn{
+  display:block;
+  width:100%;
+  min-height:48px;
+  padding:0 16px;
+  border:1px solid var(--ink);
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+  font-size:15px;
+  font-weight:600;
+  text-align:center;
+  cursor:pointer;
+}
+.settings-delete-link{
+  border:0;
+  background:transparent;
+  padding:6px 10px;
+  color:#C62828;
+  font-size:12.5px;
+  font-weight:500;
+  cursor:pointer;
+}
+.settings-delete-link[hidden]{display:none}
+
+/* ---- 消息中心 ---- */
+.me-messages-list{display:flex;flex-direction:column;gap:8px}
+.me-msg-row{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  width:100%;
+  padding:14px 0;
+  border:0;
+  background:transparent;
+  text-align:left;
+  color:var(--ink);
+  cursor:pointer;
+}
+.me-msg-dot{
+  flex:0 0 8px;
+  width:8px;
+  height:8px;
+  margin-top:7px;
+  border-radius:50%!important;
+  background:transparent;
+}
+.me-msg-row.is-unread .me-msg-dot{background:#D93025}
+.me-msg-content{flex:1;min-width:0}
+.me-msg-head{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  font-size:14px;
+  line-height:1.4;
+}
+.me-msg-head b{font-weight:700;color:var(--ink)}
+.me-msg-head span{color:var(--mute)}
+.me-msg-head time{margin-left:auto;font-size:12px;color:var(--weak);white-space:nowrap}
+.me-msg-content p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.me-msg-content small{display:block;margin-top:4px;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.me-empty-state{padding:48px 12px;text-align:center;color:var(--mute)}
+.me-empty-state p{font-size:15px;font-weight:600;color:var(--ink);margin:0 0 8px}
+.me-empty-state small{font-size:13px;color:var(--mute)}
+.me-empty-action{
+  margin-top:16px;
+  min-height:40px;
+  padding:0 20px;
+  border:1px solid var(--ink);
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+  font-size:14px;
+  font-weight:600;
+}
+
+/* ---- 語言 / 外觀 / 註銷彈窗 ---- */
+.me-picker-list{display:flex;flex-direction:column;gap:4px}
+.me-picker-opt{
+  display:flex;
+  align-items:center;
+  min-height:46px;
+  padding:0 4px;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  font-size:15px;
+  font-weight:500;
+  text-align:left;
+}
+.me-picker-opt.is-on{color:var(--blue);font-weight:700}
+.delete-warn-text{font-size:14px;line-height:1.65;color:var(--ink);margin:0 0 14px}
+#deleteAccountConfirmInput{
+  display:block;
+  width:100%;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid var(--ink);
+  border-radius:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-size:15px;
+  margin-bottom:10px;
+}
+.delete-error{font-size:13px;color:#C62828;margin:0 0 10px}
+.delete-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.delete-btn-danger{
+  background:#C62828;
+  color:#FFFFFF;
+  border:1px solid #C62828;
+  border-radius:0;
+  min-height:40px;
+  padding:0 16px;
+  font-weight:600;
+}
+.delete-btn-danger:disabled{opacity:.55}
+#page-profile .me-panel section>h2{position:static;border-bottom:0;margin-top:12px;padding-bottom:6px;font-size:16px}
+#page-profile #mePanelSaved .ui-v2-muted{margin-bottom:8px}
+#page-profile .tip-queue-block{margin:8px 0}

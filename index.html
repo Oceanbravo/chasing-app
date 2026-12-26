@@ -1171,116 +1171,205 @@ input,select,textarea{font-family:inherit}
       <section class="page" id="page-profile">
         <div id="meHome">
           <div id="cloudProfileEntry">
-            <button type="button" class="me-mast" data-me-open>
-              <span class="me-avatar" id="meAvatar" aria-hidden="true"><span class="e3-star">*</span></span>
-              <span class="me-mast-copy">
-                <b id="meNickname" data-ui-text="暱稱">暱稱</b>
-                <span id="meStatus" data-ui-text="點頭像登入，同步收藏與暱稱">點頭像登入，同步收藏與暱稱</span>
-              </span>
-            </button>
+            <div class="me-hero">
+              <button type="button" class="me-avatar-btn" data-me-open aria-label="登入 / 註冊">
+                <span class="me-avatar" id="meAvatar" aria-hidden="true"><span class="e3-star">*</span></span>
+              </button>
+              <b class="me-hero-name" id="meNickname" data-ui-text="未登入">未登入</b>
+              <button type="button" class="me-hero-action" data-me-open data-ui-text="登入 / 註冊">登入 / 註冊</button>
+            </div>
           </div>
-          <p id="meLoginGuide" class="me-login-guide" data-ui-text="登入後可同步收藏、查看線索與帖子。未登入只顯示這台裝置上的真實收藏。">登入後可同步收藏、查看線索與帖子。未登入只顯示這台裝置上的真實收藏。</p>
-          <nav class="e3-index" aria-label="我的目錄" data-ui-aria="我的目錄">
-            <button type="button" class="e3-index-row" data-me-open>
-              <span class="e3-index-num">01</span>
-              <span class="e3-index-label" data-ui-text="頭像帳號">頭像帳號</span>
+          <p id="meLoginGuide" class="me-login-guide" data-ui-text="登入後可同步收藏、查看線索、帖子與消息。未登入不展示假資料。">登入後可同步收藏、查看線索、帖子與消息。未登入不展示假資料。</p>
+
+          <nav class="me-quick-grid" aria-label="快捷入口" data-ui-aria="快捷入口">
+            <button type="button" class="me-quick-item" data-me-panel="saved">
+              <span class="me-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>
+              </span>
+              <span class="me-quick-label" data-ui-text="我的收藏">我的收藏</span>
             </button>
-            <button type="button" class="e3-index-row" data-me-panel="saved">
-              <span class="e3-index-num">02</span>
-              <span class="e3-index-label" data-ui-text="我的收藏">我的收藏</span>
+            <button type="button" class="me-quick-item" data-me-panel="posts">
+              <span class="me-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="5" y="4" width="14" height="16"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+              </span>
+              <span class="me-quick-label" data-ui-text="我的帖子">我的帖子</span>
             </button>
-            <button type="button" class="e3-index-row" data-me-panel="tips">
-              <span class="e3-index-num">03</span>
-              <span class="e3-index-label" data-ui-text="我的線索">我的線索</span>
-            </button>
-            <button type="button" class="e3-index-row" data-me-panel="posts">
-              <span class="e3-index-num">04</span>
-              <span class="e3-index-label" data-ui-text="我的帖子">我的帖子</span>
-            </button>
-            <button type="button" class="e3-index-row" data-me-panel="checkins">
-              <span class="e3-index-num">05</span>
-              <span class="e3-index-label" data-ui-text="我的打卡">我的打卡</span>
-            </button>
-            <button type="button" class="e3-index-row" onclick="switchPage('settings')">
-              <span class="e3-index-num">06</span>
-              <span class="e3-index-label" data-ui-text="設定">設定</span>
+            <button type="button" class="me-quick-item" data-me-panel="messages">
+              <span class="me-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h16v12H9l-5 4V5z"/><circle cx="9" cy="11" r="0.8" fill="currentColor"/><circle cx="12" cy="11" r="0.8" fill="currentColor"/><circle cx="15" cy="11" r="0.8" fill="currentColor"/></svg>
+                <span class="me-msg-badge" id="meMsgBadge" hidden></span>
+              </span>
+              <span class="me-quick-label" data-ui-text="消息中心">消息中心</span>
             </button>
           </nav>
+
+          <div class="me-row-list">
+            <div class="me-group">
+              <button type="button" class="me-row" data-me-panel="tips">
+                <span class="me-row-label" data-ui-text="我的線索">我的線索</span>
+                <span class="me-row-value" id="meTipsCount"></span>
+                <span class="me-row-arrow" aria-hidden="true">›</span>
+              </button>
+              <button type="button" class="me-row" data-me-panel="checkins">
+                <span class="me-row-label" data-ui-text="我的打卡">我的打卡</span>
+                <span class="me-row-value" id="meCheckinsCount"></span>
+                <span class="me-row-arrow" aria-hidden="true">›</span>
+              </button>
+            </div>
+            <div class="me-group">
+              <button type="button" class="me-row" data-open-lang-picker>
+                <span class="me-row-label" data-ui-text="語言">語言</span>
+                <span class="me-row-value" id="meLangLabel">繁體中文</span>
+                <span class="me-row-arrow" aria-hidden="true">›</span>
+              </button>
+              <div class="me-row me-row-static">
+                <span class="me-row-label" data-ui-text="深色模式">深色模式</span>
+                <button type="button" class="switch me-rect-switch" id="meThemeSwitch" role="switch" aria-checked="false" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button>
+              </div>
+            </div>
+            <div class="me-group">
+              <button type="button" class="me-row" data-open-help>
+                <span class="me-row-label" data-ui-text="幫助與反饋">幫助與反饋</span>
+                <span class="me-row-arrow" aria-hidden="true">›</span>
+              </button>
+              <button type="button" class="me-row" onclick="switchPage('settings')">
+                <span class="me-row-label" data-ui-text="設定">設定</span>
+                <span class="me-row-arrow" aria-hidden="true">›</span>
+              </button>
+            </div>
+          </div>
         </div>
+
         <div id="mePanelSaved" class="me-panel" hidden>
-          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
-          <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="我的收藏">我的收藏</h1></div>
+          <header class="subpage-head">
+            <button type="button" class="subpage-back" data-me-back aria-label="返回" data-ui-aria="返回">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+            </button>
+            <h1 data-ui-text="我的收藏">我的收藏</h1>
+            <span class="subpage-spacer" aria-hidden="true"></span>
+          </header>
           <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
           <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title"><span data-ui-text="已收藏行程">已收藏行程</span> <span class="sec-count" id="r04PlanCount"></span></h2><div id="r04PlanList" class="r04-plan-list"></div></section>
         </div>
+
         <div id="mePanelTips" class="me-panel" hidden>
-          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
+          <header class="subpage-head">
+            <button type="button" class="subpage-back" data-me-back aria-label="返回" data-ui-aria="返回">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+            </button>
+            <h1 data-ui-text="我的線索">我的線索</h1>
+            <span class="subpage-spacer" aria-hidden="true"></span>
+          </header>
           <section aria-labelledby="tipQueueTitle" class="tip-queue-block">
-            <h2 id="tipQueueTitle"><span data-ui-text="我的線索">我的線索</span></h2>
+            <h2 id="tipQueueTitle" class="sr-only"><span data-ui-text="我的線索">我的線索</span></h2>
             <p class="ui-v2-muted" data-ui-text="登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。">登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。</p>
             <button type="button" class="btn btn-primary" data-tip-event="" data-ui-text="提供線索">提供線索</button>
             <div id="tipQueueList" class="tip-queue-list"></div>
           </section>
         </div>
+
         <div id="mePanelPosts" class="me-panel" hidden>
-          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
-          <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="我的帖子">我的帖子</h1></div>
+          <header class="subpage-head">
+            <button type="button" class="subpage-back" data-me-back aria-label="返回" data-ui-aria="返回">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+            </button>
+            <h1 data-ui-text="我的帖子">我的帖子</h1>
+            <span class="subpage-spacer" aria-hidden="true"></span>
+          </header>
           <div id="mePostsList"></div>
         </div>
+
         <div id="mePanelCheckins" class="me-panel" hidden>
-          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
-          <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="我的打卡">我的打卡</h1></div>
+          <header class="subpage-head">
+            <button type="button" class="subpage-back" data-me-back aria-label="返回" data-ui-aria="返回">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+            </button>
+            <h1 data-ui-text="我的打卡">我的打卡</h1>
+            <span class="subpage-spacer" aria-hidden="true"></span>
+          </header>
           <div id="meCheckinsList"></div>
         </div>
-      </section>
-      <section class="page edition" id="page-settings">
-        <header class="edition-mast"><span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span></header>
-        <div class="edition-title"><h1 data-ui-text="設定">設定</h1></div>
-        <button class="me-mast" data-me-open>
-          <span class="me-avatar" id="settingsAvatar" aria-hidden="true"></span>
-          <span class="me-mast-copy"><b id="settingsName"></b><span id="settingsHint"></span></span>
-        </button>
-        <div id="settingsSaved"></div>
-        <h2 class="edition-section"><span>02</span><b data-ui-text="語言">語言</b></h2>
-        <div class="edition-tabs" id="languageTabs"></div>
-        <h2 class="edition-section"><span>03</span><b data-ui-text="關於 CHASING">關於 CHASING</b></h2>
-        <div class="edition-about">
-          <span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span>
-          <p data-ui-text="K-pop 線下活動指南">K-pop 線下活動指南</p>
+
+        <div id="mePanelMessages" class="me-panel" hidden>
+          <header class="subpage-head">
+            <button type="button" class="subpage-back" data-me-back aria-label="返回" data-ui-aria="返回">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+            </button>
+            <h1 data-ui-text="消息中心">消息中心</h1>
+            <span class="subpage-spacer" aria-hidden="true"></span>
+          </header>
+          <div id="meMessagesList" class="me-messages-list"></div>
         </div>
-        <details class="edition-extra">
-          <summary data-ui-text="更多設定">更多設定</summary>
-          <div class="ui-v2-settings-group">
-            <select hidden id="uiV2Language" aria-describedby="uiV2LanguageStatus">
-              <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
-              <option value="zh-Hans" lang="zh-Hans">简体中文</option>
-              <option value="en" lang="en">English</option>
-              <option value="ko" lang="ko">한국어</option>
-            </select>
-            <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status"></p>
-            <div class="row"><div class="lbl"><b data-ui-text="深色模式">深色模式</b></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button></div>
+      </section>
+
+      <section class="page edition" id="page-settings">
+        <header class="subpage-head">
+          <button type="button" class="subpage-back" id="settingsBackBtn" aria-label="返回" data-ui-aria="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+          </button>
+          <h1 data-ui-text="設定">設定</h1>
+          <span class="subpage-spacer" aria-hidden="true"></span>
+        </header>
+
+        <div class="me-row-list settings-list">
+          <div class="me-group">
+            <button type="button" class="me-row" data-me-open>
+              <span class="me-row-label" data-ui-text="個人資料">個人資料</span>
+              <span class="me-row-value" data-ui-text="頭像、暱稱等">頭像、暱稱等</span>
+              <span class="me-row-arrow" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="me-row" id="settingsAccountEdit">
+              <span class="me-row-label" data-ui-text="帳號資訊">帳號資訊</span>
+              <span class="me-row-value" id="settingsAccountEmail" data-ui-text="郵箱">郵箱</span>
+              <span class="me-row-arrow" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="me-row" data-open-lang-picker>
+              <span class="me-row-label" data-ui-text="語言">語言</span>
+              <span class="me-row-value" id="settingsLangValue">繁體中文</span>
+              <span class="me-row-arrow" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="me-row" data-open-theme-picker>
+              <span class="me-row-label" data-ui-text="外觀">外觀</span>
+              <span class="me-row-value" id="settingsThemeValue" data-ui-text="跟隨系統">跟隨系統</span>
+              <span class="me-row-arrow" aria-hidden="true">›</span>
+            </button>
           </div>
-          <h2 class="ui-v2-settings-title" data-ui-text="個人資料">個人資料</h2>
-          <div class="ui-v2-local-profile">
-            <p class="ui-v2-muted" id="profileCloudNote"></p>
-            <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
-            <h3 data-ui-text="關注藝人">關注藝人</h3>
-            <div id="profileFollows"></div>
-            <p class="ui-v2-muted" data-ui-text="關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。">關注只是你的偏好，會跟帳號同步；不會把其他行程藏起來。</p>
+          <div class="me-group">
+            <button type="button" class="me-row" data-open-local-data>
+              <span class="me-row-label" data-ui-text="本機資料">本機資料</span>
+              <span class="me-row-arrow" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="me-row" data-open-about>
+              <span class="me-row-label" data-ui-text="關於 CHASING">關於 CHASING</span>
+              <span class="me-row-arrow" aria-hidden="true">›</span>
+            </button>
           </div>
+        </div>
+
+        <!-- 保留舊掛點供語言/頭像/深色模式邏輯綁定 -->
+        <div hidden>
+          <span class="me-avatar" id="settingsAvatar" aria-hidden="true"></span>
+          <b id="settingsName"></b><span id="settingsHint"></span>
+          <div id="settingsSaved"></div>
+          <div class="edition-tabs" id="languageTabs"></div>
+          <select id="uiV2Language" aria-describedby="uiV2LanguageStatus">
+            <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+            <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+            <option value="en" lang="en">English</option>
+            <option value="ko" lang="ko">한국어</option>
+          </select>
+          <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status"></p>
+          <button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button>
+          <p id="profileCloudNote"></p>
+          <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
+          <div id="profileFollows"></div>
           <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        </div>
 
-          <section aria-label="提醒與通知" data-ui-aria="提醒與通知"><h2 data-ui-text="提醒與通知">提醒與通知</h2>
-            <p class="ui-v2-muted" data-ui-text="推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。">推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。</p>
-            <p class="ui-v2-muted" data-ui-text="留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。">留言、投票、交易與領取碼未開通。暱稱、頭像與設定登入後同步雲端。</p></section>
-
-          <div class="panel">
-            <div class="panel-head"><div><h3 data-ui-text="本機資料">本機資料</h3></div></div>
-            <div class="row"><div class="lbl"><b data-ui-text="匯出資料庫">匯出資料庫</b><span data-ui-text="包含目前載入的藝人與行程資料">包含目前載入的藝人與行程資料</span></div><button class="btn btn-ghost" onclick="exportDatabase()" data-ui-text="匯出 JSON">匯出 JSON</button></div>
-            <div class="row"><div class="lbl"><b data-ui-text="安全提示">安全提示</b><span data-ui-text="發現假票、黃牛、詐騙線索">發現假票、黃牛、詐騙線索</span></div><button class="btn btn-ghost" onclick="openReportModal()" data-ui-text="查看">查看</button></div>
-          </div>
-        </details>
-        <div id="settingsLogout"></div>
+        <div class="settings-footer">
+          <div id="settingsLogout"></div>
+          <button type="button" class="settings-delete-link" id="settingsDeleteAccount" hidden data-ui-text="註銷帳號">註銷帳號</button>
+        </div>
       </section>
     </div>
   </div>
@@ -1318,6 +1407,81 @@ input,select,textarea{font-family:inherit}
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-ghost" onclick="closeModal('reportModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="meLanguageModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 data-ui-text="語言">語言</h3><button class="modal-close" type="button" onclick="closeModal('meLanguageModal')" aria-label="關閉">×</button></div>
+    <div class="modal-body me-picker-list">
+      <button type="button" class="me-picker-opt" data-pick-lang="zh-Hant">繁體中文</button>
+      <button type="button" class="me-picker-opt" data-pick-lang="zh-Hans">简体中文</button>
+      <button type="button" class="me-picker-opt" data-pick-lang="en">English</button>
+      <button type="button" class="me-picker-opt" data-pick-lang="ko">한국어</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="meThemeModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 data-ui-text="外觀">外觀</h3><button class="modal-close" type="button" onclick="closeModal('meThemeModal')" aria-label="關閉">×</button></div>
+    <div class="modal-body me-picker-list">
+      <button type="button" class="me-picker-opt" data-pick-theme="auto" data-ui-text="跟隨系統">跟隨系統</button>
+      <button type="button" class="me-picker-opt" data-pick-theme="light" data-ui-text="淺色">淺色</button>
+      <button type="button" class="me-picker-opt" data-pick-theme="dark" data-ui-text="深色">深色</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="localDataModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 data-ui-text="本機資料">本機資料</h3><button class="modal-close" type="button" onclick="closeModal('localDataModal')" aria-label="關閉">×</button></div>
+    <div class="modal-body">
+      <div class="me-row me-row-static">
+        <span class="me-row-label" data-ui-text="匯出資料庫">匯出資料庫</span>
+        <button type="button" class="btn btn-ghost" onclick="exportDatabase()" data-ui-text="匯出 JSON">匯出 JSON</button>
+      </div>
+      <div class="me-row me-row-static">
+        <span class="me-row-label" data-ui-text="安全提示">安全提示</span>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('localDataModal');openReportModal()" data-ui-text="查看">查看</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="aboutChasingModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 data-ui-text="關於 CHASING">關於 CHASING</h3><button class="modal-close" type="button" onclick="closeModal('aboutChasingModal')" aria-label="關閉">×</button></div>
+    <div class="modal-body">
+      <div class="edition-about">
+        <span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span>
+        <p data-ui-text="K-pop 線下活動指南">K-pop 線下活動指南</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="deleteAccountModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 data-ui-text="註銷帳號">註銷帳號</h3><button class="modal-close" type="button" data-delete-close aria-label="關閉">×</button></div>
+    <div class="modal-body">
+      <div id="deleteAccountStep1">
+        <p class="delete-warn-text" data-ui-text="註銷後帳號及相關個人資料將無法恢復。確定要繼續嗎？">註銷後帳號及相關個人資料將無法恢復。確定要繼續嗎？</p>
+        <div class="delete-actions">
+          <button type="button" class="btn btn-ghost" data-delete-close data-ui-text="取消">取消</button>
+          <button type="button" class="btn delete-btn-danger" id="deleteAccountNextBtn" data-ui-text="繼續註銷">繼續註銷</button>
+        </div>
+      </div>
+      <div id="deleteAccountStep2" hidden>
+        <p class="delete-warn-text" data-ui-text="這是最後確認：請在下方輸入 DELETE 並點擊永久註銷。">這是最後確認：請在下方輸入 DELETE 並點擊永久註銷。</p>
+        <input id="deleteAccountConfirmInput" type="text" autocomplete="off" placeholder="DELETE" aria-label="輸入 DELETE 確認">
+        <p id="deleteAccountError" class="delete-error" hidden></p>
+        <div class="delete-actions">
+          <button type="button" class="btn btn-ghost" data-delete-close data-ui-text="取消">取消</button>
+          <button type="button" class="btn delete-btn-danger" id="deleteAccountFinalBtn" data-ui-text="永久註銷">永久註銷</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1615,7 +1779,7 @@ function showMeHome(){
   if(guide) guide.hidden = signed;
 }
 function showMePanel(name){
-  const map = { saved:'mePanelSaved', tips:'mePanelTips', posts:'mePanelPosts', checkins:'mePanelCheckins' };
+  const map = { saved:'mePanelSaved', tips:'mePanelTips', posts:'mePanelPosts', checkins:'mePanelCheckins', messages:'mePanelMessages' };
   const id = map[name];
   if(!id) return;
   const home = document.getElementById('meHome');
@@ -1625,6 +1789,7 @@ function showMePanel(name){
   if(name==='tips') window.ChasingEventTips?.loadOwnQueue?.();
   if(name==='posts') window.ChasingFanSpots?.mountOwnPosts?.();
   if(name==='checkins') renderMeCheckins();
+  if(name==='messages') window.ChasingMeSettings?.loadNotifications?.();
 }
 function renderMeCheckins(){
   const host = document.getElementById('meCheckinsList');
@@ -3134,8 +3299,11 @@ function toggleThemeQuick(){
   applyTheme(now === 'dark' ? 'light' : 'dark');
 }
 function syncThemeSwitch(){
-  var sw = document.getElementById('themeSwitch'); if(!sw) return;
-  sw.classList.toggle('on', document.documentElement.getAttribute('data-theme') === 'dark');
+  var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var sw = document.getElementById('themeSwitch'); if(sw) sw.classList.toggle('on', isDark);
+  var msw = document.getElementById('meThemeSwitch');
+  if(msw){ msw.classList.toggle('on', isDark); msw.setAttribute('aria-checked', String(isDark)); }
+  window.ChasingMeSettings?.refresh?.();
 }
 
 /* ---------- 资料：头像 / 昵称（本地保存，預設空值） ---------- */
@@ -3478,6 +3646,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/cloud-favorites.js"></script>
 <script src="assets/profile-cloud.js"></script>
 <script src="assets/event-tips.js"></script>
+<script src="assets/me-settings.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) {
