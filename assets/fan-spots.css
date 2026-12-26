@@ -113,3 +113,9 @@
 .fan-thread .fan-post-img{aspect-ratio:4/3;object-fit:contain}
 .fan-thread .fan-checkins{scroll-margin-top:calc(16px + env(safe-area-inset-top));padding-bottom:96px}
 .fan-thread .fan-summary strong{white-space:normal;overflow-wrap:anywhere}
+
+.fan-thread .fan-checkin-img{width:168px;aspect-ratio:1;object-fit:contain}
+.fan-thread .fan-checkin.fan-comment-highlight{
+  background:color-mix(in srgb,var(--blue) 17%,transparent);
+  box-shadow:inset 3px 0 var(--blue);
+}
