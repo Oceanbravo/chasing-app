@@ -356,6 +356,7 @@
     "編輯整理的物料暫時載入不了。":["编辑整理的物料暂时载入不了。", "Editor's picks could not load right now.", "편집 정리를 불러오지 못했습니다."],
     "只寫公開地標，不要發任何人的即時行蹤或私人聯絡方式。":["只写公开地标，不要发任何人的即时行踪或私人联络方式。", "Public landmarks only. Never post anyone's live whereabouts or private contact details.", "공개 랜드마크만 적어 주세요. 실시간 행방이나 개인 연락처는 올리지 마세요."],
     "刪除這帖？刪了就不再展示。":["删除这帖？删了就不再展示。", "Delete this post? It will no longer be shown.", "이 글을 삭제할까요? 더 이상 보이지 않습니다."],
+    "這則留言已無法查看。":["这条评论已无法查看。","This comment is no longer available.","이 댓글을 더 이상 볼 수 없습니다."],
     "帖子已刪除或下架。":["帖子已删除或下架。","This post was deleted or taken down.","삭제되었거나 게시가 중단된 글입니다."],
     "正在載入帖子…":["正在加载帖子…","Loading post…","게시글을 불러오는 중…"],
     "帖子載入失敗，請稍後再試。":["帖子加载失败，请稍后再试。","Could not load the post. Please try again later.","글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."],

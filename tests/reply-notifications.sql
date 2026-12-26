@@ -33,7 +33,7 @@ begin
   select array_agg(user_id order by user_id) into got from public.notifications where body='Test '||n;
   if coalesce(got,'{}') <> array(select uid(i) from unnest(expected) i order by i)
      or exists(select from public.notifications where body='Test '||n and
-       (post_id is distinct from uid(parent) or actor_id <> uid(actor) or read_at is not null or type <> expected_type))
+       (post_id is distinct from uid(parent) or comment_id is distinct from uid(n) or actor_id <> uid(actor) or read_at is not null or type <> expected_type))
   then raise exception 'Case % failed. Recipients %',n,got; end if;
   raise notice 'PASS %',n;
 end;

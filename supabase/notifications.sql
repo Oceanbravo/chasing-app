@@ -15,6 +15,9 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 
+-- comment_id 保存触发通知的新行，不是其 replyToId。老消息保持 NULL。
+alter table public.notifications add column if not exists comment_id uuid;
+
 create index if not exists notifications_user_created_idx
   on public.notifications (user_id, created_at desc);
 
@@ -115,11 +118,11 @@ begin
 
   -- 帖主回复他人时仍通知对方。两种身份属于同一人时只写一行。
   insert into public.notifications
-    (user_id, actor_id, actor_name, type, post_id, post_title, body)
+    (user_id, actor_id, actor_name, type, post_id, comment_id, post_title, body)
   select distinct recipient, NEW.author_id,
          left(btrim(coalesce(v_body->>'nickname', '')), 60),
          case when v_reply_author is not null then 'reply' else v_type end,
-         v_parent_id, v_parent_title,
+         v_parent_id, NEW.id, v_parent_title,
          left(coalesce(nullif(v_body->>'description', ''), NEW.title, ''), 200)
     from (values (v_parent_author), (v_reply_author)) as recipients(recipient)
    where recipient is not null and recipient <> NEW.author_id;

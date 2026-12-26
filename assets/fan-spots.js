@@ -127,6 +127,7 @@
     if(!row||typeof row!=='object'||typeof row.id!=='string'||typeof row.star_id!=='string'||!row.star_id)return null;
     let b={}; try{ b=JSON.parse(row.body||'{}')||{}; }catch(_){ b={description:String(row.body||'')}; }
     if(b.v!==1&&!b.description)b={description:String(row.body||row.title||'')};
+    if(b.reportType==='reply')b.reportType='comment';
     const description=String(['checkin','comment'].includes(b.reportType)?(b.description||''):(b.description||row.title||'')).trim();
     if(!description&&!(['checkin','comment'].includes(b.reportType)&&fanPostHttpsOrNull(b.imageUrl)))return null;
     return {id:row.id,source:'cloud',eventId:String(b.eventId||row.star_id),eventIds:null,
@@ -205,7 +206,7 @@
             const rootOf=c=>{ let cur=c; const seen=new Set([cur.id]); while(cur.replyToId&&byId.has(cur.replyToId)&&!seen.has(cur.replyToId)){cur=byId.get(cur.replyToId);seen.add(cur.id);} return cur.id; };
             const roots=all.filter(c=>rootOf(c)===c.id);
             const repliesOf=id=>all.filter(c=>c.id!==id&&rootOf(c)===id);
-            const commentHtml=(c,isReply)=>`<div class="fan-checkin${isReply?' fan-checkin-reply-row':''}">
+            const commentHtml=(c,isReply)=>`<div class="fan-checkin${isReply?' fan-checkin-reply-row':''}" data-fan-comment-id="${esc(c.id)}">
               ${c.avatarUrl?`<img class="fan-checkin-avatar" loading="lazy" alt="" src="${esc(c.avatarUrl)}">`:`<span class="fan-checkin-avatar fan-checkin-avatar-fallback" aria-hidden="true">${esc(String(c.nickname||'粉').slice(0,1))}</span>`}
               <div class="fan-checkin-main">
                 <div class="fan-checkin-nick">${esc(c.nickname)}${p.reportType==='support'&&c.imageUrl?` <span class="fan-checkin-badge">${esc(t('打卡'))}</span>`:''}${p.authorId&&c.authorId===p.authorId?` <span class="fan-checkin-badge">${esc(t('帖主'))}</span>`:''}${c.replyToNick?` <span class="fan-checkin-reply">${esc(t('回覆'))} @${esc(c.replyToNick)}</span>`:''}</div>
@@ -347,7 +348,14 @@
       <p class="fan-spots-note" data-ui-text="只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。">${esc(t('只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。'))}</p>
     </section>`;
   }
-  let threadId='', hubVersion=0;
+  function setRepliesOpen(toggle,expanded){
+    const box=toggle.nextElementSibling;
+    if(!box)return;
+    box.hidden=!expanded;
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.textContent=expanded?t('收起回復'):t('共 {count} 條回復',{count:toggle.dataset.count})+' >';
+  }
+  let threadId='', pendingCommentId='', hubVersion=0;
   async function mountThread(host,id,version){
     const back=`<button type="button" class="sec-link" data-fan-back>← ${esc(t('全部帖子'))}</button>`;
     const message=key=>back+`<p role="status" class="fanhub-empty">${esc(t(key))}</p>`;
@@ -365,9 +373,24 @@
     host.querySelector('.fan-post-detail').hidden=false;
     host.querySelector('[data-fan-open]').setAttribute('aria-expanded','true');
     const comments=host.querySelector('.fan-checkins');
-    comments.tabIndex=-1;
+    const commentId=pendingCommentId;
+    const target=commentId && Array.from(comments.querySelectorAll('[data-fan-comment-id]'))
+      .find(row=>row.dataset.fanCommentId===commentId);
+    const replies=target && target.closest('.fan-replies');
+    if(replies?.hidden)setRepliesOpen(replies.previousElementSibling,true);
     requestAnimationFrame(()=>{
       if(version!==hubVersion||!comments.isConnected)return;
+      pendingCommentId='';
+      if(target){
+        target.tabIndex=-1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({behavior:'instant',block:'center'});
+        target.classList.add('fan-comment-highlight');
+        setTimeout(()=>target.classList.remove('fan-comment-highlight'),2500);
+        return;
+      }
+      if(commentId)window.toast?.(t('這則留言已無法查看。'));
+      comments.tabIndex=-1;
       comments.focus({preventScroll:true});
       comments.scrollIntoView({behavior:'instant',block:'start'});
     });
@@ -419,10 +442,10 @@
   document.addEventListener('click',async e=>{
     if(e.target.closest?.('[data-fan-back]')){window.switchPage('fanhub');return;}
     const tog=e.target.closest?.('[data-fan-replies-toggle]');
-    if(tog){ const box=tog.nextElementSibling;
-      if(box){ box.hidden=!box.hidden;
-        tog.setAttribute('aria-expanded',String(!box.hidden)); tog.innerHTML=box.hidden?esc(t('共 {count} 條回復',{count:tog.dataset.count}))+' &gt;':esc(t('收起回復')); }
-      return; }
+    if(tog){
+      setRepliesOpen(tog,tog.getAttribute('aria-expanded')!=='true');
+      return;
+    }
     const open=e.target.closest?.('[data-fan-open]');
     if(open){
       const row=open.closest('.fan-post');
@@ -458,6 +481,7 @@
     window.switchPage=function(page,options){
       ++hubVersion;
       threadId=page==='fanhub' ? options?.notificationPost || '' : '';
+      pendingCommentId=threadId ? options?.notificationComment || '' : '';
       const out=origSwitch.apply(this,arguments);
       if(page==='fanhub')mountHub();
       return out;

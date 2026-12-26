@@ -72,7 +72,7 @@ t('直角無圓角與少線樣式', /\.theme-picker-opt\{[^}]*border-radius:0/.t
   && css.includes('.e3-view-switch button.is-on{color:var(--ink)'));
 t('新詞條四語', ['查看全部', '日曆', '地圖', '我的收藏', '我的帖子', '我的打卡', '關於', '帳號編輯']
   .every(k => lang.includes(JSON.stringify(k) + ':[')));
-t('SW v51', sw.includes("'chasing-v51'") && !sw.includes("'chasing-v40'"));
+t('SW v52', sw.includes("'chasing-v52'") && !sw.includes("'chasing-v40'"));
 t('未改活動資料筆數斷言仍讀正式檔', JSON.parse(rd('data/events.json')).events.length === 155);
 
 console.log(`\n${n - f}/${n}`);
