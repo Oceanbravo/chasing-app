@@ -219,6 +219,7 @@
       return out;
     };
   }
+  window.ChasingEventTips = { loadOwnQueue };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadOwnQueue);
   else loadOwnQueue();
 })();

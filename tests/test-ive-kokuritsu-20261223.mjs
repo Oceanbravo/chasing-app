@@ -69,7 +69,7 @@ t('場館第 7 館：OSM way 499552719＋Wikidata Q14862239＋官方地址＋兩
 t('官方入口逐筆登記（entryEvidence 兩筆 OF10449，不放寬域名）',
   (idx.match(/auto-ivejp-OF10449-2027-07-0[34]',\{date:/g) || []).length === 2
   && idx.includes("cd=OF10449',artist:'IVE',kind:'official'}"));
-t('SW v40 且無 v23 殘留', sw.includes("'chasing-v40'") && !sw.includes("'chasing-v23'"));
+t('SW v41 且無 v23 殘留', sw.includes("'chasing-v41'") && !sw.includes("'chasing-v23'"));
 t('FanHub 保留（投稿/帖子流接線未動）',
   idx.includes('fanhub') && rd('assets/fanhub-submit.js').length > 0);
 console.log(`\n${n - f}/${n}`); process.exit(f ? 1 : 0);

@@ -22,23 +22,27 @@ t('頂部主導航關閉',css.includes('.r04-global-nav{display:none!important}'
 // 手機底欄
 const tabbar=html.split('<nav class="tabbar"')[1].split('</nav>')[0];
 const tabs=[...tabbar.matchAll(/data-tab="(\w+)"/g)].map(m=>m[1]);
-t('底欄 3 格 首頁/活動/我的',tabs.join()=== 'discover,calendar,profile',tabs.join());
-t('底欄每格有標籤＋細星號掛點',(tabbar.match(/e3-tab-star/g)||[]).length===3&&(tabbar.match(/data-ui-text/g)||[]).length>=3);
-t('底欄預留地圖／收藏掛載點且無假按鈕',html.includes('data-tab-slot="map"')&&html.includes('data-tab-slot="saved"')
-  &&!tabbar.includes('data-tab="spots"')&&!tabbar.includes('data-tab="fanhub"'));
+t('底欄 4 格 首頁/活動/FanHub/我的',tabs.join()=== 'discover,calendar,fanhub,profile',tabs.join());
+t('底欄每格有標籤＋細星號掛點',(tabbar.match(/e3-tab-star/g)||[]).length===4&&(tabbar.match(/data-ui-text/g)||[]).length>=4);
+t('底欄無場館獨立格、FanHub 獨立一格',!tabbar.includes('data-tab="spots"')&&tabbar.includes('data-tab="fanhub"')
+  &&css.includes('repeat(4,minmax(0,1fr))'));
 t('底欄 fixed 底部＋安全區',/@media\(max-width:768px\)[\s\S]*\.tabbar\{display:block!important;position:fixed;left:0;right:0;bottom:0/.test(css)
   &&css.includes('padding-bottom:env(safe-area-inset-bottom)'));
 t('觸控 ≥44px',css.includes('min-height:56px')&&css.includes('height:64px'));
 t('內容底部留白不被遮',css.includes('padding-bottom:calc(92px + env(safe-area-inset-bottom))'));
 t('當前頁墨黑',css.includes('.tabbar button.active{color:var(--ink,#16130E)}')&&css.includes('.tabbar button.active{color:var(--ink)}'));
-t('設定/藝人/場館/FanHub 高亮我的',html.includes("page==='settings'||page==='lineup'||page==='spots'||page==='fanhub'?'profile':page"));
-t('MY PLAN 有設定＋藝人＋FanHub 明顯入口',html.includes('class="plan-links"')
-  &&/plan-links[\s\S]{0,900}switchPage\('settings'\)[\s\S]{0,900}switchPage\('lineup'\)[\s\S]{0,900}switchPage\('fanhub'\)/.test(html));
+t('設定高亮我的、藝人高亮首頁、舊場館進活動地圖',html.includes("if(page==='lineup') return 'discover'")
+  &&html.includes("if(page==='spots') return 'calendar'")
+  &&html.includes("if(page==='settings') return 'profile'"));
+t('我的頁行式目錄：收藏唯一入口＋設定，無四方塊',html.includes('class="e3-index"')
+  &&html.includes('data-me-panel="saved"')&&html.includes('data-ui-text="我的收藏"')
+  &&html.includes("onclick=\"switchPage('settings')\"")
+  &&!html.includes('class="plan-links"')&&!html.includes('id="page-spots"'));
 
 // 桌面側邊欄
 const aside=html.split('<aside class="sidebar"')[1].split('</aside>')[0];
 const navPages=[...aside.matchAll(/data-page="(\w+)"/g)].map(m=>m[1]);
-t('側邊欄全導航＋設定在最後',navPages.join()==='discover,lineup,calendar,spots,fanhub,profile,settings',navPages.join());
+t('側邊欄四格＋設定在最後',navPages.join()==='discover,calendar,fanhub,profile,settings',navPages.join());
 t('設定釘側邊欄底部',css.includes('.sidebar-settings{margin-top:auto')&&aside.includes('sidebar-settings'));
 t('桌面側邊欄顯示、頂欄隱藏',/@media\(min-width:769px\)[\s\S]*\.sidebar\{display:flex!important/.test(css)
   &&/@media\(min-width:769px\)[\s\S]*\.topbar\{display:none\}/.test(css));
@@ -82,7 +86,7 @@ t('過期物料僅目錄保留，詳情下架',L.fanFeedPosts([base],[],all,late
 t('篩別場無帖',L.fanFeedPosts([base],[],all,NOW,'ive-encore-0130').length===0);
 t('XSS 轉義',!h.includes('<b>x</b>')&&h.includes('&lt;b&gt;'));
 t('未知 eventId 不串場',L.fanFeedPosts([{...base,eventId:'nope'}],[],all,NOW).length===0);
-t('我的頁最頂登入入口在 pagehead 前',html.indexOf('id="cloudProfileEntry"')<html.indexOf('ui-v2-plan-head'));
+t('我的頁最頂登入入口在目錄前',html.indexOf('id="cloudProfileEntry"')<html.indexOf('class="e3-index"'));
 t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&html.includes('updatefound')&&sw.includes('SKIP_WAITING'));
 
 // 四語＋SW
@@ -131,6 +135,6 @@ t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('f
   && html.includes('eventMatchesStarFilter(e)')
   && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
   && css.includes('.e3-ticket[hidden]{display:none}'));
-t('SW v40＋layout.css CORE',sw.includes("'chasing-v40'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v34'"));
+t('SW v41＋layout.css CORE',sw.includes("'chasing-v41'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v40'"));
 t('159 筆（events 154＋簽核 5）',all.length===159,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

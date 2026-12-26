@@ -198,14 +198,14 @@
     const oldApplyTextPacks=window.applyTextPacks;
     if(oldApplyTextPacks)window.applyTextPacks=function(data){const ok=oldApplyTextPacks.apply(this,arguments);if(ok)window.CHASING_TEXT_PACK=data;return ok;};
   }
-  if(typeof PAGE_TITLES!=='undefined')Object.assign(PAGE_TITLES,{discover:'首頁',lineup:'藝人',calendar:'時間軸',spots:'場館',profile:'我的計畫',settings:'設定'});
+  if(typeof PAGE_TITLES!=='undefined')Object.assign(PAGE_TITLES,{discover:'首頁',lineup:'藝人名錄',calendar:'活動',spots:'地圖',fanhub:'FanHub',profile:'我的',settings:'設定'});
   if(typeof window.switchPage==='function'){
     const originalSwitch=window.switchPage;
-    window.switchPage=function(page){const result=originalSwitch.apply(this,arguments);$$('[data-r04-route]').forEach(b=>{const on=b.dataset.r04Route===(page==='settings'?'profile':page);b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='lineup')renderR04Lineup();if(page==='spots'){renderR04Spots();window.ChasingVenueMap?.mountSpots();}if(page==='calendar')renderR04Timeline();if(page==='profile')renderR04Plan();return result;};
+    window.switchPage=function(page){const result=originalSwitch.apply(this,arguments);const tab=page==='settings'?'profile':page==='lineup'?'discover':page==='spots'?'calendar':page;$$('[data-r04-route]').forEach(b=>{const on=b.dataset.r04Route===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='lineup')renderR04Lineup();if(page==='calendar'||page==='spots'){renderR04Timeline();if((window.__chasingEventsView||'calendar')==='map'){renderR04Spots();window.ChasingVenueMap?.mountSpots();}}if(page==='profile')renderR04Plan();return result;};
   }
   if(typeof window.renderEvents==='function'){
     const originalRenderEvents=window.renderEvents;
-    window.renderEvents=function(){const out=originalRenderEvents.apply(this,arguments);if(document.getElementById('page-lineup')?.classList.contains('active'))renderR04Lineup();if(document.getElementById('page-spots')?.classList.contains('active'))renderR04Spots();if(document.getElementById('page-profile')?.classList.contains('active'))renderR04Plan();return out;};
+    window.renderEvents=function(){const out=originalRenderEvents.apply(this,arguments);if(document.getElementById('page-lineup')?.classList.contains('active'))renderR04Lineup();if(document.getElementById('page-calendar')?.classList.contains('active')&&(window.__chasingEventsView||'calendar')==='map')renderR04Spots();if(document.getElementById('page-profile')?.classList.contains('active'))renderR04Plan();return out;};
   }
   if(typeof window.renderCalendar==='function'){
     const originalCalendar=window.renderCalendar;
@@ -232,6 +232,6 @@
     renderR04All();
     updateOfflineBar();
   });
-  window.addEventListener('chasing-venues-ready',()=>{if(document.getElementById('page-spots')?.classList.contains('active'))renderR04Spots();});
+  window.addEventListener('chasing-venues-ready',()=>{if(document.getElementById('page-calendar')?.classList.contains('active')&&(window.__chasingEventsView||'calendar')==='map')renderR04Spots();});
   document.addEventListener('DOMContentLoaded',()=>{setTimeout(renderR04All,0);});
 })();

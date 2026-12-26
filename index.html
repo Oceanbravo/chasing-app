@@ -973,25 +973,17 @@ input,select,textarea{font-family:inherit}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
           <span data-ui-text="首頁">首頁</span>
         </button>
-        <button class="nav-item" data-page="lineup" onclick="switchPage('lineup')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 14.8c1.9.8 3 2.4 3 5.2"/></svg>
-          <span data-ui-text="藝人">藝人</span>
-        </button>
         <button class="nav-item" data-page="calendar" onclick="switchPage('calendar')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
-          <span data-ui-text="時間軸">時間軸</span>
-        </button>
-        <button class="nav-item" data-page="spots" onclick="switchPage('spots')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
-          <span data-ui-text="場館">場館</span>
+          <span data-ui-text="活動">活動</span>
         </button>
         <button class="nav-item" data-page="fanhub" onclick="switchPage('fanhub')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg>
-          <span data-ui-text="FanHub 物料">FanHub 物料</span>
+          <span data-ui-text="FanHub">FanHub</span>
         </button>
         <button class="nav-item" data-page="profile" onclick="switchPage('profile')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-          <span data-ui-text="我的計畫">我的計畫</span>
+          <span data-ui-text="我的">我的</span>
         </button>
       </div>
     </nav>
@@ -1024,10 +1016,9 @@ input,select,textarea{font-family:inherit}
       <a class="r04-wordmark" href="#home" onclick="event.preventDefault();switchPage('discover')">CHASING</a>
       <nav class="r04-global-nav" aria-label="主要導覽" data-ui-aria="主要導覽">
         <button class="active" data-r04-route="discover" onclick="switchPage('discover')" data-ui-text="首頁">首頁</button>
-        <button data-r04-route="lineup" onclick="switchPage('lineup')" data-ui-text="藝人">藝人</button>
-        <button data-r04-route="calendar" onclick="switchPage('calendar')" data-ui-text="時間軸">時間軸</button>
-        <button data-r04-route="spots" onclick="switchPage('spots')" data-ui-text="場館">場館</button>
-        <button data-r04-route="profile" onclick="switchPage('profile')" data-ui-text="我的計畫">我的計畫</button>
+        <button data-r04-route="calendar" onclick="switchPage('calendar')" data-ui-text="活動">活動</button>
+        <button data-r04-route="fanhub" onclick="switchPage('fanhub')" data-ui-text="FanHub">FanHub</button>
+        <button data-r04-route="profile" onclick="switchPage('profile')" data-ui-text="我的">我的</button>
       </nav>
       <div class="crumbs"><b id="crumbNow">HOME</b></div>
       <div class="topbar-right">
@@ -1064,7 +1055,10 @@ input,select,textarea{font-family:inherit}
                 <input id="searchInput" placeholder="搜尋團體、活動或場館" data-ui-placeholder="搜尋團體、活動或場館" oninput="renderEvents()">
               </label>
             </div>
-            <div class="e3-artists" id="homeArtistRow" role="tablist" aria-label="藝人"></div>
+            <div class="e3-artists-wrap">
+              <div class="e3-artists" id="homeArtistRow" role="tablist" aria-label="藝人"></div>
+              <button type="button" class="e3-artist-all" onclick="switchPage('lineup')" aria-label="藝人名錄" data-ui-aria="藝人名錄" data-ui-text="查看全部">查看全部</button>
+            </div>
             <div class="ui-v2-filters">
             <div class="toolbar">
               <select class="sel" id="filterStar" onchange="pickStarFromSelect()"><option value="" data-ui-text="全部藝人">全部藝人</option></select>
@@ -1125,39 +1119,42 @@ input,select,textarea{font-family:inherit}
         <div id="r04LineupArtist"></div>
       </section>
 
-      <!-- ---------- SPOTS / derived only from event and verified venue data ---------- -->
-      <section class="page" id="page-spots">
-        <div class="r04-pagehead"><div class="folio">03 / PLACES</div><h1 data-ui-text="場館">場館</h1></div>
-        <div class="r04-filterline"><input id="r04SpotSearch" type="search" placeholder="搜尋場館或城市" data-ui-placeholder="搜尋場館或城市" aria-label="搜尋場館或城市" data-ui-aria="搜尋場館或城市"></div>
-        <div class="r04-spot-layout">
-          <div id="r04VenueMap" tabindex="0" aria-label="已核實場館地圖" data-ui-aria="已核實場館地圖"></div>
-          <div><div class="ui-v2-places-title"><h2 data-ui-text="地點索引">地點索引</h2><span id="r04SpotCount" class="sec-count"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div>
-        </div>
-      </section>
-
-      <!-- ---------- MULTITRACK + existing month calendar ---------- -->
+      <!-- ---------- 活動：日曆 / 時間軸 / 地圖；日曆保留 PR#44 E3 刊頭與月曆 ---------- -->
       <section class="page edition" id="page-calendar">
         <header class="edition-mast"><span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span></header>
         <div class="edition-title">
-          <h1 data-ui-text="日曆">日曆</h1>
+          <h1 data-ui-text="活動">活動</h1>
           <button class="edition-action" onclick="calendarToday()" data-ui-text="今天">今天</button>
         </div>
-        <div class="month-layout">
-          <div>
-            <div class="month-tools">
-              <b id="calLabel"></b>
-              <button onclick="shiftMonth(-1)" data-ui-text="上月">上月</button>
-              <button onclick="shiftMonth(1)" data-ui-text="下月">下月</button>
-            </div>
-            <div id="calGrid"></div>
-            <div id="calDeadline"></div>
-          </div>
-          <div id="calSide" aria-live="polite"></div>
+        <div class="e3-view-switch" role="tablist" aria-label="活動視圖" data-ui-aria="活動視圖">
+          <button type="button" class="is-on" role="tab" aria-selected="true" data-events-view="calendar" data-ui-text="日曆">日曆</button>
+          <button type="button" role="tab" aria-selected="false" data-events-view="timeline" data-ui-text="時間軸">時間軸</button>
+          <button type="button" role="tab" aria-selected="false" data-events-view="map" data-ui-text="地圖">地圖</button>
         </div>
-        <details class="edition-extra">
-          <summary data-ui-text="時間軸">時間軸</summary>
+        <div id="eventsViewCalendar" class="events-view">
+          <div class="month-layout">
+            <div>
+              <div class="month-tools">
+                <b id="calLabel"></b>
+                <button onclick="shiftMonth(-1)" data-ui-text="上月">上月</button>
+                <button onclick="shiftMonth(1)" data-ui-text="下月">下月</button>
+              </div>
+              <div id="calGrid"></div>
+              <div id="calDeadline"></div>
+            </div>
+            <div id="calSide" aria-live="polite"></div>
+          </div>
+        </div>
+        <div id="eventsViewTimeline" class="events-view" hidden>
           <div id="r04TimelinePanel"></div>
-        </details>
+        </div>
+        <div id="eventsViewMap" class="events-view" hidden>
+          <div class="r04-filterline"><input id="r04SpotSearch" type="search" placeholder="搜尋場館或城市" data-ui-placeholder="搜尋場館或城市" aria-label="搜尋場館或城市" data-ui-aria="搜尋場館或城市"></div>
+          <div class="r04-spot-layout">
+            <div id="r04VenueMap" tabindex="0" aria-label="已核實場館地圖" data-ui-aria="已核實場館地圖"></div>
+            <div><div class="ui-v2-places-title"><h2 data-ui-text="地點索引">地點索引</h2><span id="r04SpotCount" class="sec-count"></span></div><div id="r04SpotList" class="r04-spotlist"></div></div>
+          </div>
+        </div>
       </section>
 
       <!-- ---------- FanHub：場外粉絲物料彙總（2026-12-21 新頁；舊假後端頁已於清假輪刪除） ---------- -->
@@ -1172,33 +1169,69 @@ input,select,textarea{font-family:inherit}
 
       <!-- ---------- 我的 ---------- -->
       <section class="page" id="page-profile">
-        <div id="cloudProfileEntry">
-          <button type="button" class="me-mast" data-me-open>
-            <span class="me-avatar" id="meAvatar" aria-hidden="true"><span class="e3-star">*</span></span>
-            <span class="me-mast-copy">
-              <b id="meNickname" data-ui-text="暱稱">暱稱</b>
-              <span id="meStatus" data-ui-text="點頭像登入，同步收藏與暱稱">點頭像登入，同步收藏與暱稱</span>
-            </span>
-          </button>
+        <div id="meHome">
+          <div id="cloudProfileEntry">
+            <button type="button" class="me-mast" data-me-open>
+              <span class="me-avatar" id="meAvatar" aria-hidden="true"><span class="e3-star">*</span></span>
+              <span class="me-mast-copy">
+                <b id="meNickname" data-ui-text="暱稱">暱稱</b>
+                <span id="meStatus" data-ui-text="點頭像登入，同步收藏與暱稱">點頭像登入，同步收藏與暱稱</span>
+              </span>
+            </button>
+          </div>
+          <p id="meLoginGuide" class="me-login-guide" data-ui-text="登入後可同步收藏、查看線索與帖子。未登入只顯示這台裝置上的真實收藏。">登入後可同步收藏、查看線索與帖子。未登入只顯示這台裝置上的真實收藏。</p>
+          <nav class="e3-index" aria-label="我的目錄" data-ui-aria="我的目錄">
+            <button type="button" class="e3-index-row" data-me-open>
+              <span class="e3-index-num">01</span>
+              <span class="e3-index-label" data-ui-text="頭像帳號">頭像帳號</span>
+            </button>
+            <button type="button" class="e3-index-row" data-me-panel="saved">
+              <span class="e3-index-num">02</span>
+              <span class="e3-index-label" data-ui-text="我的收藏">我的收藏</span>
+            </button>
+            <button type="button" class="e3-index-row" data-me-panel="tips">
+              <span class="e3-index-num">03</span>
+              <span class="e3-index-label" data-ui-text="我的線索">我的線索</span>
+            </button>
+            <button type="button" class="e3-index-row" data-me-panel="posts">
+              <span class="e3-index-num">04</span>
+              <span class="e3-index-label" data-ui-text="我的帖子">我的帖子</span>
+            </button>
+            <button type="button" class="e3-index-row" data-me-panel="checkins">
+              <span class="e3-index-num">05</span>
+              <span class="e3-index-label" data-ui-text="我的打卡">我的打卡</span>
+            </button>
+            <button type="button" class="e3-index-row" onclick="switchPage('settings')">
+              <span class="e3-index-num">06</span>
+              <span class="e3-index-label" data-ui-text="設定">設定</span>
+            </button>
+          </nav>
         </div>
-        <div class="r04-pagehead ui-v2-plan-head e3-pagehead">
-          <div><h1 data-ui-text="我的計畫">我的計畫</h1></div>
+        <div id="mePanelSaved" class="me-panel" hidden>
+          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
+          <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="我的收藏">我的收藏</h1></div>
+          <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
+          <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title"><span data-ui-text="已收藏行程">已收藏行程</span> <span class="sec-count" id="r04PlanCount"></span></h2><div id="r04PlanList" class="r04-plan-list"></div></section>
         </div>
-        <div class="plan-links">
-          <button onclick="switchPage('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span data-ui-text="設定">設定</span></button>
-          <button onclick="switchPage('lineup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 14.8c1.9.8 3 2.4 3 5.2"/></svg><span data-ui-text="藝人名錄">藝人名錄</span></button>
-          <button onclick="switchPage('fanhub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.2 12 3.5 12 8zm0 0s4.5.2 4.5-2.3C16.5 3.2 12 3.5 12 8z"/></svg><span data-ui-text="FanHub 物料">FanHub 物料</span></button>
-          <button onclick="switchPage('spots')"><span data-ui-text="場館">場館</span></button>
-          <!-- E3 底欄預留：地圖／收藏功能未就緒，不渲染假按鈕。掛載點：data-tab-slot="map" / data-tab-slot="saved" -->
+        <div id="mePanelTips" class="me-panel" hidden>
+          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
+          <section aria-labelledby="tipQueueTitle" class="tip-queue-block">
+            <h2 id="tipQueueTitle"><span data-ui-text="我的線索">我的線索</span></h2>
+            <p class="ui-v2-muted" data-ui-text="登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。">登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。</p>
+            <button type="button" class="btn btn-primary" data-tip-event="" data-ui-text="提供線索">提供線索</button>
+            <div id="tipQueueList" class="tip-queue-list"></div>
+          </section>
         </div>
-        <p id="uiV2SyncLine" class="ui-v2-muted" role="status" aria-live="polite" data-ui-text="本機收藏">本機收藏</p>
-        <section aria-labelledby="ui-v2-saved-title"><h2 id="ui-v2-saved-title"><span data-ui-text="已收藏行程">已收藏行程</span> <span class="sec-count" id="r04PlanCount"></span></h2><div id="r04PlanList" class="r04-plan-list"></div></section>
-        <section aria-labelledby="tipQueueTitle" class="tip-queue-block">
-          <h2 id="tipQueueTitle"><span data-ui-text="我的線索">我的線索</span></h2>
-          <p class="ui-v2-muted" data-ui-text="登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。">登入後可提交文字與來源連結。線索進入審核隊列，核過官方源才會改狀態，不會自動上站。</p>
-          <button type="button" class="btn btn-primary" data-tip-event="" data-ui-text="提供線索">提供線索</button>
-          <div id="tipQueueList" class="tip-queue-list"></div>
-        </section>
+        <div id="mePanelPosts" class="me-panel" hidden>
+          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
+          <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="我的帖子">我的帖子</h1></div>
+          <div id="mePostsList"></div>
+        </div>
+        <div id="mePanelCheckins" class="me-panel" hidden>
+          <button type="button" class="sec-link ui-v2-back" data-me-back data-ui-text="‹ 我的">‹ 我的</button>
+          <div class="r04-pagehead e3-pagehead"><h1 data-ui-text="我的打卡">我的打卡</h1></div>
+          <div id="meCheckinsList"></div>
+        </div>
       </section>
       <section class="page edition" id="page-settings">
         <header class="edition-mast"><span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span></header>
@@ -1295,8 +1328,8 @@ input,select,textarea{font-family:inherit}
 <nav class="tabbar" aria-label="手機主要導覽" data-ui-aria="主要導覽"><div class="tabbar-in">
   <button class="active" data-tab="discover" onclick="switchPage('discover')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="首頁">首頁</span></button>
   <button class="" data-tab="calendar" onclick="switchPage('calendar')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="活動">活動</span></button>
+  <button class="" data-tab="fanhub" onclick="switchPage('fanhub')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="FanHub">FanHub</span></button>
   <button class="" data-tab="profile" onclick="switchPage('profile')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="我的">我的</span></button>
-  <!-- E3 底欄預留：地圖 data-tab-slot="map"、收藏 data-tab-slot="saved"。功能未就緒，不顯示、不放假按鈕。 -->
 </div></nav>
 
 <script>
@@ -1544,23 +1577,114 @@ function closeModal(id){
   if(!document.querySelector('.overlay.show')) document.body.style.overflow = document.body.dataset.prevOverflow || '';
 }
 /* ---------- 页面切换 ---------- */
-const PAGE_TITLES = { discover:'發現行程', calendar:'行程日曆', profile:'本機設定' };
+const PAGE_TITLES = { discover:'首頁', calendar:'活動', fanhub:'FanHub', profile:'我的', settings:'設定', lineup:'藝人名錄' };
+function tabForPage(page){
+  if(page==='lineup') return 'discover';
+  if(page==='spots') return 'calendar';
+  if(page==='settings') return 'profile';
+  return page;
+}
+function eventsViewNow(){ return window.__chasingEventsView || 'calendar'; }
+function setEventsView(view){
+  const next = view==='timeline' || view==='map' ? view : 'calendar';
+  window.__chasingEventsView = next;
+  const panels = { calendar:'eventsViewCalendar', timeline:'eventsViewTimeline', map:'eventsViewMap' };
+  Object.keys(panels).forEach(key=>{
+    const el = document.getElementById(panels[key]);
+    if(el) el.hidden = key !== next;
+  });
+  document.querySelectorAll('[data-events-view]').forEach(btn=>{
+    const on = btn.getAttribute('data-events-view')===next;
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if(next==='calendar' && typeof renderCalendar==='function') renderCalendar();
+  if(next==='timeline') window.R04Integration?.renderTimeline?.();
+  if(next==='map'){
+    window.R04Integration?.renderSpots?.();
+    window.ChasingVenueMap?.mountSpots?.();
+    requestAnimationFrame(()=> window.ChasingVenueMap?.mountSpots?.());
+  }
+}
+function showMeHome(){
+  const home = document.getElementById('meHome');
+  if(home) home.hidden = false;
+  document.querySelectorAll('.me-panel').forEach(p=>{ p.hidden = true; });
+  const signed = !!window.ChasingCloud?.session?.();
+  const guide = document.getElementById('meLoginGuide');
+  if(guide) guide.hidden = signed;
+}
+function showMePanel(name){
+  const map = { saved:'mePanelSaved', tips:'mePanelTips', posts:'mePanelPosts', checkins:'mePanelCheckins' };
+  const id = map[name];
+  if(!id) return;
+  const home = document.getElementById('meHome');
+  if(home) home.hidden = true;
+  document.querySelectorAll('.me-panel').forEach(p=>{ p.hidden = p.id !== id; });
+  if(name==='saved') window.R04Integration?.renderPlan?.();
+  if(name==='tips') window.ChasingEventTips?.loadOwnQueue?.();
+  if(name==='posts') window.ChasingFanSpots?.mountOwnPosts?.();
+  if(name==='checkins') renderMeCheckins();
+}
+function renderMeCheckins(){
+  const host = document.getElementById('meCheckinsList');
+  if(!host) return;
+  if(!window.ChasingCloud?.session?.()){
+    host.innerHTML = '<p class="ui-v2-muted">'+uiT('請先登入再查看打卡。')+'</p>';
+    return;
+  }
+  host.innerHTML = '<p class="ui-v2-muted">'+uiT('目前沒有打卡紀錄。本站尚未開通現場打卡。')+'</p>';
+}
 function switchPage(page){
+  if(page==='spots'){
+    window.__chasingEventsView = 'map';
+    page = 'calendar';
+  }
   const target=document.getElementById('page-'+page);
   if(!target) return; // 未知路由：保持目前頁面，不拋錯、不清空
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   target.classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
+  const tab = tabForPage(page);
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===tab || (page==='settings' && n.dataset.page==='settings')));
   document.body.dataset.page = page;
-  document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===(page==='settings'||page==='lineup'||page==='spots'||page==='fanhub'?'profile':page)));
+  document.querySelectorAll('.tabbar button').forEach(n=>n.classList.toggle('active', n.dataset.tab===tab));
   document.getElementById('crumbNow').textContent = uiT(PAGE_TITLES[page] || '');
   toggleSidebar(false);
-  if(page === 'calendar') renderCalendar();
+  if(page === 'calendar') setEventsView(eventsViewNow());
+  if(page === 'profile') showMeHome();
+  if(page === 'settings'){
+    const out = document.getElementById('settingsSignOut');
+    if(out) out.textContent = uiT(window.ChasingCloud?.session?.() ? '登出' : '登入');
+  }
   window.scrollTo({ top:0, behavior:'smooth' });
 }
 function toggleSidebar(open){
   document.getElementById('sidebar').classList.toggle('open', !!open);
   document.getElementById('scrim').classList.toggle('show', !!open);
+}
+if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__chasingIaFour){
+  window.__chasingIaFour = true;
+  document.addEventListener('click', function(e){
+    const viewBtn = e.target && e.target.closest ? e.target.closest('[data-events-view]') : null;
+    if(viewBtn){ setEventsView(viewBtn.getAttribute('data-events-view')); return; }
+    const panelBtn = e.target && e.target.closest ? e.target.closest('[data-me-panel]') : null;
+    if(panelBtn){ showMePanel(panelBtn.getAttribute('data-me-panel')); return; }
+    if(e.target && e.target.closest && e.target.closest('[data-me-back]')){ showMeHome(); return; }
+    if(e.target && e.target.closest && e.target.closest('#settingsAccountEdit')){
+      if(window.ChasingCloud?.session?.()) window.ChasingCloud.openAccountLayer?.();
+      else window.ChasingCloud?.openAuth?.();
+      return;
+    }
+    if(e.target && e.target.closest && e.target.closest('#settingsSignOut')){
+      if(window.ChasingCloud?.session?.()) window.ChasingCloud.signOut?.();
+      else window.ChasingCloud?.openAuth?.();
+    }
+  });
+  window.addEventListener('chasing-auth-change', function(){
+    if(document.body.dataset.page==='profile' && !document.getElementById('meHome')?.hidden) showMeHome();
+    const out = document.getElementById('settingsSignOut');
+    if(out) out.textContent = uiT(window.ChasingCloud?.session?.() ? '登出' : '登入');
+  });
 }
 function toggleSwitch(el){ el.classList.toggle('on'); }
 
