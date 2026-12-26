@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-26T04:31:31.948Z",
-  "eventsSHA256": "5a0b7fb9ab177bfba5423b2d980005ebe93c46b42f4647d148c1e8dc2774a8a9",
+  "updatedAt": "2026-12-26T11:27:45.703Z",
+  "eventsSHA256": "3e1d2ed9c9355e1bc64a0f63d832c55d4fb4dfb52f3956e7e9aba8a04f449513",
   "pendingReview": [],
   "sources": {
     "fetchX": {
@@ -39,7 +39,7 @@
     "fetchBerrizCalendar": {
       "errors": [],
       "status": "ok",
-      "count": 20
+      "count": 19
     },
     "fetchIveJapan": {
       "errors": [],
