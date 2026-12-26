@@ -150,7 +150,7 @@
     const bits=[s.title,s.note,s.conditions].filter(Boolean);
     return {id:'static-'+s.id,source:'static',eventId:s.eventId,eventIds:s.eventIds||null,
       title:String(s.title||'').slice(0,80),
-      nickname:s.publisher,description:bits.join('\n'),reportType:'give',dealType:s.kind,
+      member:s.member||'',nickname:s.publisher,description:bits.join('\n'),reportType:'give',dealType:s.kind,
       conditions:'',place:s.placeText||'',timeText:s.dateTbd?'':fanSpotTimeText(s),
       dateTbd:!!s.dateTbd,spotStatus:s.status,verified:s.verified,seenAt:'',sourceUrl:s.sourceUrl,imageUrl:null,
       createdAt:String(s.updatedAt||''),authorId:'',status:'published',editorial:true};
@@ -183,8 +183,14 @@
       p.reportType==='seen'&&(p.seenAt||p.timeText)?t('目擊時間 {time}',{time:p.seenAt||p.timeText}):p.timeText
     ].filter(Boolean).join(' · ');
     return `<article class="fan-post fan-post-row${p.spotStatus==='soldout'||p.spotStatus==='cancelled'||supportExpired?' fan-post-dim':''}" data-fan-post="${esc(p.id)}">
-      <button type="button" class="fan-post-title" data-fan-open="${esc(p.id)}">${esc(title)}</button>
-      <span class="fan-post-go" aria-hidden="true">›</span>
+      ${o.directory?`<button type="button" class="fan-summary" data-fan-open="${esc(p.id)}" aria-expanded="false">
+        <strong>${esc(title)}</strong>
+        <span class="fan-meta"><span>${esc(p.nickname)}</span>
+          <time>${esc(p.createdAt.slice(5,10).replace('-','.'))}</time>
+          <span>${esc(t('{count} 人打卡',{count:p.checkinCount}))}</span></span>
+        ${p.reportType==='support'?`<small>${esc(t('粉絲提供 · 非官方'))}</small>`:''}
+      </button>`:`<button type="button" class="fan-post-title" data-fan-open="${esc(p.id)}">${esc(title)}</button>
+      <span class="fan-post-go" aria-hidden="true">›</span>`}
       <div class="fan-post-detail" hidden>
         ${o.eventLabel?`<button type="button" class="fan-post-event" data-open-detail="${esc(p.eventId)}">${esc(o.eventLabel)}</button>`:''}
         <div class="fan-post-text">${esc(p.description)}</div>
@@ -225,7 +231,7 @@
         </div>
       </div></article>`;
   }
-  function fanFeedPosts(staticSpots,cloudRows,events,now,filterEventId){
+  function fanFeedPosts(staticSpots,cloudRows,events,now,filterEventId,directory=false){
     const rows=fanHubRows(staticSpots||[],events,now);
     const future=new Map(rows.map(r=>[r.ev.id,r]));
     const posts=[];
@@ -234,12 +240,25 @@
       if(filterEventId?r.ev.id!==filterEventId:(Array.isArray(s.eventIds)&&s.eventId!==r.ev.id))continue;
       if(!posts.some(p=>p.id==='static-'+s.id))posts.push(fanPostFromStatic(s));
     }
+    // 僅目錄收錄過期物料。場次詳情沿用原有下架規則。
+    const known=new Map((events||[]).map(e=>[e.id,e]));
+    if(directory)for(const spot of staticSpots||[]){
+      const ev=known.get(spot.eventId);
+      if(!ev||posts.some(p=>p.id==='static-'+spot.id))continue;
+      if(spot.date&&!fanSpotEventDates(ev).includes(spot.date))continue;
+      if(fanSpotExpired(spot,ev,now)||!future.has(ev.id)){
+        posts.push({...fanPostFromStatic(spot),ended:true});
+      }
+    }
     const checkins=[];
     for(const row of (cloudRows||[])){
       const p=fanPostParseCloud(row);
       if(!p||p.status!=='published')continue;
       if(p.reportType==='checkin'||p.reportType==='comment'){ checkins.push(p); continue; }
-      if(p.reportType!=='support'&&!future.has(p.eventId))continue;
+      if(p.reportType!=='support'&&!future.has(p.eventId)){
+        if(!directory||!known.has(p.eventId)||!fanSpotEventDates(known.get(p.eventId)).length)continue;
+        p.ended=true;
+      }
       if(filterEventId&&p.eventId!==filterEventId)continue;
       posts.push(p);
     }
@@ -265,7 +284,7 @@
       .then(r=>r.ok?r.json():null).then(d=>validateFanSpots(d)).catch(()=>null);
     return spotsPromise;
   }
-  let cloudCache=null, feedFilter='', feedType='', feedGroup='', feedMember='';
+  let cloudCache=null, feedType='', feedGroup='', feedMember='';
   const FAN_GROUP_MEMBERS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','李瑞'],aespa:['Karina','Giselle','Winter','Ningning'],TWICE:['娜璉','定延','Momo','Sana','志效','Mina','多賢','彩瑛','子瑜'],NAYEON:[]};
   async function loadCloud(force){
     if(cloudCache&&!force)return cloudCache;
@@ -279,10 +298,10 @@
   }
   const disp=v=>typeof displayText==='function'?displayText(v):v;
   function eventLabel(ev){ if(!ev)return ''; const d=fanSpotEventDates(ev); return (d[0]?d[0].slice(5)+' ':'')+(ev.star?ev.star+' · ':'')+disp((typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title)||''); }
-  function cardFor(post,events,showEvent){
+  function cardFor(post,events,directory){
     const uid=window.ChasingCloud?.session?.()?.user?.id||'';
-    return fanPostCardHtml(post,esc,t,{now:new Date(),uid,own:!!uid&&post.authorId===uid,
-      eventLabel:showEvent&&post.reportType!=='support'?eventLabel(events.find(e=>e.id===post.eventId)):''});
+    return fanPostCardHtml(post,esc,t,{now:new Date(),directory,uid,own:!!uid&&post.authorId===uid,
+      eventLabel:directory&&post.reportType!=='support'?eventLabel(events.find(e=>e.id===post.eventId)):''});
   }
   async function mountDetail(ev,host){
     if(!host||!ev)return;
@@ -309,39 +328,36 @@
     if(!events.length){host.innerHTML=`<div class="fanhub-empty" data-ui-text="活動載入中…">${esc(t('活動載入中…'))}</div>`;return;}
     const [spots,cloud]=await Promise.all([load(),loadCloud(force)]);
     if(!host.isConnected)return;
-    const rows=fanHubRows(spots||[],events,new Date());
-    if(feedFilter&&!rows.some(r=>r.ev.id===feedFilter))feedFilter='';
-    const chips=`<div class="fan-feed-chips" role="tablist">
-      <button type="button" class="fan-feed-chip${feedFilter?'':' on'}" data-fan-filter="" data-ui-text="全部">${esc(t('全部'))}</button>
-      ${rows.map(r=>`<button type="button" class="fan-feed-chip${feedFilter===r.ev.id?' on':''}" data-fan-filter="${esc(r.ev.id)}">${esc(r.dates[0].slice(5)+' '+(r.ev.star||''))}</button>`).join('')}
-    </div>`;
-    const typeChips=`<div class="fan-feed-chips" role="tablist">
-      <button type="button" class="fan-feed-chip${feedType?'':' on'}" data-fan-type="" data-ui-text="全部帖子">${esc(t('全部帖子'))}</button>
-      <button type="button" class="fan-feed-chip${feedType==='material'?' on':''}" data-fan-type="material" data-ui-text="場外物料">${esc(t('場外物料'))}</button>
-      <button type="button" class="fan-feed-chip${feedType==='support'?' on':''}" data-fan-type="support" data-ui-text="應援打卡">${esc(t('應援打卡'))}</button>
-    </div>`;
-    let posts=fanFeedPosts(spots||[],cloud.rows,events,new Date(),feedType==='support'?'':feedFilter);
-    const groupChips=feedType!=='support'?'':`<div class="fan-feed-chips" role="tablist">
-      <button type="button" class="fan-feed-chip${feedGroup?'':' on'}" data-fan-group="">${esc(t('全部團體'))}</button>
-      ${Object.keys(FAN_GROUP_MEMBERS).map(g=>`<button type="button" class="fan-feed-chip${feedGroup===g?' on':''}" data-fan-group="${g}">${g}</button>`).join('')}
-    </div>`+(feedGroup&&FAN_GROUP_MEMBERS[feedGroup].length?`<div class="fan-feed-chips" role="tablist">
-      <button type="button" class="fan-feed-chip${feedMember?'':' on'}" data-fan-member="">${esc(t('全部（含團應援）'))}</button>
-      <button type="button" class="fan-feed-chip${feedMember==='__group'?' on':''}" data-fan-member="__group">${esc(t('只看團應援'))}</button>
-      ${FAN_GROUP_MEMBERS[feedGroup].map(m=>`<button type="button" class="fan-feed-chip${feedMember===m?' on':''}" data-fan-member="${esc(m)}">${esc(m)}</button>`).join('')}
-    </div>`:'');
-    if(feedType==='support'){ const today=new Date(); const ts=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
-      posts=posts.filter(x=>x.reportType==='support'
-        &&(!feedGroup||x.group===feedGroup||(!x.group&&String(x.artist||'').startsWith(feedGroup)))
-        &&(!feedMember||(feedMember==='__group'?!x.member:x.member===feedMember))).sort((a,b)=>{
-        const ea=a.endDate&&a.endDate<ts, eb=b.endDate&&b.endDate<ts;
-        if(ea!==eb)return ea?1:-1;
-        return ea?String(b.endDate).localeCompare(String(a.endDate))
-          :String(a.endDate||a.startDate).localeCompare(String(b.endDate||b.startDate)); }); }
-    else if(feedType==='material')posts=posts.filter(x=>x.reportType!=='support');
-    const body=posts.length?posts.map(x=>cardFor(x,events,!feedFilter)).join('')
-      :`<div class="fanhub-empty fan-feed-empty"><p>${esc(t(feedType==='support'?'還沒有應援打卡點。知道生咖、大屏或燈光秀，發第一帖讓大家去打卡。':'還沒有帖子。你會派物料，或現場看到了，都可以發第一帖。'))}</p>
-        <button type="button" class="btn btn-primary fanhub-submit-main" data-fanhub-submit="${esc(feedFilter)}" data-ui-text="＋ 發帖">＋ 發帖</button></div>`;
-    host.innerHTML=typeChips+(feedType==='support'?groupChips:chips)
+    const now=new Date(), today=fanSpotLocalToday(now);
+    const tabs=(key,current,choices)=>`<div class="edition-tabs">${choices.map(([value,label])=>
+      `<button type="button" aria-pressed="${value===current}" data-fan-${key}="${esc(value)}">${esc(label)}</button>`
+    ).join('')}</div>`;
+    const types=tabs('type',feedType,[['',t('全部帖子')],['material',t('場外物料')],['support',t('應援打卡')]]);
+    const groups=tabs('group',feedGroup,[['',t('全部團體')],...Object.keys(FAN_GROUP_MEMBERS).map(g=>[g,g])]);
+    const members=FAN_GROUP_MEMBERS[feedGroup]||[];
+    const memberTabs=members.length?tabs('member',feedMember,[
+      ['',t('全部成員')],['__group',t('只看團體')],...members.map(m=>[m,m])
+    ]):'';
+    const artists=new Map(events.map(ev=>[ev.id,eventArtistKey(ev)]));
+    const posts=fanFeedPosts(spots||[],cloud.rows,events,now,'',true).filter(p=>{
+      const support=p.reportType==='support';
+      if(feedType && support!==(feedType==='support'))return false;
+      if(feedGroup && !(support?(p.group?p.group===feedGroup:p.artist.startsWith(feedGroup)):artists.get(p.eventId)===feedGroup))return false;
+      return !feedMember||(feedMember==='__group'?!p.member:String(p.member||'').split(/\s*×\s*/).includes(feedMember));
+    });
+    const latest=[],ended=[];
+    for(const p of posts){
+      const expired=p.ended||['cancelled','soldout'].includes(p.spotStatus)||
+        (p.reportType==='support'&&p.endDate&&p.endDate<today);
+      (expired?ended:latest).push(p);
+    }
+    const section=(num,label,items)=>`<section class="fan-directory">
+      <h2 class="edition-section"><span>${num}</span><b>${esc(t(label))}</b>
+        <small>${esc(t('{count} 則',{count:items.length}))}</small></h2>
+      ${items.map(x=>cardFor(x,events,true)).join('')}</section>`;
+    const body=section('01','最新帖子',latest)+(ended.length?section('02','已結束',ended):'')
+      +(!posts.length&&!cloud.failed&&spots!==null?`<p class="edition-empty">${esc(t('暫時沒有符合條件的帖子'))}</p>`:'');
+    host.innerHTML=types+groups+memberTabs
       +(cloud.failed?`<p class="fan-spots-note" data-ui-text="雲端帖子暫時載入不了，先顯示編輯整理的。">${esc(t('雲端帖子暫時載入不了，先顯示編輯整理的。'))}</p>`:'')
       +(spots===null?`<p class="fan-spots-note" data-ui-text="編輯整理的物料暫時載入不了。">${esc(t('編輯整理的物料暫時載入不了。'))}</p>`:'')
       +`<div class="fan-feed">${body}</div>
@@ -357,7 +373,10 @@
     if(open){
       const row=open.closest('.fan-post');
       const detail=row&&row.querySelector('.fan-post-detail');
-      if(detail) detail.hidden=!detail.hidden;
+      if(detail){
+        detail.hidden=!detail.hidden;
+        open.setAttribute('aria-expanded',String(!detail.hidden));
+      }
       return;
     }
     const groupChip=e.target.closest?.('[data-fan-group]');
@@ -366,8 +385,6 @@
     if(memberChip){ feedMember=memberChip.getAttribute('data-fan-member')||''; mountHub(); return; }
     const typeChip=e.target.closest?.('[data-fan-type]');
     if(typeChip){ feedType=typeChip.getAttribute('data-fan-type')||''; mountHub(); return; }
-    const chip=e.target.closest?.('[data-fan-filter]');
-    if(chip){ feedFilter=chip.getAttribute('data-fan-filter')||''; mountHub(); return; }
     const del=e.target.closest?.('[data-fan-delete]');
     if(!del)return;
     if(!confirm(t('刪除這帖？刪了就不再展示。')))return;

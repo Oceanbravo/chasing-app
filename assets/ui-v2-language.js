@@ -4,6 +4,31 @@
   const codes=['zh-Hant','zh-Hans','en','ko'];
   const key='chasing-ui-language';
   const labels={
+    "尚未登入":["尚未登录", "Signed out", "로그아웃 상태"],
+    "點按頭像編輯個人資料":["点按头像编辑个人资料", "Tap your avatar to edit", "프로필 사진을 눌러 수정"],
+    "我的收藏":["我的收藏", "My favorites", "내 즐겨찾기"],
+    "{count} 項":["{count} 项", "{count} saved", "{count}개"],
+    "語言":["语言", "Language", "언어"],
+    "關於 CHASING":["关于 CHASING", "About CHASING", "CHASING 소개"],
+    "K-pop 線下活動指南":["K-pop 线下活动指南", "K-pop live event guide", "K-pop 오프라인 행사 가이드"],
+    "更多設定":["更多设置", "More settings", "기타 설정"],
+    "全部帖子":["全部帖子", "All posts", "전체 글"],
+    "場外物料":["场外物料", "Giveaways", "나눔"],
+    "應援打卡":["应援打卡", "Fan support", "응원 인증"],
+    "全部團體":["全部团体", "All groups", "모든 그룹"],
+    "全部成員":["全部成员", "All members", "전체 멤버"],
+    "只看團體":["只看团体", "Group only", "그룹만"],
+    "最新帖子":["最新帖子", "Latest posts", "최신 글"],
+    "{count} 則":["{count} 则", "{count} posts", "{count}건"],
+    "{count} 人打卡":["{count} 人打卡", "{count} check-ins", "{count}명 인증"],
+    "粉絲提供 · 非官方":["粉丝提供 · 非官方", "Fan submission · Unofficial", "팬 제공 · 비공식"],
+    "暫時沒有符合條件的帖子":["暂时没有符合条件的帖子", "No matching posts", "조건에 맞는 글이 없습니다"],
+    "日曆":["日历", "Calendar", "달력"],
+    "今天":["今天", "Today", "오늘"],
+    "上月":["上月", "Prev", "이전 달"],
+    "下月":["下月", "Next", "다음 달"],
+    "下一個截止":["下一个截止", "Next deadline", "다음 마감"],
+    "這一天暫無行程":["这一天暂无行程", "No events this day", "이날은 일정이 없습니다"],
     "全部":["全部", "All", "전체"],
     "待確認":["待确认", "To be confirmed", "미확정"],
     "演唱會":["演唱会", "Concert", "콘서트"],
@@ -461,6 +486,23 @@
     const select=document.getElementById('uiV2Language');
     if(!select)return;
     select.value=language;
+    const tabs=document.getElementById('languageTabs');
+    if(tabs){
+      for(const option of select.options){
+        const button=document.createElement('button');
+        button.lang=option.lang;
+        button.textContent=option.text;
+        button.onclick=()=>{
+          select.value=option.value;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+        tabs.append(button);
+      }
+      const syncTabs=()=>Array.from(tabs.children).forEach(button=>
+        button.setAttribute('aria-pressed',String(button.lang===language)));
+      syncTabs();
+      window.addEventListener('chasing-language-change',syncTabs);
+    }
     const status=document.getElementById('uiV2LanguageStatus');
     status.textContent=t('登入後同步雲端；未登入只存這台裝置。');
     select.addEventListener('change',()=>{

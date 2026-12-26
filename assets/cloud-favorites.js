@@ -293,6 +293,15 @@
         <span id="meStatus">${esc(session?statusLine():t('點頭像登入，同步收藏與暱稱'))}</span>
       </span>
     </button>`;
+    const entry=document.getElementById('settingsSaved');
+    const logout=document.getElementById('settingsLogout');
+    if(entry && logout){
+      entry.innerHTML=session?`<button class="edition-section" onclick="switchPage('profile')">
+        <span>01</span><b data-ui-text="我的收藏">${esc(t('我的收藏'))}</b>
+        <small id="settingsCount">${esc(t('{count} 項',{count:saved.size}))}</small></button>`:'';
+      logout.innerHTML=session?`<button data-ui-text="登出">${esc(t('登出'))}</button>`:'';
+      if(session)logout.firstElementChild.onclick=()=>run('signout');
+    }
     window.ChasingProfileCloud?.show?.();
   }
   function renderAll(){
