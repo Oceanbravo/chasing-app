@@ -57,12 +57,12 @@ t('過去整體 opacity .42 灰化', css.includes('opacity:.42;filter:none')
   && css.includes('.ev.is-past:hover'));
 t('已結束標識樣式', css.includes('.ev-ended{') && css.includes('.sec-count{'));
 
-// 新詞條四語＋FanHub 保留＋SW v47
+// 新詞條四語＋FanHub 保留＋SW v49
 t('已結束/{count} 場 四語詞條', lang.includes('"已結束":["已结束", "Ended", "종료됨"]')
   && lang.includes('"{count} 場":["{count} 场", "{count} events", "{count}개 행사"]'));
 t('FanHub 保留不砍不隱藏', idx.includes('id="page-fanhub"') && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js') && idx.includes('assets/fan-spots.js'));
-t('SW v47 且無 v34 殘留', sw.includes("'chasing-v47'") && !sw.includes("'chasing-v34'"));
+t('SW v49 且無 v34 殘留', sw.includes("'chasing-v49'") && !sw.includes("'chasing-v34'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

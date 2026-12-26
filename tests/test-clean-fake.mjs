@@ -139,7 +139,7 @@ t('票務公告無節點整區隱藏', idx.includes('ui-v2-home-tickets" hidden'
 t('資料日期顯示 updatedAt、不說最新', idx.includes('id="dataUpdatedAt"') && !idx.includes('已重新整理到最新行程'));
 t('收藏舊 id 遷移 3/6（本機＋雲端）', idx.includes('EVENT_ID_MIGRATIONS')
   && rd('assets/cloud-favorites.js').includes('migrateEventId'));
-t('SW v47', rd('sw.js').includes("'chasing-v47'"));
+t('SW v49', rd('sw.js').includes("'chasing-v49'"));
 
 // 第二輪退回 4 項
 t('G1 aespa 四場 FC2次入金已截止翻頁（2026-12-23 圓桌輪）＋一般先行 premium 対象外、無催入金話',
