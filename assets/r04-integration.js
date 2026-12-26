@@ -234,6 +234,11 @@
     return {go,stop,refresh:()=>paint(x,nearest(x))};
   }
 
+  // Both rails use y = depth * (2x / width)^2, mirrored about the gap.
+  const rail=`<svg class="xy-rail" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <path d="M0 100 Q50 -100 100 100" vector-effect="non-scaling-stroke"/></svg>`;
+  const depth=width=>Math.min(76,width*.105);
+  const bend=(dx,width)=>width?depth(width)*(2*dx/width)**2:0;
   let disposeTimeline;
   function renderR04Timeline(){
     const host=$('#r04TimelinePanel');
@@ -248,7 +253,7 @@
     const today=isoToday(),days=timelineDays(byDate.keys(),today);
     const month=new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'long',timeZone:'UTC'});
     host.innerHTML=`<div class="xy-month"></div>
-      <div class="xy-strip" role="group" tabindex="0" aria-label="${esc(t('日期與場次'))}"></div>
+      <div class="xy-strip" role="group" tabindex="0" aria-label="${esc(t('日期與場次'))}">${rail}</div>
       <div class="xy-agenda"></div>`;
     const strip=host.querySelector('.xy-strip'),agenda=host.querySelector('.xy-agenda');
     const cache=new Map();
@@ -264,7 +269,7 @@
       const rows=rowsFor(timelineDate);
       const next=days.findIndex((d,i)=>i>index&&byDate.has(d));
       agenda.innerHTML=`<div class="xy-arc" tabindex="0" role="group" aria-label="${esc(t('時間軸'))}">
-        <div class="xy-ring"></div>
+        ${rail}
         ${rows.map((row,i)=>`<button data-point="${i}" aria-label="${esc(row.clock+' '+(row.label||row.ev.title))}"><time>${row.clock}</time></button>`).join('')}
         <div class="xy-focus${timelineDate<today?' is-past':''}" aria-live="polite"></div></div>
         <div class="xy-next"></div>`;
@@ -288,11 +293,19 @@
       const radius=()=>Math.max(125,Math.min(335,arc.clientWidth*.445));
       orbit=timelineMotion(arc,rows.map(r=>r.angle),0,()=>radius()*Math.PI/180,(angle,i)=>{
         const r=radius();
-        arc.style.setProperty('--radius',r+'px');
+        const width=arc.clientWidth;
+        const focusDepth=Math.exp(-(((rows[i].angle-angle)/12)**2));
+        focus.style.transform=`translateY(${-5*focusDepth}px) scale(${.97+.115*focusDepth})`;
         points.forEach((p,j)=>{
           const a=(rows[j].angle-angle)*Math.PI/180;
           p.hidden=Math.abs(a)>1.24;
-          p.style.transform=`translate(-50%,-50%) translate(${r*Math.sin(a)}px,${r*(1-Math.cos(a))}px)`;
+          if(!p.hidden){
+            const dx=r*Math.sin(a),distance=Math.abs(a)/1.24;
+            const z=1-distance*.32+.14*Math.exp(-((a/.21)**2));
+            p.style.transform=`translate(-50%,-50%) translate3d(${dx}px,${bend(dx,width)}px,${-60*distance}px) rotateY(${a*37}deg) scale(${z})`;
+            p.style.opacity=1-.36*distance;
+            p.style.filter=distance<.01?'none':`blur(${distance*.85}px)`;
+          }
           p.classList.toggle('selected',i===j);
           if(i===j)p.dataset.openDetail=rows[j].ev.id;else delete p.dataset.openDetail;
         });
@@ -310,7 +323,9 @@
     const nodes=new Map();
     const initial=days.indexOf(timelineDate);
     const ruler=timelineMotion(strip,days.map((_,i)=>i),initial<0?days.indexOf(today):initial,step,(x,index)=>{
-      const span=Math.max(3,Math.ceil(strip.clientWidth/step()*.64));
+      const width=strip.clientWidth;
+      host.style.setProperty('--bend',depth(width)+'px');
+      const span=Math.max(3,Math.ceil(width/step()*.64));
       for(const [i,node] of nodes){
         if(Math.abs(i-x)>span){node.remove();nodes.delete(i);}
       }
@@ -329,10 +344,11 @@
         const lift=Math.exp(-Math.pow((i-x)*1.18,2));
         const scale=.42+.58*(1-d)+.37*lift;
         const dx=span*step()*Math.sin(rad)/1.292;
-        node.style.transform=`translate(-50%,-50%) translate3d(${dx}px,${-9*lift}px,${35*lift-105*d*d}px) rotateY(${a}deg) scale(${scale})`;
+        const y=-bend(dx,width)-3*lift;
+        node.style.transform=`translate(-50%,-50%) translate3d(${dx}px,${y}px,${35*lift-105*d*d}px) rotateY(${a}deg) scale(${scale})`;
         node.style.filter=d<.02?"none":`blur(${2.2*d*d}px)`;
         node.style.opacity=1-d*d;
-        node.lastElementChild.style.opacity=Math.max(0,1-Math.abs(i-x)*.75);
+        node.lastElementChild.style.opacity=Math.max(0,1-Math.abs(i-x)*1.25);
         if(i===index)node.setAttribute('aria-current','date');else node.removeAttribute('aria-current');
       }
       if(active!==index)showDay(index);

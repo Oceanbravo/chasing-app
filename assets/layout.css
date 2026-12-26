@@ -1073,30 +1073,30 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 .xy-month{margin-top:22px;font-size:17px;font-weight:650}
 .xy-strip,.xy-arc{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .xy-strip:active,.xy-arc:active{cursor:grabbing}
-.xy-strip{height:140px;perspective:660px;font-variant-numeric:tabular-nums}
+.xy-strip{height:calc(116px + var(--bend));perspective:660px;font-variant-numeric:tabular-nums}
 .xy-strip:before{content:"▼";position:absolute;inset:7px 0 auto;color:var(--xy-blue);font:14px/1 sans-serif}
-.xy-strip button{position:absolute;left:50%;top:51%;width:52px;height:54px}
+.xy-strip button{position:absolute;left:50%;top:calc(48px + var(--bend));width:52px;height:54px}
 .xy-strip b{display:block;font-size:clamp(27px,3.4vw,38px);line-height:1;letter-spacing:-.055em}
-.xy-strip small{position:absolute;top:100%;left:0;width:100%;font-size:10px}
+.xy-strip small{position:absolute;top:113%;left:0;width:100%;font-size:10px}
 .xy-strip [aria-current]{color:var(--xy-blue)!important}
 .xy-strip [aria-current] b{text-shadow:0 5px 9px #567ace44}
-.xy-arc{--radius:220px;min-height:286px;padding:116px 0 34px}
-.xy-ring{position:absolute;pointer-events:none;left:50%;top:60px;width:calc(2 * var(--radius));aspect-ratio:1;border:1px solid #567ace66;border-radius:50%;transform:translateX(-50%);mask-image:linear-gradient(black,transparent 155px)}
-.xy-arc [data-point]{position:absolute;z-index:1;top:60px;left:50%;width:66px;height:50px;font-variant-numeric:tabular-nums}
+.xy-rail{position:absolute;left:0;top:54px;width:100%;height:var(--bend);pointer-events:none;fill:none;stroke:#567ace77;overflow:visible}
+.xy-strip .xy-rail{top:82px;transform:scaleY(-1)}
+.xy-arc{min-height:222px;padding:calc(74px + var(--bend)) 0 18px}
+.xy-arc [data-point]{position:absolute;z-index:1;top:54px;left:50%;width:66px;height:50px;font-variant-numeric:tabular-nums}
 .xy-arc [data-point]:before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
 .xy-arc time{white-space:nowrap;position:absolute;bottom:calc(50% + 11px);left:50%;transform:translateX(-50%);font-size:13px}
 .xy-arc .selected:before{width:16px;height:16px;color:var(--xy-blue);box-shadow:0 0 0 6px #567ace1a}
-.xy-arc .selected time{font-size:23px;font-weight:700;bottom:calc(50% + 16px);color:var(--xy-blue)}
-.xy-focus{position:relative;width:min(68%,510px);margin:auto;overflow-wrap:anywhere}
+.xy-arc .selected time{font-size:23px;font-weight:700;text-shadow:0 3px 7px #567ace42;bottom:calc(50% + 14px);color:var(--xy-blue)}
+.xy-focus{position:relative;width:min(90%,590px);margin:auto;overflow-wrap:anywhere}
 .xy-focus small,.xy-next small{display:block;font-size:12px;letter-spacing:.04em;opacity:.72}
 .xy-focus strong,.xy-focus span,.xy-focus p+button{display:block;color:var(--xy-blue)!important;margin:9px auto 0}
-.xy-focus strong{font-size:clamp(21px,2.6vw,32px);line-height:1.3;text-wrap:balance}
+.xy-focus strong{text-shadow:0 5px 10px #567ace48;font-size:clamp(21px,2.6vw,32px);line-height:1.3;text-wrap:balance}
 .xy-focus span{font-size:15px}
 .xy-next{margin:auto;width:min(100%,620px);border-top:1px solid #16130e22;padding:18px 0 26px}
 .xy-next button{width:100%;text-align:left;position:relative}
 .xy-next button:after{content:"→";position:absolute;right:0;top:6px;color:var(--xy-blue);font-size:23px}
-.xy-next b{display:block;width:90%;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.xy-next b{display:block;width:90%;margin-top:6px;white-space:normal;overflow-wrap:anywhere;line-height:1.4;font-size:15px}
 
-@media(min-width:700px){
-  .xy-arc{padding-top:150px;min-height:330px}
-}
+.xy-next{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.xy-strip:focus:not(:focus-visible),.xy-arc:focus:not(:focus-visible){outline:none}
