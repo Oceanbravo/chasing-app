@@ -53,9 +53,21 @@ export async function handleTipReview(req, deps = {}) {
   } catch (_) {
     return jsonResponse(400, { error: "bad_payload" });
   }
+  const replyEphemeral = async (text) => {
+    if (!payload?.response_url) return;
+    try {
+      await fetchImpl(payload.response_url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ response_type: "ephemeral", replace_original: false, text }),
+      });
+    } catch (_) { log("tip-review response_url failed"); }
+  };
   const adminIds = String(envGet("SLACK_ADMIN_USER_IDS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   if (adminIds.length && !adminIds.includes(String(payload?.user?.id ?? ""))) {
-    return jsonResponse(403, { error: "not_admin" });
+    log("tip-review not_admin", String(payload?.user?.id ?? ""));
+    await replyEphemeral("⚠️ 下架未執行：你的 Slack 帳號不在 SLACK_ADMIN_USER_IDS 名單內。");
+    return jsonResponse(200, { ok: false, error: "not_admin" });
   }
   const action = payload?.actions?.[0];
   const tipId = String(action?.value ?? "");
@@ -64,7 +76,11 @@ export async function handleTipReview(req, deps = {}) {
     : action?.action_id === "tip_reject" ? "rejected"
     : action?.action_id === "post_takedown" ? "rejected"
     : action?.action_id === "post_keep" ? "keep" : "";
-  if (!decision || !/^[0-9a-f-]{36}$/i.test(tipId)) return jsonResponse(400, { error: "bad_action" });
+  if (!decision || !/^[0-9a-f-]{36}$/i.test(tipId)) {
+    log("tip-review bad_action", String(action?.action_id ?? ""));
+    await replyEphemeral(`⚠️ 未執行：不認識的按鈕動作 ${String(action?.action_id ?? "(空)")}，請重新部署 tip-review 最新版。`);
+    return jsonResponse(200, { ok: false, error: "bad_action" });
+  }
   const who = payload?.user?.username ? `@${payload.user.username}` : "管理員";
   if (decision === "keep") {
     if (payload?.response_url) {
@@ -81,7 +97,10 @@ export async function handleTipReview(req, deps = {}) {
 
   const supabaseUrl = String(envGet("SUPABASE_URL") ?? "").replace(/\/$/, "");
   const serviceKey = String(envGet("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-  if (!supabaseUrl || !serviceKey) return jsonResponse(500, { error: "not_configured" });
+  if (!supabaseUrl || !serviceKey) {
+    await replyEphemeral("⚠️ 下架未執行：函數缺少 SUPABASE_URL / SERVICE_ROLE_KEY 設定。");
+    return jsonResponse(200, { ok: false, error: "not_configured" });
+  }
 
   let patchRes;
   try {
@@ -101,11 +120,13 @@ export async function handleTipReview(req, deps = {}) {
     );
   } catch (_) {
     log("tip-review patch unreachable");
-    return jsonResponse(502, { error: "db_unreachable" });
+    await replyEphemeral("⚠️ 下架未執行：連不上資料庫，請稍後再點一次。");
+    return jsonResponse(200, { ok: false, error: "db_unreachable" });
   }
   if (!patchRes || patchRes.status !== 200) {
     log("tip-review patch status", patchRes?.status ?? 0);
-    return jsonResponse(502, { error: "db_failed" });
+    await replyEphemeral(`⚠️ 下架未執行：資料庫回 ${patchRes?.status ?? 0}，去 Supabase → Edge Functions → tip-review → Logs 看原因。`);
+    return jsonResponse(200, { ok: false, error: "db_failed" });
   }
   const rows = await patchRes.json().catch(() => []);
   const changed = Array.isArray(rows) && rows.length > 0;

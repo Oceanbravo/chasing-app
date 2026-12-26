@@ -26,9 +26,12 @@ res=await review.handleTipReview(slackReq('post_keep'),{envGet:env(rEnv),nowSec:
 ok('keep touches no DB, rewrites message',res.status===200&&calls.length===1&&calls[0][0].includes('hooks.slack.com')&&/已保留/.test(JSON.parse(calls[0][1].body).text));
 
 res=await review.handleTipReview(slackReq('post_takedown'),{envGet:env({...rEnv,SLACK_ADMIN_USER_IDS:'U_OTHER'}),nowSec:now,log:()=>{},fetchImpl:async()=>{throw new Error('no db')}});
-ok('non-admin slack user blocked when allowlist set',res.status===403);
+ok('non-admin slack user blocked when allowlist set',res.status===200&&(await res.clone().json()).error==='not_admin');
 res=await post.handlePostToSlack(new Request('https://x/',{method:'POST',headers:{'x-tip-secret':'s3cret','content-type':'application/json'},body:JSON.stringify({type:'INSERT',record:{id:postId,status:'published',title:'打卡',body:JSON.stringify({reportType:'checkin',description:'打卡成功'})}})}),{envGet:env({TIP_WEBHOOK_SECRET:'s3cret',SLACK_BOT_TOKEN:'xoxb-t',SLACK_CHANNEL_ID:'C1'}),log:()=>{},fetchImpl:async()=>{throw new Error('no slack')}});
 ok('checkin does not notify Slack',res.status===200&&(await res.json()).ignored===true);
 res=await post.handlePostToSlack(new Request('https://x/',{method:'POST',headers:{'x-tip-secret':'s3cret','content-type':'application/json'},body:JSON.stringify({type:'INSERT',record:{id:postId,status:'published',title:'评论',body:JSON.stringify({reportType:'comment',description:'几点亮灯'})}})}),{envGet:env({TIP_WEBHOOK_SECRET:'s3cret'}),log:()=>{},fetchImpl:async()=>{throw new Error('no slack')}});
 ok('comment does not notify Slack',res.status===200&&(await res.json()).ignored===true);
+calls=[];
+res=await review.handleTipReview(slackReq('post_takedown'),{envGet:env(rEnv),nowSec:now,log:()=>{},fetchImpl:async(u2,o)=>{calls.push([u2,o]);return u2.includes('rest/v1')?new Response('err',{status:403}):new Response('ok',{status:200})}});
+ok('db failure replies ephemeral reason, ack 200',res.status===200&&(await res.clone().json()).error==='db_failed'&&calls.some(c=>c[0].includes('hooks.slack.com')&&JSON.parse(c[1].body).response_type==='ephemeral'));
 console.log(`OK ${pass}/${pass+fail}`);process.exit(fail?1:0);

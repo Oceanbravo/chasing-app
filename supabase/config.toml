@@ -1,0 +1,13 @@
+# Edge Functions 設定：Slack/Database Webhook 不帶用戶 JWT，必須關 Verify JWT，
+# 否則請求在進函數前就被平台 401 擋掉、Slack 點按鈕毫無提示（2026-12-27 下架事故）。
+[functions.tip-review]
+verify_jwt = false
+
+[functions.post-to-slack]
+verify_jwt = false
+
+[functions.tip-to-slack]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false
