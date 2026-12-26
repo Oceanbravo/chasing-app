@@ -35,6 +35,11 @@
       user:{id:String(data.user.id),email:String(data.user.email||'')}};
   }
   const redirectTo=()=>location.origin+location.pathname;
+  const googleOAuthUrl=()=>SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirectTo());
+  function signInWithGoogle(){
+    if(busy)return;
+    location.assign(googleOAuthUrl());
+  }
   const emitAuth=mode=>window.dispatchEvent(new CustomEvent('chasing-auth-change',{detail:{mode}}));
 
   async function request(path,{method='GET',body,bearer,headers={}}={}){
@@ -434,6 +439,10 @@
             <input id="cloudModalPassword" type="password" autocomplete="current-password">`:''}
           <button type="submit" class="cloud-modal-main">${esc(t(submit))}</button>
         </form>
+        ${reset?'':`<button type="button" class="cloud-google-btn" id="cloudGoogleBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.35 11.1h-9.18v2.73h5.51c-.24 1.27-.96 2.34-2.05 3.06v2.54h3.32c1.94-1.79 3.06-4.43 3.06-7.55 0-.72-.06-1.42-.16-2.08zM12.17 21c2.78 0 5.11-.92 6.81-2.49l-3.32-2.54c-.92.62-2.1.99-3.49.99-2.68 0-4.96-1.81-5.77-4.25H2.97v2.62A10.28 10.28 0 0 0 12.17 21zm-5.77-8.29a6.17 6.17 0 0 1 0-3.95V6.14H2.97a10.28 10.28 0 0 0 0 9.19l3.43-2.62zm5.77-6.15c1.51 0 2.86.52 3.93 1.54l2.95-2.95C17.27 3.49 14.94 2.5 12.17 2.5a10.28 10.28 0 0 0-9.2 5.64l3.43 2.62c.81-2.44 3.09-4.2 5.77-4.2z"/></svg>
+          <span>${esc(t('使用 Google 登入'))}</span>
+        </button>`}
         <div class="auth-links">
           ${verify?`<button type="button" id="cloudResend" disabled></button>`:''}
           ${layerMode==='login'?`<button type="button" data-auth-mode="password">${esc(t('使用密碼登入'))}</button>`
@@ -454,6 +463,7 @@
       });
     }
     tickResend();
+    div.querySelector('#cloudGoogleBtn')?.addEventListener('click',signInWithGoogle);
     div.querySelector('#cloudResend')?.addEventListener('click',()=>modalRun('resend'));
     div.querySelector('#cloudProfileForm')?.addEventListener('submit',e=>{ e.preventDefault(); saveProfileLayer(); });
     div.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{ if(busy)return;
@@ -574,7 +584,11 @@
         user:{id:String(user.id),email:String(user.email||'')}});
       recovery=p.get('type')==='recovery';
       if(recovery){ renderAll(); openAccountLayer(); }
-      else { notice=t('郵箱已確認，已登入。'); noticeKind='ok'; await syncFavorites('merge'); emitAuth('merge'); }
+      else {
+        const fromOAuth=p.has('provider_token')||!p.get('type');
+        notice=t(fromOAuth?'已登入，收藏已同步。':'郵箱已確認，已登入。');
+        noticeKind='ok'; await syncFavorites('merge'); emitAuth('merge');
+      }
     }catch(e){ notice=errorText(e); noticeKind='error'; }
     return true;
   }
@@ -595,8 +609,8 @@
       await new Promise(r=>setTimeout(r,250)); // 等活動載入，雲端獨有收藏才有快照
     await syncFavorites('cloud'); if(session)emitAuth('cloud');
   }
-  window.ChasingCloud={renderAccount:renderAll,session:()=>session,authed,request,errorText,uploadFanImage,uploadAvatar,url:SUPABASE_URL,openAuth,openAccountLayer,signOut,
-    _test:{errorText,sessionFrom,get session(){return session;},get syncState(){return syncState;}}};
+  window.ChasingCloud={renderAccount:renderAll,session:()=>session,authed,request,errorText,uploadFanImage,uploadAvatar,url:SUPABASE_URL,openAuth,openAccountLayer,signOut,signInWithGoogle,
+    _test:{errorText,sessionFrom,googleOAuthUrl,get session(){return session;},get syncState(){return syncState;}}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
   else init();
 })();
