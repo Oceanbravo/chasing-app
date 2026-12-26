@@ -1,0 +1,4 @@
+#cloudAuthModal #cloudCode {font-size:24px;letter-spacing:.35em;font-variant-numeric:tabular-nums}
+#cloudAuthModal .otp-address {overflow-wrap:anywhere;margin:4px 0 12px}
+#cloudAuthModal #cloudResend:disabled {opacity:.6;cursor:default}
+#cloudAuthModal #cloudModalForm .cloud-modal-main {background:#567ACE;color:#fff;border:0;border-radius:0}
