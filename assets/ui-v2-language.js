@@ -444,7 +444,25 @@
     "未通過":["未通过", "Rejected", "거절"],
     "報料過於頻繁，請稍後再試。":["报料过于频繁，请稍后再试。", "Too many tips. Try again later.", "제보가 너무 잦습니다. 잠시 후 다시 시도하세요."],
     "物料帖":["物料帖", "Fan post", "팬 글"],
-    "場外物料：派發預告和現場目擊都在這裡，最新在前。":["场外物料：派发预告和现场目击都在这里，最新在前。", "Fan goods: giveaways and sightings, newest first.", "팬 굿즈: 나눔과 목격, 최신순."]
+    "場外物料：派發預告和現場目擊都在這裡，最新在前。":["场外物料：派发预告和现场目击都在这里，最新在前。", "Fan goods: giveaways and sightings, newest first.", "팬 굿즈: 나눔과 목격, 최신순."],
+    "FanHub":["FanHub", "FanHub", "FanHub"],
+    "查看全部":["查看全部", "See all", "전체 보기"],
+    "日曆":["日历", "Calendar", "캘린더"],
+    "地圖":["地图", "Map", "지도"],
+    "活動視圖":["活动视图", "Event views", "행사 보기"],
+    "我的目錄":["我的目录", "My menu", "내 메뉴"],
+    "頭像帳號":["头像账号", "Profile", "프로필"],
+    "我的收藏":["我的收藏", "Saved", "저장한 일정"],
+    "我的帖子":["我的帖子", "My posts", "내 글"],
+    "我的打卡":["我的打卡", "Check-ins", "체크인"],
+    "‹ 我的":["‹ 我的", "‹ Me", "‹ 내 일정"],
+    "帳號編輯":["账号编辑", "Edit account", "계정 편집"],
+    "關於":["关于", "About", "정보"],
+    "登入後可同步收藏、查看線索與帖子。未登入只顯示這台裝置上的真實收藏。":["登录后可同步收藏、查看线索与帖子。未登录只显示这台设备上的真实收藏。", "Sign in to sync saves and see tips and posts. Signed out, only real saves on this device are shown.", "로그인하면 저장을 동기화하고 제보와 글을 볼 수 있습니다. 로그인 전에는 이 기기의 실제 저장만 표시합니다."],
+    "請先登入再查看打卡。":["请先登录再查看打卡。", "Sign in to see check-ins.", "체크인을 보려면 먼저 로그인하세요."],
+    "目前沒有打卡紀錄。本站尚未開通現場打卡。":["目前没有打卡记录。本站尚未开通现场打卡。", "No check-ins yet. On-site check-in is not available.", "체크인 기록이 없습니다. 현장 체크인은 아직 제공하지 않습니다."],
+    "請先登入再查看我的帖子。":["请先登录再查看我的帖子。", "Sign in to see your posts.", "내 글을 보려면 먼저 로그인하세요."],
+    "還沒有你的帖子。":["还没有你的帖子。", "You have no posts yet.", "아직 작성한 글이 없습니다."]
   };
   const valid=value=>codes.includes(value);
   let language='zh-Hant';

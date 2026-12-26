@@ -410,6 +410,26 @@
   }
   window.addEventListener('chasing-language-change',()=>{
     if(document.getElementById('page-fanhub')?.classList.contains('active'))mountHub();});
-  window.ChasingFanSpots={load,mountDetail,mountHub,refresh:()=>{cloudCache=null;return mountHub(true);},futureRows:()=>fanHubRows([],window.ChasingDatabase?.events||[],new Date())};
+  async function mountOwnPosts(){
+    const host=document.getElementById('mePostsList');
+    if(!host)return;
+    const sess=window.ChasingCloud?.session?.();
+    if(!sess){
+      host.innerHTML=`<p class="ui-v2-muted">${esc(t('請先登入再查看我的帖子。'))}</p>`;
+      return;
+    }
+    const cloud=await loadCloud(true);
+    if(!host.isConnected)return;
+    const uid=String(sess.user?.id||'');
+    const events=window.ChasingDatabase?.events||[];
+    const posts=(cloud.rows||[]).map(fanPostParseCloud).filter(p=>p&&p.authorId===uid);
+    if(cloud.failed){
+      host.innerHTML=`<p class="ui-v2-muted">${esc(t('雲端帖子暫時載入不了，先顯示編輯整理的。'))}</p>`;
+      return;
+    }
+    host.innerHTML=posts.length?`<div class="fan-feed">${posts.map(x=>cardFor(x,events,true)).join('')}</div>`
+      :`<p class="ui-v2-muted">${esc(t('還沒有你的帖子。'))}</p>`;
+  }
+  window.ChasingFanSpots={load,mountDetail,mountHub,mountOwnPosts,refresh:()=>{cloudCache=null;return mountHub(true);},futureRows:()=>fanHubRows([],window.ChasingDatabase?.events||[],new Date())};
   load(); // 小檔平行載入，開詳情時通常已到
 })();
