@@ -161,7 +161,7 @@ t('SBS 按鈕標籤官方網站（指向官網首頁、非公告頁）',
 t('FanHub 頁面/我的入口/投稿入口仍在',
   idx.includes('id="page-fanhub"') && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js'));
-t('SW v52', sw.includes("'chasing-v52'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
+t('SW v53', sw.includes("'chasing-v53'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

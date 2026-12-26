@@ -183,11 +183,13 @@
   --danger:#C4B2A3;--warn:#C4B2A3;
 }
 html,body{background:var(--paper);color:var(--ink);overflow-x:hidden}
-html[data-theme="dark"],html[data-theme="dark"] body{
-  background-color:#0F141D;
+html[data-theme="dark"]{background-color:#0F141D;color:var(--ink)}
+html[data-theme="dark"] body{background:transparent;color:var(--ink)}
+/* iOS Safari 忽略 background-attachment:fixed，漸變會按整頁高度拉伸，
+   篩選後頁面變短就跳色；改固定偽元素層，漸變只按視口高度算。 */
+html[data-theme="dark"] body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-image:var(--bg-gradient);
-  background-attachment:fixed;
-  color:var(--ink);
 }
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 .e3-star,.e3-wordmark .e3-star,.e3-tab-star{

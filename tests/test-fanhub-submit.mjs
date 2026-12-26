@@ -104,7 +104,7 @@ t('關注/提醒按鈕只在有真 provider 時渲染',rd('assets/r04-integratio
   &&rd('assets/ui-v2-coordination.js').includes("hasAction('setReminder')"));
 t('無假成功 toast（可見路徑）',!idx.includes("toast('已同步")&&!idx.includes('提醒已開啟')&&!idx.includes('已送出舉報'));
 t('發帖頂按鈕＋script 接線',idx.includes('fanhub-submit-main')&&idx.includes('assets/fanhub-submit.js'));
-t('SW v52＋投稿 JS CORE',sw.includes("'chasing-v52'")&&sw.includes('fanhub-submit.js'));
+t('SW v53＋投稿 JS CORE',sw.includes("'chasing-v53'")&&sw.includes('fanhub-submit.js'));
 const keys=['日期待站子公告','發這場的物料帖','＋ 發帖','我派發','我看到的','編輯整理','登入 / 註冊','有新版，點此刷新','推送提醒未開通，本站不會發通知。要提醒請在活動詳情用「加入日曆」，由你的日曆 App 提醒。'];
 t('四語關鍵鍵齊',keys.every(k=>lang.includes(JSON.stringify(k)+':[')),keys.filter(k=>!lang.includes(JSON.stringify(k)+':[')).join(','));
 t('本機關注假按鈕屍體已刪',!rd('assets/catalog.mjs').includes('showLocal'));
