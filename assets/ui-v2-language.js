@@ -4,6 +4,8 @@
   const codes=['zh-Hant','zh-Hans','en','ko'];
   const key='chasing-ui-language';
   const labels={
+    "{count} 個子場次":["{count} 个子场次","{count} sessions","{count}개 세션"],
+    "時區待確認":["时区待确认","Time zone unconfirmed","시간대 미확정"],
     "尚未登入":["尚未登录", "Signed out", "로그아웃 상태"],
     "點按頭像編輯個人資料":["点按头像编辑个人资料", "Tap your avatar to edit", "프로필 사진을 눌러 수정"],
     "我的收藏":["我的收藏", "My favorites", "내 즐겨찾기"],

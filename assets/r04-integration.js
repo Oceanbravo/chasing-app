@@ -10,13 +10,6 @@
   const isoToday=()=>typeof shanghaiToday==='function'?shanghaiToday():(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})();
   let timelineDate='';
   const cjk=v=>typeof displayText==='function'?displayText(v):v;
-  const eventClock=ev=>{
-    if(typeof parseEventStart!=='function')return null;
-    const st=parseEventStart(ev); if(!st||st.ts==null)return null;
-    const m=String(ev.time||'').match(/^(\d{1,2}):(\d{2})\s*(?:·\s*|[（(]\s*|\s+)(KST|JST|HKT)\s*[）)]?$/i);
-    if(!m)return null;
-    return {minute:Number(m[1])*60+Number(m[2]),zone:m[3].toUpperCase(),raw:ev.time};
-  };
   function r04EventCard(ev){
     const location=cjk([ev.city,ev.location].filter(Boolean).join(' · ') || t('場館待官方確認'));
     const short=typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title;
@@ -138,50 +131,165 @@
       return `<article class="r04-spot"><span class="r04-spot-num">${String(i+1).padStart(2,'0')}</span><div><div class="r04-spot-name">${esc(cjk(v.name))}</div><div class="r04-spot-meta">${esc(cjk([v.city,v.country,v.address].filter(Boolean).join(' · ')||t('地區待官方確認')))}</div><div class="r04-row-actions">${nav}<button class="btn btn-ghost" data-open-detail="${esc(ev.id)}" data-ui-text="相關行程">相關行程</button></div></div></article>`;
     }).join(''):'<div class="r04-empty" data-ui-text="正式行程沒有符合條件的具體地點。">正式行程沒有符合條件的具體地點。</div>';
   }
-  function renderR04Timeline(){
-    const host=$('#r04TimelinePanel');if(!host||!window.ChasingDatabase)return;
-    const dates=[...new Set(ChasingDatabase.events.map(e=>e.date).filter(validDate))].sort();
-    if(!dates.length){host.innerHTML='<div class="r04-empty" data-ui-text="沒有可用日期資料。">沒有可用日期資料。</div>';return;}
-    const upcoming=dates.find(d=>d>=isoToday());if(!dates.includes(timelineDate))timelineDate=upcoming||dates[0];
-    const selected=ChasingDatabase.events.filter(e=>e.date===timelineDate).sort((a,b)=>{
-      const ta=eventClock(a),tb=eventClock(b);if(ta&&tb)return ta.minute-tb.minute;if(ta)return -1;if(tb)return 1;return String(a.id||'').localeCompare(String(b.id||''));
-    });
-    const timed=selected.map(ev=>({ev,clock:eventClock(ev)})).filter(x=>x.clock);
-    const unknown=selected.filter(ev=>!eventClock(ev));
-    const zones=[...new Set(timed.map(x=>x.clock.zone))];
-    const tracks=zones.map(zone=>{
-      const zoneEvents=timed.filter(x=>x.clock.zone===zone);
-      const names=[...new Set(zoneEvents.map(x=>sText(x.ev.star)||'未標註藝人'))];
-      const lanes=names.length>3?[...names.slice(0,2),'其他藝人']:names;
-      // Layout in source-local time, with distinct scales for different zones; blocks are labels, not durations.
-      const H=Math.max(520,zoneEvents.length*70), tops=lanes.map(()=>-66);
-      const earliest=Math.min(...zoneEvents.map(x=>x.clock.minute)),latest=Math.max(...zoneEvents.map(x=>x.clock.minute));
-      let first=Math.max(0,Math.floor(earliest/60)-1), last=Math.min(24,Math.ceil(latest/60)+1);
-      if(last-first<6){first=Math.max(0,Math.min(first,Math.floor((first+last-6)/2)));last=Math.min(24,first+6);first=Math.max(0,last-6);}
-      const cards=zoneEvents.map(({ev,clock})=>{
-        const found=lanes.indexOf(sText(ev.star)||'未標註藝人'),lane=found<0?lanes.length-1:found;
-        const actual=(clock.minute/60-first)/(last-first)*H;
-        const top=Math.min(Math.max(actual,tops[lane]+66),H-60);tops[lane]=top;
-        return {ev,clock,actual,top,lane};
-      });
-      // Keep labels non-overlapping at the end of each lane without shifting time markers.
-      const next=lanes.map(()=>H+6);for(let i=cards.length-1;i>=0;i--){const c=cards[i];c.top=Math.max(0,Math.min(c.top,next[c.lane]-66));next[c.lane]=c.top;}
-      const step=last-first>12?2:1;
-      const hours=Array.from({length:Math.floor((last-first)/step)+1},(_,i)=>first+i*step);
-      if(hours.at(-1)!==last)hours.push(last);
-      const ticks=hours.map(h=>`<span class="r04-hour" style="top:${(h-first)*100/(last-first)}%">${String(h).padStart(2,'0')}:00</span>`).join('');
-      return `<section class="ui-v2-zone"><h2>${esc(zone)} <span class="sec-count">${esc(t('{count} 場',{count:zoneEvents.length}))}</span></h2><div class="ui-v2-timeline-legend">${lanes.map((n,i)=>`<span><b>${String(i+1).padStart(2,'0')}</b> ${esc(n)}</span>`).join('')}</div>
-        <div class="r04-timeline ui-v2-tracks" style="--ui-track-height:${H}px;--ui-track-step:${step*100/(last-first)}%">
-         <div class="r04-axis" aria-hidden="true">${ticks}</div>
-         <div class="r04-track">${cards.map(({ev,clock,actual,top,lane})=>`<span class="r04-trackpoint" style="top:${actual/H*100}%"></span><article class="r04-tracklabel${timelineDate<isoToday()?' is-past':''}" style="top:${top}px;left:calc(${lane*100/lanes.length}% + 8px);width:calc(${100/lanes.length}% - 10px)"><button data-open-detail="${esc(ev.id)}">${esc(cjk(typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title))}</button><small>${String(Math.floor(clock.minute/60)).padStart(2,'0')}:${String(clock.minute%60).padStart(2,'0')} ${esc(zone)}${timelineDate<isoToday()?` · ${esc(t('已結束'))}`:''}</small></article>`).join('')}</div>
-        </div></section>`;
-    }).join('');
-    const opt=d=>`<option value="${esc(d)}" ${d===timelineDate?'selected':''}>${esc(typeof fmtDateWeekday==='function'?fmtDateWeekday(d):fmtDate(d))} · ${esc(t('{count} 筆',{count:ChasingDatabase.events.filter(e=>e.date===d).length}))}</option>`;
-    const futureDates=dates.filter(d=>d>=isoToday()), pastDates=dates.filter(d=>d<isoToday()).reverse();
-    host.innerHTML=`<div class="r04-timeline-tools"><label for="r04TimelineDate" data-ui-text="日期與場次">日期與場次</label><select id="r04TimelineDate" class="sel">${futureDates.length?`<optgroup label="${esc(t('即將舉行'))}">${futureDates.map(opt).join('')}</optgroup>`:''}${pastDates.length?`<optgroup label="${esc(t('過去活動'))}">${pastDates.map(opt).join('')}</optgroup>`:''}</select></div>
-      ${tracks||'<p class="r04-empty" data-ui-text="尚無可放入時間軸的確認時間。">尚無可放入時間軸的確認時間。</p>'}
-      ${unknown.length?`<section class="r04-unplaced"><h3>${t('時間未確認或另有子場次')} <span class="sec-count">${esc(t('{count} 場',{count:unknown.length}))}</span></h3>${unknown.map(r04EventCard).join('')}</section>`:''}`;
+  // Civil dates and wall-clock times stay in the source's zone.
+  const dayMs=86400000;
+  function timelineDays(dates,today){
+    const sorted=[...dates,today].sort();
+    const last=Date.parse(sorted.at(-1))+31*dayMs;
+    const days=[];
+    for(let ms=Date.parse(sorted[0])-31*dayMs;ms<=last;ms+=dayMs){
+      days.push(new Date(ms).toISOString().slice(0,10));
+    }
+    return days;
   }
+  function timelineStarts(ev){
+    const sessions=Array.isArray(ev.sessions)?ev.sessions.filter(s=>s?.start_time):[];
+    const raw=sText(ev.time);
+    // Explicit show time wins over door time. Don't parse mixed multi-day text.
+    const match=raw.match(/[開开]演\s*(\d{1,2}:\d{2})/)||raw.match(/^(\d{1,2}:\d{2})/);
+    const starts=sessions.length?sessions:[{start_time:match?.[1]}];
+    return starts.flatMap(s=>{
+      const parts=/^(\d{1,2}):(\d{2})$/.exec(s.start_time);
+      if(!parts || +parts[1]>23 || +parts[2]>59)return [];
+      const zone=s.timezone||raw.match(/\b(KST|JST|HKT|ICT)\b/)?.[1]||ev.timezone||t('時區待確認');
+      return [{ev,zone,minute:Number(parts[1])*60+Number(parts[2]),label:s.label}];
+    });
+  }
+  function timelineGap(minutes){
+    // A minimum row protects near-simultaneous labels. Cap long gaps.
+    return Math.max(62,Math.min(138,minutes*1.8));
+  }
+  function timelineTrack(rows,unknown){
+    const artist=ev=>eventArtistKey(ev)||t('待確認');
+    const lanes=[...new Set(rows.map(r=>artist(r.ev)))];
+    const minutes=[...new Set(rows.map(r=>r.minute))].sort((a,b)=>a-b);
+    const sessions=rows.some(r=>r.label);
+    const count=sessions?t('{count} 個子場次',{count:rows.length}):t('{count} 場',{count:new Set(rows.map(r=>r.ev.id)).size});
+    const heading=unknown?t('時間待官方確認'):rows[0].zone;
+    const tracks=minutes.map((minute,i)=>{
+      const height=i+1<minutes.length?timelineGap(minutes[i+1]-minute):0;
+      const stamp=unknown?'—':[Math.floor(minute/60),minute%60].map(n=>String(n).padStart(2,'0')).join(':');
+      return `<div class="xy-tick" style="min-height:${height}px">
+        <time>${stamp}</time>
+        ${lanes.map(name=>`<div>${rows.filter(r=>r.minute===minute&&artist(r.ev)===name).map(({ev,label})=>{
+          const title=cjk(eventShortTitle(ev));
+          const note=[label?title:cjk(ev.city||''),timelineDate<isoToday()?t('已結束'):''].filter(Boolean).join(' · ');
+          return `<button class="xy-node${timelineDate<isoToday()?' is-past':''}" data-open-detail="${esc(ev.id)}">
+            <b>${esc(label||title)}</b>${note?`<small>${esc(note)}</small>`:''}</button>`;
+        }).join('')}</div>`).join('')}
+      </div>`;
+    }).join('');
+    return `<section class="xy-track" style="--lanes:${lanes.length}">
+      <h3>${esc(heading)} <small class="${sessions?'xy-sessions':''}">${esc(count)}</small></h3>
+      <div class="xy-lanes"><span></span>${lanes.map(name=>`<b>${esc(name)}</b>`).join('')}</div>
+      ${tracks}</section>`;
+  }
+  function timelineAgenda(events){
+    const zones=new Map(),unknown=[];
+    for(const ev of events){
+      const starts=timelineStarts(ev);
+      if(!starts.length)unknown.push({ev,minute:null});
+      for(const row of starts){
+        if(!zones.has(row.zone))zones.set(row.zone,[]);
+        zones.get(row.zone).push(row);
+      }
+    }
+    const date=new Date(timelineDate).toLocaleDateString(document.documentElement.lang,
+      {timeZone:'UTC',year:'numeric',month:'long',day:'numeric',weekday:'long'});
+    return `<h2 class="xy-day">${esc(date)}<small>${esc(t('{count} 場',{count:events.length}))}</small></h2>`+
+      [...zones.values()].map(rows=>timelineTrack(rows,false)).join('')+
+      (unknown.length?timelineTrack(unknown,true):'')+
+      (events.length?'':`<p class="edition-empty">${esc(t('這一天暫無行程'))}</p>`);
+  }
+
+  function renderR04Timeline(){
+    const host=$('#r04TimelinePanel');
+    if(!host?.getClientRects().length||!window.ChasingDatabase)return;
+    const byDate=new Map();
+    for(const ev of ChasingDatabase.events){
+      if(!validDate(ev.date))continue;
+      if(!byDate.has(ev.date))byDate.set(ev.date,[]);
+      byDate.get(ev.date).push(ev);
+    }
+    const today=isoToday();
+    const days=timelineDays(byDate.keys(),today);
+    const weekday=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',timeZone:'UTC'});
+    host.innerHTML=`<div class="xy-ruler">
+      <div class="xy-strip" role="group" aria-label="${esc(t('日期與場次'))}">
+        ${days.map(date=>{
+          const count=byDate.get(date)?.length||0;
+          return `<button data-date="${esc(date)}" tabindex="-1" aria-label="${esc(date)} · ${esc(t('{count} 場',{count}))}">
+            <small>${esc(date===today?t('今天'):weekday.format(new Date(date)))}</small>
+            <b>${date.slice(5).replace('-','.')}</b><small>${esc(t('{count} 場',{count}))}</small>
+          </button>`;
+        }).join('')}
+      </div></div><div class="xy-agenda" aria-live="polite"></div>`;
+    const strip=host.querySelector('.xy-strip');
+    const agenda=host.querySelector('.xy-agenda');
+    const buttons=strip.children;
+    let active=-1;
+    const step=()=>buttons[0].getBoundingClientRect().width;
+    function select(index){
+      if(index===active||!buttons[index])return;
+      if(active>=0){
+        buttons[active].removeAttribute('aria-current');
+        buttons[active].tabIndex=-1;
+      }
+      active=index;
+      timelineDate=days[index];
+      buttons[index].setAttribute('aria-current','date');
+      buttons[index].tabIndex=0;
+      agenda.innerHTML=timelineAgenda(byDate.get(timelineDate)||[]);
+    }
+    function center(index){
+      select(Math.max(0,Math.min(days.length-1,index)));
+      strip.scrollLeft=active*step();
+    }
+    const initial=days.indexOf(timelineDate);
+    center(initial<0?days.indexOf(today):initial);
+    strip.onscroll=()=>{
+      const width=step();
+      if(width)select(Math.round(strip.scrollLeft/width));
+    };
+    strip.onkeydown=e=>{
+      const delta={ArrowLeft:-1,ArrowRight:1,PageUp:-7,PageDown:7}[e.key];
+      if(!delta)return;
+      e.preventDefault();
+      center(active+delta);
+      buttons[active].focus({preventScroll:true});
+    };
+    // Native momentum on touch/trackpads. Mouse dragging works without a scrollbar.
+    let origin,dragged=false;
+    strip.onpointerdown=e=>{
+      dragged=false;
+      if(e.pointerType==='mouse'&&e.button===0)origin={x:e.clientX,left:strip.scrollLeft};
+    };
+    strip.onpointermove=e=>{
+      if(!origin||!(e.buttons&1))return;
+      const dx=e.clientX-origin.x;
+      if(!dragged&&Math.abs(dx)<4)return;
+      dragged=true;
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add('dragging');
+      strip.scrollLeft=origin.left-dx;
+    };
+    strip.onpointerup=strip.onpointercancel=()=>{
+      origin=null;
+      strip.classList.remove('dragging');
+    };
+    strip.onclick=e=>{
+      const btn=e.target.closest('[data-date]');
+      if(btn&&(!dragged||!e.detail))center(days.indexOf(btn.dataset.date));
+    };
+  }
+  // Only intercept the shared Today control while the timeline is visible.
+  $('#page-calendar .edition-action')?.addEventListener('click',e=>{
+    if(!$('#r04TimelinePanel')?.getClientRects().length)return;
+    e.stopImmediatePropagation();
+    timelineDate=isoToday();
+    renderR04Timeline();
+  },true);
+
   function renderR04Plan(){
     const host=$('#r04PlanList');if(!host||typeof saved==='undefined'||!window.ChasingDatabase)return;
     const rows=[];
@@ -216,7 +324,6 @@
     window.toggleSaved=function(id){const out=originalToggleSaved.apply(this,arguments);renderR04Plan();for(const b of $$('#detailBody [data-save]')){if(b.dataset.save!==id)continue;const now=saved.has(id);b.textContent=t(now?'取消收藏':'收藏');b.setAttribute('aria-pressed',String(now));}return out;};
   }
   document.addEventListener('input',e=>{if(e.target.id==='r04LineupSearch')renderR04Lineup();if(e.target.id==='r04SpotSearch')renderR04Spots();});
-  document.addEventListener('change',e=>{if(e.target.id==='r04TimelineDate'){timelineDate=e.target.value;renderR04Timeline();}});
   document.addEventListener('click',e=>{
     const b=e.target.closest?.('[data-lineup-star]');
     if(!b)return;
