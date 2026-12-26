@@ -53,7 +53,7 @@
   }
 
   function notifTypeText(type){
-    if(type === 'reply') return t('回覆了你的帖子');
+    if(type === 'reply') return t('發表了回覆');
     if(type === 'checkin') return t('打卡了你的帖子');
     return t('評論了你的帖子');
   }

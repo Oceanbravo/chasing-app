@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v49'; // 我的頁統一語言與外觀入口
+const CACHE_NAME = 'chasing-v50'; // 回覆通知同步消息角標與橫幅
 const CORE_ASSETS = [
   './',
   './index.html',

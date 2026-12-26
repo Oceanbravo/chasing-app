@@ -502,7 +502,7 @@
     "暫無消息":["暂无消息", "No messages", "알림이 없습니다"],
     "評論、回覆與打卡通知會顯示在這裡。":["评论、回复与打卡通知会显示在这里。", "Comments, replies, and check-ins appear here.", "댓글, 답글, 체크인 알림이 여기에 표시됩니다."],
     "請先登入再查看消息。":["请先登录再查看消息。", "Sign in to view messages.", "알림을 보려면 먼저 로그인하세요."],
-    "回覆了你的帖子":["回复了你的帖子", "replied to your post", "회원님의 글에 답글을 남겼습니다"],
+    "發表了回覆":["发表了回复", "posted a reply", "답글을 남겼습니다"],
     "打卡了你的帖子":["打卡了你的帖子", "checked in on your post", "회원님의 글에 체크인했습니다"],
     "評論了你的帖子":["评论了你的帖子", "commented on your post", "회원님의 글에 댓글을 남겼습니다"],
     "{count}條":["{count}条", "{count}", "{count}건"],
