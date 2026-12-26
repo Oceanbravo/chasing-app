@@ -4598,7 +4598,42 @@
       },
       "platform": "Withmuu",
       "deadline": "應募已截止 2026-12-18（KST）；當選已公布 2026-12-19（KST）",
-      "steps": "應募已截止、當選已公布（2026-12-19），僅中選者參加；第1部面對面 14:00 KST 抽 40 名，第2部 1:1 視訊 15:45 KST 抽 60 名。"
+      "steps": "應募已截止、當選已公布（2026-12-19），僅中選者參加；第1部面對面 14:00 KST 抽 40 名，第2部 1:1 視訊 15:45 KST 抽 60 名。",
+      "sourceUrl": "https://berriz.in/zh-Hans/IVE/notice/2997/",
+      "official_url": "https://berriz.in/zh-Hans/IVE/notice/2997/",
+      "status": "已核",
+      "verifiedAt": "2026-12-26",
+      "timezone": "KST",
+      "nodes": [
+        {
+          "name": "應募截止",
+          "start": "2026-12-15 12:00",
+          "end": "2026-12-18 23:59",
+          "timezone": "KST",
+          "status": "已核"
+        },
+        {
+          "name": "當選公布",
+          "start": "2026-12-19 12:00",
+          "end": "2026-12-19 12:00",
+          "status": "已核",
+          "note": "Withmuu 官網公布，官方未明示時區"
+        },
+        {
+          "name": "面對面簽售",
+          "start": "2026-12-26 14:00",
+          "end": "2026-12-26 14:00",
+          "status": "已核",
+          "note": "官方未明示時區，抽 40 名"
+        },
+        {
+          "name": "1:1 視訊",
+          "start": "2026-12-26 15:45",
+          "end": "2026-12-26 15:45",
+          "status": "已核",
+          "note": "官方未明示時區，每成員 10 名共 60 名"
+        }
+      ]
     },
     {
       "id": "ive-fansign-hellolive-1227",

@@ -57,7 +57,7 @@ t('安可售罄韓媒引述口徑＋KOPIS 欄在',
     by(id).desc.includes('韓媒引述') && by(id).kopis?.mt20id === 'PF309127'
     && by(id).ticket_url.includes('ticket.melon.com') && by(id).official_url.includes('csoonId=13340')));
 t('NAYEON 購買已截止＋登記 12-25 18:00 突出',
-  by('nayeon-mg-tokyo-20270123').deadline === '購買已截止（12-20 23:59）；序號登記至 2026-12-25 18:00，不延期');
+  by('nayeon-mg-tokyo-20270123').deadline === '序號登記已截止 2026-12-25 18:00（官方未明示時區），不延期；購買已截止（12-20 23:59）');
 t('vote_url 全站零、通用首頁 ticket_url 零',
   all.every(e => !('vote_url' in e))
   && all.every(e => !['https://berriz.in/en/IVE/calendar/','https://berriz.in/en/IVE/notice/'].includes(e.ticket_url)));
