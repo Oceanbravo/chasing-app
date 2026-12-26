@@ -254,6 +254,9 @@
 
   async function openNotification(notifId, postId){
     const item = notifications.find(n => String(n.id) === String(notifId));
+    const id = item?.post_id || postId;
+    if(id) window.switchPage('fanhub', { notificationPost: id });
+    else window.toast?.(t('帖子已刪除或下架。'));
     if(item && !item.read_at && window.ChasingCloud?.authed){
       item.read_at = new Date().toISOString();
       syncUnreadBadge();
@@ -265,19 +268,7 @@
         );
       }catch(_){ /* 靜默失敗 */ }
     }
-    if(typeof window.switchPage === 'function'){
-      window.switchPage('fanhub');
-      if(postId){
-        setTimeout(() => {
-          const el = document.querySelector('[data-post-id="' + postId.replace(/"/g, '') + '"]');
-          if(el){
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            const btn = el.querySelector('button');
-            if(btn) btn.click();
-          }
-        }, 220);
-      }
-    }
+
   }
 
   /* ---------- 語言與外觀彈窗 ---------- */

@@ -108,3 +108,8 @@
 .fan-replies .fan-checkin-avatar{flex-basis:28px;width:28px;height:28px;font-size:12px}
 .fan-checkin-nick{overflow-wrap:anywhere}
 .fan-checkin-act,.fan-replies-toggle{min-height:32px}
+
+/* Reserve image space so lazy loading cannot move the comment anchor. */
+.fan-thread .fan-post-img{aspect-ratio:4/3;object-fit:contain}
+.fan-thread .fan-checkins{scroll-margin-top:calc(16px + env(safe-area-inset-top));padding-bottom:96px}
+.fan-thread .fan-summary strong{white-space:normal;overflow-wrap:anywhere}

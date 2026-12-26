@@ -262,16 +262,42 @@
       if(filterEventId&&p.eventId!==filterEventId)continue;
       posts.push(p);
     }
-    for(const post of posts){
-      post.comments=checkins.filter(c=>c.parentId===post.id)
-        .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
-      post.checkins=post.reportType==='support'?post.comments.filter(c=>c.imageUrl):[];
-      post.checkinCount=new Set(post.checkins.map(c=>c.authorId||c.id)).size;
-    }
+    for(const post of posts)attachComments(post,checkins);
     const key=p=>{ const v=String(p.createdAt||'');
       // 編輯整理只有日期：按當日 00:00（+08）排，同日雲端新帖自然在前
       return Date.parse(v.length===10?v+'T00:00:00+08:00':v)||0; };
     return posts.sort((a,b)=>key(b)-key(a));
+  }
+  function attachComments(post,checkins){
+      post.comments=checkins.filter(c=>c.parentId===post.id)
+        .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+      post.checkins=post.reportType==='support'?post.comments.filter(c=>c.imageUrl):[];
+      post.checkinCount=new Set(post.checkins.map(c=>c.authorId||c.id)).size;
+  }
+  // A notification can refer to a post outside the cached feed or current filters.
+  async function loadPublishedThread(id,request){
+    if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))return null;
+    const base='/rest/v1/posts?select=id,author_id,kind,star_id,title,body,status,deal_type,meet_where,meet_time,created_at,deleted_at&kind=eq.free&status=eq.published&deleted_at=is.null';
+    const published=row=>row?.status==='published'&&!row.deleted_at;
+    const rows=await request(base+'&id=eq.'+id+'&limit=1');
+    if(!Array.isArray(rows))throw new Error('Invalid post response');
+    const row=rows.find(r=>published(r)&&r.id===id);
+    if(!row)return null;
+    const post=fanPostParseCloud(row);
+    if(!post||['comment','checkin'].includes(post.reportType))return null;
+    // body is JSON stored as text. Narrow by UUID, then check the parsed parentId.
+    const comments=[];
+    for(let offset=0;;offset+=200){
+      const page=await request(base+'&body=like.*'+id+'*&order=created_at.asc,id.asc&limit=200&offset='+offset);
+      if(!Array.isArray(page))throw new Error('Invalid comment response');
+      for(const child of page){
+        const c=published(child)&&fanPostParseCloud(child);
+        if(c&&c.parentId===id&&['checkin','comment'].includes(c.reportType))comments.push(c);
+      }
+      if(page.length<200)break;
+    }
+    attachComments(post,comments);
+    return post;
   }
   // FAN-SPOTS-LOGIC-END
 
@@ -321,13 +347,40 @@
       <p class="fan-spots-note" data-ui-text="只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。">${esc(t('只列公開地標，不提供任何人的即時定位；品項、地點與剩餘數量以原帖為準。'))}</p>
     </section>`;
   }
+  let threadId='', hubVersion=0;
+  async function mountThread(host,id,version){
+    const back=`<button type="button" class="sec-link" data-fan-back>← ${esc(t('全部帖子'))}</button>`;
+    const message=key=>back+`<p role="status" class="fanhub-empty">${esc(t(key))}</p>`;
+    host.innerHTML=message('正在載入帖子…');
+    let post;
+    try{
+      post=await loadPublishedThread(id,path=>window.ChasingCloud.request(path));
+    }catch(_){
+      if(version===hubVersion)host.innerHTML=message('帖子載入失敗，請稍後再試。');
+      return;
+    }
+    if(version!==hubVersion)return;
+    if(!post){host.innerHTML=message('帖子已刪除或下架。');return;}
+    host.innerHTML=back+'<div class="fan-feed fan-thread">'+cardFor(post,window.ChasingDatabase?.events||[],true)+'</div>';
+    host.querySelector('.fan-post-detail').hidden=false;
+    host.querySelector('[data-fan-open]').setAttribute('aria-expanded','true');
+    const comments=host.querySelector('.fan-checkins');
+    comments.tabIndex=-1;
+    requestAnimationFrame(()=>{
+      if(version!==hubVersion||!comments.isConnected)return;
+      comments.focus({preventScroll:true});
+      comments.scrollIntoView({behavior:'instant',block:'start'});
+    });
+  }
   async function mountHub(force){
+    const version=++hubVersion;
     const host=document.getElementById('fanhubList');
     if(!host)return;
+    if(threadId)return mountThread(host,threadId,version);
     const events=window.ChasingDatabase?.events||[];
     if(!events.length){host.innerHTML=`<div class="fanhub-empty" data-ui-text="活動載入中…">${esc(t('活動載入中…'))}</div>`;return;}
     const [spots,cloud]=await Promise.all([load(),loadCloud(force)]);
-    if(!host.isConnected)return;
+    if(version!==hubVersion||!host.isConnected)return;
     const now=new Date(), today=fanSpotLocalToday(now);
     const tabs=(key,current,choices)=>`<div class="edition-tabs">${choices.map(([value,label])=>
       `<button type="button" aria-pressed="${value===current}" data-fan-${key}="${esc(value)}">${esc(label)}</button>`
@@ -364,6 +417,7 @@
       <p class="fan-spots-note" data-ui-text="只寫公開地標，不要發任何人的即時行蹤或私人聯絡方式。">${esc(t('只寫公開地標，不要發任何人的即時行蹤或私人聯絡方式。'))}</p>`;
   }
   document.addEventListener('click',async e=>{
+    if(e.target.closest?.('[data-fan-back]')){window.switchPage('fanhub');return;}
     const tog=e.target.closest?.('[data-fan-replies-toggle]');
     if(tog){ const box=tog.nextElementSibling;
       if(box){ box.hidden=!box.hidden;
@@ -401,7 +455,13 @@
   // 進 FanHub 才渲染；活動資料晚到（renderEvents）或換語言時，若正停在 FanHub 就重渲染
   if(typeof window.switchPage==='function'){
     const origSwitch=window.switchPage;
-    window.switchPage=function(page){const out=origSwitch.apply(this,arguments);if(page==='fanhub')mountHub();return out;};
+    window.switchPage=function(page,options){
+      ++hubVersion;
+      threadId=page==='fanhub' ? options?.notificationPost || '' : '';
+      const out=origSwitch.apply(this,arguments);
+      if(page==='fanhub')mountHub();
+      return out;
+    };
   }
   if(typeof window.renderEvents==='function'){
     const origRender=window.renderEvents;
