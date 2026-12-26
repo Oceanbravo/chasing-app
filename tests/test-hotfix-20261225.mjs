@@ -66,7 +66,7 @@ t('手機頂欄與底欄安全區，熱區 44px，桌面規則不套安全區',
   && !/@media\(min-width:769px\)[\s\S]*padding-top:env\(safe-area-inset-top\)/.test(css));
 t('首頁無頂欄時 CHASING 字標仍避開狀態欄',
   css.includes('body[data-page="discover"] .content{padding-top:calc(8px + env(safe-area-inset-top))}'));
-t('SW v41', sw.includes("'chasing-v44'") && !sw.includes("'chasing-v36'"));
+t('SW v41', sw.includes("'chasing-v45'") && !sw.includes("'chasing-v36'"));
 t('活動資料筆數未因本輪改動', all.length === 159, String(all.length));
 
 console.log(`\n${n - f}/${n}`);

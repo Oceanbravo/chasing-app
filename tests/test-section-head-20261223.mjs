@@ -33,8 +33,8 @@ t('日曆活動行過去 is-past＋已結束', idx.includes("day-event${past?' i
   && idx.includes("past?`<small>${uiT('已結束')}</small>`"));
 t('藝人/未確認共用卡過去 is-past＋已結束', r04.includes("r04-data-row${past?' is-past':''}")
   && r04.includes("past?`<span class=\"ev-ended\">${esc(t('已結束'))}</span>`:''"));
-t('時間軸軌道過去 is-past＋已結束', r04.includes("r04-tracklabel${timelineDate<isoToday()?' is-past':''}")
-  && r04.includes("timelineDate<isoToday()?` · ${esc(t('已結束'))}`:''"));
+t('時間軸軌道過去 is-past＋已結束', r04.includes("xy-focus${timelineDate<today?' is-past':''}")
+  && r04.includes("timelineDate<today?' · '+esc(t('已結束'))"));
 t('我的計劃過去收藏 is-past＋已結束＋計數位',
   r04.includes("r04-plan-row${validDate(x.ev.date)&&safeDateSep(x.ev.date,'-')<isoToday()?' is-past':''}")
   && idx.includes('id="r04PlanCount"') && r04.includes("t('{count} 筆',{count:rows.length})"));
@@ -43,8 +43,8 @@ t('我的計劃過去收藏 is-past＋已結束＋計數位',
 t('藝人頁不再渲染尾部行程列表', !r04.includes("t('{artist} 行程'")
   && !idx.includes('id="r04LineupEvents"')
   && r04.includes('data-lineup-star'));
-t('時間軸時區/未確認分段場數', r04.includes("t('{count} 場',{count:zoneEvents.length})")
-  && r04.includes("t('{count} 場',{count:unknown.length})"));
+t('時間軸按日計數，保留時區及待確認', r04.includes("t('{count} 場',{count:byDate.get(date)?.length||0})")
+  && r04.includes("zone||t('時間待官方確認')") && r04.includes("t('時區待確認')"));
 t('場館索引計數套 sec-count', idx.includes('<span id="r04SpotCount" class="sec-count"></span>'));
 
 // CSS：大字加粗＋粗分隔線＋吸頂（手機避頂欄）＋過去降透明灰化
@@ -62,7 +62,7 @@ t('已結束/{count} 場 四語詞條', lang.includes('"已結束":["已结束",
   && lang.includes('"{count} 場":["{count} 场", "{count} events", "{count}개 행사"]'));
 t('FanHub 保留不砍不隱藏', idx.includes('id="page-fanhub"') && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js') && idx.includes('assets/fan-spots.js'));
-t('SW v41 且無 v34 殘留', sw.includes("'chasing-v44'") && !sw.includes("'chasing-v34'"));
+t('SW v41 且無 v34 殘留', sw.includes("'chasing-v45'") && !sw.includes("'chasing-v34'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

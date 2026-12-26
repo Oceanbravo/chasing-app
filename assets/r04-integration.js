@@ -10,13 +10,6 @@
   const isoToday=()=>typeof shanghaiToday==='function'?shanghaiToday():(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})();
   let timelineDate='';
   const cjk=v=>typeof displayText==='function'?displayText(v):v;
-  const eventClock=ev=>{
-    if(typeof parseEventStart!=='function')return null;
-    const st=parseEventStart(ev); if(!st||st.ts==null)return null;
-    const m=String(ev.time||'').match(/^(\d{1,2}):(\d{2})\s*(?:·\s*|[（(]\s*|\s+)(KST|JST|HKT)\s*[）)]?$/i);
-    if(!m)return null;
-    return {minute:Number(m[1])*60+Number(m[2]),zone:m[3].toUpperCase(),raw:ev.time};
-  };
   function r04EventCard(ev){
     const location=cjk([ev.city,ev.location].filter(Boolean).join(' · ') || t('場館待官方確認'));
     const short=typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title;
@@ -138,50 +131,224 @@
       return `<article class="r04-spot"><span class="r04-spot-num">${String(i+1).padStart(2,'0')}</span><div><div class="r04-spot-name">${esc(cjk(v.name))}</div><div class="r04-spot-meta">${esc(cjk([v.city,v.country,v.address].filter(Boolean).join(' · ')||t('地區待官方確認')))}</div><div class="r04-row-actions">${nav}<button class="btn btn-ghost" data-open-detail="${esc(ev.id)}" data-ui-text="相關行程">相關行程</button></div></div></article>`;
     }).join(''):'<div class="r04-empty" data-ui-text="正式行程沒有符合條件的具體地點。">正式行程沒有符合條件的具體地點。</div>';
   }
-  function renderR04Timeline(){
-    const host=$('#r04TimelinePanel');if(!host||!window.ChasingDatabase)return;
-    const dates=[...new Set(ChasingDatabase.events.map(e=>e.date).filter(validDate))].sort();
-    if(!dates.length){host.innerHTML='<div class="r04-empty" data-ui-text="沒有可用日期資料。">沒有可用日期資料。</div>';return;}
-    const upcoming=dates.find(d=>d>=isoToday());if(!dates.includes(timelineDate))timelineDate=upcoming||dates[0];
-    const selected=ChasingDatabase.events.filter(e=>e.date===timelineDate).sort((a,b)=>{
-      const ta=eventClock(a),tb=eventClock(b);if(ta&&tb)return ta.minute-tb.minute;if(ta)return -1;if(tb)return 1;return String(a.id||'').localeCompare(String(b.id||''));
-    });
-    const timed=selected.map(ev=>({ev,clock:eventClock(ev)})).filter(x=>x.clock);
-    const unknown=selected.filter(ev=>!eventClock(ev));
-    const zones=[...new Set(timed.map(x=>x.clock.zone))];
-    const tracks=zones.map(zone=>{
-      const zoneEvents=timed.filter(x=>x.clock.zone===zone);
-      const names=[...new Set(zoneEvents.map(x=>sText(x.ev.star)||'未標註藝人'))];
-      const lanes=names.length>3?[...names.slice(0,2),'其他藝人']:names;
-      // Layout in source-local time, with distinct scales for different zones; blocks are labels, not durations.
-      const H=Math.max(520,zoneEvents.length*70), tops=lanes.map(()=>-66);
-      const earliest=Math.min(...zoneEvents.map(x=>x.clock.minute)),latest=Math.max(...zoneEvents.map(x=>x.clock.minute));
-      let first=Math.max(0,Math.floor(earliest/60)-1), last=Math.min(24,Math.ceil(latest/60)+1);
-      if(last-first<6){first=Math.max(0,Math.min(first,Math.floor((first+last-6)/2)));last=Math.min(24,first+6);first=Math.max(0,last-6);}
-      const cards=zoneEvents.map(({ev,clock})=>{
-        const found=lanes.indexOf(sText(ev.star)||'未標註藝人'),lane=found<0?lanes.length-1:found;
-        const actual=(clock.minute/60-first)/(last-first)*H;
-        const top=Math.min(Math.max(actual,tops[lane]+66),H-60);tops[lane]=top;
-        return {ev,clock,actual,top,lane};
-      });
-      // Keep labels non-overlapping at the end of each lane without shifting time markers.
-      const next=lanes.map(()=>H+6);for(let i=cards.length-1;i>=0;i--){const c=cards[i];c.top=Math.max(0,Math.min(c.top,next[c.lane]-66));next[c.lane]=c.top;}
-      const step=last-first>12?2:1;
-      const hours=Array.from({length:Math.floor((last-first)/step)+1},(_,i)=>first+i*step);
-      if(hours.at(-1)!==last)hours.push(last);
-      const ticks=hours.map(h=>`<span class="r04-hour" style="top:${(h-first)*100/(last-first)}%">${String(h).padStart(2,'0')}:00</span>`).join('');
-      return `<section class="ui-v2-zone"><h2>${esc(zone)} <span class="sec-count">${esc(t('{count} 場',{count:zoneEvents.length}))}</span></h2><div class="ui-v2-timeline-legend">${lanes.map((n,i)=>`<span><b>${String(i+1).padStart(2,'0')}</b> ${esc(n)}</span>`).join('')}</div>
-        <div class="r04-timeline ui-v2-tracks" style="--ui-track-height:${H}px;--ui-track-step:${step*100/(last-first)}%">
-         <div class="r04-axis" aria-hidden="true">${ticks}</div>
-         <div class="r04-track">${cards.map(({ev,clock,actual,top,lane})=>`<span class="r04-trackpoint" style="top:${actual/H*100}%"></span><article class="r04-tracklabel${timelineDate<isoToday()?' is-past':''}" style="top:${top}px;left:calc(${lane*100/lanes.length}% + 8px);width:calc(${100/lanes.length}% - 10px)"><button data-open-detail="${esc(ev.id)}">${esc(cjk(typeof eventShortTitle==='function'?eventShortTitle(ev):ev.title))}</button><small>${String(Math.floor(clock.minute/60)).padStart(2,'0')}:${String(clock.minute%60).padStart(2,'0')} ${esc(zone)}${timelineDate<isoToday()?` · ${esc(t('已結束'))}`:''}</small></article>`).join('')}</div>
-        </div></section>`;
-    }).join('');
-    const opt=d=>`<option value="${esc(d)}" ${d===timelineDate?'selected':''}>${esc(typeof fmtDateWeekday==='function'?fmtDateWeekday(d):fmtDate(d))} · ${esc(t('{count} 筆',{count:ChasingDatabase.events.filter(e=>e.date===d).length}))}</option>`;
-    const futureDates=dates.filter(d=>d>=isoToday()), pastDates=dates.filter(d=>d<isoToday()).reverse();
-    host.innerHTML=`<div class="r04-timeline-tools"><label for="r04TimelineDate" data-ui-text="日期與場次">日期與場次</label><select id="r04TimelineDate" class="sel">${futureDates.length?`<optgroup label="${esc(t('即將舉行'))}">${futureDates.map(opt).join('')}</optgroup>`:''}${pastDates.length?`<optgroup label="${esc(t('過去活動'))}">${pastDates.map(opt).join('')}</optgroup>`:''}</select></div>
-      ${tracks||'<p class="r04-empty" data-ui-text="尚無可放入時間軸的確認時間。">尚無可放入時間軸的確認時間。</p>'}
-      ${unknown.length?`<section class="r04-unplaced"><h3>${t('時間未確認或另有子場次')} <span class="sec-count">${esc(t('{count} 場',{count:unknown.length}))}</span></h3>${unknown.map(r04EventCard).join('')}</section>`:''}`;
+  // Civil dates and wall-clock times stay in the source's zone.
+  const dayMs=86400000;
+  function timelineDays(dates,today){
+    const sorted=[...dates,today].sort();
+    const last=Date.parse(sorted.at(-1))+31*dayMs;
+    const days=[];
+    for(let ms=Date.parse(sorted[0])-31*dayMs;ms<=last;ms+=dayMs){
+      days.push(new Date(ms).toISOString().slice(0,10));
+    }
+    return days;
   }
+  function timelineStarts(ev){
+    const sessions=Array.isArray(ev.sessions)?ev.sessions.filter(s=>s?.start_time):[];
+    const raw=sText(ev.time);
+    // Explicit show time wins over door time. Don't parse mixed multi-day text.
+    const match=raw.match(/[開开]演\s*(\d{1,2}:\d{2})/)||raw.match(/^(\d{1,2}:\d{2})/);
+    const starts=sessions.length?sessions:[{start_time:match?.[1]}];
+    return starts.flatMap(s=>{
+      const parts=/^(\d{1,2}):(\d{2})$/.exec(s.start_time);
+      if(!parts || +parts[1]>23 || +parts[2]>59)return [];
+      const zone=s.timezone||raw.match(/\b(KST|JST|HKT|ICT)\b/)?.[1]||ev.timezone||t('時區待確認');
+      return [{ev,zone,minute:Number(parts[1])*60+Number(parts[2]),label:s.label}];
+    });
+  }
+  function timelineRows(events){
+    const rows=events.flatMap(ev=>{
+      const starts=timelineStarts(ev);
+      return starts.length?starts:[{ev,minute:null}];
+    }).sort((a,b)=>(a.minute??1440)-(b.minute??1440));
+    // Map a civil day to one turn. Spread close neighbours without changing their times.
+    let previous;
+    for(const row of rows){
+      // Keep the adjacent stop in reach, including starts without a published time.
+      const gap=row.minute===null?32:(row.minute-previous?.minute)/4;
+      row.angle=previous?previous.angle+Math.min(60,Math.max(32,gap)):(row.minute??1440)/4;
+      previous=row;
+      row.clock=row.minute===null?'—':[Math.floor(row.minute/60),row.minute%60]
+        .map(n=>String(n).padStart(2,'0')).join(':');
+    }
+    return rows;
+  }
+
+  // Both axes use the same fixed 60 Hz spring, independent of display refresh.
+  function timelineMotion(el,positions,start,pixels,paint){
+    const clamp=x=>Math.max(positions[0],Math.min(positions.at(-1),x));
+    const nearest=x=>positions.reduce((best,v,i)=>Math.abs(x-v)<Math.abs(x-positions[best])?i:best,0);
+    let x=positions[start],target=x,velocity=0,frame=0,last=0,drag=null,moved=false;
+    function stop(){cancelAnimationFrame(frame);frame=0;}
+    function tick(now){
+      if(!el.isConnected)return;
+      for(let n=0;n<5&&now-last>=16.66;n++){
+        velocity=(velocity+(target-x)*.13)*.74;
+        x=clamp(x+velocity);
+        last+=16.66;
+      }
+      if(Math.abs(target-x)+Math.abs(velocity)<.002){
+        x=target; velocity=0; frame=0;
+      }else frame=requestAnimationFrame(tick);
+      paint(x,nearest(x));
+    }
+    function go(i,speed=0){
+      stop();
+      target=positions[Math.max(0,Math.min(positions.length-1,i))];
+      velocity=speed;
+      last=performance.now();
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+        x=target; paint(x,nearest(x));
+      }else frame=requestAnimationFrame(tick);
+    }
+    el.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      stop(); moved=false; velocity=0;
+      drag={id:e.pointerId,origin:e.clientX,prev:e.clientX,time:e.timeStamp};
+    };
+    el.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return;
+      if(!moved&&Math.abs(e.clientX-drag.origin)<5)return;
+      moved=true;
+      el.setPointerCapture(e.pointerId);
+      const dx=(drag.prev-e.clientX)/pixels();
+      velocity=.4*velocity+.6*dx*16.66/Math.max(8,e.timeStamp-drag.time);
+      x=clamp(x+dx);
+      drag.prev=e.clientX;drag.time=e.timeStamp;
+      paint(x,nearest(x));
+    };
+    el.onpointerup=el.onpointercancel=el.onpointerleave=e=>{
+      if(drag?.id!==e.pointerId)return;
+      const speed=moved&&e.type==='pointerup'&&e.timeStamp-drag.time<90?velocity:0;
+      drag=null;
+      go(nearest(x+speed*4),speed);
+    };
+    el.addEventListener('click',e=>{
+      if(moved&&e.detail){e.stopImmediatePropagation();e.preventDefault();}
+    },true);
+    el.onkeydown=e=>{
+      const delta={ArrowLeft:-1,ArrowRight:1,PageUp:-7,PageDown:7}[e.key];
+      if(delta){e.preventDefault();go(nearest(target)+delta);}
+      if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:positions.length-1);}
+    };
+    paint(x,start);
+    return {go,stop,refresh:()=>paint(x,nearest(x))};
+  }
+
+  let disposeTimeline;
+  function renderR04Timeline(){
+    const host=$('#r04TimelinePanel');
+    if(!host?.getClientRects().length||!window.ChasingDatabase)return;
+    disposeTimeline?.();
+    const byDate=new Map();
+    for(const ev of ChasingDatabase.events){
+      if(!validDate(ev.date))continue;
+      if(!byDate.has(ev.date))byDate.set(ev.date,[]);
+      byDate.get(ev.date).push(ev);
+    }
+    const today=isoToday(),days=timelineDays(byDate.keys(),today);
+    const month=new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'long',timeZone:'UTC'});
+    host.innerHTML=`<div class="xy-month"></div>
+      <div class="xy-strip" role="group" tabindex="0" aria-label="${esc(t('日期與場次'))}"></div>
+      <div class="xy-agenda"></div>`;
+    const strip=host.querySelector('.xy-strip'),agenda=host.querySelector('.xy-agenda');
+    const cache=new Map();
+    const rowsFor=date=>{
+      if(!cache.has(date))cache.set(date,timelineRows(byDate.get(date)||[]));
+      return cache.get(date);
+    };
+    let active=-1,orbit;
+    function showDay(index){
+      orbit?.stop();orbit=null;
+      active=index;timelineDate=days[index];
+      host.querySelector('.xy-month').textContent=month.format(new Date(timelineDate));
+      const rows=rowsFor(timelineDate);
+      const next=days.findIndex((d,i)=>i>index&&byDate.has(d));
+      agenda.innerHTML=`<div class="xy-arc" tabindex="0" role="group" aria-label="${esc(t('時間軸'))}">
+        <div class="xy-ring"></div>
+        ${rows.map((row,i)=>`<button data-point="${i}" aria-label="${esc(row.clock+' '+(row.label||row.ev.title))}"><time>${row.clock}</time></button>`).join('')}
+        <div class="xy-focus${timelineDate<today?' is-past':''}" aria-live="polite"></div></div>
+        <div class="xy-next"></div>`;
+      const arc=agenda.firstElementChild,focus=arc.lastElementChild,bar=agenda.lastElementChild;
+      function nextBar(i){
+        const same=i+1<rows.length,day=same?index:next;
+        if(day<0){bar.textContent=t('暫無下一場');return;}
+        const row=rowsFor(days[day])[same?i+1:0];
+        bar.innerHTML=`<button><small>${esc(t('下一場'))}　${days[day]}　${row.clock}</small>
+          <b>${esc(cjk(row.label||row.ev.title))}</b></button>`;
+        bar.firstElementChild.onclick=()=>same?orbit.go(i+1):ruler.go(day);
+      }
+      if(!rows.length){
+        focus.innerHTML=`<p>${esc(t('這一天暫無行程'))}</p>`+
+          (next<0?'':`<button>${esc(t('下一場'))}　${days[next]} →</button>`);
+        if(next>=0)focus.lastElementChild.onclick=()=>ruler.go(next);
+        nextBar(-1);return;
+      }
+      const points=arc.querySelectorAll('[data-point]');
+      let current=-1;
+      const radius=()=>Math.max(125,Math.min(335,arc.clientWidth*.445));
+      orbit=timelineMotion(arc,rows.map(r=>r.angle),0,()=>radius()*Math.PI/180,(angle,i)=>{
+        const r=radius();
+        arc.style.setProperty('--radius',r+'px');
+        points.forEach((p,j)=>{
+          const a=(rows[j].angle-angle)*Math.PI/180;
+          p.hidden=Math.abs(a)>1.24;
+          p.style.transform=`translate(-50%,-50%) translate(${r*Math.sin(a)}px,${r*(1-Math.cos(a))}px)`;
+          p.classList.toggle('selected',i===j);
+          if(i===j)p.dataset.openDetail=rows[j].ev.id;else delete p.dataset.openDetail;
+        });
+        if(i===current)return;
+        current=i;
+        const {ev,label,zone}=rows[i];
+        focus.innerHTML=`<button data-open-detail="${esc(ev.id)}">
+          <small>${esc(zone||t('時間待官方確認'))}${timelineDate<today?' · '+esc(t('已結束')):''}</small>
+          <strong>${esc(cjk(ev.title))}</strong>${label?`<span>${esc(cjk(label))}</span>`:''}</button>`;
+        nextBar(i);
+      });
+      points.forEach((p,i)=>p.onclick=()=>{if(current!==i)orbit.go(i);});
+    }
+    const step=()=>Math.min(82,Math.max(54,strip.clientWidth/12));
+    const nodes=new Map();
+    const initial=days.indexOf(timelineDate);
+    const ruler=timelineMotion(strip,days.map((_,i)=>i),initial<0?days.indexOf(today):initial,step,(x,index)=>{
+      const span=Math.max(3,Math.ceil(strip.clientWidth/step()*.64));
+      for(const [i,node] of nodes){
+        if(Math.abs(i-x)>span){node.remove();nodes.delete(i);}
+      }
+      for(let i=Math.max(0,Math.ceil(x-span));i<=Math.min(days.length-1,x+span);i++){
+        let node=nodes.get(i);
+        if(!node){
+          node=document.createElement('button');
+          const date=days[i],count=t('{count} 場',{count:byDate.get(date)?.length||0});
+          node.dataset.date=date;node.tabIndex=-1;
+          node.setAttribute('aria-label',date+' · '+count);
+          node.innerHTML=`<b>${date.slice(-2)}</b><small>${esc(count)}</small>`;
+          node.onclick=()=>ruler.go(i);
+          strip.append(node);nodes.set(i,node);
+        }
+        const u=(i-x)/span,d=Math.abs(u),a=u*74,rad=a*Math.PI/180;
+        const lift=Math.exp(-Math.pow((i-x)*1.18,2));
+        const scale=.42+.58*(1-d)+.37*lift;
+        const dx=span*step()*Math.sin(rad)/1.292;
+        node.style.transform=`translate(-50%,-50%) translate3d(${dx}px,${-9*lift}px,${35*lift-105*d*d}px) rotateY(${a}deg) scale(${scale})`;
+        node.style.filter=d<.02?"none":`blur(${2.2*d*d}px)`;
+        node.style.opacity=1-d*d;
+        node.lastElementChild.style.opacity=Math.max(0,1-Math.abs(i-x)*.75);
+        if(i===index)node.setAttribute('aria-current','date');else node.removeAttribute('aria-current');
+      }
+      if(active!==index)showDay(index);
+    });
+    const resize=new ResizeObserver(()=>{ruler.refresh();orbit?.refresh();});
+    resize.observe(strip);
+    disposeTimeline=()=>{resize.disconnect();ruler.stop();orbit?.stop();};
+  }
+  // Only intercept the shared Today control while the timeline is visible.
+  $('#page-calendar .edition-action')?.addEventListener('click',e=>{
+    if(!$('#r04TimelinePanel')?.getClientRects().length)return;
+    e.stopImmediatePropagation();
+    timelineDate=isoToday();
+    renderR04Timeline();
+  },true);
+
   function renderR04Plan(){
     const host=$('#r04PlanList');if(!host||typeof saved==='undefined'||!window.ChasingDatabase)return;
     const rows=[];
@@ -216,7 +383,6 @@
     window.toggleSaved=function(id){const out=originalToggleSaved.apply(this,arguments);renderR04Plan();for(const b of $$('#detailBody [data-save]')){if(b.dataset.save!==id)continue;const now=saved.has(id);b.textContent=t(now?'取消收藏':'收藏');b.setAttribute('aria-pressed',String(now));}return out;};
   }
   document.addEventListener('input',e=>{if(e.target.id==='r04LineupSearch')renderR04Lineup();if(e.target.id==='r04SpotSearch')renderR04Spots();});
-  document.addEventListener('change',e=>{if(e.target.id==='r04TimelineDate'){timelineDate=e.target.value;renderR04Timeline();}});
   document.addEventListener('click',e=>{
     const b=e.target.closest?.('[data-lineup-star]');
     if(!b)return;
