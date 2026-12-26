@@ -273,6 +273,7 @@ export const FOUNDER_EXCLUDED_IDS = new Set([
   'auto-berriz-cal-6b18bbf102675887c25a518c', // 12-16 Rei 綜藝
   'auto-berriz-cal-6b2c7546f4f3b6eb341a2323', // 2027-01-23 北京簽售日曆版，已核實上站 curated ive-fansign-yizhiyu-beijing-0123，防回流待核誤報
   'auto-berriz-3049', // 同場 Berriz 公告海報版，已核實上站，防回流待核誤報
+  'auto-kopis-PF309127', // 首爾安可 KOPIS 版，已有 curated 三場 ive-encore-0129/0130/0131，防回流待核誤報（2026-12-26 KOPIS 首跑抓到）
   // 2026-12-26 清待核積壓 18 條：全部已有 curated 對應條目（或已判定不上），防回流
   'auto-berriz-cal-6afd54c06337e3f8d90457e8',
   'auto-berriz-cal-6afec68590ffb213e402bf2a',
