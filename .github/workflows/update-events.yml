@@ -42,6 +42,7 @@ jobs:
       - name: 待核队列 Slack 通知
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
         run: node scripts/notify-pending.mjs
       - name: 核對雙檔及提交邊界
         run: bash scripts/publish-checked.sh
