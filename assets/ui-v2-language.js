@@ -513,7 +513,9 @@
     "註銷服務尚未開通或暫時不可用，帳號未刪除。":["注销服务尚未开通或暂时不可用，账号未删除。", "Account deletion service is unavailable. Your account was not deleted.", "계정 삭제 서비스를 사용할 수 없습니다. 계정이 삭제되지 않았습니다."],
     "帳號已註銷。":["账号已注销。", "Account deleted.", "계정이 삭제되었습니다."],
     "剛剛":["刚刚", "Just now", "방금"],
-    "用戶":["用户", "User", "사용자"]
+    "用戶":["用户", "User", "사용자"],
+    "使用 Google 登入":["使用 Google 登录", "Continue with Google", "Google로 로그인"],
+    "已登入，收藏已同步。":["已登录，收藏已同步。", "Signed in. Saved items synced.", "로그인되었습니다. 저장 항목을 동기화했습니다."]
   };
   const valid=value=>codes.includes(value);
   let language='zh-Hant';

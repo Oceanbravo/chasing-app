@@ -2,3 +2,6 @@
 #cloudAuthModal .otp-address {overflow-wrap:anywhere;margin:4px 0 12px}
 #cloudAuthModal #cloudResend:disabled {opacity:.6;cursor:default}
 #cloudAuthModal #cloudModalForm .cloud-modal-main {background:#567ACE;color:#fff;border:0;border-radius:0}
+#cloudAuthModal .cloud-google-btn {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:10px;padding:0 14px;background:var(--paper,#F4F1EA);color:var(--ink,#16130E);border:1px solid var(--ink,#16130E);border-radius:0;box-shadow:none;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+#cloudAuthModal .cloud-google-btn:hover {background:var(--ink,#16130E);color:var(--paper,#F4F1EA)}
+#cloudAuthModal .cloud-google-btn svg {flex:0 0 16px}
