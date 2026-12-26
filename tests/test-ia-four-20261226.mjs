@@ -33,7 +33,7 @@ t('活動三視圖 日曆/時間軸/地圖',
   && html.includes('id="page-calendar"') && html.includes('class="page edition" id="page-calendar"'));
 t('場館不再獨立頁', !html.includes('id="page-spots"') && html.includes("page==='spots'")
   && html.includes("window.__chasingEventsView = 'map'"));
-t('地圖視圖才掛場館渲染', r04.includes("__chasingEventsView||'calendar')==='map'"));
+t('地圖視圖才掛場館渲染', r04.includes("__chasingEventsView||'timeline')==='map'"));
 
 t('FanHub 獨立頁保留 E3 刊頭與投稿入口', html.includes('id="page-fanhub"') && html.includes('data-fanhub-submit')
   && html.includes('id="fanhubList"') && html.includes('class="page edition" id="page-fanhub"')
@@ -45,7 +45,7 @@ t('我的頁居中頭像＋三格快捷＋行式列表',
   && me.includes('class="me-quick-grid"') && me.includes('data-me-panel="saved"')
   && me.includes('data-me-panel="posts"') && me.includes('data-me-panel="messages"')
   && me.includes('id="meMsgBadge"') && me.includes('data-me-panel="tips"')
-  && me.includes('data-me-panel="checkins"') && me.includes('id="meThemeSwitch"')
+  && me.includes('data-me-panel="checkins"') && !me.includes('id="meThemeSwitch"')
   && me.includes('data-ui-text="設定"'));
 t('我的收藏是唯一入口且列表不在目錄首屏',
   me.includes('data-me-panel="saved"') && me.includes('id="mePanelSaved"') && me.includes('id="r04PlanList"')
@@ -68,11 +68,11 @@ t('設定保留語言關於登出與註銷掛點',
   && settings.includes('id="settingsDeleteAccount"'));
 t('設定可登出', cloud.includes('signOut') && cloud.includes('settingsLogout'));
 
-t('直角無圓角與少線樣式', css.includes('.me-rect-switch') && css.includes('border-radius:50%')
+t('直角無圓角與少線樣式', /\.theme-picker-opt\{[^}]*border-radius:0/.test(css) && css.includes('border-radius:50%')
   && css.includes('.e3-view-switch button.is-on{color:var(--ink)'));
 t('新詞條四語', ['查看全部', '日曆', '地圖', '我的收藏', '我的帖子', '我的打卡', '關於', '帳號編輯']
   .every(k => lang.includes(JSON.stringify(k) + ':[')));
-t('SW v41', sw.includes("'chasing-v46'") && !sw.includes("'chasing-v40'"));
+t('SW v47', sw.includes("'chasing-v47'") && !sw.includes("'chasing-v40'"));
 t('未改活動資料筆數斷言仍讀正式檔', JSON.parse(rd('data/events.json')).events.length === 155);
 
 console.log(`\n${n - f}/${n}`);

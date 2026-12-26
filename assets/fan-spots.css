@@ -5,8 +5,8 @@
 .fan-spot-dim{opacity:.55}
 .fan-spot-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .fan-spot-head b{font-size:14px;overflow-wrap:anywhere}
-.fan-spot-badge{border:1px solid #567ACE;color:#567ACE;border-radius:0;padding:1px 8px;font-size:11.5px;white-space:nowrap}
-.fan-spot[data-fan-spot-status="located"] .fan-spot-badge:first-of-type{background:#567ACE;color:#F4F1EA}
+.fan-spot-badge{border:1px solid var(--blue,#567ACE);color:var(--blue,#567ACE);border-radius:0;padding:1px 8px;font-size:11.5px;white-space:nowrap}
+.fan-spot[data-fan-spot-status="located"] .fan-spot-badge:first-of-type{background:var(--blue,#567ACE);color:var(--on-blue,#F4F1EA)}
 .fan-spot-badge-soft{border-color:var(--border);color:var(--muted)}
 .fan-spot-badge-warn{border-color:var(--border);color:var(--muted)}
 .fan-spot-publisher{color:var(--muted);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
@@ -20,8 +20,8 @@
 .fan-spots-note{color:var(--muted);font-size:11.5px;line-height:1.5;margin:6px 0 0}
 
 .fan-spot-note{font-size:13px;margin-top:5px;overflow-wrap:anywhere;color:var(--text-2)}
-.fanhub-submit-main{min-height:46px;padding:0 20px;font-size:15px;font-weight:700;background:#567ACE;border-color:#567ACE;color:#F4F1EA}
-.fanhub-submit-btn{min-height:40px;margin:4px 0 12px;color:#567ACE;border-color:#567ACE;font-weight:650}
+.fanhub-submit-main{min-height:46px;padding:0 20px;font-size:15px;font-weight:700;background:var(--blue,#567ACE);border-color:var(--blue,#567ACE);color:var(--on-blue,#F4F1EA)}
+.fanhub-submit-btn{min-height:40px;margin:4px 0 12px;color:var(--blue,#567ACE);border-color:var(--blue,#567ACE);font-weight:650}
 .fanhub-form label{display:block;font-size:13px;font-weight:650;margin:12px 0 0}
 .fanhub-form input,.fanhub-form select,.fanhub-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:44px;padding:9px 10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:15px}
 .fanhub-form textarea{min-height:0}
@@ -29,30 +29,30 @@
 .fanhub-form-error{color:var(--ink,#16130E);font-size:13px;font-weight:650}
 .fanhub-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .fanhub-form-actions .btn{min-height:46px;padding:0 16px;font-weight:700}
-.fanhub-form-actions .btn-primary{background:#567ACE;border-color:#567ACE;color:#F4F1EA}
+.fanhub-form-actions .btn-primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
 
 /* 超話帖子流（2026-12-21） */
 .fan-feed-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .fan-feed-chips::-webkit-scrollbar{display:none}
 .fan-feed-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text-2);font-size:13px;font-weight:650}
-.fan-feed-chip.on{background:#567ACE;border-color:#567ACE;color:#F4F1EA}
+.fan-feed-chip.on{background:var(--blue,#567ACE);border-color:var(--blue,#567ACE);color:var(--on-blue,#F4F1EA)}
 .fan-feed{display:block;max-width:none}
 .fan-post{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:14px 0}
 .fan-post-dim{opacity:.6}
 .fan-post-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fan-post-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:0;background:#567ACE;color:#F4F1EA;display:grid;place-items:center;font-weight:800;font-size:16px}
+.fan-post-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:0;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;font-weight:800;font-size:16px}
 .fan-post-who{display:grid;min-width:0;margin-right:auto}
 .fan-post-who b{font-size:14.5px;overflow-wrap:anywhere}
 .fan-post-who small{color:var(--muted);font-size:12px}
-.fan-post-tag{border:1px solid #567ACE;color:#567ACE;border-radius:0;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
-.fan-post-tag-seen{background:#567ACE;color:#F4F1EA}
+.fan-post-tag{border:1px solid var(--blue);color:var(--blue);border-radius:0;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.fan-post-tag-seen{background:var(--blue);color:var(--on-blue)}
 .fan-post-tag-editorial{background:var(--surface-soft)}
 .fan-post-tag-soft{border-color:var(--border);color:var(--muted)}
-.fan-post-event{display:block;margin:10px 0 0;border:0;background:none;padding:0;color:#567ACE;font-size:13px;font-weight:700;text-align:left;overflow-wrap:anywhere}
+.fan-post-event{display:block;margin:10px 0 0;border:0;background:none;padding:0;color:var(--blue,#567ACE);font-size:13px;font-weight:700;text-align:left;overflow-wrap:anywhere}
 .fan-post-text{margin-top:9px;font-size:15.5px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
 .fan-post-conditions{margin-top:6px;color:var(--muted);font-size:13.5px;line-height:1.6}
 .fan-post-img{display:block;width:100%;max-height:520px;object-fit:cover;border-radius:0;margin-top:12px;background:var(--surface-soft)}
-.fan-post-place{margin-top:11px;font-size:14px;font-weight:750;color:#567ACE;overflow-wrap:anywhere}
+.fan-post-place{margin-top:11px;font-size:14px;font-weight:750;color:var(--blue,#567ACE);overflow-wrap:anywhere}
 .fan-post-foot{display:flex;gap:16px;align-items:center;margin-top:10px;font-size:13px}
 .fan-post-foot a{color:var(--muted);font-weight:650}
 .fan-post-delete{border:0;background:none;color:var(--ink,#16130E);font-size:13px;font-weight:650;padding:6px 0;margin-left:auto}
@@ -67,33 +67,33 @@
 #fanhubSubmitModal #fsDescription{display:block;width:100%;box-sizing:border-box;margin-top:14px;min-height:132px;padding:14px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text);font:inherit;font-size:16.5px;line-height:1.7;resize:vertical}
 .fan-compose-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
 .fan-compose-types button{min-height:48px;border:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text-2);font-size:15px;font-weight:750}
-.fan-compose-types button.on{background:#567ACE;border-color:#567ACE;color:#F4F1EA}
+.fan-compose-types button.on{background:var(--blue,#567ACE);border-color:var(--blue,#567ACE);color:var(--on-blue,#F4F1EA)}
 .fan-compose-image{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
-#fanhubSubmitModal .fan-compose-addimg{display:inline-grid;place-items:center;min-height:46px;padding:0 18px;margin:0;border:1px dashed #567ACE;border-radius:0;color:#567ACE;font-weight:750;cursor:pointer}
+#fanhubSubmitModal .fan-compose-addimg{display:inline-grid;place-items:center;min-height:46px;padding:0 18px;margin:0;border:1px dashed var(--blue,#567ACE);border-radius:0;color:var(--blue,#567ACE);font-weight:750;cursor:pointer}
 #fsImagePreview img{width:96px;height:96px;object-fit:cover;border-radius:0;vertical-align:middle}
 #fsImageRemove{border:0;background:none;color:var(--ink,#16130E);font-weight:650;padding:8px}
 #fanhubSubmitModal details{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
-#fanhubSubmitModal summary{font-size:14px;font-weight:700;color:#567ACE;cursor:pointer;min-height:32px}
-.fan-compose-publish{display:block;width:100%;min-height:52px;margin-top:18px;font-size:16px;font-weight:800;background:#567ACE;border-color:#567ACE;color:#F4F1EA;border-radius:0}
+#fanhubSubmitModal summary{font-size:14px;font-weight:700;color:var(--blue);cursor:pointer;min-height:32px}
+.fan-compose-publish{display:block;width:100%;min-height:52px;margin-top:18px;font-size:16px;font-weight:800;background:var(--blue,#567ACE);border-color:var(--blue,#567ACE);color:var(--on-blue,#F4F1EA);border-radius:0}
 
-.fan-post-avatar-img{object-fit:cover;background:#F4F1EA}
+.fan-post-avatar-img{object-fit:cover;background:var(--paper)}
 
 #fsSupport{display:grid;gap:10px;margin-top:12px}
 #fsSupport label{display:grid;gap:6px}
 #fanhubSubmitModal [hidden]{display:none!important}
 
 .fan-checkins{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;display:grid;gap:10px}
-.fan-checkins-head{font-weight:800;color:#567ACE}
+.fan-checkins-head{font-weight:800;color:var(--blue)}
 .fan-checkin{display:grid;gap:4px}
 .fan-checkin-nick{font-weight:750}
 .fan-checkin-btn{justify-self:start}
-.fan-checkin-badge{color:#567ACE;font-weight:800}
+.fan-checkin-badge{color:var(--blue);font-weight:800}
 .fan-checkin-reply{color:var(--text-2);font-weight:400}
 .fan-checkin-actions{display:flex;gap:8px;flex-wrap:wrap}
 /* 評論區微博式版式（2026-12-26 創始人選 1+2）：頭像左、內容右、時間小字、回復折疊 */
 .fan-checkin{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
 .fan-checkin-avatar{flex:0 0 36px;width:36px;height:36px;border-radius:50%;object-fit:cover}
-.fan-checkin-avatar-fallback{display:flex;align-items:center;justify-content:center;background:#567ACE;color:#F4F1EA;font-weight:800;font-size:15px}
+.fan-checkin-avatar-fallback{display:flex;align-items:center;justify-content:center;background:var(--blue);color:var(--on-blue);font-weight:800;font-size:15px}
 .fan-checkin-main{flex:1;min-width:0;display:grid;gap:3px}
 .fan-checkin-text{white-space:pre-wrap;word-break:break-word;line-height:1.5}
 .fan-checkin-imglink{justify-self:start}
@@ -102,7 +102,7 @@
 .fan-checkin-time{color:var(--text-2);font-size:12px}
 .fan-checkin-meta-actions{display:flex;gap:14px}
 .fan-checkin-act{background:none;border:0;padding:2px 0;color:var(--text-2);font-size:13px;cursor:pointer}
-.fan-replies-toggle{background:none;border:0;padding:6px 0 6px 46px;color:#567ACE;font-size:13px;cursor:pointer;text-align:left}
+.fan-replies-toggle{background:none;border:0;padding:6px 0 6px 46px;color:var(--blue,#567ACE);font-size:13px;cursor:pointer;text-align:left}
 .fan-replies{margin-left:46px}
 .fan-replies .fan-checkin{border-bottom:0;padding:8px 0}
 .fan-replies .fan-checkin-avatar{flex-basis:28px;width:28px;height:28px;font-size:12px}

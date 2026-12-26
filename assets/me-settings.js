@@ -25,6 +25,11 @@
 
   let notifications = [];
   let notificationsAvailable = true;
+  let seenNotifIds = new Set();
+  let hasLoadedNotifsOnce = false;
+  let bannerTimer = null;
+  let notifOwner = null, notifRequest = 0;
+  let notifPollTimer = null;
   let lastPageBeforeSettings = 'profile';
   let deleteStep = 1;
   let deleteBusy = false;
@@ -64,13 +69,6 @@
     const setTheme = document.getElementById('settingsThemeValue');
     if(setTheme) setTheme.textContent = t(THEME_LABELS[themeMode] || '跟隨系統');
 
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const meSwitch = document.getElementById('meThemeSwitch');
-    if(meSwitch){
-      meSwitch.classList.toggle('on', isDark);
-      meSwitch.setAttribute('aria-checked', String(isDark));
-    }
-
     const emailEl = document.getElementById('settingsAccountEmail');
     const sess = session();
     if(emailEl) emailEl.textContent = sess ? (sess.user?.email || t('郵箱')) : t('未登入');
@@ -80,16 +78,51 @@
   }
 
   function syncUnreadBadge(){
-    const badge = document.getElementById('meMsgBadge');
-    if(!badge) return;
     const count = unreadCount();
-    if(count > 0){
-      badge.textContent = count > 99 ? '99+' : String(count);
-      badge.hidden = false;
-    }else{
-      badge.textContent = '';
-      badge.hidden = true;
+    const badge = document.getElementById('meMsgBadge');
+    if(badge){
+      if(count > 0){
+        badge.textContent = count > 99 ? '99+' : String(count);
+        badge.hidden = false;
+      }else{
+        badge.textContent = '';
+        badge.hidden = true;
+      }
     }
+    const tabDot = document.getElementById('tabbarProfileDot');
+    if(tabDot){
+      tabDot.hidden = !(count > 0);
+    }
+  }
+
+  function dismissInAppBanner(){
+    if(bannerTimer){ clearTimeout(bannerTimer); bannerTimer = null; }
+    const banner = document.getElementById('inAppNotifBanner');
+    if(banner) banner.hidden = true;
+  }
+
+  function showInAppBanner(item){
+    if(!item || !session()) return;
+    const banner = document.getElementById('inAppNotifBanner');
+    const titleEl = document.getElementById('inAppNotifTitle');
+    const textEl = document.getElementById('inAppNotifText');
+    if(!banner || !titleEl || !textEl) return;
+    const actor = item.actor_name || t('用戶');
+    titleEl.textContent = actor + ' ' + notifTypeText(item.type);
+    textEl.textContent = item.body || item.post_title || t('點擊查看消息');
+    banner.hidden = false;
+    if(bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(dismissInAppBanner, 7000);
+  }
+
+  function ensureNotifPolling(){
+    if(notifPollTimer){ clearInterval(notifPollTimer); notifPollTimer = null; }
+    if(!session()) return;
+    notifPollTimer = setInterval(() => {
+      if(document.visibilityState === 'visible' && session()){
+        loadNotifications();
+      }
+    }, 60000);
   }
 
   function syncCounts(){
@@ -134,11 +167,18 @@
 
   async function loadNotifications(){
     const sess = session();
-    if(!sess || !window.ChasingCloud?.authed){
+    const owner = sess?.user?.id;
+    const request = ++notifRequest;
+    if(!owner || owner !== notifOwner || !window.ChasingCloud?.authed){
+      notifOwner = owner;
       notifications = [];
+      seenNotifIds = new Set();
+      hasLoadedNotifsOnce = false;
+      dismissInAppBanner();
+      if(notifPollTimer){ clearInterval(notifPollTimer); notifPollTimer = null; }
       syncUnreadBadge();
       renderMessages();
-      return [];
+      if(!owner || !window.ChasingCloud?.authed) return [];
     }
     try{
       const rows = await window.ChasingCloud.authed(
@@ -146,13 +186,26 @@
         + '&user_id=eq.' + encodeURIComponent(sess.user.id)
         + '&order=created_at.desc&limit=50'
       );
-      notifications = Array.isArray(rows) ? rows : [];
+      if(request !== notifRequest || session()?.user?.id !== owner) return [];
+      const list = Array.isArray(rows) ? rows : [];
+      if(hasLoadedNotifsOnce){
+        const incoming = list.filter(n => n && !n.read_at && !seenNotifIds.has(String(n.id)));
+        if(incoming.length) showInAppBanner(incoming[0]);
+      }
+      for(const n of list){
+        if(n && n.id != null) seenNotifIds.add(String(n.id));
+      }
+      hasLoadedNotifsOnce = true;
+      notifications = list;
       notificationsAvailable = true;
     }catch(_){
+      if(request !== notifRequest || session()?.user?.id !== owner) return [];
+      if(hasLoadedNotifsOnce){ ensureNotifPolling(); return notifications; }
       // notifications 表尚未建立（待創始人批准執行 SQL）→ 靜默降級為空態
       notifications = [];
       notificationsAvailable = false;
     }
+    ensureNotifPolling();
     syncUnreadBadge();
     renderMessages();
     return notifications;
@@ -422,6 +475,13 @@
     }
     if(target.closest('#settingsBackBtn')){
       window.switchPage?.(lastPageBeforeSettings || 'profile');
+      return;
+    }
+    if(target.closest('#inAppNotifClose')){ dismissInAppBanner(); return; }
+    if(target.closest('#inAppNotifOpen')){
+      dismissInAppBanner();
+      if(typeof window.switchPage === 'function') window.switchPage('profile');
+      if(typeof window.showMePanel === 'function') window.showMePanel('messages');
       return;
     }
     if(target.closest('#settingsDeleteAccount')){ openDeleteAccountModal(); return; }

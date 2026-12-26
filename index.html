@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CHASING</title>
+<script>
+try {
+  const savedTheme = localStorage.getItem('chasing-theme');
+  if(savedTheme === 'dark' || (savedTheme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)){
+    document.documentElement.dataset.theme = 'dark';
+  }
+} catch(_) {}
+</script>
 <style>
 /* ============ Design tokens ============ */
 :root{
@@ -1022,11 +1030,6 @@ input,select,textarea{font-family:inherit}
         <button data-r04-route="profile" onclick="switchPage('profile')" data-ui-text="我的">我的</button>
       </nav>
       <div class="crumbs"><b id="crumbNow">HOME</b></div>
-      <div class="topbar-right">
-        <button class="icon-btn" onclick="toggleThemeQuick()" title="切換深淺色" aria-label="切換深淺色">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
-        </button>
-      </div>
     </header>
 
     <div class="content">
@@ -1128,11 +1131,11 @@ input,select,textarea{font-family:inherit}
           <button class="edition-action" onclick="calendarToday()" data-ui-text="今天">今天</button>
         </div>
         <div class="e3-view-switch" role="tablist" aria-label="活動視圖" data-ui-aria="活動視圖">
-          <button type="button" class="is-on" role="tab" aria-selected="true" data-events-view="calendar" data-ui-text="日曆">日曆</button>
-          <button type="button" role="tab" aria-selected="false" data-events-view="timeline" data-ui-text="時間軸">時間軸</button>
+          <button type="button" role="tab" aria-selected="false" data-events-view="calendar" data-ui-text="日曆">日曆</button>
+          <button type="button" class="is-on" role="tab" aria-selected="true" data-events-view="timeline" data-ui-text="時間軸">時間軸</button>
           <button type="button" role="tab" aria-selected="false" data-events-view="map" data-ui-text="地圖">地圖</button>
         </div>
-        <div id="eventsViewCalendar" class="events-view">
+        <div id="eventsViewCalendar" class="events-view" hidden>
           <div class="month-layout">
             <div>
               <div class="month-tools">
@@ -1146,7 +1149,7 @@ input,select,textarea{font-family:inherit}
             <div id="calSide" aria-live="polite"></div>
           </div>
         </div>
-        <div id="eventsViewTimeline" class="events-view" hidden>
+        <div id="eventsViewTimeline" class="events-view">
           <div id="r04TimelinePanel"></div>
         </div>
         <div id="eventsViewMap" class="events-view" hidden>
@@ -1223,10 +1226,6 @@ input,select,textarea{font-family:inherit}
                 <span class="me-row-value" id="meLangLabel">繁體中文</span>
                 <span class="me-row-arrow" aria-hidden="true">›</span>
               </button>
-              <div class="me-row me-row-static">
-                <span class="me-row-label" data-ui-text="深色模式">深色模式</span>
-                <button type="button" class="switch me-rect-switch" id="meThemeSwitch" role="switch" aria-checked="false" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button>
-              </div>
             </div>
             <div class="me-group">
               <button type="button" class="me-row" data-open-help>
@@ -1364,7 +1363,6 @@ input,select,textarea{font-family:inherit}
             <option value="ko" lang="ko">한국어</option>
           </select>
           <p id="uiV2LanguageStatus" class="ui-v2-muted" role="status"></p>
-          <button class="switch" id="themeSwitch" onclick="toggleThemeQuick()" aria-label="切換深色模式" data-ui-aria="切換深色模式"></button>
           <p id="profileCloudNote"></p>
           <p id="uiV2ProfileState" role="status" aria-live="polite"></p>
           <div id="profileFollows"></div>
@@ -1431,10 +1429,33 @@ input,select,textarea{font-family:inherit}
 <div class="overlay" id="meThemeModal">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head"><h3 data-ui-text="外觀">外觀</h3><button class="modal-close" type="button" onclick="closeModal('meThemeModal')" aria-label="關閉">×</button></div>
-    <div class="modal-body me-picker-list">
-      <button type="button" class="me-picker-opt" data-pick-theme="auto" data-ui-text="跟隨系統">跟隨系統</button>
-      <button type="button" class="me-picker-opt" data-pick-theme="light" data-ui-text="淺色">淺色</button>
-      <button type="button" class="me-picker-opt" data-pick-theme="dark" data-ui-text="深色">深色</button>
+    <div class="modal-body theme-picker-grid">
+      <button type="button" class="theme-picker-opt" data-pick-theme="dark" aria-label="深色">
+        <svg class="theme-symbol" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <defs>
+            <pattern id="themeHatchDark" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+              <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.4"/>
+            </pattern>
+          </defs>
+          <path d="M21 5.6 C12.4 5.9 5.8 12.1 5.9 20.1 C6 28 12.6 34.4 20.9 34.2 Z" fill="url(#themeHatchDark)" stroke="currentColor"/>
+          <path d="M20.9 5.4 L21.1 34.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span data-ui-text="深色">深色</span>
+      </button>
+      <button type="button" class="theme-picker-opt" data-pick-theme="auto" aria-label="跟隨系統">
+        <svg class="theme-symbol" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.2 5.7 C11.8 5.9 5.6 12.4 5.8 20.3 C6 28.2 12.4 34.4 20.2 34.3 Z" fill="currentColor" stroke="currentColor"/>
+          <path d="M20.2 5.7 C28.2 5.5 34.4 12.1 34.2 20.1 C34 28.1 28.1 34.4 20.2 34.3" stroke="currentColor"/>
+        </svg>
+        <span data-ui-text="跟隨系統">跟隨系統</span>
+      </button>
+      <button type="button" class="theme-picker-opt" data-pick-theme="light" aria-label="淺色">
+        <svg class="theme-symbol" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19.2 5.6 C27.7 5.8 34.3 12.1 34.1 20.1 C33.9 28 27.6 34.3 19.3 34.2 Z" fill="none" stroke="currentColor"/>
+          <path d="M19.2 5.4 L19.3 34.6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <span data-ui-text="淺色">淺色</span>
+      </button>
     </div>
   </div>
 </div>
@@ -1492,13 +1513,20 @@ input,select,textarea{font-family:inherit}
 </div>
 
 <div id="toastBox"></div>
+<div id="inAppNotifBanner" class="inapp-banner" role="status" aria-live="polite" hidden>
+  <button type="button" class="inapp-banner-body" id="inAppNotifOpen">
+    <b id="inAppNotifTitle"></b>
+    <span id="inAppNotifText"></span>
+  </button>
+  <button type="button" class="inapp-banner-close" id="inAppNotifClose" aria-label="關閉">×</button>
+</div>
 <div class="scrim" id="scrim" onclick="toggleSidebar(false)"></div>
 
 <nav class="tabbar" aria-label="手機主要導覽" data-ui-aria="主要導覽"><div class="tabbar-in">
   <button class="active" data-tab="discover" onclick="switchPage('discover')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="首頁">首頁</span></button>
   <button class="" data-tab="calendar" onclick="switchPage('calendar')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="活動">活動</span></button>
   <button class="" data-tab="fanhub" onclick="switchPage('fanhub')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="FanHub">FanHub</span></button>
-  <button class="" data-tab="profile" onclick="switchPage('profile')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="我的">我的</span></button>
+  <button class="" data-tab="profile" onclick="switchPage('profile')"><span class="e3-tab-star" aria-hidden="true">*</span><span data-ui-text="我的">我的</span><span class="tabbar-dot" id="tabbarProfileDot" aria-hidden="true" hidden></span></button>
 </div></nav>
 
 <script>
@@ -1753,9 +1781,9 @@ function tabForPage(page){
   if(page==='settings') return 'profile';
   return page;
 }
-function eventsViewNow(){ return window.__chasingEventsView || 'calendar'; }
+function eventsViewNow(){ return window.__chasingEventsView || 'timeline'; }
 function setEventsView(view){
-  const next = view==='timeline' || view==='map' ? view : 'calendar';
+  const next = view==='calendar' || view==='map' ? view : 'timeline';
   window.__chasingEventsView = next;
   const panels = { calendar:'eventsViewCalendar', timeline:'eventsViewTimeline', map:'eventsViewMap' };
   Object.keys(panels).forEach(key=>{
@@ -3291,26 +3319,15 @@ function applyTheme(mode){
   state.themeMode = mode;
   const dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#1C2B3F' : '#567ACE';
   ['Light','Dark','Auto'].forEach(k=>{
     const btn = document.getElementById('themeBtn'+k);
     if(btn) btn.classList.toggle('on', k.toLowerCase()===mode);
   });
   try{ localStorage.setItem('chasing-theme', mode); }catch(_){}
-  syncThemeSwitch();
-}
-function setThemeMode(mode){ applyTheme(mode); toast('主題已切換為：' + ({light:'淺色',dark:'深色',auto:'跟隨系統'})[mode]); }
-function toggleThemeQuick(){
-  const now = document.documentElement.getAttribute('data-theme');
-  applyTheme(now === 'dark' ? 'light' : 'dark');
-}
-function syncThemeSwitch(){
-  var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  var sw = document.getElementById('themeSwitch'); if(sw) sw.classList.toggle('on', isDark);
-  var msw = document.getElementById('meThemeSwitch');
-  if(msw){ msw.classList.toggle('on', isDark); msw.setAttribute('aria-checked', String(isDark)); }
   window.ChasingMeSettings?.refresh?.();
 }
-
+function setThemeMode(mode){ applyTheme(mode); toast('主題已切換為：' + ({light:'淺色',dark:'深色',auto:'跟隨系統'})[mode]); }
 /* ---------- 资料：头像 / 昵称（本地保存，預設空值） ---------- */
 function loadProfile(){
   try{

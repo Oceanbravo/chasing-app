@@ -3,12 +3,12 @@
 #r04VenueMap{position:relative;min-height:300px;height:100%;border:1px solid var(--border);border-radius:0;overflow:hidden;background:var(--paper,#F4F1EA)}
 @media(max-width:900px){#r04VenueMap{min-height:250px}}
 @media(max-width:640px){#r04VenueMap{min-height:215px}.venue-map-canvas{height:200px}}
-.venue-map-canvas:focus-visible,#r04VenueMap:focus-visible{outline:2px solid #567ACE;outline-offset:2px}
+.venue-map-canvas:focus-visible,#r04VenueMap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .venue-map-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--mute,#6E685A);font-size:13px;background:var(--paper,#F4F1EA)}
 .venue-map-tabs{display:flex;gap:6px;padding:10px 10px 0;flex-wrap:wrap}
 .venue-map-tabs button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:0;padding:6px 12px;font-size:13px;cursor:pointer;min-height:44px}
-.venue-map-tabs button[aria-selected="true"]{background:#567ACE;border-color:#567ACE;color:#F4F1EA}
-.venue-map-tabs button:focus-visible{outline:2px solid #567ACE;outline-offset:2px}
+.venue-map-tabs button[aria-selected="true"]{background:var(--blue,#567ACE);border-color:var(--blue,#567ACE);color:var(--on-blue,#F4F1EA)}
+.venue-map-tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .venue-map-tabs small{opacity:.8}
 .venue-map-name{padding:10px 12px 0;font-weight:700}
 .venue-map-dates{padding:2px 12px 0;color:var(--muted);font-size:12.5px}

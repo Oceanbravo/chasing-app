@@ -12,10 +12,10 @@ const founder = JSON.parse(rd('data/founder-approved.json')).events.map(e => e.l
 const all = [...events, ...founder];
 
 t('FanHub 帖卡標題主題藍，且與目錄行、詳情標題一致',
-  css.includes('.fan-post-title{') && css.includes('font-size:16px;font-weight:750;color:#567ACE;min-height:44px;cursor:pointer')
+  css.includes('.fan-post-title{') && css.includes('font-size:16px;font-weight:750;color:var(--blue);min-height:44px;cursor:pointer')
   && css.includes('#page-discover .ui-v2-home-event h3 button{')
-  && css.includes('font-size:15.5px;font-weight:800;color:#567ACE;min-height:44px')
-  && css.includes('.detail-title{font-size:22px;font-weight:800;line-height:1.35;margin:6px 0;overflow-wrap:anywhere;color:#567ACE}'));
+  && css.includes('font-size:15.5px;font-weight:800;color:var(--blue);min-height:44px')
+  && css.includes('.detail-title{font-size:22px;font-weight:800;line-height:1.35;margin:6px 0;overflow-wrap:anywhere;color:var(--blue)}'));
 t('其餘四色：紙墨灰與藍錨點仍在',
   css.includes('--paper:#F4F1EA') && css.includes('--ink:#16130E') && css.includes('--blue:#567ACE')
   && css.includes('--mute:#6E685A') && hubCss.includes('#567ACE'));
@@ -66,7 +66,7 @@ t('手機頂欄與底欄安全區，熱區 44px，桌面規則不套安全區',
   && !/@media\(min-width:769px\)[\s\S]*padding-top:env\(safe-area-inset-top\)/.test(css));
 t('首頁無頂欄時 CHASING 字標仍避開狀態欄',
   css.includes('body[data-page="discover"] .content{padding-top:calc(8px + env(safe-area-inset-top))}'));
-t('SW v41', sw.includes("'chasing-v46'") && !sw.includes("'chasing-v36'"));
+t('SW v47', sw.includes("'chasing-v47'") && !sw.includes("'chasing-v36'"));
 t('活動資料筆數未因本輪改動', all.length === 159, String(all.length));
 
 console.log(`\n${n - f}/${n}`);
