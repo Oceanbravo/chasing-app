@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v37'; // 真機截圖五項熱修：FanHub 標題藍、場館名單、地圖三態、藝人名錄、安全區
+const CACHE_NAME = 'chasing-v39'; // PR #37 微博式評論區：fan-spots.js/css 在 CORE_ASSETS，改這兩檔必須升版，否則真機吃舊快取
 const CORE_ASSETS = [
   './',
   './index.html',
