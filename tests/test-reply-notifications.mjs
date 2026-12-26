@@ -1,0 +1,22 @@
+// Fast contract checks. Run reply-notifications.sql in a disposable PG cluster for trigger behavior.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const sql=read('supabase/notifications.sql');
+const me=read('assets/me-settings.js');
+const form=read('assets/fanhub-submit.js');
+assert.match(form,/replyToId:v\.replyToId/);
+assert.match(sql,/v_body->>'replyToId'/);
+assert.match(sql,/select r\.author_id, r\.body::jsonb/);
+assert.match(sql,/v_target->>'parentId'\)::uuid is distinct from v_parent_id/);
+assert.match(sql,/select distinct recipient/);
+assert.match(sql,/values \(v_parent_author\), \(v_reply_author\)/);
+assert.match(sql,/recipient <> NEW\.author_id/);
+assert.doesNotMatch(sql,/NEW\.author_id = v_parent_author/);
+assert.match(sql,/when v_reply_author is not null then 'reply'/);
+assert.match(me,/type === 'reply'\) return t\('發表了回覆'\)/);
+assert.match(me,/notifTypeText\(item.type\)/);
+assert.match(me,/notifTypeText\(n.type\)/);
+assert.ok(read('assets/ui-v2-language.js').includes('"發表了回覆":['));
+assert.ok(read('sw.js').includes("'chasing-v50'"));
+console.log('PASS reply routing contract, reply copy, SW v50');
