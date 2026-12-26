@@ -27,6 +27,7 @@
 //          承办平台（Starship Square / YES24 / Ktown4u 等）记到 platform 字段，网站详情页展示。
 // 來源失敗與合法零筆分開記錄；發布失敗由工作流中止。
 import { readFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { publish } from './publish-events.mjs';
 const source = new AsyncLocalStorage();
@@ -982,6 +983,48 @@ function tokenClash(a, b) {
   return true;
 }
 
+// ================= 来源 9：KOPIS（韩国官方演出库，候选发现） =================
+// 2026-12-26 创始人决定接入。scripts/kopis.py 做只读查询（艺人白名单/防误报），
+// 本函数只映射 IVE 记录为 auto 候选：新 id 进待核队列+Slack 通知，绝不自动上站；
+// 人工回官方源核实写进 curated 才发布。无 KOPIS_API_KEY 跳过（skipped，非 failed）。
+export function kopisToEvents(records) {
+  const out = [];
+  for (const k of records || []) {
+    if (!k || !Array.isArray(k.artists) || !k.artists.includes('IVE')) continue;
+    if (!/^[A-Za-z0-9_-]{1,50}$/.test(k.mt20id || '')) continue;
+    const date = String(k.prfpdfrom || '').replaceAll('.', '-');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !k.prfnm) continue;
+    const ev = makeAutoEvent({
+      id: 'auto-kopis-' + k.mt20id, star: 'IVE', title: k.prfnm, date,
+      sourceUrl: 'https://www.kopis.or.kr/', venueHint: ['待确认', k.fcltynm || '待确认', '亚洲'],
+      sourceLabel: 'KOPIS 韩国官方演出库', rawText: k.prfnm, time: k.dtguidance || '未公布',
+      extraTags: ['KOPIS'],
+    });
+    ev.endDate = String(k.prfpdto || '').replaceAll('.', '-');
+    ev.desc = '自动抓取（KOPIS 候选发现），未经人工核实，绝不自动上站。KOPIS ID ' + k.mt20id
+      + '；期间 ' + k.prfpdfrom + ' — ' + k.prfpdto + '（期间不展开为每日场次，逐场日期待人工核）'
+      + '；场馆 ' + (k.fcltynm || '待确认') + '；票价 ' + (k.pcseguidance || '待官方确认')
+      + '；状态 ' + (k.prfstate || '待确认') + '。出处: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)';
+    out.push(ev);
+  }
+  return out;
+}
+async function fetchKopis() {
+  if (!process.env.KOPIS_API_KEY) { log('KOPIS：无 KOPIS_API_KEY，跳过。'); return null; }
+  const stdout = await new Promise((resolve, reject) => {
+    const child = spawn('python3', [path.join(ROOT, 'scripts', 'kopis.py')], {
+      env: { PATH: process.env.PATH, KOPIS_API_KEY: process.env.KOPIS_API_KEY }, timeout: 600000,
+    });
+    let out = '', err = '';
+    child.stdout.on('data', d => { out += d; if (out.length > 8000000) child.kill(); });
+    child.stderr.on('data', d => { err += d; });
+    child.on('error', reject);
+    child.on('close', code => code === 0 ? resolve(out) : reject(Error('KOPIS_' + (err.trim().slice(0, 60) || code))));
+  });
+  const data = JSON.parse(stdout);
+  return kopisToEvents(data.records);
+}
+
 export function dedupe(curated, auto) {
   const seen = new Set();
   const result = [];
@@ -1041,7 +1084,7 @@ async function build(previous, state) {
   const autoEvents = [];
   const report = {};
   const providers = { fetchX, fetchIveSite, fetchStarship, fetchYouTube,
-    fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan };
+    fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan, fetchKopis };
   // 各來源只在完整成功時推進自己的游標。部分讀取失敗的批次不採用。
   const results = await Promise.all(Object.entries(providers).map(async ([name, fn]) => {
     const entry = report[name] = { errors: [] };
@@ -1093,7 +1136,7 @@ async function build(previous, state) {
     source: (() => {
       const labels = { fetchX: 'X @IVEstarship', fetchIveSite: 'IVE 官網', fetchStarship: 'Starship 官網公告',
         fetchYouTube: 'YouTube @IVEstarship', fetchInstagram: 'Instagram @ivestarship',
-        fetchBerrizNotices: 'Berriz 公告', fetchBerrizCalendar: 'Berriz 日曆', fetchIveJapan: 'IVE 日本官方網站' };
+        fetchBerrizNotices: 'Berriz 公告', fetchBerrizCalendar: 'Berriz 日曆', fetchIveJapan: 'IVE 日本官方網站', fetchKopis: 'KOPIS 韩国官方演出库' };
       const ran = Object.entries(report).filter(([, r]) => r.count !== undefined).map(([n]) => labels[n] || n);
       return 'CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主'
         + (ran.length ? '，本輪自動抓取成功運行的來源：' + ran.join('／') : '，本輪無自動來源成功運行')
