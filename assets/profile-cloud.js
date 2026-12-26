@@ -150,7 +150,7 @@
     paintAvatar(document.getElementById('profileAvatar'),av,nick);
     paintAvatar(document.getElementById('meAvatar'),av,nick);
     const nameEl=document.getElementById('meNickname');
-    if(nameEl) nameEl.textContent=nick||t('暱稱');
+    if(nameEl) nameEl.textContent=loggedIn?(nick||session()?.user?.email?.split('@')[0]||t('暱稱')):t('未登入');
     paintAvatar(document.getElementById('settingsAvatar'),av,nick);
     const name=document.getElementById('settingsName');
     const hint=document.getElementById('settingsHint');

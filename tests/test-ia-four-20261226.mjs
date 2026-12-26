@@ -40,36 +40,39 @@ t('FanHub 獨立頁保留 E3 刊頭與投稿入口', html.includes('id="page-fan
   && html.includes('edition-mast'));
 
 const me = html.split('id="page-profile"')[1].split('id="page-settings"')[0];
-t('我的頁 E3 編號行目錄',
-  me.includes('class="e3-index"') && me.includes('e3-index-num">01')
-  && me.includes('data-ui-text="頭像帳號"') && me.includes('data-me-panel="saved"')
-  && me.includes('data-me-panel="tips"') && me.includes('data-me-panel="posts"')
-  && me.includes('data-me-panel="checkins"') && me.includes('data-ui-text="設定"'));
+t('我的頁居中頭像＋三格快捷＋行式列表',
+  me.includes('class="me-hero"') && me.includes('id="meAvatar"')
+  && me.includes('class="me-quick-grid"') && me.includes('data-me-panel="saved"')
+  && me.includes('data-me-panel="posts"') && me.includes('data-me-panel="messages"')
+  && me.includes('id="meMsgBadge"') && me.includes('data-me-panel="tips"')
+  && me.includes('data-me-panel="checkins"') && me.includes('id="meThemeSwitch"')
+  && me.includes('data-ui-text="設定"'));
 t('我的收藏是唯一入口且列表不在目錄首屏',
   me.includes('data-me-panel="saved"') && me.includes('id="mePanelSaved"') && me.includes('id="r04PlanList"')
   && html.split('id="meHome"')[1].split('id="mePanelSaved"')[0].includes('data-ui-text="我的收藏"')
   && !html.split('id="page-settings"')[1].includes('r04PlanList'));
-t('刪四方塊與圖示入口', !html.includes('class="plan-links"') && !me.includes('<svg'));
+t('刪四方塊', !html.includes('class="plan-links"'));
 t('未登入引導且打卡不放假資料',
   me.includes('id="meLoginGuide"') && html.includes('請先登入再查看打卡。')
   && html.includes('目前沒有打卡紀錄。本站尚未開通現場打卡。')
   && fan.includes('請先登入再查看我的帖子。') && fan.includes('mountOwnPosts'));
 
 const settings = html.split('id="page-settings"')[1].split('<nav class="tabbar"')[0];
-t('設定保留 E3 刊頭語言關於與登出掛點',
+t('設定保留語言關於登出與註銷掛點',
   html.includes('class="page edition" id="page-settings"')
   && settings.includes('id="settingsAvatar"') && settings.includes('id="languageTabs"')
   && settings.includes('id="uiV2Language"')
   && settings.includes('value="zh-Hant"') && settings.includes('value="zh-Hans"')
   && settings.includes('value="en"') && settings.includes('value="ko"')
-  && settings.includes('data-ui-text="關於 CHASING"') && settings.includes('id="settingsLogout"'));
+  && settings.includes('data-ui-text="關於 CHASING"') && settings.includes('id="settingsLogout"')
+  && settings.includes('id="settingsDeleteAccount"'));
 t('設定可登出', cloud.includes('signOut') && cloud.includes('settingsLogout'));
 
-t('E3 行式無圓角卡片陰影', css.includes('.e3-index-row{') && css.includes('border-radius:50%')
+t('直角無圓角與少線樣式', css.includes('.me-rect-switch') && css.includes('border-radius:50%')
   && css.includes('.e3-view-switch button.is-on{color:var(--ink)'));
 t('新詞條四語', ['查看全部', '日曆', '地圖', '我的收藏', '我的帖子', '我的打卡', '關於', '帳號編輯']
   .every(k => lang.includes(JSON.stringify(k) + ':[')));
-t('SW v41', sw.includes("'chasing-v42'") && !sw.includes("'chasing-v40'"));
+t('SW v41', sw.includes("'chasing-v43'") && !sw.includes("'chasing-v40'"));
 t('未改活動資料筆數斷言仍讀正式檔', JSON.parse(rd('data/events.json')).events.length === 155);
 
 console.log(`\n${n - f}/${n}`);

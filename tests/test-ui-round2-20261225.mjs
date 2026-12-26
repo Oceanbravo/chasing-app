@@ -49,7 +49,7 @@ t('SQL 草稿只建新表、不改現有表權限',
 t('詳情當前輪藍線其餘灰線',
   css.includes('.detail-round.is-current{border-left-color:#567ACE}')
   && css.includes('border-left:3px solid #DAD4C6'));
-t('SW v41 含 event-tips.js', sw.includes("'chasing-v42'") && sw.includes('./assets/event-tips.js'));
+t('SW v41 含 event-tips.js', sw.includes("'chasing-v43'") && sw.includes('./assets/event-tips.js'));
 t('簽核 5 筆未改', founder.length === 5);
 
 const fakeWindow = {};
