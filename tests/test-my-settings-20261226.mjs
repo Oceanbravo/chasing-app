@@ -60,8 +60,8 @@ t('delete-account Edge Function 存在且驗證 JWT',
   && rd('supabase/functions/delete-account/index.ts').includes('/auth/v1/admin/users/'));
 
 // SW + 四語 + data 未改
-t('SW v45 含 me-settings.js',
-  sw.includes("'chasing-v46'") && sw.includes('./assets/me-settings.js'));
+t('SW v47 含 me-settings.js',
+  sw.includes("'chasing-v47'") && sw.includes('./assets/me-settings.js'));
 t('新增詞條四語齊全',
   ['編輯資料', '消息中心', '幫助與反饋', '退出登入', '註銷帳號', '暫無消息', '外觀', '跟隨系統']
     .every(k => lang.includes(JSON.stringify(k) + ':[')));

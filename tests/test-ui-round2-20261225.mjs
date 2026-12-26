@@ -47,9 +47,9 @@ t('SQL 草稿只建新表、不改現有表權限',
   && !sql.includes('alter table public.posts') && !sql.includes('alter table public.profiles')
   && sql.includes("status = 'pending'") && sql.includes('本輪禁止執行'));
 t('詳情當前輪藍線其餘灰線',
-  css.includes('.detail-round.is-current{border-left-color:#567ACE}')
-  && css.includes('border-left:3px solid #DAD4C6'));
-t('SW v41 含 event-tips.js', sw.includes("'chasing-v46'") && sw.includes('./assets/event-tips.js'));
+  css.includes('.detail-round.is-current{border-left-color:var(--blue)}')
+  && css.includes('border-left:3px solid var(--line)'));
+t('SW v47 含 event-tips.js', sw.includes("'chasing-v47'") && sw.includes('./assets/event-tips.js'));
 t('簽核 5 筆未改', founder.length === 5);
 
 const fakeWindow = {};

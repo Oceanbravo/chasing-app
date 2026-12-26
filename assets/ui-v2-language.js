@@ -515,7 +515,9 @@
     "剛剛":["刚刚", "Just now", "방금"],
     "用戶":["用户", "User", "사용자"],
     "使用 Google 登入":["使用 Google 登录", "Continue with Google", "Google로 로그인"],
-    "已登入，收藏已同步。":["已登录，收藏已同步。", "Signed in. Saved items synced.", "로그인되었습니다. 저장 항목을 동기화했습니다."]
+    "已登入，收藏已同步。":["已登录，收藏已同步。", "Signed in. Saved items synced.", "로그인되었습니다. 저장 항목을 동기화했습니다."],
+    "點擊查看消息":["点击查看消息", "Tap to view messages", "알림 보기"],
+    "藝人篩選":["艺人筛选", "Filter by artist", "아티스트 필터"]
   };
   const valid=value=>codes.includes(value);
   let language='zh-Hant';

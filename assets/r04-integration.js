@@ -9,6 +9,7 @@
   const validDate=v=>typeof parseSafeDate==='function'&&!!parseSafeDate(v);
   const isoToday=()=>typeof shanghaiToday==='function'?shanghaiToday():(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})();
   let timelineDate='';
+  let timelineStar='all';
   const cjk=v=>typeof displayText==='function'?displayText(v):v;
   function r04EventCard(ev){
     const location=cjk([ev.city,ev.location].filter(Boolean).join(' · ') || t('場館待官方確認'));
@@ -244,17 +245,39 @@
     const host=$('#r04TimelinePanel');
     if(!host?.getClientRects().length||!window.ChasingDatabase)return;
     disposeTimeline?.();
+    // Share artist naming (e.g. NAYEON) but never the home filter.
+    const events=(ChasingDatabase.events||[]).filter(ev=>ev && validDate(ev.date)
+      && (typeof REMOVED_EVENT_IDS==='undefined'||!REMOVED_EVENT_IDS.has(ev.id)));
+    const artist=ev=>sText(window.eventArtistKey?.(ev) ?? ev.star);
+    const stars=['all', ...new Set(events.map(artist).filter(Boolean))];
+    if(!stars.includes(timelineStar))timelineStar='all';
+    const filteredEvents=timelineStar==='all'?events:events.filter(ev=>artist(ev)===timelineStar);
     const byDate=new Map();
-    for(const ev of ChasingDatabase.events){
-      if(!validDate(ev.date))continue;
+    for(const ev of filteredEvents){
       if(!byDate.has(ev.date))byDate.set(ev.date,[]);
       byDate.get(ev.date).push(ev);
     }
     const today=isoToday(),days=timelineDays(byDate.keys(),today);
     const month=new Intl.DateTimeFormat(document.documentElement.lang,{year:'numeric',month:'long',timeZone:'UTC'});
-    host.innerHTML=`<div class="xy-month"></div>
+    const starTabs=stars.map(s=>{
+      const on=s===timelineStar;
+      const label=s==='all'?t('全部'):s;
+      return `<button type="button" role="tab" aria-selected="${on}" class="xy-artist${on?' is-on':''}" data-timeline-star="${esc(s)}">${esc(label)}</button>`;
+    }).join('');
+    host.innerHTML=`<div class="xy-artists" role="tablist" aria-label="${esc(t('藝人篩選'))}">${starTabs}</div>
+      <div class="xy-month"></div>
       <div class="xy-strip" role="group" tabindex="0" aria-label="${esc(t('日期與場次'))}">${rail}</div>
       <div class="xy-agenda"></div>`;
+    const bar=host.querySelector('.xy-artists'), selected=bar.querySelector('.is-on');
+    bar.scrollLeft=selected.getBoundingClientRect().left-bar.getBoundingClientRect().left+(selected.offsetWidth-bar.clientWidth)/2;
+    host.querySelectorAll('[data-timeline-star]').forEach(btn=>{
+      btn.onclick=()=>{
+        const next=btn.getAttribute('data-timeline-star')||'all';
+        if(next===timelineStar)return;
+        timelineStar=next;
+        renderR04Timeline();
+      };
+    });
     const strip=host.querySelector('.xy-strip'),agenda=host.querySelector('.xy-agenda');
     const cache=new Map();
     const rowsFor=date=>{
@@ -384,11 +407,11 @@
   if(typeof PAGE_TITLES!=='undefined')Object.assign(PAGE_TITLES,{discover:'首頁',lineup:'藝人名錄',calendar:'活動',spots:'地圖',fanhub:'FanHub',profile:'我的',settings:'設定'});
   if(typeof window.switchPage==='function'){
     const originalSwitch=window.switchPage;
-    window.switchPage=function(page){const result=originalSwitch.apply(this,arguments);const tab=page==='settings'?'profile':page==='lineup'?'discover':page==='spots'?'calendar':page;$$('[data-r04-route]').forEach(b=>{const on=b.dataset.r04Route===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='lineup')renderR04Lineup();if(page==='calendar'||page==='spots'){renderR04Timeline();if((window.__chasingEventsView||'calendar')==='map'){renderR04Spots();window.ChasingVenueMap?.mountSpots();}}if(page==='profile')renderR04Plan();return result;};
+    window.switchPage=function(page){const result=originalSwitch.apply(this,arguments);const tab=page==='settings'?'profile':page==='lineup'?'discover':page==='spots'?'calendar':page;$$('[data-r04-route]').forEach(b=>{const on=b.dataset.r04Route===tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='lineup')renderR04Lineup();if(page==='calendar'||page==='spots'){renderR04Timeline();if((window.__chasingEventsView||'timeline')==='map'){renderR04Spots();window.ChasingVenueMap?.mountSpots();}}if(page==='profile')renderR04Plan();return result;};
   }
   if(typeof window.renderEvents==='function'){
     const originalRenderEvents=window.renderEvents;
-    window.renderEvents=function(){const out=originalRenderEvents.apply(this,arguments);if(document.getElementById('page-lineup')?.classList.contains('active'))renderR04Lineup();if(document.getElementById('page-calendar')?.classList.contains('active')&&(window.__chasingEventsView||'calendar')==='map')renderR04Spots();if(document.getElementById('page-profile')?.classList.contains('active'))renderR04Plan();return out;};
+    window.renderEvents=function(){const out=originalRenderEvents.apply(this,arguments);if(document.getElementById('page-lineup')?.classList.contains('active'))renderR04Lineup();if(document.getElementById('page-calendar')?.classList.contains('active')&&(window.__chasingEventsView||'timeline')==='map')renderR04Spots();if(document.getElementById('page-profile')?.classList.contains('active'))renderR04Plan();return out;};
   }
   if(typeof window.renderCalendar==='function'){
     const originalCalendar=window.renderCalendar;
@@ -414,6 +437,6 @@
     renderR04All();
     updateOfflineBar();
   });
-  window.addEventListener('chasing-venues-ready',()=>{if(document.getElementById('page-calendar')?.classList.contains('active')&&(window.__chasingEventsView||'calendar')==='map')renderR04Spots();});
+  window.addEventListener('chasing-venues-ready',()=>{if(document.getElementById('page-calendar')?.classList.contains('active')&&(window.__chasingEventsView||'timeline')==='map')renderR04Spots();});
   document.addEventListener('DOMContentLoaded',()=>{setTimeout(renderR04All,0);});
 })();

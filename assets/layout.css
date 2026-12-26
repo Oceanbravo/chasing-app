@@ -7,22 +7,22 @@
 
 /* ---- FanHub ---- */
 .fanhub-intro{color:var(--text-2);font-size:14px;line-height:1.7;margin:0 0 8px;max-width:680px}
-.fanhub-how{border-left:2px solid #567ACE;background:var(--surface);padding:12px 14px;margin:14px 0 22px;font-size:13px;line-height:1.7;color:var(--text-2)}
+.fanhub-how{border-left:2px solid var(--blue);background:var(--surface);padding:12px 14px;margin:14px 0 22px;font-size:13px;line-height:1.7;color:var(--text-2)}
 .fanhub-how b{color:var(--text)}
 .fanhub-event{border-top:1px solid var(--border);padding:16px 0 6px}
 .fanhub-event-head{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
-.fanhub-date{color:#567ACE;font-size:13px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.fanhub-date{color:var(--blue);font-size:13px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 .fanhub-event h3{font-size:16.5px;margin:0 0 4px;line-height:1.4}
 .fanhub-event h3 button{padding:0;text-align:left;font:inherit;color:inherit}
-.fanhub-event h3 button:hover{color:#567ACE}
+.fanhub-event h3 button:hover{color:var(--blue)}
 .fanhub-meta{color:var(--text-2);font-size:13px;overflow-wrap:anywhere}
 .fanhub-event .fan-spots{margin:10px 0 12px}
 .fanhub-empty{color:var(--text-3);font-size:13.5px;padding:10px 0 14px}
-.fanhub-count{color:#567ACE;font-weight:700;font-size:12.5px}
+.fanhub-count{color:var(--blue);font-weight:700;font-size:12.5px}
 .plan-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 26px}
 .plan-links button{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border:1px solid var(--border);background:var(--surface);font-size:14px;font-weight:650;color:var(--text);text-align:left}
-.plan-links button:hover{border-color:#567ACE;color:#567ACE}
-.plan-links svg{width:18px;height:18px;flex-shrink:0;color:#567ACE}
+.plan-links button:hover{border-color:var(--blue);color:var(--blue)}
+.plan-links svg{width:18px;height:18px;flex-shrink:0;color:var(--blue)}
 
 /* ---- 桌面（≥769px）：側邊欄 ---- */
 @media(min-width:769px){
@@ -30,12 +30,12 @@
   .sidebar{display:flex!important;flex-direction:column;gap:22px;width:224px;flex-shrink:0;
     position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;padding:24px 14px 18px;
     background:var(--surface);color:var(--text);border-right:1px solid var(--border);transform:none;z-index:60}
-  .sidebar .brand-mark{color:#567ACE;font-size:22px}
+  .sidebar .brand-mark{color:var(--blue);font-size:22px}
   .sidebar .bot-hint{display:none} /* 同步次數本機計數不可靠（常為 0），不展示 */
   .nav-label{color:var(--text-3)}
   .nav-item{min-height:44px;padding:10px 12px;font-size:14px;color:var(--text-2);border-radius:10px}
   .nav-item:hover{background:var(--surface-soft);color:var(--text)}
-  .nav-item.active{background:var(--accent-soft);color:#567ACE;font-weight:750}
+  .nav-item.active{background:var(--accent-soft);color:var(--blue);font-weight:750}
   .nav-item svg{width:18px;height:18px}
   .star-row{color:var(--weak);min-height:44px;padding:0 12px;border:0;background:transparent;font-size:15px;font-weight:700}
   .star-row:hover{background:transparent;color:var(--ink)}
@@ -75,43 +75,43 @@
   .tabbar button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .tabbar button.active{color:var(--ink,#16130E)}
   .tabbar button.active:before{content:none}
-  .tabbar button:focus-visible{outline:2px solid #567ACE;outline-offset:-3px}
+  .tabbar button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
   #toastBox{bottom:calc(76px + env(safe-area-inset-bottom))}
   .fanhub-event-head{grid-template-columns:78px minmax(0,1fr);gap:10px}
 }
 
 /* 雲端登入＋收藏同步（2026-12-21） */
-.cloud-card{border-left:2px solid #567ACE;background:var(--surface);padding:14px 16px;margin:0 0 18px}
+.cloud-card{border-left:2px solid var(--blue);background:var(--surface);padding:14px 16px;margin:0 0 18px}
 .cloud-card p{color:var(--text-2);font-size:13.5px;line-height:1.7;margin:6px 0 12px;overflow-wrap:anywhere}
 .cloud-form{display:grid;gap:8px;max-width:420px;margin-top:12px}
 .cloud-form label{font-size:13px;font-weight:650;color:var(--text-2)}
 .cloud-form input{min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:16px}
-.cloud-form input:focus{outline:2px solid #567ACE;outline-offset:1px}
+.cloud-form input:focus{outline:2px solid var(--blue);outline-offset:1px}
 .cloud-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .cloud-actions .btn{min-height:44px;padding:0 18px}
 .cloud-notice{font-size:13.5px;line-height:1.7;padding:10px 12px;border-radius:10px;background:var(--surface-soft);color:var(--text);overflow-wrap:anywhere}
 .cloud-notice.error{border-left:3px solid var(--ink,#16130E)}
-.cloud-notice.ok{border-left:3px solid #567ACE}
+.cloud-notice.ok{border-left:3px solid var(--blue)}
 #uiV2Account{scroll-margin-top:76px}
 
 /* 我的頁頂部登入＋登入彈窗＋SW 新版提示（2026-12-21） */
-.cloud-login-big{display:block;width:100%;text-align:left;border:0;border-radius:0;background:#567ACE;color:#F4F1EA;padding:18px;font-size:19px;font-weight:850;margin:0 0 18px;min-height:76px}
+.cloud-login-big{display:block;width:100%;text-align:left;border:0;border-radius:0;background:var(--blue);color:var(--on-blue);padding:18px;font-size:19px;font-weight:850;margin:0 0 18px;min-height:76px}
 .cloud-login-big small{display:block;font-size:13px;font-weight:600;opacity:.88;margin-top:5px;line-height:1.5}
 .cloud-profile-top{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:0;background:var(--surface);padding:14px 16px;margin:0 0 18px}
 .cloud-profile-top b{overflow-wrap:anywhere}
 .cloud-profile-top p{color:var(--muted);font-size:12.5px;margin:4px 0 0;overflow-wrap:anywhere}
 #cloudAuthModal .modal{width:min(440px,calc(100vw - 16px))}
 #cloudAuthModal .cloud-modal-form{display:grid;max-width:none}
-#cloudAuthModal .cloud-modal-main{min-height:52px;margin-top:12px;font-size:16px;font-weight:800;background:#567ACE;border-color:#567ACE;color:#F4F1EA;border-radius:0}
+#cloudAuthModal .cloud-modal-main{min-height:52px;margin-top:12px;font-size:16px;font-weight:800;background:var(--blue);border-color:var(--blue);color:var(--on-blue);border-radius:0}
 #swUpdateBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:400;display:grid;place-items:center;pointer-events:none}
-#swUpdateBar button{pointer-events:auto;min-height:52px;padding:0 24px;border:0;border-radius:0;background:#567ACE;color:#F4F1EA;font-size:15.5px;font-weight:800;box-shadow:none}
+#swUpdateBar button{pointer-events:auto;min-height:52px;padding:0 24px;border:0;border-radius:0;background:var(--blue);color:var(--on-blue);font-size:15.5px;font-weight:800;box-shadow:none}
 @media(min-width:769px){#swUpdateBar{bottom:24px}}
 
 /* ---- 分段標題 A+B（2026-12-23 緊急小修）：大字加粗＋場數＋粗分隔線＋吸頂；
    過去活動整體降透明度灰化＋「已結束」標識，未來正常。只改樣式/渲染。 ---- */
 :root{--sec-sticky-top:0px}
 @media(max-width:768px){:root{--sec-sticky-top:calc(56px + env(safe-area-inset-top))}} /* 手機頂欄含安全區；首頁 E3 無頂欄時由下方覆為 0 */
-.sec-count{font-size:13px;font-weight:800;color:#567ACE;letter-spacing:0;white-space:nowrap}
+.sec-count{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:0;white-space:nowrap}
 /* 列表內分段（首頁即將/過去、藝人即將、過往折疊、時間軸時區/未確認、場館索引、已收藏）：吸頂 */
 .list-section-head,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3,
 .ui-v2-places-title,#page-profile section>h2{
@@ -159,13 +159,36 @@
 /* ============ E3 首頁視覺（最終權威層，2026-12-25） ============ */
 :root{
   --paper:#F4F1EA;--ink:#16130E;--blue:#567ACE;--mute:#6E685A;--weak:#8A8474;--line:#DAD4C6;
-  --ticket-time:#8FB0EA;--watermark:#D8D2C2;
+  --card:var(--paper);--warm:#C4B2A3;--on-blue:#F4F1EA;--danger-red:#C62828;--badge-red:#D93025;
+  --ticket-bg:var(--ink);--ticket-fg:var(--paper);--ticket-time:#8FB0EA;--bg-notch:var(--paper);
+  --ticket-barcode:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28'%3E%3Crect fill='%23F4F1EA' x='0' width='2' height='28'/%3E%3Crect fill='%23F4F1EA' x='4' width='1' height='28'/%3E%3Crect fill='%23F4F1EA' x='8' width='3' height='28'/%3E%3Crect fill='%23F4F1EA' x='13' width='1' height='28'/%3E%3Crect fill='%23F4F1EA' x='16' width='2' height='28'/%3E%3Crect fill='%23F4F1EA' x='21' width='1' height='28'/%3E%3C/svg%3E");
+  --watermark:#D8D2C2;
   --bg:var(--paper);--surface:var(--paper);--surface-soft:var(--paper);--border:var(--line);
   --text:var(--ink);--text-2:var(--mute);--text-3:var(--weak);--accent:var(--blue);
   --accent-soft:var(--paper);--accent-2:var(--blue);--ui-v2-paper:var(--paper);--ui-v2-ink:var(--ink);--ui-v2-blue:var(--blue);
   --radius-l:0;--radius-m:0;--radius-s:0;--shadow-s:none;--shadow-m:none;
 }
+[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#141B26;--card:#23334D;--ink:#EEE8E3;--blue:#8FA8C4;--mute:#9DB2C9;--weak:#7C8DA3;--line:#2E415E;
+  --warm:#C4B2A3;--on-blue:#0F141D;--bg-notch:#1C2B3F;
+  --bg-gradient:linear-gradient(180deg,#1C2B3F 0%,#141B26 48%,#0F141D 100%);
+  --ticket-bg:#EEE8E3;--ticket-fg:#1C2B3F;--ticket-time:#1C2B3F;
+  --ticket-barcode:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28'%3E%3Crect fill='%231C2B3F' x='0' width='2' height='28'/%3E%3Crect fill='%231C2B3F' x='4' width='1' height='28'/%3E%3Crect fill='%231C2B3F' x='8' width='3' height='28'/%3E%3Crect fill='%231C2B3F' x='13' width='1' height='28'/%3E%3Crect fill='%231C2B3F' x='16' width='2' height='28'/%3E%3Crect fill='%231C2B3F' x='21' width='1' height='28'/%3E%3C/svg%3E");
+  --watermark:rgba(157,178,201,.28);
+  --bg:#141B26;--surface:#23334D;--surface-soft:#1C2B3F;--border:#2E415E;
+  --text:#EEE8E3;--text-2:#9DB2C9;--text-3:#7C8DA3;--accent:#8FA8C4;
+  --accent-soft:#1C2B3F;--accent-2:#8FA8C4;--sidebar-bg:#141B26;
+  --ui-v2-paper:#141B26;--ui-v2-ink:#EEE8E3;--ui-v2-blue:#8FA8C4;
+  --danger:#C4B2A3;--warn:#C4B2A3;
+}
 html,body{background:var(--paper);color:var(--ink);overflow-x:hidden}
+html[data-theme="dark"],html[data-theme="dark"] body{
+  background-color:#0F141D;
+  background-image:var(--bg-gradient);
+  background-attachment:fixed;
+  color:var(--ink);
+}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 .e3-star,.e3-wordmark .e3-star,.e3-tab-star{
   font-weight:300;color:var(--blue);font-style:normal;
@@ -219,24 +242,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 .e3-artist .e3-star{margin-left:4px;font-size:14px}
 .e3-ticket.next-deadline-bar,.next-deadline-bar.e3-ticket{
   display:block;position:relative;margin:8px 9px 18px;padding:16px 22px 14px;
-  background:var(--ink);color:var(--paper);border:0;border-radius:0;cursor:pointer;
+  background:var(--ticket-bg);color:var(--ticket-fg);border:0;border-radius:0;cursor:pointer;
   max-width:calc(100% - 18px);
 }
 .e3-ticket[hidden]{display:none}
 .e3-ticket:before,.e3-ticket:after{
   content:"";position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;
-  background:var(--paper);border-radius:50%;
+  background:var(--bg-notch);border-radius:50%;
 }
 .e3-ticket:before{left:-9px}
 .e3-ticket:after{right:-9px}
-.e3-ticket-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.06em;color:var(--paper)}
+.e3-ticket-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.06em;color:var(--ticket-fg)}
 .e3-ticket-remain{font-variant-numeric:tabular-nums;white-space:nowrap}
 .e3-ticket-time{margin-top:10px;font-size:28px;font-weight:900;line-height:1.1;color:var(--ticket-time);font-variant-numeric:tabular-nums}
-.e3-ticket-title{margin-top:8px;font-size:15px;font-weight:700;color:var(--paper)}
+.e3-ticket-title{margin-top:8px;font-size:15px;font-weight:700;color:var(--ticket-fg)}
 .e3-ticket-barcode{
   margin-top:12px;height:28px;
   background-color:transparent;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28'%3E%3Crect fill='%23F4F1EA' x='0' width='2' height='28'/%3E%3Crect fill='%23F4F1EA' x='4' width='1' height='28'/%3E%3Crect fill='%23F4F1EA' x='8' width='3' height='28'/%3E%3Crect fill='%23F4F1EA' x='13' width='1' height='28'/%3E%3Crect fill='%23F4F1EA' x='16' width='2' height='28'/%3E%3Crect fill='%23F4F1EA' x='21' width='1' height='28'/%3E%3C/svg%3E");
+  background-image:var(--ticket-barcode);
   background-repeat:repeat-x;background-size:26px 28px;
 }
 .e3-sec-num{color:var(--blue);font-weight:900;margin-right:6px}
@@ -257,7 +280,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 #page-discover .ui-v2-home-event h3{margin:0 0 6px;font-size:15.5px;font-weight:800;line-height:1.35}
 #page-discover .ui-v2-home-event h3 button{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  font-size:15.5px;font-weight:800;color:#567ACE;min-height:44px;
+  font-size:15.5px;font-weight:800;color:var(--blue);min-height:44px;
 }
 .e3-meta{margin:0;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
 .e3-status-ok{color:var(--blue);font-weight:700}
@@ -310,7 +333,60 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 .cal-cell .lane{background:var(--paper);color:var(--blue)}
 [data-theme="dark"] .hero,[data-theme="dark"] .safety,[data-theme="dark"] .tag.green,
 [data-theme="dark"] .ev-live,[data-theme="dark"] .badge,[data-theme="dark"] .contact-warn,
-[data-theme="dark"] .th-ok,[data-theme="dark"] .cal-cell .lane{background:var(--paper);color:var(--ink)}
+[data-theme="dark"] .th-ok,[data-theme="dark"] .cal-cell .lane{background:var(--card);color:var(--ink)}
+[data-theme="dark"] .sidebar,[data-theme="dark"] .topbar,[data-theme="dark"] .tabbar{background:var(--paper);border-color:var(--line)}
+[data-theme="dark"] .modal{background:var(--card);color:var(--ink);border-color:var(--line)}
+[data-theme="dark"] .overlay{background:rgba(15,20,29,.78)}
+[data-theme="dark"] #cloudAuthModal.overlay{background:rgba(15,20,29,.84)}
+[data-theme="dark"] #cloudAuthModal .modal{background:var(--card);border-color:var(--line)}
+[data-theme="dark"] #cloudAuthModal .cloud-modal-form input{background:var(--surface-soft);border-color:var(--line);color:var(--ink)}
+[data-theme="dark"] #page-calendar,[data-theme="dark"] #page-settings,[data-theme="dark"] #page-fanhub,
+[data-theme="dark"] #page-discover,[data-theme="dark"] #page-lineup,[data-theme="dark"] #page-profile{
+  background:transparent;color:var(--ink);
+}
+[data-theme="dark"] .nav-item.active{background:var(--card);color:var(--blue)}
+[data-theme="dark"] .nav-item:hover{background:var(--surface-soft);color:var(--ink)}
+[data-theme="dark"] .e3-status-ok,[data-theme="dark"] .sec-count,[data-theme="dark"] .fanhub-date,
+[data-theme="dark"] .fanhub-count,[data-theme="dark"] .detail-title,[data-theme="dark"] .fan-post-title,
+[data-theme="dark"] .sidebar .brand-mark{color:var(--blue)}
+[data-theme="dark"] .detail-official-btn{background:var(--warm);color:#1C2B3F}
+[data-theme="dark"] .list-section-head,[data-theme="dark"] .ui-v2-fold>summary,
+[data-theme="dark"] .ui-v2-zone>h2,[data-theme="dark"] .r04-unplaced>h3,
+[data-theme="dark"] .ui-v2-places-title,[data-theme="dark"] #page-profile section>h2{
+  background:var(--paper);
+}
+[data-theme="dark"] .me-group,[data-theme="dark"] .r04-spot,[data-theme="dark"] .r04-plan-row,
+[data-theme="dark"] .fan-post-detail{
+  background:transparent;
+}
+[data-theme="dark"] #page-discover .toolbar .field,[data-theme="dark"] #page-discover .sel,
+[data-theme="dark"] #page-settings .sel,[data-theme="dark"] #page-settings input,
+[data-theme="dark"] .tip-field textarea,[data-theme="dark"] .tip-field input,
+[data-theme="dark"] #deleteAccountConfirmInput{
+  background:var(--card);color:var(--ink);border-color:var(--line);
+}
+[data-theme="dark"] .cloud-card,[data-theme="dark"] .cloud-profile-top{
+  background:var(--card);border-color:var(--line);
+}
+[data-theme="dark"] #typeFilters button{border-radius:0;background:transparent;color:var(--mute)}
+[data-theme="dark"] #typeFilters button.on{color:var(--blue);border-bottom-color:var(--blue)}
+[data-theme="dark"] .me-hero-action{color:var(--warm)}
+[data-theme="dark"] #page-discover .e3-artist.is-on{color:var(--ink)}
+[data-theme="dark"] #page-discover .e3-artist-all{color:var(--blue)}
+[data-theme="dark"] #calGrid .has span:after{background:var(--blue)}
+[data-theme="dark"] #calGrid [aria-current] span{outline-color:var(--blue)}
+[data-theme="dark"] #calGrid [aria-pressed=true] span{color:var(--blue)}
+[data-theme="dark"] .settings-delete-link,[data-theme="dark"] .delete-error{color:#E57373}
+[data-theme="dark"] .switch.me-rect-switch.on{background:var(--blue);border-color:var(--blue)}
+[data-theme="dark"] .switch.me-rect-switch.on:before{background:var(--paper);border-color:var(--blue)}
+[data-theme="dark"] .switch.me-rect-switch{background:var(--surface-soft);border-color:var(--line)}
+[data-theme="dark"] .switch.me-rect-switch:before{background:var(--ink);border-color:var(--ink)}
+[data-theme="dark"] #r04TimelinePanel .xy-strip [aria-current] b{text-shadow:0 5px 12px rgba(143,168,196,.38)}
+[data-theme="dark"] #r04TimelinePanel .xy-arc .selected time{text-shadow:0 3px 9px rgba(143,168,196,.35)}
+[data-theme="dark"] #r04TimelinePanel .xy-focus strong{text-shadow:0 5px 12px rgba(143,168,196,.35)}
+[data-theme="dark"] #r04TimelinePanel .xy-rail{stroke:rgba(143,168,196,.48)}
+[data-theme="dark"] #r04TimelinePanel .xy-next{border-top-color:var(--line)}
+[data-theme="dark"] #r04TimelinePanel .xy-arc .selected:before{box-shadow:0 0 0 6px rgba(143,168,196,.2)}
 
 /* ============ 本輪：桌面容器、設定頁、頭像登入層（最終權威層） ============ */
 html,body{overflow-x:hidden}
@@ -390,10 +466,10 @@ html,body{overflow-x:hidden}
 
 /* ============ UI 第二輪：詳情／FanHub／日曆／設定／報料（E3 四色） ============ */
 .detail-map-search{margin:12px 0;padding:0;border:0;background:transparent}
-.detail-map-search .sec-link{min-height:44px;display:inline-flex;align-items:center;color:#567ACE;font-weight:700}
+.detail-map-search .sec-link{min-height:44px;display:inline-flex;align-items:center;color:var(--blue);font-weight:700}
 .detail-title-block{padding:4px 0 12px;border-bottom:2px solid var(--ink)}
 .detail-kicker{font-size:13px;color:var(--mute);letter-spacing:.02em}
-.detail-title{font-size:22px;font-weight:800;line-height:1.35;margin:6px 0;overflow-wrap:anywhere;color:#567ACE}
+.detail-title{font-size:22px;font-weight:800;line-height:1.35;margin:6px 0;overflow-wrap:anywhere;color:var(--blue)}
 .detail-when,.detail-days{font-size:13.5px;color:var(--ink);line-height:1.55}
 .detail-days{margin-top:4px;font-weight:750}
 .detail-skel{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
@@ -401,8 +477,8 @@ html,body{overflow-x:hidden}
 .detail-skel h4 .e3-sec-num{margin-right:8px;color:var(--blue);font-variant-numeric:tabular-nums}
 .detail-skel p,.detail-skel li,.detail-legacy,.detail-source{font-size:14px;line-height:1.65;color:var(--ink)}
 .detail-elig-sum{margin:0 0 12px}
-.detail-round{margin:0 0 12px;padding:0 0 0 12px;border-left:3px solid #DAD4C6}
-.detail-round.is-current{border-left-color:#567ACE}
+.detail-round{margin:0 0 12px;padding:0 0 0 12px;border-left:3px solid var(--line)}
+.detail-round.is-current{border-left-color:var(--blue)}
 .detail-round-name{font-weight:800;margin-bottom:4px}
 .detail-round-deadline b{font-weight:800}
 .detail-official-btn{
@@ -443,7 +519,7 @@ html,body{overflow-x:hidden}
 .fan-post-title{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   border:0;background:none;padding:0;margin:0;text-align:left;font:inherit;
-  font-size:16px;font-weight:750;color:#567ACE;min-height:44px;cursor:pointer;
+  font-size:16px;font-weight:750;color:var(--blue);min-height:44px;cursor:pointer;
 }
 .fan-post-go{color:var(--mute);font-size:20px;line-height:1}
 .fan-post-detail{grid-column:1 / -1;padding:4px 0 8px}
@@ -577,7 +653,7 @@ html,body{overflow-x:hidden}
 
 .edition .day-event.is-past{color:var(--mute)}
 #page-fanhub .fan-spots-note{color:var(--mute);margin-top:16px}
-body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]){
+html:not([data-theme="dark"]) body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]){
   --mute:#686868;--weak:#909090;--line:rgb(144 144 144 / 50%);
 }
 body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .topbar,
@@ -1068,9 +1144,24 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 #page-profile .tip-queue-block{margin:8px 0}
 
 /* Timeline only. The rail and ring share a fixed centre. */
-#r04TimelinePanel{--xy-blue:#567ACE;--xy-ink:#16130E;text-align:center;max-width:1060px;margin:auto}
+#r04TimelinePanel{--xy-blue:var(--blue);--xy-ink:var(--ink);text-align:center;max-width:1060px;margin:auto}
 #r04TimelinePanel button{border:0;border-radius:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit}
-.xy-month{margin-top:22px;font-size:17px;font-weight:650}
+.xy-artists{
+  display:flex;align-items:center;justify-content:safe center;gap:4px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  padding:2px 0 8px;
+}
+.xy-artists::-webkit-scrollbar{display:none}
+.xy-artist{
+  flex:0 0 auto;min-width:44px;min-height:36px;padding:0 10px!important;
+  font-size:13.5px!important;font-weight:600!important;color:var(--weak)!important;
+  white-space:nowrap;border-bottom:2px solid transparent!important;
+}
+.xy-artist.is-on{
+  color:var(--xy-blue)!important;font-weight:800!important;
+  border-bottom-color:var(--xy-blue)!important;
+}
+.xy-month{margin-top:14px;font-size:17px;font-weight:650}
 .xy-strip,.xy-arc{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .xy-strip:active,.xy-arc:active{cursor:grabbing}
 .xy-strip{height:calc(116px + var(--bend));perspective:660px;font-variant-numeric:tabular-nums}
@@ -1100,3 +1191,95 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 
 .xy-next{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .xy-strip:focus:not(:focus-visible),.xy-arc:focus:not(:focus-visible){outline:none}
+
+/* ---- 底欄「我的」未讀紅點 ---- */
+.tabbar-dot{
+  position:absolute;
+  top:10px;
+  right:calc(50% - 22px);
+  width:7px;
+  height:7px;
+  border-radius:50%!important;
+  background:var(--badge-red,#D93025);
+  pointer-events:none;
+}
+.tabbar-dot[hidden]{display:none}
+
+/* ---- 應用內通知頂部橫幅 ---- */
+.inapp-banner{
+  position:fixed;
+  top:calc(10px + env(safe-area-inset-top));
+  left:12px;
+  right:12px;
+  max-width:520px;
+  margin:0 auto;
+  z-index:500;
+  display:flex;
+  align-items:stretch;
+  background:var(--card,var(--paper));
+  color:var(--ink);
+  border:1px solid var(--ink);
+  border-left:3px solid var(--blue);
+  border-radius:0;
+}
+.inapp-banner[hidden]{display:none}
+.inapp-banner-body{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:11px 12px;
+  border:0;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+.inapp-banner-body b{font-size:13.5px;font-weight:750;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inapp-banner-body span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inapp-banner-close{
+  flex:0 0 42px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-left:1px solid var(--line);
+  background:transparent;
+  color:var(--mute);
+  font-size:18px;
+  line-height:1;
+  cursor:pointer;
+}
+.inapp-banner-close:hover{color:var(--ink)}
+
+/* ---- 外觀三選：手繪符號 SVG ---- */
+.theme-picker-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  padding-top:12px;
+  padding-bottom:16px;
+}
+.theme-picker-opt{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:88px;
+  padding:12px 6px;
+  border:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+}
+.theme-picker-opt .theme-symbol{display:block;color:var(--ink)}
+.theme-picker-opt.is-on{
+  border-color:var(--blue);
+  color:var(--blue);
+  background:var(--surface-soft,transparent);
+}
+.theme-picker-opt.is-on .theme-symbol{color:var(--blue)}
