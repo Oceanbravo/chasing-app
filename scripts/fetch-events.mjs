@@ -1055,8 +1055,10 @@ const AESPAJP_NEWS_URL = 'https://aespa-official.jp/news/';
 const AESPAJP_KEYWORDS = ['LIVE TOUR', '先行', '受付', 'ファンミーティング',
   'コンサート', '公演', 'サイン会', '握手会', '特典会', 'イベント'];
 const TWICE_NOTICE_URL = 'https://twice.jype.com/notice';
-// 活动词命中才进待核：NAYEON solo 宣传（MV/预告/生日）不进；
-// TWICE 团体活动公告同样命中，star 记 NAYEON 进待核由人工判是否相关。
+// 只收 NAYEON 本人活动公告（2026-12-27 创始人定：TWICE 团体不用管，只管
+// NAYEON）：标题须同时含 NAYEON/나연/ナヨン 与活动词才进待核；
+// TWICE 团体活动公告、NAYEON solo 宣传（MV/预告/生日）都不进。
+const NAYEON_NAME_KEYWORDS = ['NAYEON', '나연', 'ナヨン'];
 const TWICE_ACTIVITY_KEYWORDS = ['CONCERT', 'FAN MEETING', 'FANMEETING', 'MEET & GREET',
   'MEET&GREET', 'SHOWCASE', 'TOUR', 'ミート＆グリート', 'ファンミーティング',
   'コンサート', 'サイン会', '握手会', '特典会', '팬미팅', '콘서트', '쇼케이스', '팬사인'];
@@ -1156,6 +1158,7 @@ export function twiceNoticeToEvents(items, now = new Date()) {
   const out = [];
   for (const it of items || []) {
     if (now - new Date(it.pubDate + 'T00:00:00Z') > NOTICE_WINDOW_MS) continue;
+    if (!NAYEON_NAME_KEYWORDS.some((k) => it.title.toUpperCase().includes(k.toUpperCase()))) continue;
     if (!TWICE_ACTIVITY_KEYWORDS.some((k) => it.title.toUpperCase().includes(k.toUpperCase()))) continue;
     const ev = makeAutoEvent({
       id: `auto-twice-notice-${it.num}`,
@@ -1168,7 +1171,7 @@ export function twiceNoticeToEvents(items, now = new Date()) {
       rawText: it.title,
       extraTags: ['公告待核'],
     });
-    ev.desc = '自动抓取（TWICE 官网 Notice 公告发现），date 为公告发布日占位、非活动日期；TWICE 团体公告与 NAYEON 是否相关须人工判，逐场核实后写 curated。';
+    ev.desc = '自动抓取（TWICE 官网 Notice 公告发现，只收标题含 NAYEON 的活动公告），date 为公告发布日占位、非活动日期；逐场核实后写 curated。';
     out.push(ev);
   }
   return out;

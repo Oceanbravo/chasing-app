@@ -40,20 +40,23 @@ t('aespa ticket_url 为单条链接', aEvents[0].ticket_url === 'https://aespa-o
 // --- TWICE 解析：Next.js SSR 锚点，script 内副本不重复计数 ---
 const twiceHtml = `<div class="noticeList"><ul>
 <li><a href="/notice/aaaa1111?NoticeNumber=1460"><p class="cate">1460</p><p class="nc_in"><span class="tit">TWICE WORLD TOUR IN SEOUL CONCERT 안내</span><span class="date">2026-12-20</span></p></a></li>
+<li><a href="/notice/dddd4444?NoticeNumber=1461"><p class="cate">1461</p><p class="nc_in"><span class="tit">NAYEON FAN MEETING IN TOKYO 안내</span><span class="date">2026-12-22</span></p></a></li>
 <li><a href="/notice/bbbb2222?NoticeNumber=1459"><p class="cate">1459</p><p class="nc_in"><span class="tit">NAYEON “BABY ANGEL” M/V</span><span class="date">2026-11-20</span></p></a></li>
 <li><a href="/notice/cccc3333?NoticeNumber=1458"><p class="cate">1458</p><p class="nc_in"><span class="tit">Happy Birthday MOMO</span><span class="date">2026-11-09</span></p></a></li>
 </ul></div>
 <script>self.__next_f.push([1,"href=\\"/notice/aaaa1111?NoticeNumber=1460\\""])</script>`;
 const tItems = parseTwiceNoticeList(twiceHtml);
-t('twice 解析 3 条 script 不重复', tItems.length === 3);
+t('twice 解析 4 条 script 不重复', tItems.length === 4);
 t('twice 编号/标题/日期', tItems[0].num === 1460
   && tItems[0].title === 'TWICE WORLD TOUR IN SEOUL CONCERT 안내' && tItems[0].pubDate === '2026-12-20');
 const tEvents = twiceNoticeToEvents(tItems, new Date('2026-12-27T00:00:00Z'));
-t('twice 活动词过滤剩 1 条（MV/生日不进）', tEvents.length === 1);
+t('twice 只收 NAYEON 活动剩 1 条（MV/生日不进）', tEvents.length === 1);
+t('twice 团体活动公告被过滤（只管 NAYEON）', !tEvents.some((e) => e.id === 'auto-twice-notice-1460'));
+t('twice NAYEON 活动公告进候选', tEvents.some((e) => e.id === 'auto-twice-notice-1461'));
 t('twice 候选 star/id/链接', tEvents[0].star === 'NAYEON'
-  && tEvents[0].id === 'auto-twice-notice-1460'
-  && tEvents[0].ticket_url === 'https://twice.jype.com/notice/aaaa1111?NoticeNumber=1460');
-t('twice desc 明说团体人工判', tEvents[0].desc.includes('人工判') && tEvents[0].tags.includes('公告待核'));
+  && tEvents[0].id === 'auto-twice-notice-1461'
+  && tEvents[0].ticket_url === 'https://twice.jype.com/notice/dddd4444?NoticeNumber=1461');
+t('twice desc 明说只收 NAYEON', tEvents[0].desc.includes('只收标题含 NAYEON') && tEvents[0].tags.includes('公告待核'));
 
 // --- 故障注入：失败进 errors 不静默、结构异常按失败、翻页部分失败记 partialErrors ---
 const realFetch = globalThis.fetch;
