@@ -340,8 +340,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
    body::before 渐变(#1C2B3F→#141B26→#0F141D)上形成整条色差、滚动晃眼。
    改半透明同色系+毛玻璃透出渐变；iOS Safari 需 -webkit- 前缀。浅色纸色与页底同色无色带，不动。 */
 [data-theme="dark"] .sidebar,[data-theme="dark"] .topbar,[data-theme="dark"] .tabbar{
-  background:rgba(20,27,38,.38);border-color:var(--line);
-  -webkit-backdrop-filter:blur(20px) saturate(1.1);backdrop-filter:blur(20px) saturate(1.1);
+  background:rgba(20,27,38,.20);border-color:var(--line);
+  -webkit-backdrop-filter:blur(24px) saturate(1.05);backdrop-filter:blur(24px) saturate(1.05);
 }
 [data-theme="dark"] .modal{background:var(--card);color:var(--ink);border-color:var(--line)}
 [data-theme="dark"] .overlay{background:rgba(15,20,29,.78)}
@@ -361,8 +361,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 [data-theme="dark"] .list-section-head,[data-theme="dark"] .ui-v2-fold>summary,
 [data-theme="dark"] .ui-v2-zone>h2,[data-theme="dark"] .r04-unplaced>h3,
 [data-theme="dark"] .ui-v2-places-title,[data-theme="dark"] #page-profile section>h2{
-  background:rgba(20,27,38,.32);
-  -webkit-backdrop-filter:blur(20px) saturate(1.1);backdrop-filter:blur(20px) saturate(1.1);
+  background:rgba(20,27,38,.13);
+  -webkit-backdrop-filter:blur(24px) saturate(1.05);backdrop-filter:blur(24px) saturate(1.05);
   text-shadow:0 1px 8px rgba(15,20,29,.65);
 }
 [data-theme="dark"] .me-group,[data-theme="dark"] .r04-spot,[data-theme="dark"] .r04-plan-row,
@@ -1307,3 +1307,29 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
   .cal-e3.month-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
   #calGrid button{height:auto}
 }
+
+/* ---- 日历船舵轮（2026-12-27 定稿）：只留 Month、艺人多选、船舵、微色差板块 ---- */
+/* 浅色吸顶条微色差：纸色微透+蓝灰薄染，能看出板块不整条晃眼 */
+.list-section-head,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3,
+.ui-v2-places-title,#page-profile section>h2{
+  background:rgba(240,236,226,.86);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.cal-month-label{font-size:15px;font-weight:800;letter-spacing:.08em;color:var(--ink)}
+.cal-ics-btn{min-height:40px;padding:0 14px;border:1px solid #567ACE;border-radius:0;background:transparent;color:#567ACE;font-size:12.5px;font-weight:700;box-shadow:none;cursor:pointer}
+[data-theme="dark"] .cal-ics-btn{border-color:#8FA8C4;color:#8FA8C4}
+.cal-artist-row{display:flex;gap:18px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cal-artist-row::-webkit-scrollbar{display:none}
+.cal-artist{flex:none;border:0;border-radius:0;background:transparent;box-shadow:none;padding:4px 0;font-size:15px;font-weight:600;color:var(--weak);cursor:pointer}
+.cal-artist.is-on{color:var(--ink);font-weight:800;border-bottom:2px solid #567ACE}
+#calGrid{position:relative;background:rgba(86,122,206,.07);border:1px solid var(--line);padding:10px 6px}
+[data-theme="dark"] #calGrid{background:rgba(35,51,77,.55)}
+#calSide{background:rgba(86,122,206,.07);border:1px solid var(--line);padding:12px 14px}
+[data-theme="dark"] #calSide{background:rgba(35,51,77,.55)}
+.cal-sel-hl{position:absolute;background:#567ACE;box-shadow:inset 0 6px 8px rgba(255,255,255,.35);pointer-events:none;transition:left .34s cubic-bezier(.22,1.3,.36,1),top .34s cubic-bezier(.22,1.3,.36,1)}
+#calGrid .cal-day{position:relative;z-index:1}
+#calGrid .cal-day.is-sel{background:transparent;color:#fff}
+.cal-wheel-wrap{display:flex;justify-content:center;padding:14px 0 4px}
+.cal-wheel{width:84px;height:84px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform:scale(1);transition:transform .22s cubic-bezier(.22,1.4,.36,1)}
+.cal-wheel.is-pressing{transform:scale(1.4);cursor:grabbing}
+#calGrid .cal-day.is-sel span{outline:0!important}

@@ -1140,12 +1140,10 @@ input,select,textarea{font-family:inherit}
             <div class="e3-watermark cal-watermark" id="calWatermark" aria-hidden="true" hidden></div>
             <div class="cal-main">
               <div class="cal-top-e3">
-                <div class="cal-mode-switch" role="tablist" aria-label="Week / Month">
-                  <button type="button" role="tab" data-cal-mode="week" aria-selected="true" class="is-on" onclick="setCalMode('week')">Week</button>
-                  <button type="button" role="tab" data-cal-mode="month" aria-selected="false" onclick="setCalMode('month')">Month</button>
-                </div>
-                <button type="button" class="cal-tip-btn" data-tip-event="" data-ui-text="+ 報料">+ 報料</button>
+                <span class="cal-month-label">Month</span>
+                <button type="button" class="cal-ics-btn" onclick="downloadCalIcs()" data-ui-text="＋ 加入我的日曆">＋ 加入我的日曆</button>
               </div>
+              <div id="calArtistRow" class="cal-artist-row" role="group" aria-label="藝人多選"></div>
               <div class="cal-bigdate">
                 <b id="calBigDay">--</b>
                 <span class="cal-bigdate-side"><i id="calWeekday"></i><i id="calLabel"></i></span>
@@ -1157,8 +1155,7 @@ input,select,textarea{font-family:inherit}
                   <button type="button" id="calNext" onclick="shiftCalendar(1)" aria-label="下一段">›</button>
                 </span>
               </div>
-              <div id="calWeekStrip"></div>
-              <div id="calGrid" hidden></div>
+              <div id="calGrid"></div>
               <div id="calDeadline"></div>
             </div>
             <div id="calSide" aria-live="polite"></div>
@@ -3243,9 +3240,14 @@ function openDetail(id, preferSnapshot){
   if(currentEvent) window.ChasingFanSpots?.mountDetail(currentEvent, document.querySelector('#detailBody [data-fan-spots-host]')); // 只對現行活動，快照不掛物料
 }
 
-/* ---------- 日历（E3 改版 2026-12-27：Week/Month、大日期、一周条） ---------- */
-let calCursor = calFromStr(shanghaiToday()) || new Date(); // 初值与 calendarToday 同口径：上海日期，不随本机时区跳日
-let calMode = 'week';
+/* ---------- 日历（船舵轮定稿 2026-12-27：只留 Month 整月、艺人多选、船舵转日期、.ics 导出） ---------- */
+let calCursor = calFromStr(shanghaiToday()) || new Date();
+const CAL_ARTISTS = ['IVE','i-dle','KiiiKiii','IU','aespa','NAYEON'];
+const CAL_WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CAL_MO = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let calArtists = (()=>{ try{ const v=JSON.parse(localStorage.getItem('chasing-cal-artists')||'[]');
+  return Array.isArray(v)?v.filter(a=>CAL_ARTISTS.includes(a)):[]; }catch(_){ return []; } })();
+let calWheelRot = 0, calWheelAnim = null;
 function calDateStr(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
@@ -3253,8 +3255,12 @@ function calFromStr(str){
   const p=parseSafeDate(str);
   return p?new Date(p.y,p.m-1,p.d):null;
 }
-function setCalMode(mode){
-  calMode = mode==='month' ? 'month' : 'week';
+function calEventVisible(ev){
+  return !calArtists.length || calArtists.includes(eventArtistKey(ev));
+}
+function toggleCalArtist(name){
+  calArtists = calArtists.includes(name) ? calArtists.filter(a=>a!==name) : [...calArtists,name];
+  try{ localStorage.setItem('chasing-cal-artists', JSON.stringify(calArtists)); }catch(_){}
   renderCalendar();
 }
 function shiftMonth(delta){
@@ -3264,25 +3270,119 @@ function shiftMonth(delta){
   calCursor=new Date(target.getFullYear(),target.getMonth(),Math.min(day,last));
   renderCalendar();
 }
-function shiftCalendar(delta){
-  if(calMode==='month'){ shiftMonth(delta); return; }
-  calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth(),calCursor.getDate()+delta*7);
-  renderCalendar();
-}
+function shiftCalendar(delta){ shiftMonth(delta); }
 function calendarToday(){
-  calCursor=calFromStr(shanghaiToday())||new Date();
+  const t=calFromStr(shanghaiToday())||new Date();
+  const diff=Math.round((t-calCursor)/86400000);
+  calCursor=t; calWheelRot+=diff*40; renderCalendar();
+}
+/* 船舵齿轮定稿 SVG：901 编码 = 9 个内齿 · 0 舵圈 · 1 个细星号*（安俞真生日彩蛋） */
+function calWheelSvg(rot){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const ink=dark?'#EEE8E3':'#16130E', mute=dark?'#9DB2C9':'#8A8474', blue='#567ACE', warm='#C4B2A3';
+  let handles='';
+  for(let i=0;i<6;i++){ const a=i*Math.PI/3,c=Math.cos(a),s=Math.sin(a);
+    handles+=`<line x1="${50+32*c}" y1="${50+32*s}" x2="${50+43*c}" y2="${50+43*s}" stroke="${warm}" stroke-width="5" stroke-linecap="round"/><circle cx="${50+43*c}" cy="${50+43*s}" r="4.6" fill="${warm}"/>`; }
+  let teeth='';
+  for(let i=0;i<9;i++) teeth+=`<rect x="47.2" y="19.6" width="5.6" height="7" rx="1.6" fill="${mute}" transform="rotate(${i*40+20} 50 50)"/>`;
+  let sp='';
+  for(let i=0;i<6;i++){ const a=i*Math.PI/3;
+    sp+=`<line x1="${50+9*Math.cos(a)}" y1="${50+9*Math.sin(a)}" x2="${50+24*Math.cos(a)}" y2="${50+24*Math.sin(a)}" stroke="${mute}" stroke-width="1.6"/>`; }
+  let ast='';
+  for(let i=0;i<3;i++){ const a=i*Math.PI/3;
+    ast+=`<line x1="${50-4.6*Math.cos(a)}" y1="${50-4.6*Math.sin(a)}" x2="${50+4.6*Math.cos(a)}" y2="${50+4.6*Math.sin(a)}" stroke="${blue}" stroke-width="1.6" stroke-linecap="round"/>`; }
+  return `<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><g transform="rotate(${rot} 50 50)">${handles}<circle cx="50" cy="50" r="32" fill="none" stroke="${ink}" stroke-width="2.8"/>${teeth}${sp}<circle cx="50" cy="50" r="8.5" fill="${dark?'#141B26':'#F4F1EA'}" stroke="${blue}" stroke-width="2.1"/>${ast}</g></svg>`;
+}
+function calWheelStep(n){
+  if(!n) return;
+  calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth(),calCursor.getDate()+n);
+  const target=calWheelRot+n*40, start=calWheelRot, t0=performance.now();
   renderCalendar();
+  if(calWheelAnim) cancelAnimationFrame(calWheelAnim);
+  const frame=t=>{ const p=Math.min(1,(t-t0)/200), e=1-Math.pow(1-p,3);
+    calWheelRot=start+(target-start)*e;
+    const w=document.getElementById('calWheel'); if(w) w.innerHTML=calWheelSvg(calWheelRot);
+    if(p<1) calWheelAnim=requestAnimationFrame(frame);
+    else { calWheelRot=target; const w2=document.getElementById('calWheel'); if(w2) w2.innerHTML=calWheelSvg(calWheelRot); } };
+  calWheelAnim=requestAnimationFrame(frame);
 }
 function selectCalDay(str){
   const d=calFromStr(str);
-  if(!d)return;
-  calCursor=d;
-  renderCalendar();
+  if(!d) return;
+  const diff=Math.round((d-calCursor)/86400000);
+  if(diff) calWheelStep(diff); else renderCalendar();
   const pressed=document.querySelector('#eventsViewCalendar [aria-pressed=true]');
-  if(pressed)pressed.focus({preventScroll:true});
+  if(pressed) pressed.focus({preventScroll:true});
+}
+function bindCalWheel(){
+  const w=document.getElementById('calWheel');
+  if(!w || w.dataset.bound) return;
+  w.dataset.bound='1';
+  let drag=null, acc=0;
+  w.addEventListener('pointerdown',e=>{ drag=e.clientX; acc=0;
+    try{ w.setPointerCapture(e.pointerId); }catch(_){}
+    w.classList.add('is-pressing'); });
+  w.addEventListener('pointermove',e=>{ if(drag===null) return;
+    const dx=e.clientX-drag; drag=e.clientX; acc+=dx;
+    while(acc>26){ acc-=26; calWheelStep(1); }
+    while(acc<-26){ acc+=26; calWheelStep(-1); } });
+  const end=()=>{ drag=null; w.classList.remove('is-pressing'); };
+  w.addEventListener('pointerup',end);
+  w.addEventListener('pointercancel',end);
+}
+/* .ics 导出：所选艺人（未选=全选）未来行程，时区换算到 UTC */
+function calTzToUtc(dateStr,timeStr,tz){
+  const [y,m,d]=dateStr.split('-').map(Number);
+  const [hh,mm]=timeStr.split(':').map(Number);
+  let utc=Date.UTC(y,m-1,d,hh,mm);
+  try{
+    for(let i=0;i<2;i++){
+      const parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+        .formatToParts(new Date(utc)).reduce((o,p)=>(o[p.type]=p.value,o),{});
+      const asUtc=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour%24,+parts.minute);
+      utc+=Date.UTC(y,m-1,d,hh,mm)-asUtc;
+    }
+  }catch(_){}
+  return new Date(utc);
+}
+function calIcsStamp(dt){ return dt.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''); }
+function calIcsEscape(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function buildCalIcs(events,todayStr){
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CHASING//Calendar//ZH','CALSCALE:GREGORIAN'];
+  const now=calIcsStamp(new Date());
+  for(const ev of events){
+    if(!ev || !parseSafeDate(ev.date) || ev.date<todayStr) continue;
+    const title=`${eventArtistKey(ev)} ${ev.shortTitle||ev.title||''}`.trim();
+    const timeMatch=String(ev.time||'').match(/(\d{1,2}):(\d{2})/);
+    lines.push('BEGIN:VEVENT',`UID:${ev.id}@chasing`,`DTSTAMP:${now}`,`SUMMARY:${calIcsEscape(title)}`);
+    if(timeMatch){
+      const start=calTzToUtc(ev.date,`${timeMatch[1].padStart(2,'0')}:${timeMatch[2]}`,ev.timezone||'Asia/Shanghai');
+      lines.push(`DTSTART:${calIcsStamp(start)}`,`DTEND:${calIcsStamp(new Date(start.getTime()+2*3600000))}`);
+    }else{
+      const d=ev.date.replace(/-/g,'');
+      const next=calDateStr(new Date(calFromStr(ev.date).getTime()+86400000)).replace(/-/g,'');
+      lines.push(`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${next}`);
+    }
+    const loc=[ev.location,ev.city].filter(Boolean).join(' · ');
+    if(loc) lines.push(`LOCATION:${calIcsEscape(loc)}`);
+    if(ev.desc) lines.push(`DESCRIPTION:${calIcsEscape(String(ev.desc).slice(0,300))}`);
+    lines.push('END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+function downloadCalIcs(){
+  const events=(ChasingDatabase.events||[]).filter(ev=>ev&&!REMOVED_EVENT_IDS.has(ev.id)&&calEventVisible(ev));
+  const ics=buildCalIcs(events,shanghaiToday());
+  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='chasing-calendar.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  toast(uiT('已生成日曆檔案，開啟即可加入手機日曆'));
 }
 function calendarDeadline(events){
-  // 只收明確截止或申請結束，不能把公布結果、演出或開放時間當截止。
   const candidates=[];
   const today=shanghaiToday();
   for(const ev of events){
@@ -3300,8 +3400,7 @@ function calendarDeadline(events){
     ?a.instant-b.instant:a.node.sort.localeCompare(b.node.sort))[0];
 }
 function renderCalendar(selectFirst=false){
-  const lang=document.documentElement.lang;
-  const events=(ChasingDatabase.events||[]).filter(ev=>ev&&!REMOVED_EVENT_IDS.has(ev.id)&&eventMatchesStarFilter(ev));
+  const events=(ChasingDatabase.events||[]).filter(ev=>ev&&!REMOVED_EVENT_IDS.has(ev.id)&&calEventVisible(ev));
   const byDate=new Map();
   for(const ev of events){
     const p=parseSafeDate(ev.date);
@@ -3317,59 +3416,52 @@ function renderCalendar(selectFirst=false){
   }
   const selected=calDateStr(calCursor);
   const todayStr=shanghaiToday();
-  // 刊头大日期
   document.getElementById('calBigDay').textContent=calCursor.getDate();
-  document.getElementById('calWeekday').textContent=calCursor.toLocaleDateString(lang,{weekday:'long'});
-  document.getElementById('calLabel').textContent=calCursor.toLocaleDateString(lang,{year:'numeric',month:'long'});
-  // Week/Month 切换态与翻页标签
-  document.querySelectorAll('[data-cal-mode]').forEach(btn=>{
-    const on=btn.getAttribute('data-cal-mode')===calMode;
-    btn.classList.toggle('is-on',on);
-    btn.setAttribute('aria-selected',String(on));
-  });
+  document.getElementById('calWeekday').textContent=CAL_WD[calCursor.getDay()];
+  document.getElementById('calLabel').textContent=`${CAL_MO[calCursor.getMonth()]} ${calCursor.getFullYear()}`;
   const prev=document.getElementById('calPrev'), nextBtn=document.getElementById('calNext');
-  if(prev)prev.setAttribute('aria-label',uiT(calMode==='month'?'上月':'上一周'));
-  if(nextBtn)nextBtn.setAttribute('aria-label',uiT(calMode==='month'?'下月':'下一周'));
-  // 艺人水印：单选才显示，选全部不显示（沿用首页规则）
+  if(prev)prev.setAttribute('aria-label',uiT('上月'));
+  if(nextBtn)nextBtn.setAttribute('aria-label',uiT('下月'));
+  const row=document.getElementById('calArtistRow');
+  if(row) row.innerHTML=CAL_ARTISTS.map(a=>{
+    const on=calArtists.includes(a);
+    return `<button type="button" class="cal-artist${on?' is-on':''}" aria-pressed="${on}" onclick="toggleCalArtist('${a}')">${a}${on?'<span class="e3-star">*</span>':''}</button>`;
+  }).join('');
   const mark=document.getElementById('calWatermark');
   if(mark){
-    const artist=homeArtistLabel();
+    const artist=calArtists.length===1?calArtists[0]:'';
     mark.hidden=!artist;
-    mark.textContent=artist||'';
+    mark.textContent=artist;
   }
-  const weekday=new Intl.DateTimeFormat(lang,{weekday:'narrow'});
-  const dayButton=(d,extra='')=>{
+  const dayButton=d=>{
     const key=calDateStr(d);
     const weekend=d.getDay()===0||d.getDay()===6;
     const isToday=key===todayStr;
     const isSel=key===selected;
-    return `<button type="button" class="cal-day${byDate.has(key)?' has':''}${weekend?' is-weekend':''}${isSel?' is-sel':''}${isToday?' is-today':''}${extra}"
+    return `<button type="button" class="cal-day${byDate.has(key)?' has':''}${weekend?' is-weekend':''}${isSel?' is-sel':''}${isToday?' is-today':''}"
       aria-pressed="${isSel}" ${isToday?'aria-current="date"':''}
       aria-label="${escapeHtml(fmtDateWeekday(key))}" onclick="selectCalDay('${key}')">
       <span class="cal-day-num">${d.getDate()}</span>${byDate.has(key)?'<i class="cal-dot"></i>':''}</button>`;
   };
-  // Week：一周条周一至周日
-  const monday=new Date(calCursor.getFullYear(),calCursor.getMonth(),calCursor.getDate()-((calCursor.getDay()+6)%7));
-  let weekHtml='';
-  for(let i=0;i<7;i++){
-    const d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
-    const weekend=d.getDay()===0||d.getDay()===6;
-    weekHtml+=`<div class="cal-week-cell"><small class="${weekend?'is-weekend':''}">${weekday.format(new Date(2024,0,1+i))}</small>${dayButton(d)}</div>`;
-  }
-  const strip=document.getElementById('calWeekStrip');
-  strip.innerHTML=weekHtml;
-  strip.hidden=calMode!=='week';
-  // Month：月历格
   const y=calCursor.getFullYear(), m=calCursor.getMonth();
-  let gridHtml=Array.from({length:7},(_,i)=>`<span class="${i>=5?'is-weekend':''}">${weekday.format(new Date(2024,0,1+i))}</span>`).join('');
+  let gridHtml='<div class="cal-sel-hl" id="calSelHl" aria-hidden="true"></div>'
+    +['MON','TUE','WED','THU','FRI','SAT','SUN'].map((w,i)=>`<span class="${i>=5?'is-weekend':''}">${w}</span>`).join('');
   const first=(new Date(y,m,1).getDay()+6)%7;
   for(let i=0;i<first;i++)gridHtml+='<i></i>';
   const days=new Date(y,m+1,0).getDate();
   for(let d=1;d<=days;d++)gridHtml+=dayButton(new Date(y,m,d));
   const grid=document.getElementById('calGrid');
   grid.innerHTML=gridHtml;
-  grid.hidden=calMode!=='month';
-  // 下一截止（尊重艺人筛选）
+  const placeHl=()=>{
+    const hl=document.getElementById('calSelHl');
+    const cell=grid.querySelector('.cal-day.is-sel');
+    if(!hl||!cell||!cell.offsetWidth) return;
+    hl.style.width=cell.offsetWidth+'px';
+    hl.style.height=cell.offsetHeight+'px';
+    hl.style.left=cell.offsetLeft+'px';
+    hl.style.top=cell.offsetTop+'px';
+  };
+  if(typeof requestAnimationFrame==='function') requestAnimationFrame(placeHl); else placeHl();
   const next=calendarDeadline(events);
   const bar=document.getElementById('calDeadline');
   bar.innerHTML='';
@@ -3382,7 +3474,6 @@ function renderCalendar(selectFirst=false){
         <span>${escapeHtml(eventArtistKey(ev))} · ${escapeHtml(node.name)}</span>
       </button>`;
   }
-  // 当日事件列
   const rows=(byDate.get(selected)||[]).slice().sort((a,b)=>compareEventsForList(a,b,todayStr));
   document.getElementById('calSide').innerHTML=`<h2 class="edition-section cal-evhead"><span>${uiT('當日活動')}</span>
     <small>${uiT('{count} 場',{count:rows.length})}</small></h2>`+
@@ -3393,7 +3484,9 @@ function renderCalendar(selectFirst=false){
       <b>${escapeHtml(eventArtistKey(ev))}<small>${escapeHtml(displayText(eventShortTitle(ev)))}</small></b>
       <span>${escapeHtml(displayText(ev.city||''))}${past?`<small>${uiT('已結束')}</small>`:''}</span></button>`;
     }).join(''):
-      `<p class="edition-empty">${uiT('這一天暫無行程')}</p>`);
+      `<p class="edition-empty">${uiT('這一天暫無行程')}</p>`)
+    +`<div class="cal-wheel-wrap"><div id="calWheel" class="cal-wheel" role="slider" aria-label="轉動船舵換日期" tabindex="0">${calWheelSvg(calWheelRot)}</div></div>`;
+  bindCalWheel();
 }
 function showDayEvents(day){
   calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth(),day);
