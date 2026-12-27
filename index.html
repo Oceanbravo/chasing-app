@@ -1147,7 +1147,6 @@ input,select,textarea{font-family:inherit}
               <div class="cal-artist-hint" data-ui-text="可多選 · 未選預設全選">可多選 · 未選預設全選</div>
               <div class="cal-bigdate">
                 <b id="calBigDay">--</b>
-                <div class="cal-wheel-wrap cal-wheel-head"><div id="calWheel" class="cal-wheel" role="slider" aria-label="轉動船舵換日期" tabindex="0"></div></div>
                 <span class="cal-bigdate-side"><i id="calWeekday"></i><i id="calLabel"></i></span>
               </div>
               <div class="month-tools cal-nav-e3">
@@ -1158,7 +1157,10 @@ input,select,textarea{font-family:inherit}
                 </span>
               </div>
               <div id="calGrid"></div>
-              <div id="calDeadline"></div>
+              <div class="cal-deadline-row">
+                <div id="calDeadline"></div>
+                <div class="cal-wheel-wrap cal-wheel-deadline"><div id="calWheel" class="cal-wheel" role="slider" aria-label="轉動船舵換日期" tabindex="0"></div></div>
+              </div>
             </div>
             <div id="calSide" aria-live="polite"></div>
           </div>
@@ -3306,7 +3308,7 @@ function calWheelSvg(rot){
   let ast='';
   for(let i=0;i<3;i++){ const a=i*Math.PI/3;
     ast+=`<line x1="${50-4.6*Math.cos(a)}" y1="${50-4.6*Math.sin(a)}" x2="${50+4.6*Math.cos(a)}" y2="${50+4.6*Math.sin(a)}" stroke="${blue}" stroke-width="1.6" stroke-linecap="round"/>`; }
-  return `<svg viewBox="0 0 100 100" width="68" height="68" aria-hidden="true"><g transform="rotate(${rot} 50 50)">${handles}<circle cx="50" cy="50" r="32" fill="none" stroke="${ink}" stroke-width="2.8"/>${teeth}${sp}<circle cx="50" cy="50" r="8.5" fill="${dark?'#141B26':'#F4F1EA'}" stroke="${blue}" stroke-width="2.1"/>${ast}</g></svg>`;
+  return `<svg viewBox="0 0 100 100" width="92" height="92" aria-hidden="true"><g transform="rotate(${rot} 50 50)">${handles}<circle cx="50" cy="50" r="32" fill="none" stroke="${ink}" stroke-width="2.8"/>${teeth}${sp}<circle cx="50" cy="50" r="8.5" fill="${dark?'#141B26':'#F4F1EA'}" stroke="${blue}" stroke-width="2.1"/>${ast}</g></svg>`;
 }
 function calWheelStep(n){
   if(!n) return;

@@ -1324,7 +1324,10 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 #calGrid .cal-day{position:relative;z-index:1}
 #calGrid .cal-day.is-sel{background:transparent;color:#fff}
 .cal-wheel-wrap{display:flex;justify-content:center;padding:14px 0 4px}
-.cal-wheel-head{padding:0;align-self:center;flex:none}
-.cal-wheel{width:68px;height:68px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform:scale(1);transition:transform .22s cubic-bezier(.22,1.4,.36,1)}
+/* 船舵挪位（2026-12-27 真机）：整月格下方「下一个截止」条右侧空位，放大好拧；截止区 flex 占满左侧，舵不遮信息 */
+.cal-deadline-row{display:flex;align-items:center;gap:14px}
+.cal-deadline-row #calDeadline{flex:1;min-width:0}
+.cal-wheel-deadline{padding:0;flex:none;margin-left:auto}
+.cal-wheel{width:92px;height:92px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform:scale(1);transition:transform .22s cubic-bezier(.22,1.4,.36,1)}
 .cal-wheel.is-pressing{transform:scale(1.4);cursor:grabbing}
 #calGrid .cal-day.is-sel span{outline:0!important}
