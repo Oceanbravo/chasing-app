@@ -270,6 +270,248 @@
           ]
         }
       ]
+    },
+    {
+      "id": "i-dle",
+      "name": "i-dle",
+      "names": {
+        "en": "i-dle",
+        "ko": "아이들",
+        "zh": "i-dle"
+      },
+      "initials": "ID",
+      "color": "#567ACE",
+      "category": "Kpop",
+      "region": "韩国",
+      "links": {
+        "berriz": "https://berriz.in/en/i-dle"
+      },
+      "aliases": [
+        "i-dle",
+        "(G)I-DLE",
+        "여자아이들",
+        "아이들",
+        "女娃"
+      ],
+      "members": [
+        {
+          "id": "miyeon",
+          "name": "美延",
+          "names": {
+            "zh": "美延",
+            "ko": "미연",
+            "en": "MIYEON",
+            "ja": "ミヨン"
+          },
+          "aliases": [
+            "美延",
+            "赵美延",
+            "miyeon",
+            "미연",
+            "ミヨン"
+          ]
+        },
+        {
+          "id": "minnie",
+          "name": "Minnie",
+          "names": {
+            "zh": "Minnie",
+            "ko": "민니",
+            "en": "MINNIE",
+            "ja": "ミンニ"
+          },
+          "aliases": [
+            "minnie",
+            "민니",
+            "ミンニ"
+          ]
+        },
+        {
+          "id": "soyeon",
+          "name": "小娟",
+          "names": {
+            "zh": "小娟",
+            "ko": "소연",
+            "en": "SOYEON",
+            "ja": "ソヨン"
+          },
+          "aliases": [
+            "小娟",
+            "田小娟",
+            "soyeon",
+            "소연",
+            "ソヨン"
+          ]
+        },
+        {
+          "id": "yuqi",
+          "name": "雨琦",
+          "names": {
+            "zh": "雨琦",
+            "ko": "우기",
+            "en": "YUQI",
+            "ja": "ウギ"
+          },
+          "aliases": [
+            "雨琦",
+            "宋雨琦",
+            "yuqi",
+            "우기",
+            "ウギ"
+          ]
+        },
+        {
+          "id": "shuhua",
+          "name": "舒华",
+          "names": {
+            "zh": "舒华",
+            "ko": "슈화",
+            "en": "SHUHUA",
+            "ja": "シュファ"
+          },
+          "aliases": [
+            "舒华",
+            "叶舒华",
+            "shuhua",
+            "슈화",
+            "シュファ"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kiiikiii",
+      "name": "KiiiKiii",
+      "names": {
+        "en": "KiiiKiii",
+        "ko": "키키",
+        "zh": "KiiiKiii"
+      },
+      "initials": "KI",
+      "color": "#567ACE",
+      "category": "Kpop",
+      "region": "韩国",
+      "links": {
+        "berriz": "https://berriz.in/en/kiiikiii"
+      },
+      "aliases": [
+        "KiiiKiii",
+        "kiiikiii",
+        "키키"
+      ],
+      "members": [
+        {
+          "id": "leesol",
+          "name": "Leesol",
+          "names": {
+            "zh": "Leesol",
+            "ko": "리솔",
+            "en": "LEESOL",
+            "ja": "リーソル"
+          },
+          "aliases": [
+            "leesol",
+            "리솔"
+          ]
+        },
+        {
+          "id": "sui",
+          "name": "Sui",
+          "names": {
+            "zh": "Sui",
+            "ko": "수이",
+            "en": "SUI",
+            "ja": "スイ"
+          },
+          "aliases": [
+            "sui",
+            "수이"
+          ]
+        },
+        {
+          "id": "jiyu",
+          "name": "Jiyu",
+          "names": {
+            "zh": "Jiyu",
+            "ko": "지유",
+            "en": "JIYU",
+            "ja": "ジユ"
+          },
+          "aliases": [
+            "jiyu",
+            "지유"
+          ]
+        },
+        {
+          "id": "haum",
+          "name": "Haum",
+          "names": {
+            "zh": "Haum",
+            "ko": "하음",
+            "en": "HAUM",
+            "ja": "ハウム"
+          },
+          "aliases": [
+            "haum",
+            "하음"
+          ]
+        },
+        {
+          "id": "kya",
+          "name": "Kya",
+          "names": {
+            "zh": "Kya",
+            "ko": "키야",
+            "en": "KYA",
+            "ja": "キヤ"
+          },
+          "aliases": [
+            "kya",
+            "키야"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iu",
+      "name": "IU",
+      "names": {
+        "en": "IU",
+        "ko": "아이유",
+        "zh": "IU"
+      },
+      "initials": "IU",
+      "color": "#567ACE",
+      "category": "Kpop",
+      "region": "韩国",
+      "links": {
+        "berriz": "https://berriz.in/en/iu"
+      },
+      "aliases": [
+        "IU",
+        "iu",
+        "아이유",
+        "李知恩"
+      ],
+      "members": [
+        {
+          "id": "iu",
+          "name": "IU",
+          "names": {
+            "zh": "李知恩",
+            "ko": "이지은",
+            "en": "IU",
+            "ja": "アイユー"
+          },
+          "aliases": [
+            "IU",
+            "iu",
+            "李知恩",
+            "이지은",
+            "아이유"
+          ]
+        }
+      ]
     }
   ]
 }

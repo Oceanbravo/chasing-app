@@ -65,14 +65,24 @@ const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || '';
 const STARSHIP_GRAPHQL = 'https://starship-ent.com/graphql'; // 2026-12-24 实测 HTTP 410 gone，保留仅作失败对照。
 const STARSHIP_BOARDS = 'https://www.starship-ent.com/api/boards';
 
-// Berriz：IVE 官方粉丝社区，API 主机 svc-api.berriz.in，IVE 的 communityId 是 7。
-// 公告列表与详情都不用登录（2026-11-30 实测）。每页固定 10 条，size 参数无效，
-// cursor 参数在直接 GET 时被忽略，故只取第一页（最新 10 条）。
+// Berriz：官方粉丝社区，API 主机 svc-api.berriz.in。
+// 公告列表与详情都不用登录（IVE 2026-11-30 实测；i-dle/KiiiKiii/IU 2026-12-27 实测同构）。
+// 每页固定 10 条，size 参数无效，cursor 参数在直接 GET 时被忽略，
+// 故只取第一页（最新 10 条）——已知限制：高频发公告时 45 天窗口内公告可能被挤出第一页。
+// 第一批 6 团中 Berriz 四席（2026-12-27 创始人拍板）；aespa/NAYEON 人工源下一轮自动化。
+// slug 全小写，IVE 例外大写。i-dle 日历几乎为空（Cube 未维护，2026-12-27 实测
+// 12 月至次年 2 月仅生日），只走公告。IU 日历 ETC 噪音多（2027-01 实测 38 条中 31 条 ETC），
+// 只收 CONCERT/FANSIGN/EVENT 白名单；其余团沿用原 skip 名单，IVE 行为不变。
 const BERRIZ_API = 'https://svc-api.berriz.in/service/v1';
-const BERRIZ_COMMUNITY_ID = 7;
-const BERRIZ_NOTICE_LIST_URL = 'https://berriz.in/en/IVE/notice/';
+const BERRIZ_GROUPS = [
+  { star: 'IVE', id: 7, slug: 'IVE' },
+  { star: 'i-dle', id: 17, slug: 'i-dle', calendar: false },
+  { star: 'KiiiKiii', id: 2, slug: 'kiiikiii' },
+  { star: 'IU', id: 5, slug: 'iu', calendarTypes: ['CONCERT', 'FANSIGN', 'EVENT'] },
+];
 // 公告详情页的单条链接格式未经核实，来源链接统一用公告列表页（可公开访问）。
-const BERRIZ_CALENDAR_URL = 'https://berriz.in/en/IVE/calendar/';
+const berrizNoticeUrl = (g) => `https://berriz.in/en/${g.slug}/notice/`;
+const berrizCalendarUrl = (g) => `https://berriz.in/en/${g.slug}/calendar/`;
 
 // Berriz 日历时间换算：startDate 是 UTC 时间，真实日期取首尔时区（KST, UTC+9）的日期。
 // 全日程条目存为次日 00:00 KST（即前一日 15:00Z），所以 UTC 日期会比真实日期早一天，
@@ -128,6 +138,25 @@ function warn(...args) {
     return;
   }
   console.warn('[fetch-events][warn]', ...args);
+}
+// 部分失败（单团/单条详情/单月）：不作废整批，但绝不静默——记入 report.partialErrors
+// 随 state.sources 落盘，notify-pending 据此发 Slack 告警（2026-12-27 复核退回项）。
+function partialWarn(star, kind, detail) {
+  const entry = source.getStore();
+  const error = String(detail).slice(0, 240);
+  if (entry) (entry.partialErrors ??= []).push({ star, kind, error });
+  console.warn(`[fetch-events][warn] 部分失败 [${star}] ${kind}：${error}`);
+}
+// 在来源上下文里跑一个 provider，收集 errors/partialErrors（build 与测试共用）。
+export async function collectSource(fn) {
+  const entry = { errors: [], partialErrors: [] };
+  try {
+    const items = await source.run(entry, fn);
+    return { entry, items };
+  } catch (e) {
+    if (!entry.errors.length) entry.errors.push(String(e?.message || e).slice(0, 240));
+    return { entry, items: undefined };
+  }
 }
 
 function stripTags(s) {
@@ -258,7 +287,7 @@ function matchPlatform(text) {
   return null;
 }
 
-const GENERIC_SOURCE_URLS = new Set([BERRIZ_CALENDAR_URL, BERRIZ_NOTICE_LIST_URL, IVE_SITE_URL,
+const GENERIC_SOURCE_URLS = new Set([...BERRIZ_GROUPS.flatMap((g) => [berrizCalendarUrl(g), berrizNoticeUrl(g)]), IVE_SITE_URL,
   `https://www.instagram.com/${IG_USERNAME}/`]);
 // 2026-12-21 清假輪隔離名單（退回修改後剩 2 筆：SG 零售商日期衝突、MINIVE 香港
 // 主辦官方頁未直核到；PUBG 兩筆與 ASEA 已回主辦方核實恢復）。previous 回填與
@@ -678,7 +707,7 @@ async function fetchInstagram(state) {
 }
 
 // ================= 来源 6：Berriz 公告（免费，无需登录） =================
-// Berriz 是 IVE 官方粉丝社区。公告接口无需登录即可访问（2026-11-30 实测）：
+// Berriz 是官方粉丝社区（IVE/i-dle/KiiiKiii/IU 四席，见 BERRIZ_GROUPS）。公告接口无需登录（IVE 例）：
 //   GET https://svc-api.berriz.in/service/v1/community/7/notices
 //   → { code:"0000", data:{ hasNext, cursor:{next}, contents:[{communityNoticeId, title, reservedAt}] } }
 //   GET https://svc-api.berriz.in/service/v1/community/7/notices/{id}
@@ -689,72 +718,81 @@ async function fetchInstagram(state) {
 // 流程：先按标题筛行程关键词（省详情请求）→ 45 天内的才看 → 取详情正文找日期/平台/场地
 // → 用 makeAutoEvent 生成候选（签售会自动打「签售会」标签并认平台，全部标「待核实」）。
 // 不用 Secrets。失败只记日志跳过，不影响其他来源。
-async function fetchBerrizNotices() {
+export async function fetchBerrizNotices() {
   const out = [];
-  try {
-    const headers = {
-      Accept: 'application/json',
-      Origin: 'https://berriz.in',
-      Referer: 'https://berriz.in/',
-      'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
-    };
-    const list = await fetchJson(`${BERRIZ_API}/community/${BERRIZ_COMMUNITY_ID}/notices`, { headers });
-    const contents = rows(list.data?.contents);
-    const now = new Date();
-    for (const n of contents) {
-      const title = (n.title || '').trim();
-      if (!title) continue;
-      if (!hasScheduleKeyword(title)) continue; // 标题没有行程关键词就不取详情，省请求。
-      const pub = n.reservedAt ? new Date(n.reservedAt) : now;
-      if (!Number.isNaN(pub.getTime()) && now - pub > 45 * 24 * 3600 * 1000) continue; // 45 天前的旧公告不看。
-      // 取详情正文：平台、场地、日期多半写在正文里。
-      let bodyText = '', bodyHtml = '';
-      try {
-        const d = await fetchJson(`${BERRIZ_API}/community/${BERRIZ_COMMUNITY_ID}/notices/${n.communityNoticeId}`, { headers });
-        const cn = d.data && d.data.communityNotice;
-        if (cn && cn.body) { bodyHtml = cn.body; bodyText = stripTags(cn.body); }
-      } catch (e) {
-        warn(`Berriz 公告 ${n.communityNoticeId} 详情读取失败，只用标题解析：`, e.message);
-      }
-      const text = `${title}\n${bodyText}`;
-      const ref = !Number.isNaN(pub.getTime()) ? pub : now;
-      const date = extractDate(text, ref);
-      if (!date) {
-        // 海报图公告（2026-12-25 北京签售漏报教训）：标题是行程、正文只有图、
-        // 日期全在海报里。以前静默跳过，现在生成待核候选进 pendingReview，
-        // date 暂用公告发布日（KST）占位并打「海报待读」标签，人工读图核实后
-        // 写 curated；可能与 Berriz 日历同场条目重复，人工去重。无图无日期仍跳过。
-        if (!/<img[\s>]/i.test(bodyHtml)) continue;
-        const ev = makeAutoEvent({
+  const headers = {
+    Accept: 'application/json',
+    Origin: 'https://berriz.in',
+    Referer: 'https://berriz.in/',
+    'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
+  };
+  // 按团隔离：单团失败只记该团、不拖垮其他团；四团全失败才 warn 让整批作废告警。
+  const failures = [];
+  for (const g of BERRIZ_GROUPS) {
+    try {
+      const list = await fetchJson(`${BERRIZ_API}/community/${g.id}/notices`, { headers });
+      const contents = rows(list.data?.contents);
+      const now = new Date();
+      let added = 0;
+      for (const n of contents) {
+        const title = (n.title || '').trim();
+        if (!title) continue;
+        if (!hasScheduleKeyword(title)) continue; // 标题没有行程关键词就不取详情，省请求。
+        const pub = n.reservedAt ? new Date(n.reservedAt) : now;
+        if (!Number.isNaN(pub.getTime()) && now - pub > 45 * 24 * 3600 * 1000) continue; // 45 天前的旧公告不看。
+        // 取详情正文：平台、场地、日期多半写在正文里。
+        let bodyText = '', bodyHtml = '';
+        try {
+          const d = await fetchJson(`${BERRIZ_API}/community/${g.id}/notices/${n.communityNoticeId}`, { headers });
+          const cn = d.data && d.data.communityNotice;
+          if (cn && cn.body) { bodyHtml = cn.body; bodyText = stripTags(cn.body); }
+        } catch (e) {
+          partialWarn(g.star, '公告', `公告 ${n.communityNoticeId} 详情读取失败，只用标题解析：${e.message}`);
+        }
+        const text = `${title}\n${bodyText}`;
+        const ref = !Number.isNaN(pub.getTime()) ? pub : now;
+        const date = extractDate(text, ref);
+        if (!date) {
+          // 海报图公告（2026-12-25 北京签售漏报教训）：标题是行程、正文只有图、
+          // 日期全在海报里。以前静默跳过，现在生成待核候选进 pendingReview，
+          // date 暂用公告发布日（KST）占位并打「海报待读」标签，人工读图核实后
+          // 写 curated；可能与 Berriz 日历同场条目重复，人工去重。无图无日期仍跳过。
+          if (!/<img[\s>]/i.test(bodyHtml)) continue;
+          const ev = makeAutoEvent({
+            id: `auto-berriz-${n.communityNoticeId}`,
+            star: g.star,
+            title,
+            date: kstDate(ref.toISOString()),
+            sourceUrl: berrizNoticeUrl(g),
+            venueHint: matchKnownVenue(text),
+            sourceLabel: g.star === 'IVE' ? 'Berriz 公告（海报图）' : `Berriz 公告（${g.star}，海报图）`,
+            rawText: text,
+            extraTags: ['海报待读'],
+          });
+          ev.desc = '自动抓取（Berriz 公告海报图），正文无文字日期，date 为公告发布日占位、非活动日期；须人工读海报核实后写 curated，可能与日历同场条目重复。';
+          out.push(ev); added++;
+          continue;
+        }
+        out.push(makeAutoEvent({
           id: `auto-berriz-${n.communityNoticeId}`,
-          star: 'IVE',
+          star: g.star,
           title,
-          date: kstDate(ref.toISOString()),
-          sourceUrl: BERRIZ_NOTICE_LIST_URL,
+          date,
+          sourceUrl: berrizNoticeUrl(g),
           venueHint: matchKnownVenue(text),
-          sourceLabel: 'Berriz 公告（海报图）',
+          sourceLabel: g.star === 'IVE' ? 'Berriz 公告' : `Berriz 公告（${g.star}）`,
           rawText: text,
-          extraTags: ['海报待读'],
-        });
-        ev.desc = '自动抓取（Berriz 公告海报图），正文无文字日期，date 为公告发布日占位、非活动日期；须人工读海报核实后写 curated，可能与日历同场条目重复。';
-        out.push(ev);
-        continue;
+        }));
+        added++;
       }
-      out.push(makeAutoEvent({
-        id: `auto-berriz-${n.communityNoticeId}`,
-        star: 'IVE',
-        title,
-        date,
-        sourceUrl: BERRIZ_NOTICE_LIST_URL,
-        venueHint: matchKnownVenue(text),
-        sourceLabel: 'Berriz 公告',
-        rawText: text,
-      }));
+      log(`Berriz 公告 ${g.star}：最新 ${contents.length} 条公告中新增 ${added} 条候选。`);
+    } catch (e) {
+      failures.push(g.star);
+      partialWarn(g.star, '公告', `抓取失败，跳过该团：${e.message}`);
     }
-    log(`Berriz 公告：最新 ${contents.length} 条公告中新增 ${out.length} 条候选。`);
-  } catch (e) {
-    warn('Berriz 公告抓取失败，跳过：', e.message);
   }
+  if (failures.length === BERRIZ_GROUPS.length) warn('Berriz 公告四团全部抓取失败：', failures.join('/'));
+  else if (failures.length) log(`Berriz 公告部分失败（${failures.join('/')}），其余团候选照常。`);
   return out;
 }
 
@@ -782,29 +820,35 @@ function calendarTypeTags(type, title) {
   return [];
 }
 
-async function fetchBerrizCalendar() {
+export async function fetchBerrizCalendar() {
   const out = [];
-  try {
-    const headers = {
-      Accept: 'application/json',
-      Origin: 'https://berriz.in',
-      Referer: 'https://berriz.in/',
-      'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
-    };
-    const now = new Date();
-    const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
-    const months = [[y, m], m === 12 ? [y + 1, 1] : [y, m + 1]];
+  const headers = {
+    Accept: 'application/json',
+    Origin: 'https://berriz.in',
+    Referer: 'https://berriz.in/',
+    'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
+  };
+  const now = new Date();
+  const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
+  const months = [[y, m], m === 12 ? [y + 1, 1] : [y, m + 1]];
+  // 按团隔离：单团两月全失败只记该团；全部团失败才 warn 让整批作废告警。
+  const groups = BERRIZ_GROUPS.filter((g) => g.calendar !== false);
+  const failures = [];
+  for (const g of groups) {
     const seen = new Set();
+    let added = 0, monthOk = 0;
     for (const [yy, mm] of months) {
       let data;
       try {
-        const j = await fetchJson(`${BERRIZ_API}/calendar/schedule?communityId=${BERRIZ_COMMUNITY_ID}&year=${yy}&month=${mm}&timeZone=Asia%2FSeoul&languageCode=en`, { headers });
+        const j = await fetchJson(`${BERRIZ_API}/calendar/schedule?communityId=${g.id}&year=${yy}&month=${mm}&timeZone=Asia%2FSeoul&languageCode=en`, { headers });
         data = rows(j.data);
-      } catch (e) { warn(`Berriz 日历 ${yy}-${mm} 读取失败，跳过：`, e.message); continue; }
+        monthOk++;
+      } catch (e) { partialWarn(g.star, '日历', `${yy}-${mm} 读取失败，跳过该月：${e.message}`); continue; }
       for (const e of data) {
         if (!e || seen.has(e.id)) continue;
         seen.add(e.id);
-        if (BERRIZ_CALENDAR_SKIP_TYPES.has(e.type)) continue;
+        // IU 白名单（ETC 噪音）；其余团沿用原 skip 名单。
+        if (g.calendarTypes ? !g.calendarTypes.includes(e.type) : BERRIZ_CALENDAR_SKIP_TYPES.has(e.type)) continue;
         const date = kstDate(e.startDate);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
         const ageDays = (now - new Date(date + 'T00:00:00Z')) / 86400000;
@@ -815,22 +859,24 @@ async function fetchBerrizCalendar() {
         if (!title) continue;
         out.push(makeAutoEvent({
           id: `auto-berriz-cal-${e.id}`,
-          star: 'IVE',
+          star: g.star,
           title,
           date,
           time: e.isAllDay ? undefined : kstTime(e.startDate) + ' KST',
-          sourceUrl: BERRIZ_CALENDAR_URL,
+          sourceUrl: berrizCalendarUrl(g),
           venueHint: matchKnownVenue(title),
-          sourceLabel: 'Berriz 日历',
+          sourceLabel: g.star === 'IVE' ? 'Berriz 日历' : `Berriz 日历（${g.star}）`,
           rawText: title,
           extraTags: calendarTypeTags(e.type, title),
         }));
+        added++;
       }
     }
-    log(`Berriz 日历：新增 ${out.length} 条候选。`);
-  } catch (e) {
-    warn('Berriz 日历抓取失败，跳过：', e.message);
+    log(`Berriz 日历 ${g.star}：新增 ${added} 条候选。`);
+    if (!monthOk) failures.push(g.star);
   }
+  if (failures.length === groups.length) warn('Berriz 日历全部团抓取失败：', failures.join('/'));
+  else if (failures.length) log(`Berriz 日历部分失败（${failures.join('/')}），其余团候选照常。`);
   return out;
 }
 
@@ -1088,13 +1134,14 @@ async function build(previous, state) {
     fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan, fetchKopis };
   // 各來源只在完整成功時推進自己的游標。部分讀取失敗的批次不採用。
   const results = await Promise.all(Object.entries(providers).map(async ([name, fn]) => {
-    const entry = report[name] = { errors: [] };
     const draft = { ...state };
+    const { entry, items } = await collectSource(() => fn(draft));
+    report[name] = entry;
     try {
-      const items = await source.run(entry, () => fn(draft));
       if (items === null) { entry.status = 'skipped'; return; }
-      if (entry.errors.length || !items.every(validEvent)) throw Error();
-      entry.status = items.length ? 'ok' : 'empty';
+      if (items === undefined || entry.errors.length || !items.every(validEvent)) throw Error();
+      // 部分失败不作废整批，但状态标 partial（不显示 ok），partialErrors 随 state 落盘+Slack 告警。
+      entry.status = entry.partialErrors.length ? 'partial' : (items.length ? 'ok' : 'empty');
       entry.count = items.length;
       return { name, items, draft };
     } catch {
@@ -1137,7 +1184,7 @@ async function build(previous, state) {
     source: (() => {
       const labels = { fetchX: 'X @IVEstarship', fetchIveSite: 'IVE 官網', fetchStarship: 'Starship 官網公告',
         fetchYouTube: 'YouTube @IVEstarship', fetchInstagram: 'Instagram @ivestarship',
-        fetchBerrizNotices: 'Berriz 公告', fetchBerrizCalendar: 'Berriz 日曆', fetchIveJapan: 'IVE 日本官方網站', fetchKopis: 'KOPIS 韩国官方演出库' };
+        fetchBerrizNotices: 'Berriz 公告（IVE/i-dle/KiiiKiii/IU）', fetchBerrizCalendar: 'Berriz 日曆（IVE/KiiiKiii/IU）', fetchIveJapan: 'IVE 日本官方網站', fetchKopis: 'KOPIS 韩国官方演出库' };
       const ran = Object.entries(report).filter(([, r]) => r.count !== undefined).map(([n]) => labels[n] || n);
       return 'CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主'
         + (ran.length ? '，本輪自動抓取成功運行的來源：' + ran.join('／') : '，本輪無自動來源成功運行')
