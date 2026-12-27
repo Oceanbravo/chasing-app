@@ -16,6 +16,10 @@
 //   7. Berriz 日历（免费，无需登录）：官方社区的日历接口，2026-12-01 由用户在自己
 //      电脑的 Chrome 开发者工具 Network 里抓到（云端浏览器打不开 DevTools）。
 //      每月取当月 + 下月；真实日期取首尔时区（KST）的日期，见来源 7 的注释。
+//   8. IVE 日本官方网站 NEWS（免费）：见来源 8 注释。
+//   9. KOPIS 韩国官方演出库（免费，需 key）：见来源 9 注释。
+//  10. aespa 日本官方网站 NEWS（免费）：公告发现，见来源 10/11 注释。
+//  11. TWICE 官方网站 Notice（免费，JYP）：NAYEON 公告发现，见来源 10/11 注释。
 //
 // 每个来源都是独立函数，凭环境变量开关：没有对应的 token/key 就跳过、不报错。
 // 状态文件 data/state.json 存 X 的 since_id、已解析的用户 ID、IG 上次检查时间，
@@ -69,7 +73,7 @@ const STARSHIP_BOARDS = 'https://www.starship-ent.com/api/boards';
 // 公告列表与详情都不用登录（IVE 2026-11-30 实测；i-dle/KiiiKiii/IU 2026-12-27 实测同构）。
 // 每页固定 10 条，size 参数无效，cursor 参数在直接 GET 时被忽略，
 // 故只取第一页（最新 10 条）——已知限制：高频发公告时 45 天窗口内公告可能被挤出第一页。
-// 第一批 6 团中 Berriz 四席（2026-12-27 创始人拍板）；aespa/NAYEON 人工源下一轮自动化。
+// 第一批 6 团中 Berriz 四席（2026-12-27 创始人拍板）；aespa/NAYEON 见来源 10/11。
 // slug 全小写，IVE 例外大写。i-dle 日历几乎为空（Cube 未维护，2026-12-27 实测
 // 12 月至次年 2 月仅生日），只走公告。IU 日历 ETC 噪音多（2027-01 实测 38 条中 31 条 ETC），
 // 只收 CONCERT/FANSIGN/EVENT 白名单；其余团沿用原 skip 名单，IVE 行为不变。
@@ -1030,6 +1034,163 @@ function tokenClash(a, b) {
   return true;
 }
 
+// ================= 来源 10/11：aespa 日本官网 NEWS + TWICE 官网 Notice（候选发现） =================
+// 2026-12-27 创始人拍板：第一批 6 团中 aespa/NAYEON 人工源接入自动化。
+// 主源不用粉丝平台本身（调研结论）：aespa 用日本官网 NEWS（站上四场巨蛋的
+// 先行受付/当落/入金公告都在这发），NAYEON 用 JYP 官网 TWICE Notice（编号递增）。
+// 备源本轮不接，覆盖缺口明说：
+//   - aespa 韩国/欧美场次公告只在 Weverse（列表页 JS 渲染、无公开 API，
+//     施工前须 spike 无登录可读性），日本官网不发 → 不会自动进待核，靠人工/报料。
+//   - NAYEON 日本见面会细节在 twicejapan.com 发得更细，本轮未接；
+//     JYP FANS 是 app 内平台、无网页公告，逆向要账号，明确不接，
+//     FANS 独占活动靠报料/人工补。
+// 只做公告发现：列表级只存标题/发布日期/单条链接，不抓正文图片。
+// 标题里通常没有活动日期（先行受付类公告），date 用公告发布日占位并打
+// 「公告待核」标签、desc 明说非活动日期（照 Berriz 海报待读先例），
+// 人工回官方原文逐场核日期/场馆/节点写 curated 才上站，绝不自动发布。
+// 只看 45 天内公告（照 Berriz 公告口径；占位日期无未来过滤，窗口放宽会
+// 把已人工核过的旧节点公告整批回流待核），旧公告不回流。
+// 关键词不收单独「ライブ」：会误抓ライブストリーミング（直播非线下）。
+const AESPAJP_NEWS_URL = 'https://aespa-official.jp/news/';
+const AESPAJP_KEYWORDS = ['LIVE TOUR', '先行', '受付', 'ファンミーティング',
+  'コンサート', '公演', 'サイン会', '握手会', '特典会', 'イベント'];
+const TWICE_NOTICE_URL = 'https://twice.jype.com/notice';
+// 活动词命中才进待核：NAYEON solo 宣传（MV/预告/生日）不进；
+// TWICE 团体活动公告同样命中，star 记 NAYEON 进待核由人工判是否相关。
+const TWICE_ACTIVITY_KEYWORDS = ['CONCERT', 'FAN MEETING', 'FANMEETING', 'MEET & GREET',
+  'MEET&GREET', 'SHOWCASE', 'TOUR', 'ミート＆グリート', 'ファンミーティング',
+  'コンサート', 'サイン会', '握手会', '特典会', '팬미팅', '콘서트', '쇼케이스', '팬사인'];
+const NOTICE_WINDOW_MS = 45 * 24 * 3600 * 1000;
+const NOTICE_HEADERS = { 'User-Agent': 'CHASING-events-bot/1.0 (+https://oceanbravo.github.io/chasing-app/)' };
+
+function decodeNumericEntities(s) {
+  return (s || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
+}
+
+// aespa NEWS 列表项：<span class="postdate wf">2026.12.25</span><a href=".../news/{slug}/">标题</a>
+export function parseAespaNewsList(html) {
+  const items = [];
+  const seen = new Set();
+  for (const m of (html || '').matchAll(/postdate[^>]*>(\d{4})\.(\d{2})\.(\d{2})<\/span>\s*<a href="https:\/\/aespa-official\.jp\/news\/([a-z0-9-]+)\/"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const slug = m[4];
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+    const title = decodeNumericEntities(stripTags(m[5]));
+    const pubDate = toISO(+m[1], +m[2], +m[3]);
+    if (title && pubDate) items.push({ slug, title, pubDate, url: `https://aespa-official.jp/news/${slug}/` });
+  }
+  return items;
+}
+
+export function aespaNewsToEvents(items, now = new Date()) {
+  const out = [];
+  for (const it of items || []) {
+    if (now - new Date(it.pubDate + 'T00:00:00Z') > NOTICE_WINDOW_MS) continue;
+    if (!AESPAJP_KEYWORDS.some((k) => it.title.toUpperCase().includes(k.toUpperCase()))) continue;
+    const ev = makeAutoEvent({
+      id: `auto-aespa-jp-${it.slug}`,
+      star: 'aespa',
+      title: it.title,
+      date: it.pubDate,
+      sourceUrl: it.url,
+      venueHint: matchKnownVenue(it.title),
+      sourceLabel: 'aespa 日本官方网站 NEWS',
+      rawText: it.title,
+      extraTags: ['公告待核'],
+    });
+    ev.desc = '自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。';
+    out.push(ev);
+  }
+  return out;
+}
+
+export async function fetchAespaJapan() {
+  const items = [];
+  const seen = new Set();
+  // 最多翻 2 页；本页最旧一条已超出 45 天窗口就不再翻（礼貌上限）。
+  for (let page = 1; page <= 2; page++) {
+    const url = page === 1 ? AESPAJP_NEWS_URL : `${AESPAJP_NEWS_URL}page/${page}/`;
+    let html;
+    try {
+      const res = await fetch(url, { headers: NOTICE_HEADERS, signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      html = await res.text();
+    } catch (e) {
+      if (page === 1) { warn('aespa 日本官网 NEWS 抓取失败，跳过：', e.message); return []; }
+      partialWarn('aespa', '公告', `NEWS 第 ${page} 页读取失败，只用第 1 页：${e.message}`);
+      break;
+    }
+    if (!html.includes('newslist')) { warn('aespa 日本官网 NEWS 列表结构异常（无 newslist），按失败告警，不记为无更新。'); return []; }
+    const pageItems = parseAespaNewsList(html).filter((it) => !seen.has(it.slug));
+    pageItems.forEach((it) => seen.add(it.slug));
+    items.push(...pageItems);
+    const oldest = pageItems[pageItems.length - 1];
+    if (!oldest || Date.now() - new Date(oldest.pubDate + 'T00:00:00Z') > NOTICE_WINDOW_MS) break;
+  }
+  const out = aespaNewsToEvents(items);
+  log(`aespa 日本官网：${items.length} 条公告中新增 ${out.length} 条候选。`);
+  return out;
+}
+
+// TWICE Notice 列表项（Next.js SSR）：<a href="/notice/{hash}?NoticeNumber=1453">
+// 内含编号、标题、日期。编号全站递增，id 带编号天然去重（同 Berriz 口径，
+// 不另存游标：pending 合并按 id 去重，重复轮次不会重复进待核）。
+export function parseTwiceNoticeList(html) {
+  const items = [];
+  const seen = new Set();
+  const body = (html || '').replace(/<script[\s\S]*?<\/script>/gi, ' ');
+  for (const m of body.matchAll(/href="(\/notice\/[a-z0-9]+\?NoticeNumber=(\d+))"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const num = +m[2];
+    if (seen.has(num)) continue;
+    seen.add(num);
+    const text = decodeNumericEntities(stripTags(m[3]));
+    const dm = text.match(/(\d{4})-(\d{2})-(\d{2})\s*$/);
+    const pubDate = dm ? toISO(+dm[1], +dm[2], +dm[3]) : null;
+    const title = text.replace(/^\d+\s+/, '').replace(/\s*\d{4}-\d{2}-\d{2}\s*$/, '').trim();
+    if (title && pubDate) items.push({ num, title, pubDate, url: `https://twice.jype.com${m[1]}` });
+  }
+  return items;
+}
+
+export function twiceNoticeToEvents(items, now = new Date()) {
+  const out = [];
+  for (const it of items || []) {
+    if (now - new Date(it.pubDate + 'T00:00:00Z') > NOTICE_WINDOW_MS) continue;
+    if (!TWICE_ACTIVITY_KEYWORDS.some((k) => it.title.toUpperCase().includes(k.toUpperCase()))) continue;
+    const ev = makeAutoEvent({
+      id: `auto-twice-notice-${it.num}`,
+      star: 'NAYEON',
+      title: it.title,
+      date: it.pubDate,
+      sourceUrl: it.url,
+      venueHint: matchKnownVenue(it.title),
+      sourceLabel: 'TWICE 官方网站 Notice（JYP）',
+      rawText: it.title,
+      extraTags: ['公告待核'],
+    });
+    ev.desc = '自动抓取（TWICE 官网 Notice 公告发现），date 为公告发布日占位、非活动日期；TWICE 团体公告与 NAYEON 是否相关须人工判，逐场核实后写 curated。';
+    out.push(ev);
+  }
+  return out;
+}
+
+export async function fetchTwiceNotice() {
+  let html;
+  try {
+    const res = await fetch(TWICE_NOTICE_URL, { headers: NOTICE_HEADERS, signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    html = await res.text();
+  } catch (e) {
+    warn('TWICE 官网 Notice 抓取失败，跳过：', e.message);
+    return [];
+  }
+  const items = parseTwiceNoticeList(html);
+  if (!items.length) { warn('TWICE 官网 Notice 列表解析为空（结构可能已变），按失败告警，不记为无更新。'); return []; }
+  const out = twiceNoticeToEvents(items);
+  log(`TWICE 官网 Notice：最新编号 ${Math.max(...items.map((i) => i.num))}，${items.length} 条公告中新增 ${out.length} 条候选。`);
+  return out;
+}
+
 // ================= 来源 9：KOPIS（韩国官方演出库，候选发现） =================
 // 2026-12-26 创始人决定接入。scripts/kopis.py 做只读查询（艺人白名单/防误报），
 // 本函数只映射 IVE 记录为 auto 候选：新 id 进待核队列+Slack 通知，绝不自动上站；
@@ -1131,7 +1292,8 @@ async function build(previous, state) {
   const autoEvents = [];
   const report = {};
   const providers = { fetchX, fetchIveSite, fetchStarship, fetchYouTube,
-    fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan, fetchKopis };
+    fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan, fetchKopis,
+    fetchAespaJapan, fetchTwiceNotice };
   // 各來源只在完整成功時推進自己的游標。部分讀取失敗的批次不採用。
   const results = await Promise.all(Object.entries(providers).map(async ([name, fn]) => {
     const draft = { ...state };
@@ -1184,7 +1346,8 @@ async function build(previous, state) {
     source: (() => {
       const labels = { fetchX: 'X @IVEstarship', fetchIveSite: 'IVE 官網', fetchStarship: 'Starship 官網公告',
         fetchYouTube: 'YouTube @IVEstarship', fetchInstagram: 'Instagram @ivestarship',
-        fetchBerrizNotices: 'Berriz 公告（IVE/i-dle/KiiiKiii/IU）', fetchBerrizCalendar: 'Berriz 日曆（IVE/KiiiKiii/IU）', fetchIveJapan: 'IVE 日本官方網站', fetchKopis: 'KOPIS 韩国官方演出库' };
+        fetchBerrizNotices: 'Berriz 公告（IVE/i-dle/KiiiKiii/IU）', fetchBerrizCalendar: 'Berriz 日曆（IVE/KiiiKiii/IU）', fetchIveJapan: 'IVE 日本官方網站', fetchKopis: 'KOPIS 韩国官方演出库',
+        fetchAespaJapan: 'aespa 日本官方網站 NEWS', fetchTwiceNotice: 'TWICE 官方網站 Notice（JYP）' };
       const ran = Object.entries(report).filter(([, r]) => r.count !== undefined).map(([n]) => labels[n] || n);
       return 'CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主'
         + (ran.length ? '，本輪自動抓取成功運行的來源：' + ran.join('／') : '，本輪無自動來源成功運行')
