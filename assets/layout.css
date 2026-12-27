@@ -361,9 +361,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 [data-theme="dark"] .list-section-head,[data-theme="dark"] .ui-v2-fold>summary,
 [data-theme="dark"] .ui-v2-zone>h2,[data-theme="dark"] .r04-unplaced>h3,
 [data-theme="dark"] .ui-v2-places-title,[data-theme="dark"] #page-profile section>h2{
-  background:rgba(20,27,38,.05);
-  -webkit-backdrop-filter:blur(24px) saturate(1.05);backdrop-filter:blur(24px) saturate(1.05);
-  text-shadow:0 1px 8px rgba(15,20,29,.65);
+  background:transparent;border-bottom-color:transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  text-shadow:0 1px 8px rgba(15,20,29,.65),0 0 2px rgba(15,20,29,.5);
 }
 [data-theme="dark"] .me-group,[data-theme="dark"] .r04-spot,[data-theme="dark"] .r04-plan-row,
 [data-theme="dark"] .fan-post-detail,[data-theme="dark"] .ui-v2-tracks .r04-track{
@@ -1302,11 +1302,13 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 }
 
 /* ---- 日历船舵轮（2026-12-27 定稿）：只留 Month、艺人多选、船舵、微色差板块 ---- */
-/* 浅色吸顶条微色差：纸色微透+蓝灰薄染，能看出板块不整条晃眼 */
-.list-section-head,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3,
+/* 吸顶条色差根治（2026-12-28 真机：.05 仍有色差）：背景+毛玻璃全去掉，
+   只留文字+阴影浮在渐变上；border/box-shadow 一并清，无色带可形成 */
+.list-section-head,.list-section-head.is-past,.ui-v2-fold>summary,.ui-v2-zone>h2,.r04-unplaced>h3,
 .ui-v2-places-title,#page-profile section>h2{
-  background:rgba(244,241,234,.55);
-  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  background:transparent;border-bottom-color:transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  text-shadow:0 1px 6px rgba(244,241,234,.9),0 0 2px rgba(244,241,234,.8);
 }
 .cal-month-label{font-size:15px;font-weight:800;letter-spacing:.08em;color:var(--ink)}
 .cal-ics-btn{min-height:40px;padding:0 14px;border:1px solid #567ACE;border-radius:0;background:transparent;color:#567ACE;font-size:12.5px;font-weight:700;box-shadow:none;cursor:pointer}
