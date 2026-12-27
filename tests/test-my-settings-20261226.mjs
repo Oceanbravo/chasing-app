@@ -74,7 +74,7 @@ t('SW v53 含 me-settings.js',
 t('新增詞條四語齊全',
   ['編輯資料', '消息中心', '幫助與反饋', '退出登入', '註銷帳號', '暫無消息', '外觀', '跟隨系統']
     .every(k => lang.includes(JSON.stringify(k) + ':[')));
-t('未改 data/events.json', JSON.parse(rd('data/events.json')).events.length === 155);
+t('未改 data/events.json', JSON.parse(rd('data/events.json')).events.length === 157);
 
 console.log(`\n${n - f}/${n}`);
 process.exit(f ? 1 : 0);
