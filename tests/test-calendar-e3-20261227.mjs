@@ -133,6 +133,6 @@ ok(css.includes('white-space:nowrap') && css.includes('#page-calendar .day-event
   && css.includes('border-left-color:#8FA8C4!important')
   && css.includes('max-width:42%;overflow:hidden;text-overflow:ellipsis')
   && css.includes('#page-calendar .day-event b{min-width:0}'), '时间列不换行+蓝左框!important压过减线规则+长标签省略');
-ok(/chasing-v56/.test(sw), 'SW 缓存升 v55');
+ok(/chasing-v57/.test(sw), 'SW 缓存升 v55');
 
 console.log(`test-calendar-e3-20261227: ${passed} passed`);

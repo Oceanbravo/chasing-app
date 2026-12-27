@@ -340,8 +340,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
    body::before 渐变(#1C2B3F→#141B26→#0F141D)上形成整条色差、滚动晃眼。
    改半透明同色系+毛玻璃透出渐变；iOS Safari 需 -webkit- 前缀。浅色纸色与页底同色无色带，不动。 */
 [data-theme="dark"] .sidebar,[data-theme="dark"] .topbar,[data-theme="dark"] .tabbar{
-  background:rgba(20,27,38,.78);border-color:var(--line);
-  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  background:rgba(20,27,38,.38);border-color:var(--line);
+  -webkit-backdrop-filter:blur(20px) saturate(1.1);backdrop-filter:blur(20px) saturate(1.1);
 }
 [data-theme="dark"] .modal{background:var(--card);color:var(--ink);border-color:var(--line)}
 [data-theme="dark"] .overlay{background:rgba(15,20,29,.78)}
@@ -361,8 +361,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","
 [data-theme="dark"] .list-section-head,[data-theme="dark"] .ui-v2-fold>summary,
 [data-theme="dark"] .ui-v2-zone>h2,[data-theme="dark"] .r04-unplaced>h3,
 [data-theme="dark"] .ui-v2-places-title,[data-theme="dark"] #page-profile section>h2{
-  background:rgba(20,27,38,.82);
-  -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  background:rgba(20,27,38,.32);
+  -webkit-backdrop-filter:blur(20px) saturate(1.1);backdrop-filter:blur(20px) saturate(1.1);
+  text-shadow:0 1px 8px rgba(15,20,29,.65);
 }
 [data-theme="dark"] .me-group,[data-theme="dark"] .r04-spot,[data-theme="dark"] .r04-plan-row,
 [data-theme="dark"] .fan-post-detail,[data-theme="dark"] .ui-v2-tracks .r04-track{

@@ -376,7 +376,14 @@
       }
       if(active!==index)showDay(index);
     });
-    const resize=new ResizeObserver(()=>{ruler.refresh();orbit?.refresh();});
+    let lastW=strip.clientWidth,resizeRaf=0;
+    const resize=new ResizeObserver(()=>{
+      // 回调内改 DOM 会触发 ResizeObserver loop 报错；延到下一帧且宽度没变不刷新
+      if(strip.clientWidth===lastW)return;
+      lastW=strip.clientWidth;
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf=requestAnimationFrame(()=>{ruler.refresh();orbit?.refresh();});
+    });
     resize.observe(strip);
     disposeTimeline=()=>{resize.disconnect();ruler.stop();orbit?.stop();};
   }
