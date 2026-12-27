@@ -3268,17 +3268,18 @@ function toggleCalArtist(name){
   try{ localStorage.setItem('chasing-cal-artists', JSON.stringify(calArtists)); }catch(_){}
   renderCalendar();
 }
-function animateCalWheel(diffDays){
-  const target=calWheelRot+diffDays*40, start=calWheelRot, t0=performance.now();
+function animateCalWheelTo(targetRot){
+  const start=calWheelRot, t0=performance.now();
   if(calWheelAnim) cancelAnimationFrame(calWheelAnim);
-  const dur=Math.min(650,200+Math.abs(diffDays)*35);
+  const dur=Math.min(650,200+Math.abs(targetRot-start)/40*35);
   const frame=t=>{ const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
-    calWheelRot=start+(target-start)*e;
+    calWheelRot=start+(targetRot-start)*e;
     const w=document.getElementById('calWheel'); if(w) w.innerHTML=calWheelSvg(calWheelRot);
     if(p<1) calWheelAnim=requestAnimationFrame(frame);
-    else { calWheelRot=target; const w2=document.getElementById('calWheel'); if(w2) w2.innerHTML=calWheelSvg(calWheelRot); } };
+    else { calWheelRot=targetRot; const w2=document.getElementById('calWheel'); if(w2) w2.innerHTML=calWheelSvg(calWheelRot); } };
   calWheelAnim=requestAnimationFrame(frame);
 }
+function animateCalWheel(diffDays){ animateCalWheelTo(calWheelRot+diffDays*40); }
 function shiftMonth(delta){
   const day=calCursor.getDate();
   const target=new Date(calCursor.getFullYear(),calCursor.getMonth()+delta,1);
@@ -3327,41 +3328,59 @@ function bindCalWheel(){
   const w=document.getElementById('calWheel');
   if(!w || w.dataset.bound) return;
   w.dataset.bound='1';
-  const STEP_PX=14; // 每格触发阈值：14px/格，连续拖动多格跟手
-  let drag=null, acc=0, startX=0, startT=0, samples=[], moved=0;
-  w.addEventListener('pointerdown',e=>{ drag=e.clientX; startX=e.clientX; acc=0; moved=0;
-    startT=performance.now(); samples=[{x:e.clientX,t:startT}];
+  /* 真角度拖动（2026-12-28 真机：横拖不跟手）：以舵心为圆心算手指角度差，
+     舵 1:1 实时跟随手指转；每转满 40° 触发一天实时变；松手吸附整格+惯性 */
+  let drag=null;
+  const angleOf=(e,cx,cy)=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;
+  const normDeg=d=>{ while(d>180)d-=360; while(d<-180)d+=360; return d; };
+  w.addEventListener('pointerdown',e=>{
+    const r=typeof w.getBoundingClientRect==='function'?w.getBoundingClientRect():null;
+    const cx=r?r.left+r.width/2:e.clientX, cy=r?r.top+r.height/2:e.clientY;
+    if(calWheelAnim) cancelAnimationFrame(calWheelAnim);
+    drag={cx,cy,last:angleOf(e,cx,cy),total:0,startRot:calWheelRot,applied:0,
+      startX:e.clientX,startY:e.clientY,moved:0,startT:performance.now(),
+      samples:[{deg:0,t:performance.now()}]};
     try{ w.setPointerCapture(e.pointerId); }catch(_){}
     w.classList.add('is-pressing'); });
-  w.addEventListener('pointermove',e=>{ if(drag===null) return;
-    const dx=e.clientX-drag; drag=e.clientX; acc+=dx; moved+=Math.abs(dx);
-    samples.push({x:e.clientX,t:performance.now()});
-    if(samples.length>6) samples.shift();
-    while(acc>=STEP_PX){ acc-=STEP_PX; calWheelStep(1); }
-    while(acc<=-STEP_PX){ acc+=STEP_PX; calWheelStep(-1); } });
-  const end=e=>{
-    if(drag===null) return;
-    drag=null; w.classList.remove('is-pressing');
-    const dt=performance.now()-startT;
-    if(moved<6 && dt<350 && e && typeof e.clientX==='number'){
-      // 点按左右半边各转一格，可连点：右半=下一天，左半=上一天
-      const r=typeof w.getBoundingClientRect==='function'?w.getBoundingClientRect():null;
-      const cx=r?r.left+r.width/2:startX;
-      calWheelStep(e.clientX>=cx?1:-1);
+  w.addEventListener('pointermove',e=>{ if(!drag) return;
+    const ang=angleOf(e,drag.cx,drag.cy);
+    drag.total+=normDeg(ang-drag.last); drag.last=ang;
+    drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY));
+    drag.samples.push({deg:drag.total,t:performance.now()});
+    if(drag.samples.length>6) drag.samples.shift();
+    calWheelRot=drag.startRot+drag.total; // 1:1 跟手
+    w.innerHTML=calWheelSvg(calWheelRot);
+    const days=Math.trunc(drag.total/40); // 每转满 40° 一天
+    if(days!==drag.applied){
+      const diff=days-drag.applied; drag.applied=days;
+      calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth(),calCursor.getDate()+diff);
+      renderCalendar();
+    } });
+  const finish=(e,inertia)=>{
+    if(!drag) return;
+    const d=drag; drag=null; w.classList.remove('is-pressing');
+    const dt=performance.now()-d.startT;
+    if(d.moved<6 && dt<350 && e && typeof e.clientX==='number'){
+      calWheelRot=d.startRot; // 点按：先回正再转一格
+      calWheelStep(e.clientX>=d.cx?1:-1);
       return;
     }
-    // 快速滑动惯性：按末段速度补转多格，上限 14 格
-    if(samples.length>=2){
-      const a=samples[0], b=samples[samples.length-1];
-      const vx=(b.x-a.x)/Math.max(1,b.t-a.t); // px/ms
-      if(Math.abs(vx)>0.35){
-        const extra=Math.min(14,Math.round(Math.abs(vx)*6));
-        if(extra>0) calWheelStep(vx>0?extra:-extra);
-      }
+    let target=d.total;
+    if(inertia && d.samples.length>=2){
+      const a=d.samples[0], b=d.samples[d.samples.length-1];
+      const vel=(b.deg-a.deg)/Math.max(1,b.t-a.t); // °/ms
+      if(Math.abs(vel)>0.15) target+=Math.max(-560,Math.min(560,vel*220)); // 惯性上限14格
     }
+    const days=Math.round(target/40); // 松手吸附整格
+    if(days!==d.applied){
+      const diff=days-d.applied;
+      calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth(),calCursor.getDate()+diff);
+      renderCalendar();
+    }
+    animateCalWheelTo(d.startRot+days*40);
   };
-  w.addEventListener('pointerup',end);
-  w.addEventListener('pointercancel',()=>{ drag=null; w.classList.remove('is-pressing'); });
+  w.addEventListener('pointerup',e=>finish(e,true));
+  w.addEventListener('pointercancel',e=>finish(e,false));
 }
 /* .ics 导出：所选艺人（未选=全选）未来行程，时区换算到 UTC */
 function calTzToUtc(dateStr,timeStr,tz){

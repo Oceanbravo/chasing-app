@@ -13,11 +13,11 @@ t('报料保留其他入口', (html.match(/data-tip-event/g) || []).length >= 2)
 t('901 注释', html.includes('901 编码 = 9 个内齿'));
 t('9 齿规格', html.includes('i<9') && html.includes('x="47.2" y="19.6" width="5.6" height="7"'));
 t('星号非五角星', html.includes('calWheelSvg') && !html.includes('M50 45.2'));
-t('色带深色 .05', css.includes('background:rgba(20,27,38,.05)'));
+t('色带根治透明无模糊', !css.includes('rgba(20,27,38,.05)') && !css.includes('rgba(244,241,234,.55)') && (css.match(/backdrop-filter:none/g)||[]).length>=4);
 t('板块微色差', css.includes('rgba(35,51,77,.55)') && css.includes('rgba(86,122,206,.07)'));
 t('选中方块滑动', css.includes('.cal-sel-hl') && css.includes('#567ACE') && css.includes('.34s'));
 t('按住放大', css.includes('.cal-wheel.is-pressing{transform:scale(1.4)'));
-t('SW v63', sw.includes('chasing-v63'));
+t('SW v64', sw.includes('chasing-v64'));
 t('Kpop水印规则代码', html.includes("calArtists.length===1?calArtists[0]:'Kpop'"));
 t('死CSS已清', !css.includes('.cal-mode-switch') && !css.includes('.cal-tip-btn') && !css.includes('#calWeekStrip'));
 t('未选默认全选提示', html.includes('cal-artist-hint') && html.includes('未選預設全選'));
@@ -82,9 +82,9 @@ t('船舵放大92px', css.includes('.cal-wheel{width:92px;height:92px') && html.
 t('截止区不被遮', css.includes('padding-right:calc(100%/7 + 52px)'));
 t('舵心对齐26号SAT列', css.includes('left:calc(100% * 5.5 / 7)') && css.includes('transform:translate(-50%,-50%)'));
 t('船舵不在事件板块底部', !/calSide[\s\S]{0,200}cal-wheel-wrap/.test(html.slice(html.indexOf("document.getElementById('calSide')"))));
-t('拖动阈值14px连续', html.includes('STEP_PX=14') && html.includes('while(acc>=STEP_PX)'));
-t('惯性多格', html.includes('Math.abs(vx)>0.35') && html.includes('Math.min(14'));
-t('点按左右半边', html.includes('e.clientX>=cx?1:-1'));
+t('真角度拖动1:1跟手', html.includes('Math.atan2(e.clientY-cy,e.clientX-cx)') && html.includes('calWheelRot=drag.startRot+drag.total') && html.includes('Math.trunc(drag.total/40)'));
+t('松手吸附+角速度惯性', html.includes('Math.round(target/40)') && html.includes('vel*220'));
+t('点按左右半边', html.includes('e.clientX>=d.cx?1:-1'));
 toggleCalArtist('IVE');
 t('单选水印艺人名', els.calWatermark.textContent==='IVE' && els.calWatermark.hidden===false);
 toggleCalArtist('IU');
@@ -109,14 +109,19 @@ t('取消后水印回 Kpop', els.calWatermark.textContent==='Kpop' && els.calWat
 // 真模拟船舵手势：连续拖动多格 + 点按右半边
 const wh=els.calWheel._h;
 t('船舵手势已绑定', !!(wh.pointerdown && wh.pointermove && wh.pointerup));
-const fire=(ev,x)=>wh[ev].forEach(fn=>fn({clientX:x,pointerId:1}));
+els.calWheel.getBoundingClientRect=()=>({left:0,top:0,width:92,height:92});
+const fire=(ev,x,y)=>wh[ev].forEach(fn=>fn({clientX:x,clientY:y,pointerId:1}));
+const pt=deg=>{const a=deg*Math.PI/180;return [46+40*Math.cos(a),46+40*Math.sin(a)];};
 const dayBefore=els.calBigDay.textContent+' '+els.calLabel.textContent;
-fire('pointerdown',100); fire('pointermove',114); fire('pointermove',128); fire('pointermove',142);
+fire('pointerdown',...pt(0));
+fire('pointermove',...pt(30)); // 未满40°日期不变、舵已跟转
+t('未满40度日期不变', (els.calBigDay.textContent+' '+els.calLabel.textContent)===dayBefore);
+t('舵1:1跟手转30度', els.calWheel.innerHTML.includes('rotate(30'));
+fire('pointermove',...pt(85)); // 累计85°=满2格
 const dayDrag=els.calBigDay.textContent+' '+els.calLabel.textContent;
-t('连续拖动多格触发', dayDrag!==dayBefore);
-fire('pointerup',142);
-els.calWheel.getBoundingClientRect=()=>({left:0,width:92});
+t('转满40度实时变日期', dayDrag!==dayBefore);
+fire('pointerup',...pt(85)); // 松手吸附到80°整格
 const dayBeforeTap=els.calBigDay.textContent+' '+els.calLabel.textContent;
-fire('pointerdown',60); fire('pointerup',60);
+fire('pointerdown',60,46); fire('pointerup',60,46);
 t('点按右半边转一格', (els.calBigDay.textContent+' '+els.calLabel.textContent)!==dayBeforeTap);
 console.log(`calendar-wheel ${n}/${n} ok`);
