@@ -3434,9 +3434,9 @@ function renderCalendar(selectFirst=false){
   }).join('');
   const mark=document.getElementById('calWatermark');
   if(mark){
-    const artist=calArtists.length===1?calArtists[0]:'';
-    mark.hidden=!artist;
-    mark.textContent=artist;
+    // 水印规则（Kamen 2026-12-27）：单选显示该艺人名；多选或未选（默认全选）显示 Kpop
+    mark.hidden=false;
+    mark.textContent=calArtists.length===1?calArtists[0]:'Kpop';
   }
   const dayButton=d=>{
     const key=calDateStr(d);

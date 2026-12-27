@@ -17,7 +17,8 @@ t('色带深色 .13', css.includes('background:rgba(20,27,38,.13)'));
 t('板块微色差', css.includes('rgba(35,51,77,.55)') && css.includes('rgba(86,122,206,.07)'));
 t('选中方块滑动', css.includes('.cal-sel-hl') && css.includes('#567ACE') && css.includes('.34s'));
 t('按住放大', css.includes('.cal-wheel.is-pressing{transform:scale(1.4)'));
-t('SW v59', sw.includes('chasing-v59'));
+t('SW v60', sw.includes('chasing-v60'));
+t('Kpop水印规则代码', html.includes("calArtists.length===1?calArtists[0]:'Kpop'"));
 t('死CSS已清', !css.includes('.cal-mode-switch') && !css.includes('.cal-tip-btn') && !css.includes('#calWeekStrip'));
 t('未选默认全选提示', html.includes('cal-artist-hint') && html.includes('未選預設全選'));
 t('hl持久节点代码', html.includes('calSelHlEl') && !html.includes("gridHtml='<div class=\"cal-sel-hl\""));
@@ -64,6 +65,7 @@ eval(html.slice(a, b) + ';globalThis.__cal={renderCalendar,toggleCalArtist,selec
 const {renderCalendar,toggleCalArtist,selectCalDay,calWheelStep,buildCalIcs}=globalThis.__cal;
 
 renderCalendar();
+t('未选水印 Kpop', els.calWatermark.textContent==='Kpop' && els.calWatermark.hidden===false);
 const hl1 = els.calGrid.children.find(c => c.id === 'calSelHl');
 t('hl节点已挂载', !!hl1);
 renderCalendar(); selectCalDay('2026-12-29'); calWheelStep(3); calWheelStep(-3); // 含跨月重建
@@ -75,6 +77,10 @@ t('整月格 MON 表头', els.calGrid.innerHTML.includes('MON') && els.calGrid.i
 t('艺人行六团', ['IVE','i-dle','KiiiKiii','IU','aespa','NAYEON'].every(x => els.calArtistRow.innerHTML.includes(x)));
 t('船舵渲染', els.calSide.innerHTML.includes('calWheel') && els.calSide.innerHTML.includes('<svg'));
 toggleCalArtist('IVE');
+t('单选水印艺人名', els.calWatermark.textContent==='IVE' && els.calWatermark.hidden===false);
+toggleCalArtist('IU');
+t('多选水印 Kpop', els.calWatermark.textContent==='Kpop' && els.calWatermark.hidden===false);
+toggleCalArtist('IU');
 t('多选持久化', JSON.parse(localStorage._v['chasing-cal-artists']).includes('IVE'));
 selectCalDay('2026-12-29');
 t('选中日事件列 IVE', els.calSide.innerHTML.includes('事前录制'));
@@ -90,4 +96,5 @@ t('ics 悉尼时区转 UTC', ics.includes('DTSTART:20270227T083000Z'));
 t('ics 无时间全天', ics.includes('DTSTART;VALUE=DATE:20270115'));
 toggleCalArtist('IVE'); // 取消 -> 全选
 t('取消后默认全选', globalThis.__cal.calArtists.length === 0);
+t('取消后水印回 Kpop', els.calWatermark.textContent==='Kpop' && els.calWatermark.hidden===false);
 console.log(`calendar-wheel ${n}/${n} ok`);
