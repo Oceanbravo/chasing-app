@@ -54,9 +54,26 @@ candidate=$(git rev-parse HEAD)
 test "$(git rev-parse "$candidate^")" = "$parent" || { echo "STOP WRONG_PARENT" >&2; exit 1; }
 test "$(git rev-parse "$candidate^{tree}")" = "$verified_tree" || { echo "STOP TREE_CHANGED" >&2; exit 1; }
 
-# 不用 force、不自動重試；push 失敗可能是遠端拒絕或確認丟失，後續須核對公開 ref。
+# 不用 force。push 前先 fetch：採集期間有人合併 PR 使遠端前進時，把 bot 提交
+# rebase 到新遠端頭再推（2026-12-27 04:45 合併撞車事故）；rebase 衝突就中止
+# 並 STOP，下一輪管線用新 main 重新採集，不硬推、不丟人工改動。
 test -d data/.publish-lock
 test "$(git show -s --format=%P "$candidate")" = "$parent"
+git fetch --quiet origin "$branch" || { echo "STOP FETCH_FAILED candidate=$candidate" >&2; exit 1; }
+remote_head=$(git rev-parse "origin/$branch")
+if [ "$remote_head" != "$parent" ]; then
+  echo "REMOTE_MOVED parent=$parent remote=$remote_head; rebasing candidate"
+  if git rebase --quiet "$remote_head"; then
+    candidate=$(git rev-parse HEAD)
+    test "$(git show -s --format=%P "$candidate")" = "$remote_head" || { echo "STOP WRONG_PARENT_AFTER_REBASE" >&2; exit 1; }
+    # rebase 後雙檔內容必須仍是已驗證的那一對（events/state 未被遠端改動才可能乾淨 rebase）
+    git diff --quiet "$verified_tree" "$candidate" -- data/events.json data/state.json || { echo "STOP PAIR_CHANGED_AFTER_REBASE" >&2; exit 1; }
+  else
+    git rebase --abort || true
+    echo "STOP REBASE_CONFLICT candidate=$candidate remote=$remote_head; next pipeline run regenerates from new main" >&2
+    exit 1
+  fi
+fi
 if git push origin "$candidate:refs/heads/$branch"; then
   echo "PUBLISHED_COMMIT $candidate"
 else
