@@ -1144,6 +1144,7 @@ input,select,textarea{font-family:inherit}
                 <button type="button" class="cal-ics-btn" onclick="downloadCalIcs()" data-ui-text="＋ 加入我的日曆">＋ 加入我的日曆</button>
               </div>
               <div id="calArtistRow" class="cal-artist-row" role="group" aria-label="藝人多選"></div>
+              <div class="cal-artist-hint" data-ui-text="可多選 · 未選預設全選">可多選 · 未選預設全選</div>
               <div class="cal-bigdate">
                 <b id="calBigDay">--</b>
                 <span class="cal-bigdate-side"><i id="calWeekday"></i><i id="calLabel"></i></span>
@@ -3248,6 +3249,7 @@ const CAL_MO = ['January','February','March','April','May','June','July','August
 let calArtists = (()=>{ try{ const v=JSON.parse(localStorage.getItem('chasing-cal-artists')||'[]');
   return Array.isArray(v)?v.filter(a=>CAL_ARTISTS.includes(a)):[]; }catch(_){ return []; } })();
 let calWheelRot = 0, calWheelAnim = null;
+let calSelHlEl = null; // 选中方块持久节点：跨 render/跨月不重建，left/top 过渡才成立
 function calDateStr(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
@@ -3263,18 +3265,29 @@ function toggleCalArtist(name){
   try{ localStorage.setItem('chasing-cal-artists', JSON.stringify(calArtists)); }catch(_){}
   renderCalendar();
 }
+function animateCalWheel(diffDays){
+  const target=calWheelRot+diffDays*40, start=calWheelRot, t0=performance.now();
+  if(calWheelAnim) cancelAnimationFrame(calWheelAnim);
+  const frame=t=>{ const p=Math.min(1,(t-t0)/200), e=1-Math.pow(1-p,3);
+    calWheelRot=start+(target-start)*e;
+    const w=document.getElementById('calWheel'); if(w) w.innerHTML=calWheelSvg(calWheelRot);
+    if(p<1) calWheelAnim=requestAnimationFrame(frame);
+    else { calWheelRot=target; const w2=document.getElementById('calWheel'); if(w2) w2.innerHTML=calWheelSvg(calWheelRot); } };
+  calWheelAnim=requestAnimationFrame(frame);
+}
 function shiftMonth(delta){
   const day=calCursor.getDate();
   const target=new Date(calCursor.getFullYear(),calCursor.getMonth()+delta,1);
   const last=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();
-  calCursor=new Date(target.getFullYear(),target.getMonth(),Math.min(day,last));
-  renderCalendar();
+  const next=new Date(target.getFullYear(),target.getMonth(),Math.min(day,last));
+  const diff=Math.round((next-calCursor)/86400000);
+  calCursor=next; renderCalendar(); animateCalWheel(diff);
 }
 function shiftCalendar(delta){ shiftMonth(delta); }
 function calendarToday(){
   const t=calFromStr(shanghaiToday())||new Date();
   const diff=Math.round((t-calCursor)/86400000);
-  calCursor=t; calWheelRot+=diff*40; renderCalendar();
+  calCursor=t; renderCalendar(); animateCalWheel(diff);
 }
 /* 船舵齿轮定稿 SVG：901 编码 = 9 个内齿 · 0 舵圈 · 1 个细星号*（安俞真生日彩蛋） */
 function calWheelSvg(rot){
@@ -3296,15 +3309,7 @@ function calWheelSvg(rot){
 function calWheelStep(n){
   if(!n) return;
   calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth(),calCursor.getDate()+n);
-  const target=calWheelRot+n*40, start=calWheelRot, t0=performance.now();
-  renderCalendar();
-  if(calWheelAnim) cancelAnimationFrame(calWheelAnim);
-  const frame=t=>{ const p=Math.min(1,(t-t0)/200), e=1-Math.pow(1-p,3);
-    calWheelRot=start+(target-start)*e;
-    const w=document.getElementById('calWheel'); if(w) w.innerHTML=calWheelSvg(calWheelRot);
-    if(p<1) calWheelAnim=requestAnimationFrame(frame);
-    else { calWheelRot=target; const w2=document.getElementById('calWheel'); if(w2) w2.innerHTML=calWheelSvg(calWheelRot); } };
-  calWheelAnim=requestAnimationFrame(frame);
+  renderCalendar(); animateCalWheel(n);
 }
 function selectCalDay(str){
   const d=calFromStr(str);
@@ -3444,22 +3449,27 @@ function renderCalendar(selectFirst=false){
       <span class="cal-day-num">${d.getDate()}</span>${byDate.has(key)?'<i class="cal-dot"></i>':''}</button>`;
   };
   const y=calCursor.getFullYear(), m=calCursor.getMonth();
-  let gridHtml='<div class="cal-sel-hl" id="calSelHl" aria-hidden="true"></div>'
-    +['MON','TUE','WED','THU','FRI','SAT','SUN'].map((w,i)=>`<span class="${i>=5?'is-weekend':''}">${w}</span>`).join('');
+  let gridHtml=['MON','TUE','WED','THU','FRI','SAT','SUN'].map((w,i)=>`<span class="${i>=5?'is-weekend':''}">${w}</span>`).join('');
   const first=(new Date(y,m,1).getDay()+6)%7;
   for(let i=0;i<first;i++)gridHtml+='<i></i>';
   const days=new Date(y,m+1,0).getDate();
   for(let d=1;d<=days;d++)gridHtml+=dayButton(new Date(y,m,d));
   const grid=document.getElementById('calGrid');
+  if(calSelHlEl && calSelHlEl.parentNode) calSelHlEl.parentNode.removeChild(calSelHlEl);
   grid.innerHTML=gridHtml;
+  if(!calSelHlEl && typeof document.createElement==='function'){
+    calSelHlEl=document.createElement('div');
+    calSelHlEl.className='cal-sel-hl'; calSelHlEl.id='calSelHl';
+    calSelHlEl.setAttribute('aria-hidden','true');
+  }
+  if(calSelHlEl) grid.appendChild(calSelHlEl);
   const placeHl=()=>{
-    const hl=document.getElementById('calSelHl');
     const cell=grid.querySelector('.cal-day.is-sel');
-    if(!hl||!cell||!cell.offsetWidth) return;
-    hl.style.width=cell.offsetWidth+'px';
-    hl.style.height=cell.offsetHeight+'px';
-    hl.style.left=cell.offsetLeft+'px';
-    hl.style.top=cell.offsetTop+'px';
+    if(!calSelHlEl||!cell||!cell.offsetWidth) return;
+    calSelHlEl.style.width=cell.offsetWidth+'px';
+    calSelHlEl.style.height=cell.offsetHeight+'px';
+    calSelHlEl.style.left=cell.offsetLeft+'px';
+    calSelHlEl.style.top=cell.offsetTop+'px';
   };
   if(typeof requestAnimationFrame==='function') requestAnimationFrame(placeHl); else placeHl();
   const next=calendarDeadline(events);

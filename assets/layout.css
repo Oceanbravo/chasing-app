@@ -1263,11 +1263,6 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 .cal-watermark{top:64px;right:-6px;font-size:92px;opacity:.55;z-index:0}
 .cal-main,#calSide{position:relative;z-index:1}
 .cal-top-e3{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
-.cal-mode-switch{display:flex;border:1px solid var(--ink);border-radius:0}
-.cal-mode-switch button{min-width:76px;min-height:40px;border:0;border-radius:0;background:transparent;color:var(--weak);font-size:13px;font-weight:600;box-shadow:none}
-.cal-mode-switch button.is-on{background:var(--ink);color:var(--paper);font-weight:800}
-.cal-tip-btn{min-height:40px;padding:0 14px;border:1px solid #567ACE;border-radius:0;background:transparent;color:#567ACE;font-size:12.5px;font-weight:700;box-shadow:none}
-[data-theme="dark"] .cal-tip-btn{border-color:#8FA8C4;color:#8FA8C4}
 .cal-bigdate{display:flex;justify-content:space-between;align-items:flex-end;margin:14px 0 2px}
 .cal-bigdate b{font-size:84px;line-height:.92;font-weight:200;letter-spacing:-3px;color:var(--ink)}
 .cal-bigdate-side{text-align:right;display:flex;flex-direction:column;gap:3px}
@@ -1279,11 +1274,9 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 [data-theme="dark"] .cal-today-btn{border-bottom-color:#8FA8C4}
 .cal-arrows{display:flex;gap:6px}
 .cal-arrows button{width:44px;height:40px;border:0;border-radius:0;background:transparent;color:var(--mute);font-size:20px;box-shadow:none}
-#calWeekStrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;border-block:1px solid var(--line);padding:10px 0 9px}
-#calWeekStrip[hidden],#calGrid[hidden]{display:none!important}
-.cal-week-cell small{display:block;font-size:11px;color:var(--weak);margin-bottom:7px}
-.cal-week-cell small.is-weekend,#calGrid>span.is-weekend{color:#567ACE;font-weight:700}
-[data-theme="dark"] .cal-week-cell small.is-weekend,[data-theme="dark"] #calGrid>span.is-weekend{color:#8FA8C4}
+#calGrid[hidden]{display:none!important}
+#calGrid>span.is-weekend{color:#567ACE;font-weight:700}
+[data-theme="dark"] [data-theme="dark"] #calGrid>span.is-weekend{color:#8FA8C4}
 .cal-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:calc(100% - 6px);min-height:46px;margin:0 3px;padding:5px 0 4px;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:16px;box-shadow:none}
 .cal-day.is-weekend{color:#567ACE}
 [data-theme="dark"] .cal-day.is-weekend{color:#8FA8C4}
@@ -1321,12 +1314,13 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 .cal-artist-row{display:flex;gap:18px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cal-artist-row::-webkit-scrollbar{display:none}
 .cal-artist{flex:none;border:0;border-radius:0;background:transparent;box-shadow:none;padding:4px 0;font-size:15px;font-weight:600;color:var(--weak);cursor:pointer}
+.cal-artist-hint{font-size:11.5px;color:var(--weak);padding:2px 0 0}
 .cal-artist.is-on{color:var(--ink);font-weight:800;border-bottom:2px solid #567ACE}
 #calGrid{position:relative;background:rgba(86,122,206,.07);border:1px solid var(--line);padding:10px 6px}
 [data-theme="dark"] #calGrid{background:rgba(35,51,77,.55)}
 #calSide{background:rgba(86,122,206,.07);border:1px solid var(--line);padding:12px 14px}
 [data-theme="dark"] #calSide{background:rgba(35,51,77,.55)}
-.cal-sel-hl{position:absolute;background:#567ACE;box-shadow:inset 0 6px 8px rgba(255,255,255,.35);pointer-events:none;transition:left .34s cubic-bezier(.22,1.3,.36,1),top .34s cubic-bezier(.22,1.3,.36,1)}
+.cal-sel-hl{position:absolute;background:#567ACE;box-shadow:inset 0 6px 8px rgba(255,255,255,.35);pointer-events:none;transition:left .34s cubic-bezier(.22,1.3,.36,1),top .34s cubic-bezier(.22,1.3,.36,1),width .34s cubic-bezier(.22,1.3,.36,1),height .34s cubic-bezier(.22,1.3,.36,1)}
 #calGrid .cal-day{position:relative;z-index:1}
 #calGrid .cal-day.is-sel{background:transparent;color:#fff}
 .cal-wheel-wrap{display:flex;justify-content:center;padding:14px 0 4px}

@@ -17,18 +17,26 @@ t('色带深色 .13', css.includes('background:rgba(20,27,38,.13)'));
 t('板块微色差', css.includes('rgba(35,51,77,.55)') && css.includes('rgba(86,122,206,.07)'));
 t('选中方块滑动', css.includes('.cal-sel-hl') && css.includes('#567ACE') && css.includes('.34s'));
 t('按住放大', css.includes('.cal-wheel.is-pressing{transform:scale(1.4)'));
-t('SW v58', sw.includes('chasing-v58'));
+t('SW v59', sw.includes('chasing-v59'));
+t('死CSS已清', !css.includes('.cal-mode-switch') && !css.includes('.cal-tip-btn') && !css.includes('#calWeekStrip'));
+t('未选默认全选提示', html.includes('cal-artist-hint') && html.includes('未選預設全選'));
+t('hl持久节点代码', html.includes('calSelHlEl') && !html.includes("gridHtml='<div class=\"cal-sel-hl\""));
+t('翻月转舵', html.includes('animateCalWheel(diff)'));
 
 // 纯函数真跑：抽日历区块
 const a = html.indexOf('/* ---------- 日历（船舵轮定稿');
 const b = html.indexOf('/* ---------- 举报', a);
 assert.ok(a >= 0 && b > a);
 const els = {};
-const makeEl = id => els[id] ??= { id, innerHTML: '', textContent: '', hidden: false, dataset: {},
-  style: {}, classList: { add() {}, remove() {}, toggle() {} },
-  setAttribute() {}, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+let created = 0;
+const makeNode = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, style: {}, children: [],
+  classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {},
+  querySelector: () => null, querySelectorAll: () => [], addEventListener() {},
+  appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+  removeChild(c) { this.children = this.children.filter(x => x !== c); c.parentNode = null; return c; } });
+const makeEl = id => els[id] ??= Object.assign(makeNode(), { id });
 globalThis.document = { documentElement: { lang: 'zh-Hant', getAttribute: () => 'dark' },
-  getElementById: makeEl, querySelector: () => null, querySelectorAll: () => [] };
+  getElementById: makeEl, createElement: () => { created++; return makeNode(); }, querySelector: () => null, querySelectorAll: () => [] };
 globalThis.window = globalThis;
 globalThis.localStorage = { _v: {}, getItem(k) { return this._v[k] ?? null; }, setItem(k, v) { this._v[k] = v; } };
 globalThis.uiT = (s, vars) => vars ? s.replace('{count}', vars.count) : s;
@@ -56,6 +64,12 @@ eval(html.slice(a, b) + ';globalThis.__cal={renderCalendar,toggleCalArtist,selec
 const {renderCalendar,toggleCalArtist,selectCalDay,calWheelStep,buildCalIcs}=globalThis.__cal;
 
 renderCalendar();
+const hl1 = els.calGrid.children.find(c => c.id === 'calSelHl');
+t('hl节点已挂载', !!hl1);
+renderCalendar(); selectCalDay('2026-12-29'); calWheelStep(3); calWheelStep(-3); // 含跨月重建
+const hl2 = els.calGrid.children.find(c => c.id === 'calSelHl');
+t('hl跨render/跨月同节点持久', hl1 === hl2 && created === 1);
+selectCalDay('2026-12-27');
 t('英文星期年月', els.calWeekday.textContent === 'Sunday' && els.calLabel.textContent === 'December 2026');
 t('整月格 MON 表头', els.calGrid.innerHTML.includes('MON') && els.calGrid.innerHTML.includes('SUN'));
 t('艺人行六团', ['IVE','i-dle','KiiiKiii','IU','aespa','NAYEON'].every(x => els.calArtistRow.innerHTML.includes(x)));

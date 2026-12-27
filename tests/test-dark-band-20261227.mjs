@@ -9,6 +9,6 @@ t('dark section head translucent+blur', /\[data-theme="dark"\] \.list-section-he
 t('no dark solid paper chrome', !/\[data-theme="dark"\] \.sidebar[^{]*\{background:var\(--paper\)/.test(css));
 t('dark timeline track transparent', /\[data-theme="dark"\] \.ui-v2-tracks \.r04-track\{\s*background:transparent/.test(css));
 t('webkit backdrop prefix for iOS', (css.match(/-webkit-backdrop-filter:blur/g) || []).length >= 2);
-t('SW v58', sw.includes("'chasing-v58'"));
+t('SW v59', sw.includes("'chasing-v59'"));
 console.log(`${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
