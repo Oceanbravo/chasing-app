@@ -1,0 +1,315 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CHASING//Calendar Subscription//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CHASING · KiiiKiii · IU
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:kiiikiii-mbc-gayo-1231@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:KiiiKiii KiiiKiii·MBC歌谣大祭典
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+LOCATION:一山 MBC Dream Center（电视生放送） · 高阳一山
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 2026 MBC 歌谣大祭典，2026-12-31 电视生
+ 放送（出演据 Berriz 官方日历核实）。现场观众安排官方
+ 未公布，不要按现场见面安排行程；勿买来路不明的旁
+ 听券。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-golden-disc-0109@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:KiiiKiii KiiiKiii·金唱片
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演第41届金唱片奖 with MBBank，2027-01-09（
+ 日期与出演据 Berriz 官方日历核实；场馆、时间与票务官
+ 方尚未公布，公布后补，不猜测）。\nhttps://berriz.in/en/kii
+ ikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bangkok-0116@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·曼谷
+DTSTART:20270116T120000Z
+DTEND:20270116T140000Z
+LOCATION:Rajamangala National Stadium · 曼谷
+URL:https://berriz.in/en/iu/notice/2899/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉曼谷站，2027-
+ 01-16 19:00（ICT，曼谷当地时间），Rajamangala National Stadium
+ 。售票平台 ALL Ticket；粉丝俱乐部〈유애나〉9期预售须
+ 先在 Berriz 完成参与申请，申请不等于购票完成，预售时
+ 另在售票平台以会员信息认证购票。票价官方公告未公
+ 布，本站不写未核价格。据 EDAM Berriz 官方公告 2899 逐场
+ 核实。\nhttps://berriz.in/en/iu/notice/2899/
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-d-awards-0116@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:KiiiKiii KiiiKiii·D AWARDS
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 D AWARDS 2027，2027-01-16（日期与出演据
+  Berriz 官方日历核实；场馆、时间与票务官方尚未公布，
+ 公布后补，不猜测）。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bangkok-0117@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·曼谷
+DTSTART:20270117T120000Z
+DTEND:20270117T140000Z
+LOCATION:Rajamangala National Stadium · 曼谷
+URL:https://berriz.in/en/iu/notice/2899/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉曼谷站，2027-
+ 01-17 19:00（ICT，曼谷当地时间），Rajamangala National Stadium
+ 。售票平台 ALL Ticket；粉丝俱乐部〈유애나〉9期预售须
+ 先在 Berriz 完成参与申请，申请不等于购票完成，预售时
+ 另在售票平台以会员信息认证购票。票价官方公告未公
+ 布，本站不写未核价格。据 EDAM Berriz 官方公告 2899 逐场
+ 核实。\nhttps://berriz.in/en/iu/notice/2899/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bulacan-0130@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·布拉干
+DTSTART:20270130T100000Z
+DTEND:20270130T120000Z
+LOCATION:Philippine Sports Stadium · 布拉干
+URL:https://berriz.in/en/iu/notice/2944/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉布拉干站，20
+ 27-01-30 18:00（PHT，菲律宾当地时间），Philippine Sports Stadiu
+ m。售票平台 PULP Tickets；粉丝俱乐部〈유애나〉9期预售
+ 须先在 Berriz 完成参与申请，申请不等于购票完成，预售
+ 时另在售票平台以会员信息认证购票。票价官方公告未
+ 公布，本站不写未核价格。据 EDAM Berriz 官方公告 2944 逐
+ 场核实。\nhttps://berriz.in/en/iu/notice/2944/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bulacan-0131@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·布拉干
+DTSTART:20270131T100000Z
+DTEND:20270131T120000Z
+LOCATION:Philippine Sports Stadium · 布拉干
+URL:https://berriz.in/en/iu/notice/2944/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉布拉干站，20
+ 27-01-31 18:00（PHT，菲律宾当地时间），Philippine Sports Stadiu
+ m。售票平台 PULP Tickets；粉丝俱乐部〈유애나〉9期预售
+ 须先在 Berriz 完成参与申请，申请不等于购票完成，预售
+ 时另在售票平台以会员信息认证购票。票价官方公告未
+ 公布，本站不写未核价格。据 EDAM Berriz 官方公告 2944 逐
+ 场核实。\nhttps://berriz.in/en/iu/notice/2944/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kaohsiung-0213@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·高雄
+DTSTART:20270213T103000Z
+DTEND:20270213T123000Z
+LOCATION:Kaohsiung National Stadium（高雄国家体育场） · 高雄
+URL:https://berriz.in/en/iu/notice/2977/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉高雄站，2027-
+ 02-13 18:30（TST，台湾当地时间），Kaohsiung National Stadium（
+ 高雄国家体育场）。售票平台 Tixcraft；粉丝俱乐部〈유
+ 애나〉9期预售须先在 Berriz 完成参与申请，申请不等于
+ 购票完成，预售时另在售票平台以会员信息认证购票。
+ 票价官方公告未公布，本站不写未核价格。据 EDAM Berriz 
+ 官方公告 2977 逐场核实。\nhttps://berriz.in/en/iu/notice/2977/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kaohsiung-0214@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·高雄
+DTSTART:20270214T103000Z
+DTEND:20270214T123000Z
+LOCATION:Kaohsiung National Stadium（高雄国家体育场） · 高雄
+URL:https://berriz.in/en/iu/notice/2977/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉高雄站，2027-
+ 02-14 18:30（TST，台湾当地时间），Kaohsiung National Stadium（
+ 高雄国家体育场）。售票平台 Tixcraft；粉丝俱乐部〈유
+ 애나〉9期预售须先在 Berriz 完成参与申请，申请不等于
+ 购票完成，预售时另在售票平台以会员信息认证购票。
+ 票价官方公告未公布，本站不写未核价格。据 EDAM Berriz 
+ 官方公告 2977 逐场核实。\nhttps://berriz.in/en/iu/notice/2977/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-sydney-0227@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·悉尼
+DTSTART:20270227T083000Z
+DTEND:20270227T103000Z
+LOCATION:Engie Stadium · 悉尼
+URL:https://berriz.in/en/iu/notice/3022/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉悉尼站，2027-
+ 02-27 19:30（AEDT，悉尼当地时间），Engie Stadium。售票平台 
+ FEVER；粉丝俱乐部〈유애나〉9期预售须先在 Berriz 完成参
+ 与申请，申请不等于购票完成，预售时另在售票平台以
+ 会员信息认证购票。票价官方公告未公布，本站不写未
+ 核价格。据 EDAM Berriz 官方公告 3022 逐场核实。\nhttps://ber
+ riz.in/en/iu/notice/3022/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-singapore-0306@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·新加坡
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+LOCATION:新加坡（场馆未公布） · 新加坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉新加坡站，20
+ 27-03-06。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-singapore-0307@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·新加坡
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+LOCATION:新加坡（场馆未公布） · 新加坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉新加坡站，20
+ 27-03-07。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kuala-lumpur-0327@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·吉隆坡
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+LOCATION:吉隆坡（场馆未公布） · 吉隆坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉吉隆坡站，20
+ 27-03-27。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kuala-lumpur-0328@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·吉隆坡
+DTSTART;VALUE=DATE:20270328
+DTEND;VALUE=DATE:20270329
+LOCATION:吉隆坡（场馆未公布） · 吉隆坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉吉隆坡站，20
+ 27-03-28。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-tokyo-0407@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·东京
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+LOCATION:东京（场馆未公布） · 东京
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉东京站，2027-
+ 04-07。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-tokyo-0408@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·东京
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+LOCATION:东京（场馆未公布） · 东京
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉东京站，2027-
+ 04-08。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-taipei-0417@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·台北
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+LOCATION:台北（场馆未公布） · 台北
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-
+ 04-17。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-taipei-0418@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·台北
+DTSTART;VALUE=DATE:20270418
+DTEND;VALUE=DATE:20270419
+LOCATION:台北（场馆未公布） · 台北
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-
+ 04-18。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-hong-kong-0424@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·香港
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+LOCATION:香港（场馆未公布） · 香港
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉香港站，2027-
+ 04-24。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-hong-kong-0425@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·香港
+DTSTART;VALUE=DATE:20270425
+DTEND;VALUE=DATE:20270426
+LOCATION:香港（场馆未公布） · 香港
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉香港站，2027-
+ 04-25。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-jakarta-0508@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·雅加达
+DTSTART;VALUE=DATE:20270508
+DTEND;VALUE=DATE:20270509
+LOCATION:雅加达（场馆未公布） · 雅加达
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉雅加达站，20
+ 27-05-08。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-jakarta-0509@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·雅加达
+DTSTART;VALUE=DATE:20270509
+DTEND;VALUE=DATE:20270510
+LOCATION:雅加达（场馆未公布） · 雅加达
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉雅加达站，20
+ 27-05-09。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+END:VCALENDAR

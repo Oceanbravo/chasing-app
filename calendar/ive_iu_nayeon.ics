@@ -1,0 +1,475 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CHASING//Calendar Subscription//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CHASING · IVE · IU · NAYEON
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:ive-mbc-gayo-prerec-yujin-1229@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE MBC歌谣大祭典事前录制·安俞真
+DTSTART:20261229T040000Z
+DTEND:20261229T060000Z
+LOCATION:一山 MBC Dream Center · 高阳一山
+URL:https://berriz.in/en/IVE/notice/3030/
+DESCRIPTION:2026 MBC 歌谣大祭典事前录制 1：安俞真个人舞台
+ ，2026-12-29 13:00 一山 MBC Dream Center（官方公告写 1PM & 3PM 
+ 两场，未另标时区，为韩国当地时间；本条为第一场）
+ 。与同日 15:00 团体事前录制、12-31 20:50 KST 电视生放送是
+ 三件分开的事。参与名额共 560 名（预备 10 名），名单 1
+ –460 号参加本场。申请已于 2026-12-22 19:00–19:30 KST 截止
+ ，中选结果已公布、在 Berriz app 内查看，本站不提供申
+ 请入口。\nhttps://berriz.in/en/IVE/notice/3030/
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-mbc-gayo-prerec-group-1229@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE MBC歌谣大祭典事前录制·团体
+DTSTART:20261229T060000Z
+DTEND:20261229T080000Z
+LOCATION:一山 MBC Dream Center · 高阳一山
+URL:https://berriz.in/en/IVE/notice/3030/
+DESCRIPTION:2026 MBC 歌谣大祭典事前录制 2：IVE 团体舞台，202
+ 6-12-29 15:00 一山 MBC Dream Center（官方公告写 1PM & 3PM 两场
+ ，未另标时区，为韩国当地时间；本条为第二场）。与
+ 同日 13:00 安俞真事前录制、12-31 20:50 KST 电视生放送是三
+ 件分开的事。参与名额共 560 名（预备 10 名），名单 1 
+ 号至最后号参加本场。申请已于 2026-12-22 19:00–19:30 KST 
+ 截止，中选结果已公布、在 Berriz app 内查看，本站不提
+ 供申请入口。\nhttps://berriz.in/en/IVE/notice/3030/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-berriz-cal-6b1f49f07cf2033aa3c8369c@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE MBC歌謠大祭典
+DTSTART:20261231T115000Z
+DTEND:20261231T135000Z
+LOCATION:待确认 · 待确认
+DESCRIPTION:分开看三件事：事前录制 2026-12-29 一山 MBC Dream C
+ enter（13:00 安俞真、15:00 团体，见 12-29 两条）；本条是 2
+ 026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC 
+ 歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一
+ 山观众席能否现场看到 IVE 官方未公布，不要按「12-31 现
+ 场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST 
+ 截止，本站不提供申请链接；勿买来路不明的旁听券。
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-berriz-cal-6b16146202675887c25a5186@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE 金唱片大獎（河內）
+DTSTART:20270110T110000Z
+DTEND:20270110T130000Z
+LOCATION:VEC 戶外特設舞台 · 河內
+URL:https://www.goldendisc.co.kr/ko/about
+DESCRIPTION:金唱片大獎頒獎禮，2027-01-09 至 01-10 兩日於越南
+ 河內 VEC 戶外特設舞台舉行；IVE 為 1/10 Day 2，河內當地 18
+ :00 ICT 開演（＝20:00 KST，官網以 KST 標示）。官方票務平
+ 台 MAISEAT 一般售票已於 2026-12-10 開售（Day 1／Day 2 分開售
+ 票）；當前餘票本站核不到，以 MAISEAT／金唱片官網為準
+ 。\nhttps://www.goldendisc.co.kr/ko/about
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bangkok-0116@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·曼谷
+DTSTART:20270116T120000Z
+DTEND:20270116T140000Z
+LOCATION:Rajamangala National Stadium · 曼谷
+URL:https://berriz.in/en/iu/notice/2899/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉曼谷站，2027-
+ 01-16 19:00（ICT，曼谷当地时间），Rajamangala National Stadium
+ 。售票平台 ALL Ticket；粉丝俱乐部〈유애나〉9期预售须
+ 先在 Berriz 完成参与申请，申请不等于购票完成，预售时
+ 另在售票平台以会员信息认证购票。票价官方公告未公
+ 布，本站不写未核价格。据 EDAM Berriz 官方公告 2899 逐场
+ 核实。\nhttps://berriz.in/en/iu/notice/2899/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10443-2027-01-16@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE東京序號抽選活動
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+LOCATION:東京ポートシティ竹芝 ポートホール · 東京
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443
+DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks 
+ Can Kill》3\,900 日圓（含稅，共 4 版），序號附於指定店
+ 舗販售商品：タワーレコード / TOWERmini全店 / HMV / タワ
+ ーレコード オンライン / Sony Music Shop / A!SMART。① 指定
+ 成員個別雙人攝影會每成員 15 名；②③④ 名額官方未公
+ 布。①② 分兩回應募、結果於 2026-11-19／2027-01-09 中公布
+ ；③④ 應募至活動當日（時刻未定）、即時出結果、額
+ 滿提前結束。公告未標明時區。據 IVE 日本官網公告 OF104
+ 43 逐場核實（2026-12-28）。\nhttps://ive-official.jp/mob/news/newsS
+ hw.php?site=DIVE&cd=OF10443
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bangkok-0117@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·曼谷
+DTSTART:20270117T120000Z
+DTEND:20270117T140000Z
+LOCATION:Rajamangala National Stadium · 曼谷
+URL:https://berriz.in/en/iu/notice/2899/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉曼谷站，2027-
+ 01-17 19:00（ICT，曼谷当地时间），Rajamangala National Stadium
+ 。售票平台 ALL Ticket；粉丝俱乐部〈유애나〉9期预售须
+ 先在 Berriz 完成参与申请，申请不等于购票完成，预售时
+ 另在售票平台以会员信息认证购票。票价官方公告未公
+ 布，本站不写未核价格。据 EDAM Berriz 官方公告 2899 逐场
+ 核实。\nhttps://berriz.in/en/iu/notice/2899/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10443-2027-01-17@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE大阪序號抽選活動
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+LOCATION:梅田クリスタルホール · 大阪
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443
+DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks 
+ Can Kill》3\,900 日圓（含稅，共 4 版），序號附於指定店
+ 舗販售商品：タワーレコード / TOWERmini全店 / HMV / タワ
+ ーレコード オンライン / Sony Music Shop / A!SMART。① 指定
+ 成員個別雙人攝影會每成員 15 名；②③④ 名額官方未公
+ 布。①② 分兩回應募、結果於 2026-11-19／2027-01-09 中公布
+ ；③④ 應募至活動當日（時刻未定）、即時出結果、額
+ 滿提前結束。公告未標明時區。據 IVE 日本官網公告 OF104
+ 43 逐場核實（2026-12-28）。\nhttps://ive-official.jp/mob/news/newsS
+ hw.php?site=DIVE&cd=OF10443
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-fansign-yizhiyu-beijing-0123@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE北京簽售會（一直娛）
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+LOCATION:北京非公開場地（詳細地址另行公開） · 北京
+URL:https://berriz.in/zh-Hans/IVE/notice/3049/
+DESCRIPTION:一直娛北京場線下簽名會 2027-01-23，北京非公開
+ 場地，詳細地址另行公開，開始時間未公布。REI 不參與
+ 線下簽名，另以招募活動進行視頻通話，安排以後續官
+ 方公告為準。招募 2026-12-25 16:00 至 2027-01-01 16:00（北京時
+ 間）：在一直娛官方 APP 購買 1 張《Looks Can Kill》（HERO CO
+ MICS ver.／LOVED IVE ver. 其中一種）得 1 次隨機抽選機會，
+ 可重複參與、不可重複當選。隨機抽取 50 個簽名名額（
+ 上台簽名與互動＆HI BYE）及 150 個觀禮名額（現場觀禮＆
+ HI BYE，無簽名環節）。買 1 張專輯隨機得一直娛獨\nhttps:
+ //berriz.in/zh-Hans/IVE/notice/3049/
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-encore-0129@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE首爾安可演唱會
+DTSTART:20270129T103000Z
+DTEND:20270129T123000Z
+LOCATION:KSPO DOME · 首尔
+URL:https://ticket.melon.com/csoon/detail.htm?csoonId=13340
+DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
+ 全席售罄（韓媒引述）；取消票／餘票以 Melon Ticket 官方
+ 頁為準，本站不監測庫存。\nhttps://ticket.melon.com/csoon/detai
+ l.htm?csoonId=13340
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-encore-0130@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE首爾安可演唱會
+DTSTART:20270130T090000Z
+DTEND:20270130T110000Z
+LOCATION:KSPO DOME · 首尔
+URL:https://ticket.melon.com/csoon/detail.htm?csoonId=13340
+DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
+ 全席售罄（韓媒引述）；取消票／餘票以 Melon Ticket 官方
+ 頁為準，本站不監測庫存。\nhttps://ticket.melon.com/csoon/detai
+ l.htm?csoonId=13340
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bulacan-0130@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·布拉干
+DTSTART:20270130T100000Z
+DTEND:20270130T120000Z
+LOCATION:Philippine Sports Stadium · 布拉干
+URL:https://berriz.in/en/iu/notice/2944/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉布拉干站，20
+ 27-01-30 18:00（PHT，菲律宾当地时间），Philippine Sports Stadiu
+ m。售票平台 PULP Tickets；粉丝俱乐部〈유애나〉9期预售
+ 须先在 Berriz 完成参与申请，申请不等于购票完成，预售
+ 时另在售票平台以会员信息认证购票。票价官方公告未
+ 公布，本站不写未核价格。据 EDAM Berriz 官方公告 2944 逐
+ 场核实。\nhttps://berriz.in/en/iu/notice/2944/
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-encore-0131@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE首爾安可演唱會
+DTSTART:20270131T070000Z
+DTEND:20270131T090000Z
+LOCATION:KSPO DOME · 首尔
+URL:https://ticket.melon.com/csoon/detail.htm?csoonId=13340
+DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
+ 全席售罄（韓媒引述）；取消票／餘票以 Melon Ticket 官方
+ 頁為準，本站不監測庫存。\nhttps://ticket.melon.com/csoon/detai
+ l.htm?csoonId=13340
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-bulacan-0131@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·布拉干
+DTSTART:20270131T100000Z
+DTEND:20270131T120000Z
+LOCATION:Philippine Sports Stadium · 布拉干
+URL:https://berriz.in/en/iu/notice/2944/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉布拉干站，20
+ 27-01-31 18:00（PHT，菲律宾当地时间），Philippine Sports Stadiu
+ m。售票平台 PULP Tickets；粉丝俱乐部〈유애나〉9期预售
+ 须先在 Berriz 完成参与申请，申请不等于购票完成，预售
+ 时另在售票平台以会员信息认证购票。票价官方公告未
+ 公布，本站不写未核价格。据 EDAM Berriz 官方公告 2944 逐
+ 场核实。\nhttps://berriz.in/en/iu/notice/2944/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kaohsiung-0213@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·高雄
+DTSTART:20270213T103000Z
+DTEND:20270213T123000Z
+LOCATION:Kaohsiung National Stadium（高雄国家体育场） · 高雄
+URL:https://berriz.in/en/iu/notice/2977/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉高雄站，2027-
+ 02-13 18:30（TST，台湾当地时间），Kaohsiung National Stadium（
+ 高雄国家体育场）。售票平台 Tixcraft；粉丝俱乐部〈유
+ 애나〉9期预售须先在 Berriz 完成参与申请，申请不等于
+ 购票完成，预售时另在售票平台以会员信息认证购票。
+ 票价官方公告未公布，本站不写未核价格。据 EDAM Berriz 
+ 官方公告 2977 逐场核实。\nhttps://berriz.in/en/iu/notice/2977/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kaohsiung-0214@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·高雄
+DTSTART:20270214T103000Z
+DTEND:20270214T123000Z
+LOCATION:Kaohsiung National Stadium（高雄国家体育场） · 高雄
+URL:https://berriz.in/en/iu/notice/2977/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉高雄站，2027-
+ 02-14 18:30（TST，台湾当地时间），Kaohsiung National Stadium（
+ 高雄国家体育场）。售票平台 Tixcraft；粉丝俱乐部〈유
+ 애나〉9期预售须先在 Berriz 完成参与申请，申请不等于
+ 购票完成，预售时另在售票平台以会员信息认证购票。
+ 票价官方公告未公布，本站不写未核价格。据 EDAM Berriz 
+ 官方公告 2977 逐场核实。\nhttps://berriz.in/en/iu/notice/2977/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-sydney-0227@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·悉尼
+DTSTART:20270227T083000Z
+DTEND:20270227T103000Z
+LOCATION:Engie Stadium · 悉尼
+URL:https://berriz.in/en/iu/notice/3022/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉悉尼站，2027-
+ 02-27 19:30（AEDT，悉尼当地时间），Engie Stadium。售票平台 
+ FEVER；粉丝俱乐部〈유애나〉9期预售须先在 Berriz 完成参
+ 与申请，申请不等于购票完成，预售时另在售票平台以
+ 会员信息认证购票。票价官方公告未公布，本站不写未
+ 核价格。据 EDAM Berriz 官方公告 3022 逐场核实。\nhttps://ber
+ riz.in/en/iu/notice/3022/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-singapore-0306@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·新加坡
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+LOCATION:新加坡（场馆未公布） · 新加坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉新加坡站，20
+ 27-03-06。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-singapore-0307@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·新加坡
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+LOCATION:新加坡（场馆未公布） · 新加坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉新加坡站，20
+ 27-03-07。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kuala-lumpur-0327@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·吉隆坡
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270328
+LOCATION:吉隆坡（场馆未公布） · 吉隆坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉吉隆坡站，20
+ 27-03-27。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-kuala-lumpur-0328@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·吉隆坡
+DTSTART;VALUE=DATE:20270328
+DTEND;VALUE=DATE:20270329
+LOCATION:吉隆坡（场馆未公布） · 吉隆坡
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉吉隆坡站，20
+ 27-03-28。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-tokyo-0407@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·东京
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+LOCATION:东京（场馆未公布） · 东京
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉东京站，2027-
+ 04-07。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-tokyo-0408@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·东京
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+LOCATION:东京（场馆未公布） · 东京
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉东京站，2027-
+ 04-08。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-taipei-0417@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·台北
+DTSTART;VALUE=DATE:20270417
+DTEND;VALUE=DATE:20270418
+LOCATION:台北（场馆未公布） · 台北
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-
+ 04-17。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-taipei-0418@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·台北
+DTSTART;VALUE=DATE:20270418
+DTEND;VALUE=DATE:20270419
+LOCATION:台北（场馆未公布） · 台北
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-
+ 04-18。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-hong-kong-0424@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·香港
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+LOCATION:香港（场馆未公布） · 香港
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉香港站，2027-
+ 04-24。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-hong-kong-0425@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·香港
+DTSTART;VALUE=DATE:20270425
+DTEND;VALUE=DATE:20270426
+LOCATION:香港（场馆未公布） · 香港
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉香港站，2027-
+ 04-25。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场
+ 馆、开演时间、票价与售票节点官方尚未公布，公布后
+ 本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-jakarta-0508@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·雅加达
+DTSTART;VALUE=DATE:20270508
+DTEND;VALUE=DATE:20270509
+LOCATION:雅加达（场馆未公布） · 雅加达
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉雅加达站，20
+ 27-05-08。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:iu-known-person-jakarta-0509@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IU IU世巡·雅加达
+DTSTART;VALUE=DATE:20270509
+DTEND;VALUE=DATE:20270510
+LOCATION:雅加达（场馆未公布） · 雅加达
+URL:https://berriz.in/en/iu/notice/2850/
+DESCRIPTION:IU 2027 WORLD TOUR CONCERT〈A Known Person〉雅加达站，20
+ 27-05-09。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；
+ 场馆、开演时间、票价与售票节点官方尚未公布，公布
+ 后本站再补，不猜测。\nhttps://berriz.in/en/iu/notice/2850/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10449-2027-07-03@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE東京國立競技場演唱會
+DTSTART:20270703T080000Z
+DTEND:20270703T100000Z
+LOCATION:MUFGスタジアム(国立競技場) · 東京
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449
+DESCRIPTION:IVE 東京國立競技場單獨公演第一場：2027-07-03（
+ 六）MUFGスタジアム(国立競技場)，開場 15:00／開演 17:00 J
+ ST。官方原題「IVE単独公演 MUFGスタジアム(国立競技場)
+ 」，2026-12-23 IVE 日本官網公布。全席指定 14\,800 日圓（
+ 含稅），4 歲以上需票、3 歲以下不可入場；雨天照常、
+ 荒天中止，開場／開演時間可能變更。DIVE JAPAN 會員先行
+ 抽選三輪見下方步驟；指定席購入者 VIP 升級抽選官方稱
+ 預定舉辦、詳情後日公布，本頁未列日期。一切以官方
+ 為準。\nhttps://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF104
+ 49
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10449-2027-07-04@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:IVE IVE東京國立競技場演唱會
+DTSTART:20270704T080000Z
+DTEND:20270704T100000Z
+LOCATION:MUFGスタジアム(国立競技場) · 東京
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449
+DESCRIPTION:IVE 東京國立競技場單獨公演第二場：2027-07-04（
+ 日）MUFGスタジアム(国立競技場)，開場 15:00／開演 17:00 J
+ ST。官方原題「IVE単独公演 MUFGスタジアム(国立競技場)
+ 」，2026-12-23 IVE 日本官網公布。全席指定 14\,800 日圓（
+ 含稅），4 歲以上需票、3 歲以下不可入場；雨天照常、
+ 荒天中止，開場／開演時間可能變更。DIVE JAPAN 會員先行
+ 抽選三輪見下方步驟；指定席購入者 VIP 升級抽選官方稱
+ 預定舉辦、詳情後日公布，本頁未列日期。一切以官方
+ 為準。\nhttps://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF104
+ 49
+END:VEVENT
+END:VCALENDAR
