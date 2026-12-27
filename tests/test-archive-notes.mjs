@@ -38,6 +38,13 @@ const EXPECTED = {
   "ive-fansign-withmuu-0711",
   "ive-fansign-yetimall-0902"
  ],
+ "music-venue-time": [
+  "ive-inkigayo-0215",
+  "ive-mcountdown-0212",
+  "ive-mcountdown-0305",
+  "ive-musicbank-0213",
+  "ive-musiccore-0214"
+ ],
  "music-venue": [
   "ive-inkigayo-0301",
   "ive-inkigayo-0308",
@@ -55,62 +62,22 @@ const EXPECTED = {
   "ive-musiccore-1024",
   "ive-musiccore-1031"
  ],
- "music-venue-time": [
-  "ive-inkigayo-0215",
-  "ive-mcountdown-0212",
-  "ive-mcountdown-0305",
-  "ive-musicbank-0213",
-  "ive-musiccore-0214"
- ],
  "single": [
   "ive-asea-2027-vote",
-  "ive-clippers-0325",
-  "ive-gda-0110",
-  "ive-gstar-1122",
-  "ive-mama-1120",
   "ive-mbgf-1213",
-  "ive-mma-1115",
   "ive-pubg-1202"
- ],
- "tour-wikipedia": [
-  "ive-tour-auckland-0620",
-  "ive-tour-austin-0729",
-  "ive-tour-hk-0904",
-  "ive-tour-hk-0905",
-  "ive-tour-hk-0906",
-  "ive-tour-kl-0404",
-  "ive-tour-la-0801",
-  "ive-tour-macao-0523",
-  "ive-tour-macao-0524",
-  "ive-tour-manila-0425",
-  "ive-tour-melbourne-0616",
-  "ive-tour-montreal-0723",
-  "ive-tour-newark-0725",
-  "ive-tour-oakland-0804",
-  "ive-tour-osaka-0418",
-  "ive-tour-osaka-0419",
-  "ive-tour-seattle-0807",
-  "ive-tour-sg-0509",
-  "ive-tour-sydney-0613",
-  "ive-tour-taipei-0911",
-  "ive-tour-taipei-0912",
-  "ive-tour-taipei-0913",
-  "ive-tour-tokyo-0624",
-  "ive-tour-toronto-0721",
-  "ive-tour-vancouver-0809"
  ]
 };
 const noted = all.filter(e => e.archiveNote);
-t('標註恰 77 筆（簽售24/巡演25/打歌場館15/打歌場館+時刻5/單筆8）',
-  noted.length === 77 && Object.entries(EXPECTED).every(([k, ids]) =>
+t('標註恰 47 筆（簽售24/打歌場館15/打歌場館+時刻5/單筆3；2026-12-28 批1二核移除巡演25+單筆5）',
+  noted.length === 47 && Object.entries(EXPECTED).every(([k, ids]) =>
     JSON.stringify(noted.filter(e => e.archiveNote.kind === k).map(e => e.id).sort()) === JSON.stringify(ids)),
   String(noted.length));
 t('每筆 kind+人話小字齊全、明說過去存檔、不說成假活動',
   noted.every(e => e.archiveNote.text.startsWith('過去存檔') && e.archiveNote.text.length >= 20
     && !/假活動|捏造|造假/.test(e.archiveNote.text)));
-t('未來 17 場零誤標（SBS 館別等已在文案處理，不重複）',
-  all.filter(e => e.date >= '2026-12-21').length === 17
-  && all.filter(e => e.date >= '2026-12-21').every(e => !e.archiveNote));
+t('2026-12-21 起活動零誤標',
+  all.filter(e => e.date >= '2026-12-21').every(e => !e.archiveNote));
 t('已改對/API 一致簽售 9 筆不標（L1 含 withmuu-1114/applemusic-1129，時刻仍未公布）、UNITED/DDP 不標',
   ['ive-fansign-applemusic-1023','ive-fansign-ktown4u-1030','ive-fansign-makestar-1025',
    'ive-fansign-musickorea-1101','ive-fansign-yizhiyu-1123','ive-fansign-hellolive-1128',
@@ -122,24 +89,22 @@ t('10 月打歌批只標場館（時刻與 Berriz API 一致）、早期批場�
   by('ive-inkigayo-1101').archiveNote.kind === 'music-venue'
   && !by('ive-mcountdown-1022').archiveNote.text.includes('常規時段')
   && by('ive-mcountdown-0212').archiveNote.kind === 'music-venue-time');
-t('單筆硬傷文案對題（MAMA 衝突不當定論/G-STAR 慣例/MMA 官方帖沒寫/台北補註/主場推定）',
-  by('ive-mama-1120').archiveNote.text.includes('別當定論')
-  && by('ive-gstar-1122').archiveNote.text.includes('慣例推定')
-  && by('ive-mma-1115').archiveNote.text.includes('官方帖沒有寫')
-  && by('ive-gda-0110').archiveNote.text.includes('補註')
-  && by('ive-clippers-0325').archiveNote.text.includes('主場推定'));
-t('curated 與 events 標註逐筆等值（77 筆全在人工檔）',
+t('批1二核單筆已摘標（MAMA/G-STAR/MMA/GDA/Clippers），GDA 場館已補台北大巨蛋',
+  ['ive-mama-1120','ive-gstar-1122','ive-mma-1115','ive-gda-0110','ive-clippers-0325']
+    .every(id => by(id) && !by(id).archiveNote)
+  && by('ive-gda-0110').location.includes('Taipei Dome'));
+t('curated 與 events 標註逐筆等值（47 筆全在人工檔）',
   noted.every(e => JSON.stringify(curated.events.find(c => c.id === e.id)) === JSON.stringify(e)));
 t('管線不洗標註：dedupe 人工優先，同 id auto 無標註版被丟、欄位原樣通過',
   (() => { const c = curated.events.filter(e => e.archiveNote);
     const ghost = c.map(e => ({id: e.id, date: e.date, title: e.title, star: e.star}));
     const out = dedupe(c, ghost);
-    return out.length === 77 && out.every(e => e.archiveNote?.text); })());
+    return out.length === 47 && out.every(e => e.archiveNote?.text); })());
 t('詳情渲染：頭部下小字、escapeHtml、無標註不渲染',
   idx.includes('data-archive-note=') && idx.includes('escapeHtml(ev.archiveNote.text)')
   && idx.includes("ev.archiveNote?.text ?") && idx.includes('.archive-note{'));
-t('eventDigests 7 筆未受影響、state SHA 對齊、總數 159（events 154＋簽核 5）',
-  all.length === 159
+t('eventDigests 未受影響、state SHA 對齊、總數 186（events 181＋簽核 5）',
+  all.length === 186
   && Object.entries(JSON.parse(idx.match(/const eventDigests = (\{[^}]+\});/)[1]))
        .every(([id, d]) => createHash('sha256').update(JSON.stringify(by(id))).digest('hex') === d)
   && JSON.parse(rd('data/state.json')).eventsSHA256
@@ -156,9 +121,9 @@ t('L3 DDP 補官方原帖（至 11/22、18:00-22:30 每 30 分鐘、DDP 유구�
   && by('ive-ddp-1026').desc.includes('2026-11-22') && by('ive-ddp-1026').desc.includes('每 30 分鐘一場')
   && !/戶外|户外|免費|免费/.test(JSON.stringify(by('ive-ddp-1026').guide))
   && JSON.stringify(curated.events.find(c => c.id === 'ive-ddp-1026')) === JSON.stringify(by('ive-ddp-1026')));
-t('L4 G-STAR 錯模板清淨（guide/route 無電視播出/現場觀覽票騙局），BEXCO 推定標註保留',
+t('L4 G-STAR 錯模板清淨（guide/route 無電視播出/現場觀覽票騙局），BEXCO 已二核摘標',
   !/电视播出|電視播出|现场观览票|播出安排|播出时间/.test(JSON.stringify(by('ive-gstar-1122')))
-  && by('ive-gstar-1122').archiveNote.text.includes('慣例推定')
+  && !by('ive-gstar-1122').archiveNote
   && JSON.stringify(curated.events.find(c => c.id === 'ive-gstar-1122')) === JSON.stringify(by('ive-gstar-1122')));
 t('L5 文案三小修（官方帖和日曆/官方帖沒有寫/同一來源），舊說法全站標註清零',
   noted.filter(e => e.archiveNote.kind === 'music-venue').every(e => e.archiveNote.text.includes('官方帖和日曆沒有逐場寫明'))
