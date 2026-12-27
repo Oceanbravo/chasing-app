@@ -20,7 +20,7 @@
     "場外物料":["场外物料", "Giveaways", "나눔"],
     "應援打卡":["应援打卡", "Fan support", "응원 인증"],
     "全部團體":["全部团体", "All groups", "모든 그룹"],
-    "全部成員":["全部成员", "All members", "전체 멤버"],
+    "成員":["成员", "Members", "멤버"],
     "最新帖子":["最新帖子", "Latest posts", "최신 글"],
     "{count} 則":["{count} 则", "{count} posts", "{count}건"],
     "{count} 人打卡":["{count} 人打卡", "{count} check-ins", "{count}명 인증"],

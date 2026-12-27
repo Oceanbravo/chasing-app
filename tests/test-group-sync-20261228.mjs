@@ -30,6 +30,8 @@ t('关注 PC_ARTISTS 六组', pc.includes("[{id:'ive',name:'IVE'},{id:'i-dle',na
 t('catalog followable 六组', cat.includes("['ive','i-dle','kiiikiii','iu','aespa','nayeon']"));
 // TWICE 只剩数据映射/来源注释，不进筛选名单
 t('筛选名单无 TWICE', ![fan, sub, pc, cat].some(s => /TWICE/.test(s)));
-t('SW v65', sw.includes("'chasing-v65'"));
+t('FanHub 成员行改成員', fan.includes("t('成員')") && !fan.includes('全部成員'));
+t('语言包成員条目', lang.includes('"成員":["成员", "Members", "멤버"]') && !lang.includes('全部成員'));
+t('SW v66', sw.includes("'chasing-v66'"));
 console.log(`\n${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
