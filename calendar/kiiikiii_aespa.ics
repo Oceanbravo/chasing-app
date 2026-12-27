@@ -1,0 +1,47 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CHASING//Calendar Subscription//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CHASING · KiiiKiii · aespa
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:kiiikiii-mbc-gayo-1231@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:KiiiKiii KiiiKiii·MBC歌谣大祭典
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+LOCATION:一山 MBC Dream Center（电视生放送） · 高阳一山
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 2026 MBC 歌谣大祭典，2026-12-31 电视生
+ 放送（出演据 Berriz 官方日历核实）。现场观众安排官方
+ 未公布，不要按现场见面安排行程；勿买来路不明的旁
+ 听券。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-golden-disc-0109@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:KiiiKiii KiiiKiii·金唱片
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演第41届金唱片奖 with MBBank，2027-01-09（
+ 日期与出演据 Berriz 官方日历核实；场馆、时间与票务官
+ 方尚未公布，公布后补，不猜测）。\nhttps://berriz.in/en/kii
+ ikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-d-awards-0116@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:KiiiKiii KiiiKiii·D AWARDS
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 D AWARDS 2027，2027-01-16（日期与出演据
+  Berriz 官方日历核实；场馆、时间与票务官方尚未公布，
+ 公布后补，不猜测）。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+END:VCALENDAR

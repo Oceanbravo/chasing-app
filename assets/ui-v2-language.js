@@ -525,7 +525,11 @@
     "使用 Google 登入":["使用 Google 登录", "Continue with Google", "Google로 로그인"],
     "已登入，收藏已同步。":["已登录，收藏已同步。", "Signed in. Saved items synced.", "로그인되었습니다. 저장 항목을 동기화했습니다."],
     "點擊查看消息":["点击查看消息", "Tap to view messages", "알림 보기"],
-    "藝人篩選":["艺人筛选", "Filter by artist", "아티스트 필터"]
+    "藝人篩選":["艺人筛选", "Filter by artist", "아티스트 필터"],
+    "訂閱日曆":["订阅日历", "Subscribe", "캘린더 구독"],
+    "＋ 加入我的日曆":["＋ 加入我的日历", "+ Add to my calendar", "+ 내 캘린더에 추가"],
+    "訂閱連結已複製，正在開啟日曆訂閱":["订阅链接已复制，正在打开日历订阅", "Subscription link copied; opening calendar", "구독 링크를 복사했습니다. 캘린더를 여는 중"],
+    "已生成日曆檔案，開啟即可加入手機日曆":["已生成日历文件，打开即可加入手机日历", "Calendar file ready; open it to add to your calendar", "캘린더 파일을 만들었습니다. 열어 휴대폰 캘린더에 추가하세요"]
   };
   const valid=value=>codes.includes(value);
   let language='zh-Hant';

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CHASING//Calendar Subscription//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CHASING · i-dle · aespa
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:idle-miyeon-fancon-seoul-0131@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:i-dle 美延FAN-CON·首尔
+DTSTART:20270131T090000Z
+DTEND:20270131T110000Z
+LOCATION:YES24 LIVE HALL · 首尔
+URL:https://berriz.in/en/i-dle/notice/3015/
+DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
+ 1-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132\,000 韩元（含税
+ ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
+ ，结束时间可能延后。巡演版公告（3057）称后续城市日
+ 后公布。售票节点细节在官方公告图片内，本条只写正
+ 文已核信息。据 Cube Berriz 官方公告 3015 核实。\nhttps://ber
+ riz.in/en/i-dle/notice/3015/
+END:VEVENT
+END:VCALENDAR

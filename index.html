@@ -1141,7 +1141,10 @@ input,select,textarea{font-family:inherit}
             <div class="cal-main">
               <div class="cal-top-e3">
                 <span class="cal-month-label">Month</span>
-                <button type="button" class="cal-ics-btn" onclick="downloadCalIcs()" data-ui-text="＋ 加入我的日曆">＋ 加入我的日曆</button>
+                <span class="cal-ics-actions">
+                  <button type="button" class="cal-ics-btn" onclick="subscribeCalIcs()" data-ui-text="訂閱日曆">訂閱日曆</button>
+                  <button type="button" class="cal-ics-btn" onclick="downloadCalIcs()" data-ui-text="＋ 加入我的日曆">＋ 加入我的日曆</button>
+                </span>
               </div>
               <div id="calArtistRow" class="cal-artist-row" role="group" aria-label="藝人多選"></div>
               <div class="cal-artist-hint" data-ui-text="可多選 · 未選預設全選">可多選 · 未選預設全選</div>
@@ -3433,6 +3436,24 @@ function downloadCalIcs(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
   toast(uiT('已生成日曆檔案，開啟即可加入手機日曆'));
+}
+/* .ics 訂閱：管線預生成 calendar/<slug>.ics（scripts/generate-calendar-ics.mjs），
+   slug 規則與生成器一致：白名單順序、底線連接、未選/全選=all。
+   webcal:// 交給系統日曆訂閱（自動更新）；同時複製 https 連結，
+   Google 日曆「其他日曆 → 通過網址添加」或桌機無 webcal 處理器時可貼上。 */
+function calSubscriptionSlug(){
+  const picked=CAL_ARTISTS.filter(a=>calArtists.includes(a));
+  if(!picked.length||picked.length===CAL_ARTISTS.length) return 'all';
+  return picked.map(a=>a.toLowerCase()).join('_');
+}
+function subscribeCalIcs(){
+  const httpsUrl=new URL('calendar/'+calSubscriptionSlug()+'.ics',location.href).href;
+  const webcalUrl=httpsUrl.replace(/^https?:/,'webcal:');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(httpsUrl).catch(()=>{});
+  }
+  toast(uiT('訂閱連結已複製，正在開啟日曆訂閱'));
+  location.href=webcalUrl;
 }
 function calendarDeadline(events){
   const candidates=[];

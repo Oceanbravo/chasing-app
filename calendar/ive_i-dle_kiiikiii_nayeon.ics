@@ -1,0 +1,247 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CHASING//Calendar Subscription//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CHASING · IVE · i-dle · KiiiKiii · NAYEON
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:ive-mbc-gayo-prerec-yujin-1229@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE MBC歌谣大祭典事前录制·安俞真
+DTSTART:20261229T040000Z
+DTEND:20261229T060000Z
+LOCATION:一山 MBC Dream Center · 高阳一山
+URL:https://berriz.in/en/IVE/notice/3030/
+DESCRIPTION:2026 MBC 歌谣大祭典事前录制 1：安俞真个人舞台
+ ，2026-12-29 13:00 一山 MBC Dream Center（官方公告写 1PM & 3PM 
+ 两场，未另标时区，为韩国当地时间；本条为第一场）
+ 。与同日 15:00 团体事前录制、12-31 20:50 KST 电视生放送是
+ 三件分开的事。参与名额共 560 名（预备 10 名），名单 1
+ –460 号参加本场。申请已于 2026-12-22 19:00–19:30 KST 截止
+ ，中选结果已公布、在 Berriz app 内查看，本站不提供申
+ 请入口。\nhttps://berriz.in/en/IVE/notice/3030/
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-mbc-gayo-prerec-group-1229@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE MBC歌谣大祭典事前录制·团体
+DTSTART:20261229T060000Z
+DTEND:20261229T080000Z
+LOCATION:一山 MBC Dream Center · 高阳一山
+URL:https://berriz.in/en/IVE/notice/3030/
+DESCRIPTION:2026 MBC 歌谣大祭典事前录制 2：IVE 团体舞台，202
+ 6-12-29 15:00 一山 MBC Dream Center（官方公告写 1PM & 3PM 两场
+ ，未另标时区，为韩国当地时间；本条为第二场）。与
+ 同日 13:00 安俞真事前录制、12-31 20:50 KST 电视生放送是三
+ 件分开的事。参与名额共 560 名（预备 10 名），名单 1 
+ 号至最后号参加本场。申请已于 2026-12-22 19:00–19:30 KST 
+ 截止，中选结果已公布、在 Berriz app 内查看，本站不提
+ 供申请入口。\nhttps://berriz.in/en/IVE/notice/3030/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-berriz-cal-6b1f49f07cf2033aa3c8369c@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE MBC歌謠大祭典
+DTSTART:20261231T115000Z
+DTEND:20261231T135000Z
+LOCATION:待确认 · 待确认
+DESCRIPTION:分开看三件事：事前录制 2026-12-29 一山 MBC Dream C
+ enter（13:00 安俞真、15:00 团体，见 12-29 两条）；本条是 2
+ 026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC 
+ 歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一
+ 山观众席能否现场看到 IVE 官方未公布，不要按「12-31 现
+ 场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST 
+ 截止，本站不提供申请链接；勿买来路不明的旁听券。
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-mbc-gayo-1231@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:KiiiKiii KiiiKiii·MBC歌谣大祭典
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+LOCATION:一山 MBC Dream Center（电视生放送） · 高阳一山
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 2026 MBC 歌谣大祭典，2026-12-31 电视生
+ 放送（出演据 Berriz 官方日历核实）。现场观众安排官方
+ 未公布，不要按现场见面安排行程；勿买来路不明的旁
+ 听券。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-golden-disc-0109@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:KiiiKiii KiiiKiii·金唱片
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演第41届金唱片奖 with MBBank，2027-01-09（
+ 日期与出演据 Berriz 官方日历核实；场馆、时间与票务官
+ 方尚未公布，公布后补，不猜测）。\nhttps://berriz.in/en/kii
+ ikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-berriz-cal-6b16146202675887c25a5186@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE 金唱片大獎（河內）
+DTSTART:20270110T110000Z
+DTEND:20270110T130000Z
+LOCATION:VEC 戶外特設舞台 · 河內
+URL:https://www.goldendisc.co.kr/ko/about
+DESCRIPTION:金唱片大獎頒獎禮，2027-01-09 至 01-10 兩日於越南
+ 河內 VEC 戶外特設舞台舉行；IVE 為 1/10 Day 2，河內當地 18
+ :00 ICT 開演（＝20:00 KST，官網以 KST 標示）。官方票務平
+ 台 MAISEAT 一般售票已於 2026-12-10 開售（Day 1／Day 2 分開售
+ 票）；當前餘票本站核不到，以 MAISEAT／金唱片官網為準
+ 。\nhttps://www.goldendisc.co.kr/ko/about
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10443-2027-01-16@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE東京序號抽選活動
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+LOCATION:東京ポートシティ竹芝 ポートホール · 東京
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443
+DESCRIPTION:共四場，請依中選項目報到。公告未標明時區，
+ 抽選額滿可能提前結束。\nhttps://ive-official.jp/mob/news/newsSh
+ w.php?site=DIVE&cd=OF10443
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-d-awards-0116@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:KiiiKiii KiiiKiii·D AWARDS
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 D AWARDS 2027，2027-01-16（日期与出演据
+  Berriz 官方日历核实；场馆、时间与票务官方尚未公布，
+ 公布后补，不猜测）。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10443-2027-01-17@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE大阪序號抽選活動
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+LOCATION:梅田クリスタルホール · 大阪
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443
+DESCRIPTION:共四場，請依中選項目報到。公告未標明時區，
+ 抽選額滿可能提前結束。\nhttps://ive-official.jp/mob/news/newsSh
+ w.php?site=DIVE&cd=OF10443
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-fansign-yizhiyu-beijing-0123@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE北京簽售會（一直娛）
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+LOCATION:北京非公開場地（詳細地址另行公開） · 北京
+URL:https://berriz.in/zh-Hans/IVE/notice/3049/
+DESCRIPTION:一直娛北京場線下簽名會 2027-01-23，北京非公開
+ 場地，詳細地址另行公開，開始時間未公布。REI 不參與
+ 線下簽名，另以招募活動進行視頻通話，安排以後續官
+ 方公告為準。招募 2026-12-25 16:00 至 2027-01-01 16:00（北京時
+ 間）：在一直娛官方 APP 購買 1 張《Looks Can Kill》（HERO CO
+ MICS ver.／LOVED IVE ver. 其中一種）得 1 次隨機抽選機會，
+ 可重複參與、不可重複當選。隨機抽取 50 個簽名名額（
+ 上台簽名與互動＆HI BYE）及 150 個觀禮名額（現場觀禮＆
+ HI BYE，無簽名環節）。買 1 張專輯隨機得一直娛獨\nhttps:
+ //berriz.in/zh-Hans/IVE/notice/3049/
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-encore-0129@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE首爾安可演唱會
+DTSTART:20270129T103000Z
+DTEND:20270129T123000Z
+LOCATION:KSPO DOME · 首尔
+URL:https://ticket.melon.com/csoon/detail.htm?csoonId=13340
+DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
+ 全席售罄（韓媒引述）；取消票／餘票以 Melon Ticket 官方
+ 頁為準，本站不監測庫存。\nhttps://ticket.melon.com/csoon/detai
+ l.htm?csoonId=13340
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-encore-0130@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE首爾安可演唱會
+DTSTART:20270130T090000Z
+DTEND:20270130T110000Z
+LOCATION:KSPO DOME · 首尔
+URL:https://ticket.melon.com/csoon/detail.htm?csoonId=13340
+DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
+ 全席售罄（韓媒引述）；取消票／餘票以 Melon Ticket 官方
+ 頁為準，本站不監測庫存。\nhttps://ticket.melon.com/csoon/detai
+ l.htm?csoonId=13340
+END:VEVENT
+BEGIN:VEVENT
+UID:ive-encore-0131@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE首爾安可演唱會
+DTSTART:20270131T070000Z
+DTEND:20270131T090000Z
+LOCATION:KSPO DOME · 首尔
+URL:https://ticket.melon.com/csoon/detail.htm?csoonId=13340
+DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
+ 全席售罄（韓媒引述）；取消票／餘票以 Melon Ticket 官方
+ 頁為準，本站不監測庫存。\nhttps://ticket.melon.com/csoon/detai
+ l.htm?csoonId=13340
+END:VEVENT
+BEGIN:VEVENT
+UID:idle-miyeon-fancon-seoul-0131@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:i-dle 美延FAN-CON·首尔
+DTSTART:20270131T090000Z
+DTEND:20270131T110000Z
+LOCATION:YES24 LIVE HALL · 首尔
+URL:https://berriz.in/en/i-dle/notice/3015/
+DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
+ 1-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132\,000 韩元（含税
+ ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
+ ，结束时间可能延后。巡演版公告（3057）称后续城市日
+ 后公布。售票节点细节在官方公告图片内，本条只写正
+ 文已核信息。据 Cube Berriz 官方公告 3015 核实。\nhttps://ber
+ riz.in/en/i-dle/notice/3015/
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10449-2027-07-03@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE東京國立競技場演唱會
+DTSTART:20270703T080000Z
+DTEND:20270703T100000Z
+LOCATION:MUFGスタジアム(国立競技場) · 東京
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449
+DESCRIPTION:IVE 東京國立競技場單獨公演第一場：2027-07-03（
+ 六）MUFGスタジアム(国立競技場)，開場 15:00／開演 17:00 J
+ ST。官方原題「IVE単独公演 MUFGスタジアム(国立競技場)
+ 」，2026-12-23 IVE 日本官網公布。全席指定 14\,800 日圓（
+ 含稅），4 歲以上需票、3 歲以下不可入場；雨天照常、
+ 荒天中止，開場／開演時間可能變更。DIVE JAPAN 會員先行
+ 抽選三輪見下方步驟；指定席購入者 VIP 升級抽選官方稱
+ 預定舉辦、詳情後日公布，本頁未列日期。一切以官方
+ 為準。\nhttps://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF104
+ 49
+END:VEVENT
+BEGIN:VEVENT
+UID:auto-ivejp-OF10449-2027-07-04@chasing
+DTSTAMP:20261227T184751Z
+SUMMARY:IVE IVE東京國立競技場演唱會
+DTSTART:20270704T080000Z
+DTEND:20270704T100000Z
+LOCATION:MUFGスタジアム(国立競技場) · 東京
+URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10449
+DESCRIPTION:IVE 東京國立競技場單獨公演第二場：2027-07-04（
+ 日）MUFGスタジアム(国立競技場)，開場 15:00／開演 17:00 J
+ ST。官方原題「IVE単独公演 MUFGスタジアム(国立競技場)
+ 」，2026-12-23 IVE 日本官網公布。全席指定 14\,800 日圓（
+ 含稅），4 歲以上需票、3 歲以下不可入場；雨天照常、
+ 荒天中止，開場／開演時間可能變更。DIVE JAPAN 會員先行
+ 抽選三輪見下方步驟；指定席購入者 VIP 升級抽選官方稱
+ 預定舉辦、詳情後日公布，本頁未列日期。一切以官方
+ 為準。\nhttps://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF104
+ 49
+END:VEVENT
+END:VCALENDAR
