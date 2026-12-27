@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-27T04:17:19.332Z",
-  "eventsSHA256": "32d4f6be6d514671b4c98d1ac0775a2aada8e107d4653bdbb7a9310086c633ef",
+  "updatedAt": "2026-12-27T04:33:05.351Z",
+  "eventsSHA256": "09a58e4b8590402f01219443832450e14b74023ab2aee2b512275801a41a34b2",
   "pendingReview": [],
   "sources": {
     "fetchX": {
@@ -47,10 +47,9 @@
       "count": 2
     },
     "fetchKopis": {
-      "errors": [
-        "INVALID_BATCH"
-      ],
-      "status": "failed"
+      "errors": [],
+      "status": "ok",
+      "count": 1
     }
   },
   "notifiedPendingIds": []
