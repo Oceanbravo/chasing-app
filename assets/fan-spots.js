@@ -412,7 +412,7 @@
     const groups=tabs('group',feedGroup,[['',t('全部團體')],...Object.keys(FAN_GROUP_MEMBERS).map(g=>[g,g])]);
     const members=FAN_GROUP_MEMBERS[feedGroup]||[];
     const memberTabs=members.length?tabs('member',feedMember,[
-      ['',t('全部成員')],...members.map(m=>[m,m])
+      ['',t('成員')],...members.map(m=>[m,m])
     ]):'';
     const artists=new Map(events.map(ev=>[ev.id,eventArtistKey(ev)]));
     const posts=fanFeedPosts(spots||[],cloud.rows,events,now,'',true).filter(p=>{
