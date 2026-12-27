@@ -318,8 +318,15 @@
     const cloud=window.ChasingCloud;
     if(!cloud?.request)return {rows:[],failed:true};
     try{
-      const rows=await cloud.request('/rest/v1/posts?select=id,author_id,kind,star_id,title,body,status,deal_type,meet_where,meet_time,created_at&kind=eq.free&status=eq.published&order=created_at.desc&limit=200');
-      cloudCache={rows:Array.isArray(rows)?rows:[],failed:false};
+      // 分頁拉滿（上限 1000）：評論/打卡與父帖同表同序，只拉最新 200 會把較舊的應援父帖擠出接口、只剩孤兒評論。
+      const rows=[];
+      for(let offset=0;offset<1000;offset+=200){
+        const page=await cloud.request('/rest/v1/posts?select=id,author_id,kind,star_id,title,body,status,deal_type,meet_where,meet_time,created_at&kind=eq.free&status=eq.published&order=created_at.desc,id.desc&limit=200&offset='+offset);
+        if(!Array.isArray(page))throw new Error('Invalid post response');
+        rows.push(...page);
+        if(page.length<200)break;
+      }
+      cloudCache={rows,failed:false};
     }catch(_){ cloudCache={rows:[],failed:true}; }
     return cloudCache;
   }

@@ -525,7 +525,10 @@
     "使用 Google 登入":["使用 Google 登录", "Continue with Google", "Google로 로그인"],
     "已登入，收藏已同步。":["已登录，收藏已同步。", "Signed in. Saved items synced.", "로그인되었습니다. 저장 항목을 동기화했습니다."],
     "點擊查看消息":["点击查看消息", "Tap to view messages", "알림 보기"],
-    "藝人篩選":["艺人筛选", "Filter by artist", "아티스트 필터"]
+    "藝人篩選":["艺人筛选", "Filter by artist", "아티스트 필터"],
+    "評論「{title}」":["评论「{title}」", "Comment on “{title}”", "“{title}” 댓글"],
+    "「{title}」：發照片算打卡計數，純寫字算評論。":["「{title}」：发照片算打卡计数，纯写字算评论。", "“{title}”: a photo counts as a check-in; text only counts as a comment.", "“{title}”: 사진은 인증으로, 글만 쓰면 댓글로 계산됩니다."],
+    "回覆 @{nick}：發照片算打卡，寫字算評論。":["回复 @{nick}：发照片算打卡，写字算评论。", "Reply to @{nick}: a photo counts as a check-in; text counts as a comment.", "@{nick}님에게 답글: 사진은 인증, 글은 댓글로 계산됩니다."]
   };
   const valid=value=>codes.includes(value);
   let language='zh-Hant';
