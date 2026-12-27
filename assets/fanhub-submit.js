@@ -63,7 +63,7 @@ function fanPostBlockedKind(server){
 // FAN-SUBMIT-LOGIC-END
 
 const esc=window.escapeHtml||(s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
-const t=k=>window.ChasingLocale?.t(k)??k;
+const t=(k,v)=>window.ChasingLocale?.t(k,v)??(v?k.replace(/\{(\w+)\}/g,(s,n)=>Object.prototype.hasOwnProperty.call(v,n)?String(v[n]):s):k);
 let rows=[], imageBlob=null, imageUrl='', busy=false, reportType='give', checkinParent=null;
 const field=id=>document.getElementById(id);
 function close(){ if(typeof window.closeModal==='function')window.closeModal('fanhubSubmitModal');
@@ -229,8 +229,11 @@ async function publish(){
       }
     }
     try{
-      await cloud.authed('/rest/v1/posts',{method:'POST',headers:{Prefer:'return=minimal'},
+      const inserted=await cloud.authed('/rest/v1/posts',{method:'POST',headers:{Prefer:'return=representation'},
         body:fanPostRow(r.value,session.user.id,uploaded,window.ChasingProfileCloud?.avatarUrl?.()||null)});
+      // 不假成功：回讀不到已發布的列就不報「已發布」（曾有帖子發了卻不在接口、無從追查）。
+      if(!Array.isArray(inserted)||!inserted[0]?.id||inserted[0].status!=='published')
+        throw Object.assign(new Error('insert-not-visible'),{server:'insert-not-visible'});
     }catch(e){
       if(fanPostBlockedKind(e.server)==='not-open'||e.status===401||e.status===403)
         showError(t('還未開通直接發布：管理員需先貼一段 SQL。你的內容還在，沒有假裝發出。')

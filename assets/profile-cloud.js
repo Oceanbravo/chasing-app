@@ -65,7 +65,7 @@
   }
   // PROFILE-CLOUD-LOGIC-END
 
-  const t=k=>window.ChasingLocale?.t(k)??k;
+  const t=(k,v)=>window.ChasingLocale?.t(k,v)??(v?k.replace(/\{(\w+)\}/g,(s,n)=>Object.prototype.hasOwnProperty.call(v,n)?String(v[n]):s):k);
   const esc=s=>window.escapeHtml(String(s??''));
   const cloud=()=>window.ChasingCloud;
   const session=()=>cloud()?.session?.()||null;
