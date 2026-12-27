@@ -28,7 +28,7 @@ export function formatMessage(fresh, firstRun, total) {
     : `CHASING 待核队列新增 ${fresh.length} 条（共 ${total} 条待核），人工核实后写 curated 才上站：`;
   const lines = fresh.slice(0, 20).map(e => {
     const poster = Array.isArray(e.tags) && e.tags.includes('海报待读') ? '［海报待读，日期为公告日占位］' : '';
-    return `• ${e.date || '日期未明'} ${e.title || e.id}${poster}`;
+    return `• ${e.star ? `[${e.star}] ` : ''}${e.date || '日期未明'} ${e.title || e.id}${poster}`;
   });
   if (fresh.length > 20) lines.push(`…另有 ${fresh.length - 20} 条，见 data/state.json pendingReview`);
   return [head, ...lines].join('\n');
