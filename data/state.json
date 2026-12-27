@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-27T21:17:24.477Z",
-  "eventsSHA256": "7af5f55fc241ee30adea58fe0088ec1f58dd5f3e6964fdafe789f09475642d6f",
+  "updatedAt": "2026-12-27T21:32:58.552Z",
+  "eventsSHA256": "9af3ee138b854cc4a441ae19214d44a3461206e35f7e672d71fb1069f7f9088d",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -284,11 +284,10 @@
       "count": 0
     },
     "fetchTwiceNotice": {
-      "errors": [
-        "TWICE 官网 Notice 抓取失败，跳过： HTTP 403"
-      ],
+      "errors": [],
       "partialErrors": [],
-      "status": "failed"
+      "status": "empty",
+      "count": 0
     },
     "fetchStarship": {
       "errors": [],
@@ -302,12 +301,6 @@
       "status": "ok",
       "count": 39
     },
-    "fetchAespaJapan": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "ok",
-      "count": 9
-    },
     "fetchIveJapan": {
       "errors": [],
       "partialErrors": [],
@@ -319,6 +312,13 @@
       "partialErrors": [],
       "status": "ok",
       "count": 18
+    },
+    "fetchAespaJapan": {
+      "errors": [
+        "aespa 日本官网 NEWS 抓取失败，跳过： The operation was aborted due to timeout"
+      ],
+      "partialErrors": [],
+      "status": "failed"
     },
     "fetchKopis": {
       "errors": [],
