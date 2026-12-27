@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-27T23:32:37.444Z",
-  "eventsSHA256": "f1d13b466b54fa628fe968552dc8849b9854da59c9f6c28bb8594412bebac918",
+  "updatedAt": "2026-12-27T23:47:58.328Z",
+  "eventsSHA256": "b85c9a060af5743120a98002992f4d22205b6fefae5d690fa96e0522bebae66f",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -295,12 +295,6 @@
       "status": "empty",
       "count": 0
     },
-    "fetchAespaJapan": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "ok",
-      "count": 9
-    },
     "fetchBerrizCalendar": {
       "errors": [],
       "partialErrors": [],
@@ -312,6 +306,12 @@
       "partialErrors": [],
       "status": "ok",
       "count": 2
+    },
+    "fetchAespaJapan": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "ok",
+      "count": 9
     },
     "fetchBerrizNotices": {
       "errors": [],
