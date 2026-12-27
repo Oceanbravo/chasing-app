@@ -25,11 +25,21 @@
         Array.isArray(v.matchLocations)&&v.matchLocations.every(x=>typeof x==='string'&&x)&&
         Array.isArray(v.sessions)&&
         v.navigation&&typeof v.navigation.view==='string'&&v.navigation.view.startsWith('https://')&&
-        typeof v.navigation.directions==='string'&&v.navigation.directions.startsWith('https://');
+        typeof v.navigation.directions==='string'&&v.navigation.directions.startsWith('https://')&&
+        guideOk(v.guide);
       if(!ok)return []; // 整份驗證：任一筆不合格整份不用，不半套上站
       seen.add(v.id); out.push(v);
     }
     return out;
+  }
+  function guideOk(g){
+    if(g===undefined)return true; // 無 guide 的館照常畫地圖，不編交通/住宿
+    const str=x=>typeof x==='string'&&x.trim().length>0;
+    return !!g&&typeof g==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(g.verifiedAt||'')&&
+      !!g.transport&&str(g.transport.nearest)&&str(g.transport.lastTrain)&&
+      Array.isArray(g.transport.sources)&&g.transport.sources.length>0&&
+      g.transport.sources.every(u=>typeof u==='string'&&u.startsWith('https://'))&&
+      !!g.stay&&str(g.stay.area)&&str(g.stay.why);
   }
   function venuesForEventFrom(venues,ev){
     if(!ev||typeof ev!=='object'||venueFuzzyPlace(ev.location))return [];
@@ -133,11 +143,23 @@
     const dir=`<a class="btn btn-ghost" target="_blank" rel="noopener noreferrer" href="${esc(v.navigation.directions||v.navigation.view)}" data-ui-text="規劃路線 ↗">${esc(t('規劃路線 ↗'))}</a>`;
     return view+dir;
   }
+  function venueGuide(v){
+    const g=v.guide; if(!g)return '';
+    return `<div class="venue-guide">
+      <div class="venue-guide-sec"><div class="venue-guide-head"><span>01</span>怎么去</div>
+        <p>${esc(g.transport.nearest)}</p>
+        <p class="venue-guide-note">散场提醒：${esc(g.transport.lastTrain)}</p></div>
+      <div class="venue-guide-sec"><div class="venue-guide-head"><span>02</span>住哪里</div>
+        <p><b>${esc(g.stay.area)}</b></p><p>${esc(g.stay.why)}</p>
+        <p class="venue-guide-note">只建议区域，不推荐具体酒店；交通信息 ${esc(g.verifiedAt)} 核实，末班以当日运营方时刻表为准。</p></div>
+    </div>`;
+  }
   function venueText(v,ev){
     const dates=v.sessions.length&&ev&&v.eventIds.includes(ev.id)
       ?`<div class="venue-map-dates">${esc(v.sessions.map(s=>s.date).join(' · '))}</div>`:'';
     return `<div class="venue-map-name">${esc(v.name)}</div>${dates}
       <div class="venue-map-address"><b data-ui-text="地址">${esc(t('地址'))}</b> ${esc(v.address)}</div>
+      ${venueGuide(v)}
       <div class="detail-map-foot venue-map-actions">${navButtons(v)}</div>`;
   }
 
