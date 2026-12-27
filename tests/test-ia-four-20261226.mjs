@@ -27,7 +27,7 @@ const events = html.split('id="page-calendar"')[1].split('id="page-fanhub"')[0];
 t('活動三視圖 日曆/時間軸/地圖',
   events.includes('data-events-view="calendar"') && events.includes('data-events-view="timeline"')
   && events.includes('data-events-view="map"') && events.includes('id="calGrid"')
-  && events.includes('id="calDeadline"') && events.includes('class="month-layout"')
+  && events.includes('id="calDeadline"') && events.includes('month-layout cal-e3')
   && events.includes('id="r04TimelinePanel"') && events.includes('id="r04VenueMap"')
   && events.includes('id="r04SpotList"') && events.includes('id="r04SpotCount"')
   && html.includes('id="page-calendar"') && html.includes('class="page edition" id="page-calendar"'));
@@ -72,7 +72,7 @@ t('直角無圓角與少線樣式', /\.theme-picker-opt\{[^}]*border-radius:0/.t
   && css.includes('.e3-view-switch button.is-on{color:var(--ink)'));
 t('新詞條四語', ['查看全部', '日曆', '地圖', '我的收藏', '我的帖子', '我的打卡', '關於', '帳號編輯']
   .every(k => lang.includes(JSON.stringify(k) + ':[')));
-t('SW v53', sw.includes("'chasing-v53'") && !sw.includes("'chasing-v40'"));
+t('SW v54', sw.includes("'chasing-v54'") && !sw.includes("'chasing-v40'"));
 t('未改活動資料筆數斷言仍讀正式檔', JSON.parse(rd('data/events.json')).events.length === 157);
 
 console.log(`\n${n - f}/${n}`);
