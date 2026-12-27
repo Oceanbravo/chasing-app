@@ -322,6 +322,27 @@ export const FOUNDER_EXCLUDED_IDS = new Set([
   'auto-berriz-cal-6affd53d8bf2626f73af4f1b',
   'auto-berriz-cal-6affd55090ffb213e402bf30',
   'auto-berriz-cal-6affd56690ffb213e402bf31',
+  // 2026-12-27 待核33条分流（PR #67）：state 清空只防 Slack 重报，id 写进代码才防回流。
+  // 同场18：已有 curated 对应条目（IU 世巡公告/日历、美延 fan-con、KiiiKiii Apple Music
+  // 签售/MBC/金唱片/D AWARDS），防回流待核误报。
+  'auto-berriz-2850', 'auto-berriz-2899', 'auto-berriz-2944', 'auto-berriz-2977', 'auto-berriz-3022',
+  'auto-berriz-cal-6b1fed2eb5c2dc885c1f8857', 'auto-berriz-cal-6b1fed67b5c2dc885c1f8858',
+  'auto-berriz-cal-6b1fedf4c491db8ed9f1b881', 'auto-berriz-cal-6b1fee2e7cf2033aa3c836a7',
+  'auto-berriz-cal-6b1feea4b5c2dc885c1f8859', 'auto-berriz-cal-6b1feeb9b5c2dc885c1f885a',
+  'auto-berriz-cal-6b1feed1b5c2dc885c1f885b',
+  'auto-berriz-3057', // 美延 fan-con 公告，已上站 idle-miyeon-fancon-seoul-0131
+  'auto-berriz-3043', 'auto-berriz-cal-6b2b32fcf4f3b6eb341a2318', // KiiiKiii Apple Music 签售公告+日历
+  'auto-berriz-cal-6b1f4494c491db8ed9f1b837', // KiiiKiii MBC 歌谣大祭典日历
+  'auto-berriz-cal-6b07cdad5d3c694c0b8510c1', // KiiiKiii 金唱片日历
+  'auto-berriz-cal-6aea8f0dcb809b25f3bd013c', // KiiiKiii D AWARDS 日历
+  // 不上15：i-dle 发歌3、NHK 周更4、KiiiKiii 已结束签售6、KBS/SBS 已播年末广播2。
+  'auto-berriz-2976', 'auto-berriz-3042', 'auto-berriz-3061',
+  'auto-berriz-cal-6b165c340bef072de5b2530f', 'auto-berriz-cal-6b165c600bef072de5b25310',
+  'auto-berriz-cal-6b165c7c0bef072de5b25311', 'auto-berriz-cal-6b165c9a0bef072de5b25312',
+  'auto-berriz-2871', 'auto-berriz-cal-6b0a396deb4db64717988f00',
+  'auto-berriz-2998', 'auto-berriz-cal-6b20a8c57cf2033aa3c836b6',
+  'auto-berriz-3003', 'auto-berriz-cal-6b2201277cf2033aa3c836c6',
+  'auto-berriz-cal-6b129ccd719aa89886961eb1', 'auto-berriz-cal-6af15a4743c3109d984b509a',
 ]);
 export function isFounderExcluded(ev) {
   return Boolean(ev && FOUNDER_EXCLUDED_IDS.has(ev.id));

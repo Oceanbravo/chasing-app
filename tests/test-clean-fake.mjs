@@ -1,7 +1,7 @@
 // 清假輪（2026-12-21）回歸：對賬、digest、死欄位、演示殘骸、tickets 未動、管線防復活。
 import {readFileSync, existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {dedupe, isQuarantined, isFounderExcluded, partitionAuto, mergePendingReview} from '../scripts/fetch-events.mjs';
+import {dedupe, isQuarantined, isFounderExcluded, partitionAuto, mergePendingReview, FOUNDER_EXCLUDED_IDS} from '../scripts/fetch-events.mjs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0; const t = (name, c, x='') => { n++; console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`); if (!c) f++; };
 const doc = JSON.parse(rd('data/events.json')), curated = JSON.parse(rd('data/curated-events.json'));
@@ -110,6 +110,29 @@ t('創始人排除名單：兩個非線下 ID 不進抓取/合併/待核，不�
       && rd('scripts/fetch-events.mjs').includes('發歌／綜藝非線下活動不上站')
       && rd('scripts/fetch-events.mjs').includes("BERRIZ_CALENDAR_SKIP_TYPES = new Set(['BIRTHDAY', 'DEBUT', 'CELEBRATION'])");
   })());
+t('待核33条分流隔离防回流：33个auto id全在名单、管线过滤后不进待核',
+  (()=>{const sameShow=['auto-berriz-2850','auto-berriz-2899','auto-berriz-2944','auto-berriz-2977','auto-berriz-3022',
+      'auto-berriz-cal-6b1fed2eb5c2dc885c1f8857','auto-berriz-cal-6b1fed67b5c2dc885c1f8858',
+      'auto-berriz-cal-6b1fedf4c491db8ed9f1b881','auto-berriz-cal-6b1fee2e7cf2033aa3c836a7',
+      'auto-berriz-cal-6b1feea4b5c2dc885c1f8859','auto-berriz-cal-6b1feeb9b5c2dc885c1f885a',
+      'auto-berriz-cal-6b1feed1b5c2dc885c1f885b','auto-berriz-3057','auto-berriz-3043',
+      'auto-berriz-cal-6b2b32fcf4f3b6eb341a2318','auto-berriz-cal-6b1f4494c491db8ed9f1b837',
+      'auto-berriz-cal-6b07cdad5d3c694c0b8510c1','auto-berriz-cal-6aea8f0dcb809b25f3bd013c'];
+    const dropped=['auto-berriz-2976','auto-berriz-3042','auto-berriz-3061',
+      'auto-berriz-cal-6b165c340bef072de5b2530f','auto-berriz-cal-6b165c600bef072de5b25310',
+      'auto-berriz-cal-6b165c7c0bef072de5b25311','auto-berriz-cal-6b165c9a0bef072de5b25312',
+      'auto-berriz-2871','auto-berriz-cal-6b0a396deb4db64717988f00','auto-berriz-2998',
+      'auto-berriz-cal-6b20a8c57cf2033aa3c836b6','auto-berriz-3003',
+      'auto-berriz-cal-6b2201277cf2033aa3c836c6','auto-berriz-cal-6b129ccd719aa89886961eb1',
+      'auto-berriz-cal-6af15a4743c3109d984b509a'];
+    const ids=[...sameShow,...dropped];
+    if (sameShow.length!==18||dropped.length!==15||new Set(ids).size!==33) return false;
+    if (!ids.every(id=>FOUNDER_EXCLUDED_IDS.has(id)&&isQuarantined({id}))) return false;
+    // 照管线 build 路径：先滤隔离再 partitionAuto，33条一条都不进 publish/pending
+    const candidates=ids.map(id=>({id,date:'2027-01-16',title:'回流模拟',star:'IU'}));
+    const r=partitionAuto(candidates.filter(e=>!isQuarantined(e)),new Set());
+    return r.publish.length===0&&r.pending.length===0
+      && mergePendingReview(candidates,[],new Set()).length===0;})());
 t('新 auto 未核實進待核不直接發布、既有 id 照常',
   (()=>{const r=partitionAuto([{id:'auto-old'},{id:'auto-brand-new'}], new Set(['auto-old']));
     return r.publish.length===1 && r.pending[0].id==='auto-brand-new';})()
