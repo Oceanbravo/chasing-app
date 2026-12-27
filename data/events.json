@@ -1,7 +1,7 @@
 {
   "updatedAt": "2026-12-27T18:47:51.317Z",
   "autoFetchedAt": "2026-12-27T18:47:51.317Z",
-  "manualVerifiedAt": "2026-12-27",
+  "manualVerifiedAt": "2026-12-28",
   "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／Starship 官網公告／Berriz 日曆（IVE/KiiiKiii/IU）／aespa 日本官方網站 NEWS／IVE 日本官方網站／Berriz 公告（IVE/i-dle/KiiiKiii/IU）／KOPIS 韩国官方演出库；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
   "stars": [
     "IVE"
@@ -5651,7 +5651,7 @@
         "粉丝见面会",
         "已官宣"
       ],
-      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-01-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132,000 韩元（含税），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节，结束时间可能延后。巡演版公告（3057）称后续城市日后公布。售票节点细节在官方公告图片内，本条只写正文已核信息。据 Cube Berriz 官方公告 3015 核实。",
+      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-01-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132,000 韩元（含税），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节，结束时间可能延后。巡演版海报已公布东京（2027-02-11 Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站对应条目。售票节点细节在官方公告图片内，本条只写正文已核信息。据 Cube Berriz 官方公告 3015 核实。",
       "address": "YES24 LIVE HALL",
       "route": [],
       "ticket_url": "",
@@ -5675,6 +5675,49 @@
           "start": "2027-01-31 18:00",
           "end": "2027-01-31 18:00",
           "timezone": "Asia/Seoul",
+          "status": "已核"
+        }
+      ]
+    },
+    {
+      "id": "idle-miyeon-fancon-tokyo-0211",
+      "shortTitle": "美延FAN-CON·东京",
+      "star": "i-dle",
+      "title": "2027 MIYEON FAN-CON〈this is MY scene〉东京站",
+      "date": "2027-02-11",
+      "time": "17:00（日本当地时间；16:00 开场）",
+      "location": "Toyosu PIT（豊洲PIT）",
+      "scope": "日本",
+      "city": "东京",
+      "category": "Kpop",
+      "tags": [
+        "粉丝见面会",
+        "已官宣"
+      ],
+      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉东京站，2027-02-11（周四）东京 Toyosu PIT（豊洲PIT），16:00 开场、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方 Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND JAPAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示票价与售票详情后日发表，尚未公布，本站不猜测，公布后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMENT / CUBE ENTERTAINMENT JAPAN。",
+      "address": "Toyosu PIT（豊洲PIT）",
+      "route": [],
+      "ticket_url": "",
+      "guide": {
+        "checklist": [
+          "以官方公告與售票平台最新通知为准"
+        ],
+        "security": [
+          "只走官方售票渠道，警惕倒卖与来路不明票源"
+        ]
+      },
+      "platform": "NEVERLAND JAPAN（i-dle 日本官方粉丝俱乐部）",
+      "sourceUrl": "https://neverland-japan.com/information/thisismyscene1225/",
+      "status": "已核",
+      "timezone": "Asia/Tokyo",
+      "verifiedAt": "2026-12-28",
+      "steps": "票价与售票节点官方尚未公布（官方称后日发表），公布后本站再补；只走官方售票渠道。",
+      "nodes": [
+        {
+          "name": "演出",
+          "start": "2027-02-11 17:00",
+          "end": "2027-02-11 17:00",
+          "timezone": "Asia/Tokyo",
           "status": "已核"
         }
       ]
@@ -5807,6 +5850,49 @@
           "start": "2027-02-14",
           "end": "2027-02-14",
           "timezone": "Asia/Taipei",
+          "status": "已核"
+        }
+      ]
+    },
+    {
+      "id": "idle-miyeon-fancon-macau-0220",
+      "shortTitle": "美延FAN-CON·澳门",
+      "star": "i-dle",
+      "title": "2027 MIYEON FAN-CON〈this is MY scene〉澳门站",
+      "date": "2027-02-20",
+      "time": "未公布",
+      "location": "Broadway Theatre（Broadway Macau）",
+      "scope": "亚洲",
+      "city": "澳门",
+      "category": "Kpop",
+      "tags": [
+        "粉丝见面会",
+        "已官宣"
+      ],
+      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉澳门站，2027-02-20（周六）澳门 Broadway Theatre（Broadway Macau）。日期与场馆据 i-dle 官方 Instagram 巡演海报帖逐场核实；开演时间、票价与售票节点官方尚未公布，本站不猜测，公布后本站再补。",
+      "address": "Broadway Theatre（Broadway Macau）",
+      "route": [],
+      "ticket_url": "",
+      "guide": {
+        "checklist": [
+          "以官方公告與售票平台最新通知为准"
+        ],
+        "security": [
+          "只走官方售票渠道，警惕倒卖与来路不明票源"
+        ]
+      },
+      "platform": "Instagram（i-dle 官方账号）",
+      "sourceUrl": "https://www.instagram.com/p/DhU5ck0TDXA/",
+      "status": "已核",
+      "timezone": "Asia/Macau",
+      "verifiedAt": "2026-12-28",
+      "steps": "开演时间、票价与售票节点官方尚未公布，公布后本站再补；只走官方售票渠道。",
+      "nodes": [
+        {
+          "name": "演出",
+          "start": "2027-02-20",
+          "end": "2027-02-20",
+          "timezone": "Asia/Macau",
           "status": "已核"
         }
       ]
