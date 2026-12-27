@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-27T15:52:29.169Z",
-  "eventsSHA256": "c5cdbdb7680eada9b99e92ffa6ff9369d75190e4b84eb0258a056fbec7657fcf",
+  "updatedAt": "2026-12-27T16:01:03.034Z",
+  "eventsSHA256": "cf3f35d076cb1d149a67e92a22bf165b991e3ce76a6a5215b9a1ac4ade231695",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -277,19 +277,13 @@
       "partialErrors": [],
       "status": "failed"
     },
-    "fetchYouTube": {
+    "fetchTwiceNotice": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
       "count": 0
     },
     "fetchStarship": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "empty",
-      "count": 0
-    },
-    "fetchTwiceNotice": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
@@ -307,6 +301,12 @@
       "status": "ok",
       "count": 39
     },
+    "fetchYouTube": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "empty",
+      "count": 0
+    },
     "fetchIveJapan": {
       "errors": [],
       "partialErrors": [],
@@ -320,10 +320,11 @@
       "count": 18
     },
     "fetchKopis": {
-      "errors": [],
+      "errors": [
+        "KOPIS_KOPIS STOP API_HTTP_400"
+      ],
       "partialErrors": [],
-      "status": "ok",
-      "count": 1
+      "status": "failed"
     }
   },
   "notifiedPendingIds": [
