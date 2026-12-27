@@ -139,6 +139,25 @@ function warn(...args) {
   }
   console.warn('[fetch-events][warn]', ...args);
 }
+// 部分失败（单团/单条详情/单月）：不作废整批，但绝不静默——记入 report.partialErrors
+// 随 state.sources 落盘，notify-pending 据此发 Slack 告警（2026-12-27 复核退回项）。
+function partialWarn(star, kind, detail) {
+  const entry = source.getStore();
+  const error = String(detail).slice(0, 240);
+  if (entry) (entry.partialErrors ??= []).push({ star, kind, error });
+  console.warn(`[fetch-events][warn] 部分失败 [${star}] ${kind}：${error}`);
+}
+// 在来源上下文里跑一个 provider，收集 errors/partialErrors（build 与测试共用）。
+export async function collectSource(fn) {
+  const entry = { errors: [], partialErrors: [] };
+  try {
+    const items = await source.run(entry, fn);
+    return { entry, items };
+  } catch (e) {
+    if (!entry.errors.length) entry.errors.push(String(e?.message || e).slice(0, 240));
+    return { entry, items: undefined };
+  }
+}
 
 function stripTags(s) {
   return (s || '')
@@ -728,7 +747,7 @@ export async function fetchBerrizNotices() {
           const cn = d.data && d.data.communityNotice;
           if (cn && cn.body) { bodyHtml = cn.body; bodyText = stripTags(cn.body); }
         } catch (e) {
-          console.warn(`[fetch-events][warn] Berriz 公告 ${g.star} ${n.communityNoticeId} 详情读取失败，只用标题解析：`, e.message);
+          partialWarn(g.star, '公告', `公告 ${n.communityNoticeId} 详情读取失败，只用标题解析：${e.message}`);
         }
         const text = `${title}\n${bodyText}`;
         const ref = !Number.isNaN(pub.getTime()) ? pub : now;
@@ -769,7 +788,7 @@ export async function fetchBerrizNotices() {
       log(`Berriz 公告 ${g.star}：最新 ${contents.length} 条公告中新增 ${added} 条候选。`);
     } catch (e) {
       failures.push(g.star);
-      console.warn(`[fetch-events][warn] Berriz 公告 ${g.star} 抓取失败，跳过该团：`, e.message);
+      partialWarn(g.star, '公告', `抓取失败，跳过该团：${e.message}`);
     }
   }
   if (failures.length === BERRIZ_GROUPS.length) warn('Berriz 公告四团全部抓取失败：', failures.join('/'));
@@ -824,7 +843,7 @@ export async function fetchBerrizCalendar() {
         const j = await fetchJson(`${BERRIZ_API}/calendar/schedule?communityId=${g.id}&year=${yy}&month=${mm}&timeZone=Asia%2FSeoul&languageCode=en`, { headers });
         data = rows(j.data);
         monthOk++;
-      } catch (e) { console.warn(`[fetch-events][warn] Berriz 日历 ${g.star} ${yy}-${mm} 读取失败，跳过：`, e.message); continue; }
+      } catch (e) { partialWarn(g.star, '日历', `${yy}-${mm} 读取失败，跳过该月：${e.message}`); continue; }
       for (const e of data) {
         if (!e || seen.has(e.id)) continue;
         seen.add(e.id);
@@ -1115,13 +1134,14 @@ async function build(previous, state) {
     fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan, fetchKopis };
   // 各來源只在完整成功時推進自己的游標。部分讀取失敗的批次不採用。
   const results = await Promise.all(Object.entries(providers).map(async ([name, fn]) => {
-    const entry = report[name] = { errors: [] };
     const draft = { ...state };
+    const { entry, items } = await collectSource(() => fn(draft));
+    report[name] = entry;
     try {
-      const items = await source.run(entry, () => fn(draft));
       if (items === null) { entry.status = 'skipped'; return; }
-      if (entry.errors.length || !items.every(validEvent)) throw Error();
-      entry.status = items.length ? 'ok' : 'empty';
+      if (items === undefined || entry.errors.length || !items.every(validEvent)) throw Error();
+      // 部分失败不作废整批，但状态标 partial（不显示 ok），partialErrors 随 state 落盘+Slack 告警。
+      entry.status = entry.partialErrors.length ? 'partial' : (items.length ? 'ok' : 'empty');
       entry.count = items.length;
       return { name, items, draft };
     } catch {
