@@ -3238,7 +3238,7 @@ function openDetail(id, preferSnapshot){
 }
 
 /* ---------- 日历（E3 改版 2026-12-27：Week/Month、大日期、一周条） ---------- */
-let calCursor = new Date();
+let calCursor = calFromStr(shanghaiToday()) || new Date(); // 初值与 calendarToday 同口径：上海日期，不随本机时区跳日
 let calMode = 'week';
 function calDateStr(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -3383,7 +3383,7 @@ function renderCalendar(selectFirst=false){
     (rows.length?rows.map(ev=>{
       const past=selected<todayStr;
       return `<button class="day-event${past?' is-past':''}" data-open-detail="${escapeHtml(ev.id)}">
-      <time>${escapeHtml(eventTimeLabel(ev))}</time>
+      <time title="${escapeHtml(fmtDateWeekday(ev.date))}">${escapeHtml(eventTimeLabel(ev))}</time>
       <b>${escapeHtml(eventArtistKey(ev))}<small>${escapeHtml(displayText(eventShortTitle(ev)))}</small></b>
       <span>${escapeHtml(displayText(ev.city||''))}${past?`<small>${uiT('已結束')}</small>`:''}</span></button>`;
     }).join(''):

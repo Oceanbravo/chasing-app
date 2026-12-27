@@ -1289,9 +1289,11 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 #calGrid .has span:after{content:none}
 #calGrid [aria-current] span,#calGrid [aria-pressed=true] span{outline:0;color:inherit}
 .cal-evhead{display:flex;justify-content:space-between;align-items:baseline}
-#page-calendar .day-event{border-left:3px solid #567ACE;padding:9px 0 9px 10px;margin:6px 0;align-items:flex-start}
-[data-theme="dark"] #page-calendar .day-event{border-left-color:#8FA8C4;background:var(--card)}
-#page-calendar .day-event time{color:#567ACE;font-weight:800;font-size:14px;white-space:nowrap;flex:none;padding-top:1px}
+/* border-left 须 !important：上方减线规则 #page-calendar .day-event{border:0!important} 会压死普通声明 */
+#page-calendar .day-event{border-left:3px solid #567ACE!important;padding:9px 0 9px 10px;margin:6px 0;align-items:flex-start}
+[data-theme="dark"] #page-calendar .day-event{border-left-color:#8FA8C4!important;background:var(--card)}
+#page-calendar .day-event time{color:#567ACE;font-weight:800;font-size:14px;white-space:nowrap;flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;padding-top:1px}
+#page-calendar .day-event b{min-width:0}
 [data-theme="dark"] #page-calendar .day-event time{color:#8FA8C4}
 @media(min-width:900px){
   .cal-e3.month-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}

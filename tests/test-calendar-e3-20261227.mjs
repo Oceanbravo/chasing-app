@@ -84,7 +84,8 @@ ok((els.calWeekStrip.innerHTML.match(/cal-week-cell/g) || []).length === 7, '一
 ok(els.calWeekStrip.innerHTML.includes("selectCalDay('2026-12-28')"), '周一 12-28');
 ok(els.calWeekStrip.innerHTML.includes("selectCalDay('2027-01-03')"), '周日 01-03 跨月');
 ok(els.calWeekStrip.innerHTML.includes('is-sel') && els.calWeekStrip.innerHTML.includes('cal-dot'), '选中蓝底+圆点');
-ok(els.calSide.innerHTML.includes('事前录制一') && els.calSide.innerHTML.includes('13:00'), '当日事件列真数据');
+ok(els.calSide.innerHTML.includes('事前录制一') && els.calSide.innerHTML.includes('13:00')
+  && els.calSide.innerHTML.includes('<time title="') && els.calSide.innerHTML.includes('（週二）'), '当日事件列真数据+星期title接线');
 ok(els.calSide.innerHTML.includes('data-open-detail="a"'), '点事件进详情');
 ok(els.calWatermark.hidden === true, '选全部不显示水印');
 
@@ -118,7 +119,8 @@ filterStar = '';
 // 回到今天
 cal.calendarToday();
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
-ok(els.calWeekStrip.innerHTML.includes(`selectCalDay('${today}')`), '回到今天');
+ok(els.calWeekStrip.innerHTML.includes(`selectCalDay('${today}')`)
+  && html.includes('let calCursor = calFromStr(shanghaiToday())'), '回到今天+calCursor初值上海口径');
 
 // 静态契约：Week/Month 英文标签、+ 报料接现有入口、无齿轮、选中色、SW 升版
 ok(html.includes('data-cal-mode="week"') && html.includes('>Week<') && html.includes('>Month<'), 'Week/Month 英文标签');
@@ -126,7 +128,11 @@ ok(html.includes('cal-tip-btn" data-tip-event=""'), '+ 报料接现有报料入�
 ok(!html.includes('⚙'), '无齿轮按钮');
 ok(css.includes('.cal-day.is-sel{background:#567ACE;color:#fff'), '选中蓝底白字');
 ok(css.includes('.cal-day.is-today:not(.is-sel){outline:1px solid #567ACE'), '今天蓝细框');
-ok(css.includes('white-space:nowrap') && css.includes('#page-calendar .day-event time'), '时间列不换行');
+ok(css.includes('white-space:nowrap') && css.includes('#page-calendar .day-event time')
+  && css.includes('border-left:3px solid #567ACE!important')
+  && css.includes('border-left-color:#8FA8C4!important')
+  && css.includes('max-width:42%;overflow:hidden;text-overflow:ellipsis')
+  && css.includes('#page-calendar .day-event b{min-width:0}'), '时间列不换行+蓝左框!important压过减线规则+长标签省略');
 ok(/chasing-v54/.test(sw), 'SW 缓存升 v54');
 
 console.log(`test-calendar-e3-20261227: ${passed} passed`);
