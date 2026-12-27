@@ -59,7 +59,7 @@ t('switchPage 進 fanhub 渲染',js.includes("if(page==='fanhub')mountHub()"));
 
 // 彙總純函數（真資料，物料初始空）
 const rows=L.fanHubRows([],all,NOW);
-t('未來活動全列（20 場：隔離 1、aespa 拆四、國立兩場、HelloLive 12-27、MBC 事前錄制兩場）',rows.length===20,String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
+t('未來活動全列（44 場：2026-12-27 待核分流上站 IU19/美延/KiiiKiii4 後）',rows.length===44,String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
 t('按日期排序',rows.every((r,i)=>!i||rows[i-1].dates[0]<=r.dates[0]));
 t('含 aespa 四場各一筆＋NAYEON',rows.filter(r=>r.ev.star==='aespa').length===4
   &&rows.some(r=>r.ev.id==='aespa-20270404-synk-complaexity-japan-osaka')
@@ -135,7 +135,7 @@ t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('f
   && html.includes('eventMatchesStarFilter(e)')
   && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
   && css.includes('.e3-ticket[hidden]{display:none}'));
-t('SW v54＋layout.css CORE',sw.includes("'chasing-v54'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v40'"));
+t('SW v55＋layout.css CORE',sw.includes("'chasing-v55'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v40'"));
 t('深色漸變固定層（iOS 不用 background-attachment:fixed）',css.includes('html[data-theme="dark"] body::before')&&css.includes('position:fixed;inset:0;z-index:-1')&&!css.includes('background-attachment:fixed;'));
-t('162 筆（events 157＋簽核 5）',all.length===162,String(all.length));
+t('186 筆（events 181＋簽核 5）',all.length===186,String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

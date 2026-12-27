@@ -330,7 +330,7 @@ export function diffEvents(before, after) {
 }
 
 // ---------------------------------------------------------------- 舊資料相容
-const LEGACY_STAR_TO_ARTIST = Object.freeze({ IVE: "ive", aespa: "aespa", TWICE: "twice" });
+const LEGACY_STAR_TO_ARTIST = Object.freeze({ IVE: "ive", aespa: "aespa", TWICE: "twice", "i-dle": "i-dle", KiiiKiii: "kiiikiii", IU: "iu" });
 
 // 穩定子場次 ID（RC2-CLOSURE P0-2）：以父 eventId + label 的 FNV-1a 雜湊組成，
 // 同一資料重跑、子場次重新排序都不變；開始時間／note 日後更新也不換 ID。

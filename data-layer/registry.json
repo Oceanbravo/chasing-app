@@ -82,6 +82,62 @@
         "twice-sana",
         "twice-mina"
       ]
+    },
+    {
+      "artistId": "i-dle",
+      "type": "group",
+      "name": {
+        "en": "i-dle",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "parentArtistId": null,
+      "followable": true,
+      "officialUuid": null,
+      "memberIds": [
+        "i-dle-miyeon",
+        "i-dle-minnie",
+        "i-dle-soyeon",
+        "i-dle-yuqi",
+        "i-dle-shuhua"
+      ]
+    },
+    {
+      "artistId": "kiiikiii",
+      "type": "group",
+      "name": {
+        "en": "KiiiKiii",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "parentArtistId": null,
+      "followable": true,
+      "officialUuid": null,
+      "memberIds": [
+        "kiiikiii-leesol",
+        "kiiikiii-sui",
+        "kiiikiii-jiyu",
+        "kiiikiii-haum",
+        "kiiikiii-kya"
+      ]
+    },
+    {
+      "artistId": "iu",
+      "type": "solo",
+      "name": {
+        "en": "IU",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "parentArtistId": null,
+      "followable": true,
+      "officialUuid": null,
+      "memberIds": [
+        "iu-iu"
+      ]
     }
   ],
   "members": [
@@ -306,6 +362,138 @@
       "artistId": "twice",
       "stageName": {
         "en": "Tzuyu",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "i-dle-miyeon",
+      "artistId": "i-dle",
+      "stageName": {
+        "en": "Miyeon",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "i-dle-minnie",
+      "artistId": "i-dle",
+      "stageName": {
+        "en": "Minnie",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "i-dle-soyeon",
+      "artistId": "i-dle",
+      "stageName": {
+        "en": "Soyeon",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "i-dle-yuqi",
+      "artistId": "i-dle",
+      "stageName": {
+        "en": "Yuqi",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "i-dle-shuhua",
+      "artistId": "i-dle",
+      "stageName": {
+        "en": "Shuhua",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "kiiikiii-leesol",
+      "artistId": "kiiikiii",
+      "stageName": {
+        "en": "Leesol",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "kiiikiii-sui",
+      "artistId": "kiiikiii",
+      "stageName": {
+        "en": "Sui",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "kiiikiii-jiyu",
+      "artistId": "kiiikiii",
+      "stageName": {
+        "en": "Jiyu",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "kiiikiii-haum",
+      "artistId": "kiiikiii",
+      "stageName": {
+        "en": "Haum",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "kiiikiii-kya",
+      "artistId": "kiiikiii",
+      "stageName": {
+        "en": "Kya",
+        "zh": null,
+        "ko": null,
+        "ja": null
+      },
+      "legalName": null,
+      "officialUuid": null
+    },
+    {
+      "memberId": "iu-iu",
+      "artistId": "iu",
+      "stageName": {
+        "en": "IU",
         "zh": null,
         "ko": null,
         "ja": null

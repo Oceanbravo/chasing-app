@@ -86,8 +86,8 @@ t('Google 登入按鈕與 redirectTo 當前源',
   && cloud.includes('location.origin+location.pathname')
   && cloud.includes('cloudGoogleBtn'));
 
-// SW v54
-t('SW 升至 chasing-v54', sw.includes("'chasing-v54'"));
+// SW v55
+t('SW 升至 chasing-v55', sw.includes("'chasing-v55'"));
 
 console.log(`\n${n - f}/${n}`);
 process.exit(f ? 1 : 0);
