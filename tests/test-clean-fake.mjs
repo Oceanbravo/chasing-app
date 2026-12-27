@@ -9,8 +9,8 @@ const founder = JSON.parse(rd('data/founder-approved.json'));
 const legacy = founder.events.map(e => e.legacy), all = [...doc.events, ...legacy];
 const by = id => all.find(e => e.id === id), idx = rd('index.html');
 
-t('對賬 157＋簽核 5 ＝ 162（2026-12-27 加 MBC 事前錄制兩場）', all.length === 162 && doc.events.length === 157 && legacy.length === 5, String(all.length));
-t('id 唯一', new Set(all.map(e => e.id)).size === 162);
+t('對賬 181＋簽核 5 ＝ 186（2026-12-27 加 MBC 事前錄制兩場）', all.length === 186 && doc.events.length === 181 && legacy.length === 5, String(all.length));
+t('id 唯一', new Set(all.map(e => e.id)).size === 186);
 t('隔離 2 筆不在站（events/curated）',
   ['ive-sg-1223','ive-minive-hk-1204'].every(id => !by(id) && !curated.events.some(e => e.id === id)));
 t('恢復 3 筆官方口徑：PUBG 兩筆＋ASEA 已中止（3 app、無 Liz、無二手鏈）',
@@ -139,7 +139,7 @@ t('票務公告無節點整區隱藏', idx.includes('ui-v2-home-tickets" hidden'
 t('資料日期顯示 updatedAt、不說最新', idx.includes('id="dataUpdatedAt"') && !idx.includes('已重新整理到最新行程'));
 t('收藏舊 id 遷移 3/6（本機＋雲端）', idx.includes('EVENT_ID_MIGRATIONS')
   && rd('assets/cloud-favorites.js').includes('migrateEventId'));
-t('SW v54', rd('sw.js').includes("'chasing-v54'"));
+t('SW v55', rd('sw.js').includes("'chasing-v55'"));
 t('deadlineTzLabel 精確匹配不誤標 ACST', idx.includes("t==='Asia/Shanghai'") && idx.includes(String.raw`\bCST\b`) && !idx.includes('Taipei|CST'));
 
 // 第二輪退回 4 項

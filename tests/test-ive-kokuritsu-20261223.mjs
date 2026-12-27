@@ -13,8 +13,8 @@ const OFFICIAL = 'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10
 const a = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-03');
 const b = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-04');
 
-t('159 筆（events 154＋founder 5）、id 唯一、未來場相對今日仍在',
-  all.length === 159 && doc.events.length === 154
+t('186 筆（events 181＋founder 5）、id 唯一、未來場相對今日仍在',
+  all.length === 186 && doc.events.length === 181
   && new Set(all.map(e => e.id)).size === 159
   && all.filter(e => e.date >= new Date().toISOString().slice(0, 10)).length >= 1);
 t('兩場拆兩筆：2027-07-03 六／07-04 日、MUFG、国立、開場15開演17 JST',
@@ -69,7 +69,7 @@ t('場館第 7 館：OSM way 499552719＋Wikidata Q14862239＋官方地址＋兩
 t('官方入口逐筆登記（entryEvidence 兩筆 OF10449，不放寬域名）',
   (idx.match(/auto-ivejp-OF10449-2027-07-0[34]',\{date:/g) || []).length === 2
   && idx.includes("cd=OF10449',artist:'IVE',kind:'official'}"));
-t('SW v54 且無 v23 殘留', sw.includes("'chasing-v54'") && !sw.includes("'chasing-v23'"));
+t('SW v55 且無 v23 殘留', sw.includes("'chasing-v55'") && !sw.includes("'chasing-v23'"));
 t('FanHub 保留（投稿/帖子流接線未動）',
   idx.includes('fanhub') && rd('assets/fanhub-submit.js').length > 0);
 console.log(`\n${n - f}/${n}`); process.exit(f ? 1 : 0);
