@@ -312,7 +312,7 @@
     return spotsPromise;
   }
   let cloudCache=null, feedType='', feedGroup='', feedMember='';
-  const FAN_GROUP_MEMBERS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','李瑞'],aespa:['Karina','Giselle','Winter','Ningning'],TWICE:['娜璉','定延','Momo','Sana','志效','Mina','多賢','彩瑛','子瑜'],NAYEON:[]};
+  const FAN_GROUP_MEMBERS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','李瑞'],'i-dle':['美延','Minnie','小娟','雨琦','舒華'],KiiiKiii:['Leesol','Sui','Jiyu','Haum','Kya'],IU:[],aespa:['Karina','Giselle','Winter','Ningning'],NAYEON:[]};
   async function loadCloud(force){
     if(cloudCache&&!force)return cloudCache;
     const cloud=window.ChasingCloud;
@@ -412,14 +412,14 @@
     const groups=tabs('group',feedGroup,[['',t('全部團體')],...Object.keys(FAN_GROUP_MEMBERS).map(g=>[g,g])]);
     const members=FAN_GROUP_MEMBERS[feedGroup]||[];
     const memberTabs=members.length?tabs('member',feedMember,[
-      ['',t('全部成員')],['__group',t('只看團體')],...members.map(m=>[m,m])
+      ['',t('全部成員')],...members.map(m=>[m,m])
     ]):'';
     const artists=new Map(events.map(ev=>[ev.id,eventArtistKey(ev)]));
     const posts=fanFeedPosts(spots||[],cloud.rows,events,now,'',true).filter(p=>{
       const support=p.reportType==='support';
       if(feedType && support!==(feedType==='support'))return false;
       if(feedGroup && !(support?(p.group?p.group===feedGroup:p.artist.startsWith(feedGroup)):artists.get(p.eventId)===feedGroup))return false;
-      return !feedMember||(feedMember==='__group'?!p.member:String(p.member||'').split(/\s*×\s*/).includes(feedMember));
+      return !feedMember||String(p.member||'').split(/\s*×\s*/).includes(feedMember);
     });
     const latest=[],ended=[];
     for(const p of posts){

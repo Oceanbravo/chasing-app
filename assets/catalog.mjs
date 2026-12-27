@@ -33,7 +33,7 @@ export async function readPublished(){
  }};
 }
 function project(source){
- const artists=source.artists.filter(a=>a.followable&&['ive','aespa','twice','i-dle','kiiikiii','iu'].includes(a.id)).map(a=>{
+ const artists=source.artists.filter(a=>a.followable&&['ive','i-dle','kiiikiii','iu','aespa','nayeon'].includes(a.id)).map(a=>{
   const pack=window.CHASING_TEXT_PACK?.groups?.find(g=>g.name===a.name);
   return {...a,members:a.members.map(m=>({...m,nameZhHant:pack?.members?.find(x=>x.names?.en?.toLowerCase()===m.name.toLowerCase())?.names?.zh||''}))};
  });
