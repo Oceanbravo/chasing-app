@@ -1552,6 +1552,9 @@ window.ChasingDatabase = {
   /* 只列站上有真行程的團；bio／通用票務與投票首頁等假欄位已於 2026-12-21 清假輪刪除。 */
   stars: [
     { id:'s1', name:'IVE',   initials:'IV', color:'#567ACE', category:'Kpop', region:'韩国' },
+    { id:'s5', name:'i-dle', initials:'ID', color:'#567ACE', category:'Kpop', region:'韩国' },
+    { id:'s6', name:'KiiiKiii', initials:'KI', color:'#567ACE', category:'Kpop', region:'韩国' },
+    { id:'s7', name:'IU', initials:'IU', color:'#567ACE', category:'Kpop', region:'韩国' },
     { id:'s2', name:'aespa', initials:'AE', color:'#567ACE', category:'Kpop', region:'韩国' },
     { id:'s4', name:'NAYEON', initials:'NY', color:'#567ACE', category:'Kpop', region:'韩国' }
   ],
@@ -1911,13 +1914,10 @@ function eventArtistKey(ev){
   if(ev && ev.star === 'TWICE' && /NAYEON/i.test(title)) return 'NAYEON';
   return ev && ev.star || '';
 }
+/* 全站团体白名单（2026-12-27 Kamen 定第一批六组）：首页/活动/搜索/侧栏/日历筛选行统一此序，TWICE 团体不列（NAYEON 个人活动照列）。 */
+const ARTIST_WHITELIST = ['IVE','i-dle','KiiiKiii','IU','aespa','NAYEON'];
 function visibleStars(){
-  const names = [], seen = new Set();
-  const push = name => { if(name && !seen.has(name)){ seen.add(name); names.push(name); } };
-  (ChasingDatabase.events || []).forEach(ev => { if(ev && !REMOVED_EVENT_IDS.has(ev.id)) push(eventArtistKey(ev)); });
-  (ChasingDatabase.stars || []).forEach(s => push(s && s.name));
-  if((ChasingDatabase.events || []).some(ev => ev && !REMOVED_EVENT_IDS.has(ev.id) && eventArtistKey(ev) === 'NAYEON')) push('NAYEON');
-  return names.map(name => (ChasingDatabase.stars || []).find(s => s.name === name) || { id:name, name, initials:String(name).slice(0,2).toUpperCase(), color:'#567ACE' });
+  return ARTIST_WHITELIST.map(name => (ChasingDatabase.stars || []).find(s => s.name === name) || { id:name, name, initials:String(name).slice(0,2).toUpperCase(), color:'#567ACE' });
 }
 function eventMatchesStarFilter(ev){
   if(!state.filterStars.length) return true;
@@ -3246,7 +3246,7 @@ function openDetail(id, preferSnapshot){
 
 /* ---------- 日历（船舵轮定稿 2026-12-27：只留 Month 整月、艺人多选、船舵转日期、.ics 导出） ---------- */
 let calCursor = calFromStr(shanghaiToday()) || new Date();
-const CAL_ARTISTS = ['IVE','i-dle','KiiiKiii','IU','aespa','NAYEON'];
+const CAL_ARTISTS = [...ARTIST_WHITELIST];
 const CAL_WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const CAL_MO = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 let calArtists = (()=>{ try{ const v=JSON.parse(localStorage.getItem('chasing-cal-artists')||'[]');

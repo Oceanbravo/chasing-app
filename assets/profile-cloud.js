@@ -11,7 +11,7 @@
   'use strict';
   // PROFILE-CLOUD-LOGIC-START（純函數；測試抽出在 node 跑）
   const PC_THEMES=['light','dark','auto'], PC_LANGS=['zh-Hant','zh-Hans','en','ko'];
-  const PC_ARTISTS=[{id:'ive',name:'IVE'},{id:'aespa',name:'aespa'},{id:'twice',name:'TWICE'}];
+  const PC_ARTISTS=[{id:'ive',name:'IVE'},{id:'i-dle',name:'i-dle'},{id:'kiiikiii',name:'KiiiKiii'},{id:'iu',name:'IU'},{id:'aespa',name:'aespa'},{id:'nayeon',name:'NAYEON'}];
   function pcNick(v){ return typeof v==='string'?v.trim().slice(0,20):''; }
   /* 暱稱：雲端非預設 → 雲端贏；雲端空/No.1 而本機有真暱稱 → 上傳本機；都空 → 不動 */
   function pcNicknameDecision(cloud,local){

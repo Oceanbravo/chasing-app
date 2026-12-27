@@ -6,10 +6,7 @@
 'use strict';
 // FAN-SUBMIT-LOGIC-START（純函數；測試抽出在 node 跑）
 function fanPostClean(v,max){ return typeof v==='string'?v.trim().slice(0,max||300):'';}
-const FAN_GROUPS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','李瑞'],
-  aespa:['Karina','Giselle','Winter','Ningning'],
-  TWICE:['娜璉','定延','Momo','Sana','志效','Mina','多賢','彩瑛','子瑜'],
-  NAYEON:[]};
+const FAN_GROUPS={IVE:['安俞真','金秋天','直井怜','張元英','Liz','李瑞'],'i-dle':['美延','Minnie','小娟','雨琦','舒華'],KiiiKiii:['Leesol','Sui','Jiyu','Haum','Kya'],IU:[],aespa:['Karina','Giselle','Winter','Ningning'],NAYEON:[]};
 function fanPostValidate(input,eventIds){
   const x=input||{};
   const v={eventId:fanPostClean(x.eventId,160),description:fanPostClean(x.description,2000),
