@@ -147,11 +147,11 @@ t("關注切換開", isFollowing(st, "aespa"));
 t("設定冪等", eq(toggleFollow(st, "aespa", true), st) && eq(toggleFollow(toggleFollow(st, "aespa", true), "aespa", true), st));
 t("翻轉關", !isFollowing(toggleFollow(st, "aespa"), "aespa"));
 t("純函數不改輸入", (() => { const before = JSON.stringify(st); toggleFollow(st, "ive"); return JSON.stringify(st) === before; })());
-t("未知藝人拒絕", throwsCode(() => toggleFollow(st, "iu"), "UNKNOWN_ARTIST"));
+t("未知藝人拒絕", throwsCode(() => toggleFollow(st, "unknown-artist"), "UNKNOWN_ARTIST"));
 t("子團待裁決不可關注", throwsCode(() => toggleFollow(st, "misamo"), "NOT_FOLLOWABLE"));
 
 // ---------- 校驗邊界 ----------
-t("未知 artistId 校驗失敗", !validateEvent(S({ artistIds: ["iu"] })).ok);
+t("未知 artistId 校驗失敗", !validateEvent(S({ artistIds: ["unknown-artist"] })).ok);
 t("dateEnd 早於 dateStart 失敗", !validateEvent(S({ dateEnd: "2027-02-01" })).ok);
 t("sessionId 重複失敗", !validateEvent(S({ sessions: [{ sessionId: "a" }, { sessionId: "a" }] })).ok);
 t("無藝人無成員失敗", !validateEvent(S({ artistIds: [], memberIds: [] })).ok);

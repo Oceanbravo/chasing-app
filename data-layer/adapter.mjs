@@ -79,7 +79,7 @@ export function toUiCatalog(
 //   ALLOW 仍須完整 proof + PM 台帳（見 publicOutput）。准入不因本修復放寬。
 export const PUBLISHED_SNAPSHOT_SOURCE_ID = "legacy-events-json";
 
-const KNOWN_LEGACY_STARS = new Set(["IVE", "aespa", "TWICE"]);
+const KNOWN_LEGACY_STARS = new Set(["IVE", "aespa", "TWICE", "i-dle", "KiiiKiii", "IU"]) // 2026-12-27 第一批6团;
 
 // 整份快照校驗：回傳 { ok, errors[], events[] }。空快照視為錯誤來源（保護舊索引），
 // 不是「公開資料變成零筆」；真要下架全部須另行人工裁決，不走自動更新。
