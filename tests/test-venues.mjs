@@ -35,7 +35,7 @@ const idx=rd('index.html'), r04=rd('assets/r04-integration.js'), sw=rd('sw.js');
 t('venueSearch 排除某所',/某所/.test(idx.split('function venueSearch')[1].split('\n}')[0]));
 t('r04PlaceExcluded 排除某所',/某所/.test(r04.split('function r04PlaceExcluded')[1].split('\n  }')[0]));
 t('線上/待確認無地圖',all.filter(e=>/线上|待确认/.test(e.location||'')).every(e=>!venuesForEventFrom(vs,e).length));
-t('SW v55+venues 網路優先+CORE',sw.includes("'chasing-v68'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
+t('SW v67+venues 網路優先+CORE',sw.includes("'chasing-v69'")&&sw.includes("/data/venues.json")&&sw.includes("venue-map.js")&&sw.includes("venue-map.css"));
 t('MapLibre 釘 4.7.1 懶加載(首頁無 CDN script)',js.includes("MAPLIBRE='4.7.1'")&&!idx.includes('unpkg.com/maplibre'));
 t('OpenFreeMap liberty+attribution 保留',js.includes('tiles.openfreemap.org/styles/liberty')&&!js.includes('attributionControl:false'));
 t('品牌色針 #567ACE+單焦點變暗',js.includes('#567ACE')&&js.includes("'dim'"));
@@ -48,4 +48,13 @@ const fv=futureVenuesFrom(vs,all,'2026-12-21');
 t('場館頁：SBS KINTEX 館別已確認畫針（8 館）',fv.length===8&&fv.some(v=>v.id.includes('kintex'))&&fv.some(v=>v.id==='vn-hanoi-vec'),fv.map(v=>v.id).join(','));
 t('場館頁：待確認地點仍不畫針（合成守衛）',!futureVenuesFrom(vs,all.map(e=>e.id==='ive-sbs-1224'?{...e,location:'KINTEX（館別待官方確認）'}:e),'2026-12-21').some(v=>v.id.includes('kintex')));
 t('場館頁彈窗相關行程同守衛',js.includes("v.eventIds.includes(e.id)&&!venueFuzzyPlace(e.location)"));
+
+// 施工4 交通/酒店 guide
+t('8館 guide 齊（nearest/lastTrain/area/why/sources）',vs.length===8&&vs.every(v=>v.guide&&v.guide.transport.nearest&&v.guide.transport.lastTrain&&v.guide.stay.area&&v.guide.stay.why&&v.guide.transport.sources.length&&v.guide.verifiedAt==='2026-12-28'));
+t('guide 不推具體酒店/無預訂連結',vs.every(v=>!/booking\.com|agoda|hotels\.com|expedia/i.test(JSON.stringify(v.guide))));
+t('guide 壞一筆整份不用',validateVenues({...doc,venues:doc.venues.map((v,i)=>i?v:{...v,guide:{...v.guide,stay:{area:'',why:'x'}}})}).length===0);
+t('無 guide 館仍可驗證（不編造）',validateVenues({...doc,venues:doc.venues.map(v=>{const{guide,...rest}=v;return rest;})}).length===8);
+t('詳情渲染怎麼去/住哪裡分區',js.includes('venueGuide(v)')&&js.includes('怎么去')&&js.includes('住哪里')&&js.includes('散场提醒'));
+t('VEC 無地鐵明示不編步行分鐘',(()=>{const v=vs.find(x=>x.id==='vn-hanoi-vec');return v.guide.transport.nearest.includes('无地铁直达')&&v.guide.transport.nearest.includes('43');})());
+
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

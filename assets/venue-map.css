@@ -20,3 +20,10 @@
 /* MapLibre 控件收斂成站內樣式，attribution 保留（OSM/OpenFreeMap 授權） */
 .maplibregl-ctrl-group{border:1px solid var(--border);border-radius:0;box-shadow:none;overflow:hidden}
 .maplibregl-ctrl-attrib{font-size:10px}
+/* 施工4 交通/酒店：E3 直角刊物風，編號分區、少線條、無圓角無膠囊 */
+.venue-guide{padding:2px 12px 10px}
+.venue-guide-sec{padding:10px 0 2px}
+.venue-guide-head{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--text)}
+.venue-guide-head span{font:11px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--blue,#567ACE);margin-right:8px}
+.venue-guide p{margin:6px 0 0;font-size:13px;line-height:1.65;color:var(--text)}
+.venue-guide-note{color:var(--muted);font-size:12.5px}

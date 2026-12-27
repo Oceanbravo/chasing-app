@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24",
-  "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位。既有 7 館未改；本輪新增河內 VEC 1 館。",
+  "updatedAt": "2026-12-28",
+  "note": "逐館核實場館（WGS-84，OSM 建築代表點，Wikidata P625 交叉核對）。座標 © OpenStreetMap contributors（ODbL 1.0）；Wikidata CC0。type：permanent 固定場館／time-limited 限時點位／event-linked 活動專屬點位。既有 7 館未改；本輪新增河內 VEC 1 館。 2026-12-28 施工4：8馆补 guide（transport 最近站/出口/步行+散场末班提醒、stay 住宿区域建议不推具体酒店），逐馆回场馆官方/地图源核，来源在 guide.transport.sources；VEC无地铁直达、公交站步行分钟官方未明示不写。",
   "venues": [
     {
       "id": "kr-goyang-kintex-exhibition-center-1",
@@ -41,6 +41,22 @@
         "provider": "Naver",
         "view": "https://map.naver.com/p/search/%ED%82%A8%ED%85%8D%EC%8A%A4%20%EC%A0%9C1%EC%A0%84%EC%8B%9C%EC%9E%A5%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EC%9D%BC%EC%82%B0%EC%84%9C%EA%B5%AC%20%ED%82%A8%ED%85%8D%EC%8A%A4%EB%A1%9C%20217-60",
         "directions": "https://map.naver.com/p/search/%ED%82%A8%ED%85%8D%EC%8A%A4%20%EC%A0%9C1%EC%A0%84%EC%8B%9C%EC%9E%A5%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EC%9D%BC%EC%82%B0%EC%84%9C%EA%B5%AC%20%ED%82%A8%ED%85%8D%EC%8A%A4%EB%A1%9C%20217-60"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "GTX-A 킨텍스역（KINTEX站）1号出口，步行约5–10分钟到第1展示场；3号线 대화역（大化站）3号出口步行约11–14分钟",
+          "lastTrain": "散场回首尔优先GTX-A（往首尔站约17分钟）；GTX-A往首尔站末班约00:42、3号线大化站往市区末班约00:03起陆续收车，班次以当日运营方时刻表为准，散场人流大请提前离场赶车",
+          "sources": [
+            "https://www.kintex.com/web/en/html/service/parking_transportation.do",
+            "https://www.kintex.com/web/ko/html/facility/office_overview.do",
+            "https://oshiseoul.com/ko/venue/kintex"
+          ]
+        },
+        "stay": {
+          "area": "一山大化／注叶一带，或首尔站周边",
+          "why": "只看演出住一山：3号线与GTX-A都在步行/短驳范围，散场不用长途回市区；还要逛首尔住首尔站周边，GTX-A一站直达KINTEX站，换乘机场铁路也方便。弘大没有直达铁路，靠广域巴士，散场不如前两处稳。"
+        }
       }
     },
     {
@@ -80,6 +96,21 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E3%83%9D%E3%83%BC%E3%83%88%E3%82%B7%E3%83%86%E3%82%A3%E7%AB%B9%E8%8A%9D%20%E3%83%9D%E3%83%BC%E3%83%88%E3%83%9B%E3%83%BC%E3%83%AB%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E6%B5%B7%E5%B2%B81-7-1",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E4%BA%AC%E3%83%9D%E3%83%BC%E3%83%88%E3%82%B7%E3%83%86%E3%82%A3%E7%AB%B9%E8%8A%9D%20%E3%83%9D%E3%83%BC%E3%83%88%E3%83%9B%E3%83%BC%E3%83%AB%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E6%B5%B7%E5%B2%B81-7-1"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "ゆりかもめ竹芝駅步行道直通、步行2分钟；JR浜松町駅北口步行4分钟；都営大門駅B2出口步行5分钟",
+          "lastTrain": "市中心场馆，山手线/京滨东北线/都营线末班约在午夜前后，散场后先确认往住处方向的末班；浜松町同时是东京单轨终点，赶羽田末班航班别卡点",
+          "sources": [
+            "https://portcity-hall.tokyo/assets/pdf/takeshiba_accessmap.pdf",
+            "https://www.portcity-hall.tokyo/"
+          ]
+        },
+        "stay": {
+          "area": "浜松町／大門一带，或新橋／銀座",
+          "why": "浜松町步行4分钟到场，山手线+都营两线+羽田单轨都在一站，散场走回去最省事；想住热闹点选新桥/银座，山手线几站到浜松町，吃饭购物选择多。"
+        }
       }
     },
     {
@@ -118,6 +149,21 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=%E6%A2%85%E7%94%B0%E3%82%AF%E3%83%AA%E3%82%B9%E3%82%BF%E3%83%AB%E3%83%9B%E3%83%BC%E3%83%AB%20%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E4%B8%AD%E5%B4%8E%E8%A5%BF2%E4%B8%81%E7%9B%AE4%E7%95%AA12%E5%8F%B7",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=%E6%A2%85%E7%94%B0%E3%82%AF%E3%83%AA%E3%82%B9%E3%82%BF%E3%83%AB%E3%83%9B%E3%83%BC%E3%83%AB%20%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E4%B8%AD%E5%B4%8E%E8%A5%BF2%E4%B8%81%E7%9B%AE4%E7%95%AA12%E5%8F%B7"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "阪急大阪梅田駅茶屋町口步行约5分钟；Osaka Metro谷町線中崎町駅步行约5分钟；JR大阪駅步行约9分钟",
+          "lastTrain": "梅田是大阪最大枢纽，各线末班约在午夜前后；散场先分清阪急/阪神/JR/地铁四座“梅田”站，别走错站错过末班",
+          "sources": [
+            "https://www.ucb.co.jp/",
+            "https://web.pref.hyogo.lg.jp/sr05/event/1010fair.html"
+          ]
+        },
+        "stay": {
+          "area": "梅田／中崎町一带",
+          "why": "场馆就在梅田东侧，住梅田步行可达、散场不用挤电车；去关西机场、京都、神户的车也都从梅田/大阪站出发，行程衔接最顺。"
+        }
       }
     },
     {
@@ -158,6 +204,22 @@
         "provider": "Naver",
         "view": "https://map.naver.com/p/search/KSPO%20DOME%20%EC%98%AC%EB%A6%BC%ED%94%BD%EC%B2%B4%EC%A1%B0%EA%B2%BD%EA%B8%B0%EC%9E%A5%20%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%98%AC%EB%A6%BC%ED%94%BD%EB%A1%9C%20424",
         "directions": "https://map.naver.com/p/search/KSPO%20DOME%20%EC%98%AC%EB%A6%BC%ED%94%BD%EC%B2%B4%EC%A1%B0%EA%B2%BD%EA%B8%B0%EC%9E%A5%20%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%98%AC%EB%A6%BC%ED%94%BD%EB%A1%9C%20424"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "5号线/9号线 올림픽공원역（奥林匹克公园站）3号出口，步行约8分钟穿过公园到场馆",
+          "lastTrain": "散场全场涌向奥林匹克公园站，入站排队久；9号线往金浦机场末班约00:16、往新论岘约00:38，5号线往往十里约00:38（以当日时刻表为准）。怕挤可步行约18分钟去9号线汉城百济站分流",
+          "sources": [
+            "https://www.ksponco.or.kr/menu.es?mid=a20301030800",
+            "https://oshiseoul.com/ko/venue/kspo-dome",
+            "https://kfanroute.com/ko/venues/kspo-dome/"
+          ]
+        },
+        "stay": {
+          "area": "蚕室一带，或江南／宣陵（9号线沿线）",
+          "why": "蚕室有2/8号线，离奥林匹克公园最近、散场短途可达；住江南选9号线站旁，一线直达奥林匹克公园站不用换乘。明洞/弘大过来都要换乘约50分钟，散场末班压力大。"
+        }
       }
     },
     {
@@ -197,6 +259,21 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E5%BE%8C%E6%A5%BD1-3-61",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E4%BA%AC%E3%83%89%E3%83%BC%E3%83%A0%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%87%E4%BA%AC%E5%8C%BA%E5%BE%8C%E6%A5%BD1-3-61"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "都営三田線水道橋駅A2出口、JR水道橋駅西口/東口、東京メトロ後楽園駅2号出口均在步行圈，步行约2–5分钟到场馆区（到指定ゲート另需几分钟，按票面ゲート选站）",
+          "lastTrain": "散场水道桥站最挤、可能入场規制；赶末班可改走后乐园/春日站分流，各线末班约在午夜前后，以当日时刻表为准",
+          "sources": [
+            "https://www.tokyo-dome.co.jp/dome/access",
+            "https://travel.jr-central.co.jp/plan/tokushu/event/tokyo/dome/access/"
+          ]
+        },
+        "stay": {
+          "area": "水道橋／後楽園一带，或池袋／東京駅（丸之内线沿线）",
+          "why": "住水道桥步行回酒店、散场零换乘；丸之内线后乐园站直达东京站与池袋，住这两处一线到场，赶新干线也方便。"
+        }
       }
     },
     {
@@ -237,6 +314,21 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E3%82%BB%E3%83%A9%E3%83%89%E3%83%BC%E3%83%A0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8D%83%E4%BB%A3%E5%B4%8E3%E4%B8%81%E7%9B%AE%E4%B8%AD2%E7%95%AA1%E5%8F%B7",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=%E4%BA%AC%E3%82%BB%E3%83%A9%E3%83%89%E3%83%BC%E3%83%A0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8D%83%E4%BB%A3%E5%B4%8E3%E4%B8%81%E7%9B%AE%E4%B8%AD2%E7%95%AA1%E5%8F%B7"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "阪神なんば線ドーム前駅、Osaka Metro長堀鶴見緑地線ドーム前千代崎駅1号出口均步行即到；JR大阪環状線大正駅步行约7分钟",
+          "lastTrain": "散场两座“ドーム前”站人流集中、长堀线往心斋桥方向全员同向排队久；回梅田可步行去JR大正站坐环状线分流，末班约在午夜前后以当日时刻表为准",
+          "sources": [
+            "https://www.kyoceradome-osaka.jp/floor_guide/vista/pdf/2026/guide.pdf",
+            "https://www.kyoceradome-osaka.jp/facility/"
+          ]
+        },
+        "stay": {
+          "area": "難波／心斎橋，或梅田",
+          "why": "难波坐阪神难波线几站直达ドーム前、心斋桥坐长堀线直达ドーム前千代崎，散场一线回住处；梅田靠环状线到大正站步行7分钟。场馆所在大正一带住宿选择少，不必硬住场馆旁。"
+        }
       }
     },
     {
@@ -276,6 +368,21 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=MUFG%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%20%E5%9B%BD%E7%AB%8B%E7%AB%B6%E6%8A%80%E5%A0%B4%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%9C%9E%E3%83%B6%E4%B8%98%E7%94%BA10-1",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=MUFG%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%20%E5%9B%BD%E7%AB%8B%E7%AB%B6%E6%8A%80%E5%A0%B4%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA%E9%9C%9E%E3%83%B6%E4%B8%98%E7%94%BA10-1"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "都営大江戸線国立競技場駅A2出口步行1分钟；JR千駄ケ谷駅/信濃町駅步行5分钟；東京メトロ銀座線外苑前駅2b出口步行9分钟",
+          "lastTrain": "国立竞技场站站台深、散场上地面慢且最挤；赶末班优先步行去千驮谷/信浓町（JR）或外苑前（银座线）分流，各线末班约在午夜前后以当日时刻表为准",
+          "sources": [
+            "https://jns-e.com/access/",
+            "https://www.jaaf.or.jp/news/article/23332/"
+          ]
+        },
+        "stay": {
+          "area": "新宿，或四谷／信濃町一带",
+          "why": "新宿大江户线/总武线都能到场，住宿吃饭选择最多；四谷/信浓町离场馆近一站、安静，散场步行到信浓町站5分钟。"
+        }
       }
     },
     {
@@ -315,6 +422,22 @@
         "provider": "Google",
         "view": "https://www.google.com/maps/search/?api=1&query=Vietnam%20Exposition%20Center%20Tu%20Lien%20Bridge%20Road%20Dong%20Anh%20Hanoi",
         "directions": "https://www.google.com/maps/dir/?api=1&destination=Vietnam%20Exposition%20Center%20Tu%20Lien%20Bridge%20Road%20Dong%20Anh%20Hanoi"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "无地铁直达（在红河北岸东英区）：公交43路（金马—展览中心，约05:00–21:00）与电动公交E10（Ocean Park—内排机场）到场馆一带；多数人打车/网约车跨桥前往，市中心出发预留充足时间",
+          "lastTrain": "没有末班地铁可赶：公交43路约21:00收车，晚场散场基本靠打车，跨河回市中心人多车少，务必提前约好回程车并定好上车点，别散场再叫车",
+          "sources": [
+            "https://vec.global/en/visitors",
+            "https://thesolariagroup.com/stories/vietnam-exposition-center-vec-hanoi-visitor-guide/",
+            "https://cityguide.vn/en/hanoi/places/trung-tam-trien-lam-quoc-gia"
+          ]
+        },
+        "stay": {
+          "area": "還劍湖老城一带，或西湖一带",
+          "why": "场馆在红河北岸、周边住宿餐饮少，住市中心更实际：老城走章阳/东竹桥、西湖走日新桥跨河去场馆；次日赶内排机场也顺路。代价是散场跨河打车，提前约车是关键。"
+        }
       }
     }
   ]
