@@ -1146,7 +1146,10 @@ input,select,textarea{font-family:inherit}
             <div class="cal-main">
               <div class="cal-top-e3">
                 <span class="cal-month-label">Month</span>
-                <button type="button" class="cal-ics-btn" onclick="downloadCalIcs()" data-ui-text="＋ 加入我的日曆">＋ 加入我的日曆</button>
+                <span class="cal-ics-actions">
+                  <button type="button" class="cal-ics-btn" onclick="subscribeCalIcs()" data-ui-text="訂閱日曆">訂閱日曆</button>
+                  <button type="button" class="cal-ics-btn" onclick="downloadCalIcs()" data-ui-text="＋ 加入我的日曆">＋ 加入我的日曆</button>
+                </span>
               </div>
               <div id="calArtistRow" class="cal-artist-row" role="group" aria-label="藝人多選"></div>
               <div class="cal-artist-hint" data-ui-text="可多選 · 未選預設全選">可多選 · 未選預設全選</div>
@@ -2285,7 +2288,7 @@ const entryEvidence = new Map([
  ['ive-fansign-hellolive-1227',{date:'2026-12-27',url:'https://hellolive.tv/ko/detail/1686',artist:'IVE',kind:'official'}]
 ]), venueEvidence = new Map(), admitted = new Map();
 // LIVE-DATA-01 人工核對的七筆官方來源。完整活動版本不符即不使用關聯。
-const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"cd1b691f0397e90b495a93fc8b12414d0ba5d314b4844c5728680520b7826918","ive-sbs-1224":"7a4d38ed0559cc5e15a143e4b088f81aa7013002649900627945b6ab453e72fd","auto-ivejp-OF10443-2027-01-16":"2aae19e967f6b5983cb07ebb8a942186aacc43a76b9ef14a9d5f05f5516521f6","auto-ivejp-OF10443-2027-01-17":"fb09366512e39bd4bf15c2f7703a8ea634cd873b9190f3ff817a8607843db164","ive-encore-0129":"5c72fc763f84cdb477fd90621a162be74f6873733933dcbe6ac411ee46a2c9b1","ive-encore-0130":"7e664df98f438eebdac5ecdde69e17a0ef945c1445c188c4d3f8fda8ef4bb521","ive-encore-0131":"d02fb987bc7f248b5cf3942e72b1892ebdf5809d54466991f8ba6e535109b4fa"};
+const eventDigests = {"auto-ivejp-OF10447-2026-12-19":"cd1b691f0397e90b495a93fc8b12414d0ba5d314b4844c5728680520b7826918","ive-sbs-1224":"7a4d38ed0559cc5e15a143e4b088f81aa7013002649900627945b6ab453e72fd","auto-ivejp-OF10443-2027-01-16":"8d9fa2a18e540c85748055d7e5f7bcf1a9d9fd0f6c19233129367845002580df","auto-ivejp-OF10443-2027-01-17":"680110c276028e58c36ebc442a43041ac9b3cd33c25f5785d55745b618b8d3c2","ive-encore-0129":"5c72fc763f84cdb477fd90621a162be74f6873733933dcbe6ac411ee46a2c9b1","ive-encore-0130":"7e664df98f438eebdac5ecdde69e17a0ef945c1445c188c4d3f8fda8ef4bb521","ive-encore-0131":"d02fb987bc7f248b5cf3942e72b1892ebdf5809d54466991f8ba6e535109b4fa"};
 const melonNotice='https://ticket.melon.com/csoon/detail.htm?csoonId=13340';
 // 舊版僅用於合法歷史快照；離線與線上各自驗完整活動摘要。
 const previousEncoreDigests={"ive-encore-0129":"99ed06051623a7ff4420c1ad61b8bda8a929563c1abab80ee787e9dd3f133036","ive-encore-0130":"e10e602a752a3f5c93de8ed7da4987787008ca763df0379ed1b9356c44936e4e","ive-encore-0131":"c69f8ff04a94b8d2961c802004ec5c4218dc16167b794695b51a03c1e9dac9e2"};
@@ -3438,6 +3441,24 @@ function downloadCalIcs(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
   toast(uiT('已生成日曆檔案，開啟即可加入手機日曆'));
+}
+/* .ics 訂閱：管線預生成 calendar/<slug>.ics（scripts/generate-calendar-ics.mjs），
+   slug 規則與生成器一致：白名單順序、底線連接、未選/全選=all。
+   webcal:// 交給系統日曆訂閱（自動更新）；同時複製 https 連結，
+   Google 日曆「其他日曆 → 通過網址添加」或桌機無 webcal 處理器時可貼上。 */
+function calSubscriptionSlug(){
+  const picked=CAL_ARTISTS.filter(a=>calArtists.includes(a));
+  if(!picked.length||picked.length===CAL_ARTISTS.length) return 'all';
+  return picked.map(a=>a.toLowerCase()).join('_');
+}
+function subscribeCalIcs(){
+  const httpsUrl=new URL('calendar/'+calSubscriptionSlug()+'.ics',location.href).href;
+  const webcalUrl=httpsUrl.replace(/^https?:/,'webcal:');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(httpsUrl).catch(()=>{});
+  }
+  toast(uiT('訂閱連結已複製，正在開啟日曆訂閱'));
+  location.href=webcalUrl;
 }
 function calendarDeadline(events){
   const candidates=[];

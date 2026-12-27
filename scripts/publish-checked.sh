@@ -14,7 +14,11 @@ test -f data/events.json && test -f data/state.json || { echo "STOP MISSING_PAIR
 git diff --cached --quiet || { echo "STOP PREEXISTING_INDEX" >&2; exit 1; }
 parent=$(git rev-parse HEAD)
 branch=$(git symbolic-ref --quiet --short HEAD)
-git add -- data/events.json data/state.json
+# 日曆訂閱檔與行程資料同筆發布：先按工作樹的新 events.json 預生成
+# calendar/*.ics（63 檔，見 scripts/generate-calendar-ics.mjs），
+# 生成失敗就 STOP，不發布「資料新、訂閱舊」的半套狀態。
+node scripts/generate-calendar-ics.mjs || { echo "STOP ICS_GENERATE_FAILED" >&2; exit 1; }
+git add -- data/events.json data/state.json calendar
 
 # 從 index 原始 bytes 核驗 JSON/時間戳/SHA 與允許清單，而非驗工作樹後再盲目提交。
 verified_tree=$(git write-tree)
@@ -24,11 +28,13 @@ const {createHash}=require('node:crypto');
 const fail=(msg)=>{console.error('STOP '+msg);process.exit(1);};
 try {
   const allow=new Set(['data/events.json','data/state.json']);
+  const isIcs=(x)=>/^calendar\/[a-z0-9][a-z0-9_-]*\.ics$/.test(x);
   const changed=execFileSync('git',['diff','--no-renames','--name-only','-z',process.argv[3],process.argv[2]]).toString('utf8').split('\0').filter(Boolean);
-  if(changed.length===1) fail('PARTIAL_PAIR');
-  if(changed.some(x=>!allow.has(x))) fail('UNRELATED_STAGED_PATH');
-  // 僅允許兩個正常檔案，驗證的樹與實際提交必須是同一個物件。
-  for(const file of allow) if(!execFileSync('git',['ls-tree',process.argv[2],file]).toString().startsWith('100644 blob ')) fail('MODE');
+  // events/state 必須同進同出；calendar/*.ics 可單獨變化（日期滾動淘汰過去行程）。
+  if(changed.filter(x=>allow.has(x)).length===1) fail('PARTIAL_PAIR');
+  if(changed.some(x=>!allow.has(x)&&!isIcs(x))) fail('UNRELATED_STAGED_PATH');
+  // 僅允許正常檔案（雙檔 + 訂閱 .ics），驗證的樹與實際提交必須是同一個物件。
+  for(const file of changed) if(!execFileSync('git',['ls-tree',process.argv[2],file]).toString().startsWith('100644 blob ')) fail('MODE');
   const read=(p)=>execFileSync('git',['cat-file','blob',process.argv[2]+':'+p],{maxBuffer:64*1024*1024});
   const decoder=new TextDecoder('utf-8',{fatal:true});
   const raw=read('data/events.json'), e=JSON.parse(decoder.decode(raw)), s=JSON.parse(decoder.decode(read('data/state.json')));

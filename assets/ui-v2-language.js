@@ -528,7 +528,11 @@
     "藝人篩選":["艺人筛选", "Filter by artist", "아티스트 필터"],
     "評論「{title}」":["评论「{title}」", "Comment on “{title}”", "“{title}” 댓글"],
     "「{title}」：發照片算打卡計數，純寫字算評論。":["「{title}」：发照片算打卡计数，纯写字算评论。", "“{title}”: a photo counts as a check-in; text only counts as a comment.", "“{title}”: 사진은 인증으로, 글만 쓰면 댓글로 계산됩니다."],
-    "回覆 @{nick}：發照片算打卡，寫字算評論。":["回复 @{nick}：发照片算打卡，写字算评论。", "Reply to @{nick}: a photo counts as a check-in; text counts as a comment.", "@{nick}님에게 답글: 사진은 인증, 글은 댓글로 계산됩니다."]
+    "回覆 @{nick}：發照片算打卡，寫字算評論。":["回复 @{nick}：发照片算打卡，写字算评论。", "Reply to @{nick}: a photo counts as a check-in; text counts as a comment.", "@{nick}님에게 답글: 사진은 인증, 글은 댓글로 계산됩니다."],
+    "訂閱日曆":["订阅日历", "Subscribe", "캘린더 구독"],
+    "＋ 加入我的日曆":["＋ 加入我的日历", "+ Add to my calendar", "+ 내 캘린더에 추가"],
+    "訂閱連結已複製，正在開啟日曆訂閱":["订阅链接已复制，正在打开日历订阅", "Subscription link copied; opening calendar", "구독 링크를 복사했습니다. 캘린더를 여는 중"],
+    "已生成日曆檔案，開啟即可加入手機日曆":["已生成日历文件，打开即可加入手机日历", "Calendar file ready; open it to add to your calendar", "캘린더 파일을 만들었습니다. 열어 휴대폰 캘린더에 추가하세요"]
   };
   const valid=value=>codes.includes(value);
   let language='zh-Hant';

@@ -1,0 +1,96 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CHASING//Calendar Subscription//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CHASING · i-dle · KiiiKiii · aespa · NAYEON
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:kiiikiii-mbc-gayo-1231@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:KiiiKiii KiiiKiii·MBC歌谣大祭典
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+LOCATION:一山 MBC Dream Center（电视生放送） · 高阳一山
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 2026 MBC 歌谣大祭典，2026-12-31 电视生
+ 放送（出演据 Berriz 官方日历核实）。现场观众安排官方
+ 未公布，不要按现场见面安排行程；勿买来路不明的旁
+ 听券。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-golden-disc-0109@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:KiiiKiii KiiiKiii·金唱片
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演第41届金唱片奖 with MBBank，2027-01-09（
+ 日期与出演据 Berriz 官方日历核实；场馆、时间与票务官
+ 方尚未公布，公布后补，不猜测）。\nhttps://berriz.in/en/kii
+ ikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:kiiikiii-d-awards-0116@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:KiiiKiii KiiiKiii·D AWARDS
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+LOCATION:未公布 · 首尔
+URL:https://berriz.in/en/kiiikiii/calendar/
+DESCRIPTION:KiiiKiii 出演 D AWARDS 2027，2027-01-16（日期与出演据
+  Berriz 官方日历核实；场馆、时间与票务官方尚未公布，
+ 公布后补，不猜测）。\nhttps://berriz.in/en/kiiikiii/calendar/
+END:VEVENT
+BEGIN:VEVENT
+UID:idle-miyeon-fancon-seoul-0131@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:i-dle 美延FAN-CON·首尔
+DTSTART:20270131T090000Z
+DTEND:20270131T110000Z
+LOCATION:YES24 LIVE HALL · 首尔
+URL:https://berriz.in/en/i-dle/notice/3015/
+DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
+ 1-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132\,000 韩元（含税
+ ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
+ ，结束时间可能延后。巡演版海报已公布东京（2027-02-11 
+ Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
+ 对应条目。售票节点细节在官方公告图片内，本条只写
+ 正文已核信息。据 Cube Berriz 官方公告 3015 核实。\nhttps://
+ berriz.in/en/i-dle/notice/3015/
+END:VEVENT
+BEGIN:VEVENT
+UID:idle-miyeon-fancon-tokyo-0211@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:i-dle 美延FAN-CON·东京
+DTSTART:20270211T080000Z
+DTEND:20270211T100000Z
+LOCATION:Toyosu PIT（豊洲PIT） · 东京
+URL:https://neverland-japan.com/information/thisismyscene1225/
+DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉东京站
+ ，2027-02-11（周四）东京 Toyosu PIT（豊洲PIT），16:00 开场
+ 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方 
+ Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND J
+ APAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示票
+ 价与售票详情后日发表，尚未公布，本站不猜测，公布
+ 后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMENT /
+  CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/this
+ ismyscene1225/
+END:VEVENT
+BEGIN:VEVENT
+UID:idle-miyeon-fancon-macau-0220@chasing
+DTSTAMP:20261227T190255Z
+SUMMARY:i-dle 美延FAN-CON·澳门
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+LOCATION:Broadway Theatre（Broadway Macau） · 澳门
+URL:https://www.instagram.com/p/DhU5ck0TDXA/
+DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉澳门站
+ ，2027-02-20（周六）澳门 Broadway Theatre（Broadway Macau）。日
+ 期与场馆据 i-dle 官方 Instagram 巡演海报帖逐场核实；开
+ 演时间、票价与售票节点官方尚未公布，本站不猜测，
+ 公布后本站再补。\nhttps://www.instagram.com/p/DhU5ck0TDXA/
+END:VEVENT
+END:VCALENDAR
