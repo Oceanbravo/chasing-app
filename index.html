@@ -1552,7 +1552,7 @@ window.ChasingDatabase = {
   stars: [
     { id:'s1', name:'IVE',   initials:'IV', color:'#567ACE', category:'Kpop', region:'韩国' },
     { id:'s2', name:'aespa', initials:'AE', color:'#567ACE', category:'Kpop', region:'韩国' },
-    { id:'s4', name:'TWICE', initials:'TW', color:'#567ACE', category:'Kpop', region:'韩国' }
+    { id:'s4', name:'NAYEON', initials:'NY', color:'#567ACE', category:'Kpop', region:'韩国' }
   ],
   events: []
 };
@@ -1713,7 +1713,13 @@ function toast(msg){
   setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(10px)'; el.style.transition='all .3s'; setTimeout(()=>el.remove(),300); }, 2600);
 }
 /* 出错时直接告诉用户，而不是悄悄没反应 */
-window.addEventListener('error', function(e){ if(e && e.message){ toast('頁面發生錯誤，請重新整理'); } });
+window.addEventListener('error', function(e){
+  if(!e || !e.message) return;
+  // ResizeObserver loop 是浏览器良性通知（布局回调同帧改 DOM），不是页面错误，不弹提示
+  if(/ResizeObserver loop/.test(e.message)) return;
+  console.error('[CHASING] window error:', e.message, e.filename || '', e.lineno || '');
+  toast('頁面發生錯誤，請重新整理');
+});
 /* ---------- 安全：跳脫使用者輸入，避免 XSS ---------- */
 // 使用者輸入（標題、內文、暱稱、訊息等）進入 innerHTML 前必須先跳脫，
 // 否則惡意字串可注入 <script> 或事件屬性，竊取登入工作階段。
