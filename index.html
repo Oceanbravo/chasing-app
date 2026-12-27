@@ -1147,6 +1147,7 @@ input,select,textarea{font-family:inherit}
               <div class="cal-artist-hint" data-ui-text="可多選 · 未選預設全選">可多選 · 未選預設全選</div>
               <div class="cal-bigdate">
                 <b id="calBigDay">--</b>
+                <div class="cal-wheel-wrap cal-wheel-head"><div id="calWheel" class="cal-wheel" role="slider" aria-label="轉動船舵換日期" tabindex="0"></div></div>
                 <span class="cal-bigdate-side"><i id="calWeekday"></i><i id="calLabel"></i></span>
               </div>
               <div class="month-tools cal-nav-e3">
@@ -3268,7 +3269,8 @@ function toggleCalArtist(name){
 function animateCalWheel(diffDays){
   const target=calWheelRot+diffDays*40, start=calWheelRot, t0=performance.now();
   if(calWheelAnim) cancelAnimationFrame(calWheelAnim);
-  const frame=t=>{ const p=Math.min(1,(t-t0)/200), e=1-Math.pow(1-p,3);
+  const dur=Math.min(650,200+Math.abs(diffDays)*35);
+  const frame=t=>{ const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
     calWheelRot=start+(target-start)*e;
     const w=document.getElementById('calWheel'); if(w) w.innerHTML=calWheelSvg(calWheelRot);
     if(p<1) calWheelAnim=requestAnimationFrame(frame);
@@ -3304,7 +3306,7 @@ function calWheelSvg(rot){
   let ast='';
   for(let i=0;i<3;i++){ const a=i*Math.PI/3;
     ast+=`<line x1="${50-4.6*Math.cos(a)}" y1="${50-4.6*Math.sin(a)}" x2="${50+4.6*Math.cos(a)}" y2="${50+4.6*Math.sin(a)}" stroke="${blue}" stroke-width="1.6" stroke-linecap="round"/>`; }
-  return `<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><g transform="rotate(${rot} 50 50)">${handles}<circle cx="50" cy="50" r="32" fill="none" stroke="${ink}" stroke-width="2.8"/>${teeth}${sp}<circle cx="50" cy="50" r="8.5" fill="${dark?'#141B26':'#F4F1EA'}" stroke="${blue}" stroke-width="2.1"/>${ast}</g></svg>`;
+  return `<svg viewBox="0 0 100 100" width="68" height="68" aria-hidden="true"><g transform="rotate(${rot} 50 50)">${handles}<circle cx="50" cy="50" r="32" fill="none" stroke="${ink}" stroke-width="2.8"/>${teeth}${sp}<circle cx="50" cy="50" r="8.5" fill="${dark?'#141B26':'#F4F1EA'}" stroke="${blue}" stroke-width="2.1"/>${ast}</g></svg>`;
 }
 function calWheelStep(n){
   if(!n) return;
@@ -3323,17 +3325,41 @@ function bindCalWheel(){
   const w=document.getElementById('calWheel');
   if(!w || w.dataset.bound) return;
   w.dataset.bound='1';
-  let drag=null, acc=0;
-  w.addEventListener('pointerdown',e=>{ drag=e.clientX; acc=0;
+  const STEP_PX=14; // 每格触发阈值：14px/格，连续拖动多格跟手
+  let drag=null, acc=0, startX=0, startT=0, samples=[], moved=0;
+  w.addEventListener('pointerdown',e=>{ drag=e.clientX; startX=e.clientX; acc=0; moved=0;
+    startT=performance.now(); samples=[{x:e.clientX,t:startT}];
     try{ w.setPointerCapture(e.pointerId); }catch(_){}
     w.classList.add('is-pressing'); });
   w.addEventListener('pointermove',e=>{ if(drag===null) return;
-    const dx=e.clientX-drag; drag=e.clientX; acc+=dx;
-    while(acc>26){ acc-=26; calWheelStep(1); }
-    while(acc<-26){ acc+=26; calWheelStep(-1); } });
-  const end=()=>{ drag=null; w.classList.remove('is-pressing'); };
+    const dx=e.clientX-drag; drag=e.clientX; acc+=dx; moved+=Math.abs(dx);
+    samples.push({x:e.clientX,t:performance.now()});
+    if(samples.length>6) samples.shift();
+    while(acc>=STEP_PX){ acc-=STEP_PX; calWheelStep(1); }
+    while(acc<=-STEP_PX){ acc+=STEP_PX; calWheelStep(-1); } });
+  const end=e=>{
+    if(drag===null) return;
+    drag=null; w.classList.remove('is-pressing');
+    const dt=performance.now()-startT;
+    if(moved<6 && dt<350 && e && typeof e.clientX==='number'){
+      // 点按左右半边各转一格，可连点：右半=下一天，左半=上一天
+      const r=typeof w.getBoundingClientRect==='function'?w.getBoundingClientRect():null;
+      const cx=r?r.left+r.width/2:startX;
+      calWheelStep(e.clientX>=cx?1:-1);
+      return;
+    }
+    // 快速滑动惯性：按末段速度补转多格，上限 14 格
+    if(samples.length>=2){
+      const a=samples[0], b=samples[samples.length-1];
+      const vx=(b.x-a.x)/Math.max(1,b.t-a.t); // px/ms
+      if(Math.abs(vx)>0.35){
+        const extra=Math.min(14,Math.round(Math.abs(vx)*6));
+        if(extra>0) calWheelStep(vx>0?extra:-extra);
+      }
+    }
+  };
   w.addEventListener('pointerup',end);
-  w.addEventListener('pointercancel',end);
+  w.addEventListener('pointercancel',()=>{ drag=null; w.classList.remove('is-pressing'); });
 }
 /* .ics 导出：所选艺人（未选=全选）未来行程，时区换算到 UTC */
 function calTzToUtc(dateStr,timeStr,tz){
@@ -3495,7 +3521,9 @@ function renderCalendar(selectFirst=false){
       <span>${escapeHtml(displayText(ev.city||''))}${past?`<small>${uiT('已結束')}</small>`:''}</span></button>`;
     }).join(''):
       `<p class="edition-empty">${uiT('這一天暫無行程')}</p>`)
-    +`<div class="cal-wheel-wrap"><div id="calWheel" class="cal-wheel" role="slider" aria-label="轉動船舵換日期" tabindex="0">${calWheelSvg(calWheelRot)}</div></div>`;
+;
+  const wheelEl=document.getElementById('calWheel');
+  if(wheelEl) wheelEl.innerHTML=calWheelSvg(calWheelRot);
   bindCalWheel();
 }
 function showDayEvents(day){

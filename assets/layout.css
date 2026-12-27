@@ -1324,6 +1324,7 @@ body:is([data-page=settings],[data-page=fanhub],[data-page=calendar]) .sidebar .
 #calGrid .cal-day{position:relative;z-index:1}
 #calGrid .cal-day.is-sel{background:transparent;color:#fff}
 .cal-wheel-wrap{display:flex;justify-content:center;padding:14px 0 4px}
-.cal-wheel{width:84px;height:84px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform:scale(1);transition:transform .22s cubic-bezier(.22,1.4,.36,1)}
+.cal-wheel-head{padding:0;align-self:center;flex:none}
+.cal-wheel{width:68px;height:68px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform:scale(1);transition:transform .22s cubic-bezier(.22,1.4,.36,1)}
 .cal-wheel.is-pressing{transform:scale(1.4);cursor:grabbing}
 #calGrid .cal-day.is-sel span{outline:0!important}

@@ -17,7 +17,7 @@ t('色带深色 .13', css.includes('background:rgba(20,27,38,.13)'));
 t('板块微色差', css.includes('rgba(35,51,77,.55)') && css.includes('rgba(86,122,206,.07)'));
 t('选中方块滑动', css.includes('.cal-sel-hl') && css.includes('#567ACE') && css.includes('.34s'));
 t('按住放大', css.includes('.cal-wheel.is-pressing{transform:scale(1.4)'));
-t('SW v60', sw.includes('chasing-v60'));
+t('SW v61', sw.includes('chasing-v61'));
 t('Kpop水印规则代码', html.includes("calArtists.length===1?calArtists[0]:'Kpop'"));
 t('死CSS已清', !css.includes('.cal-mode-switch') && !css.includes('.cal-tip-btn') && !css.includes('#calWeekStrip'));
 t('未选默认全选提示', html.includes('cal-artist-hint') && html.includes('未選預設全選'));
@@ -32,7 +32,7 @@ const els = {};
 let created = 0;
 const makeNode = () => ({ innerHTML: '', textContent: '', hidden: false, dataset: {}, style: {}, children: [],
   classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {},
-  querySelector: () => null, querySelectorAll: () => [], addEventListener() {},
+  querySelector: () => null, querySelectorAll: () => [], _h: {}, addEventListener(ev,fn) { (this._h[ev] ??= []).push(fn); },
   appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
   removeChild(c) { this.children = this.children.filter(x => x !== c); c.parentNode = null; return c; } });
 const makeEl = id => els[id] ??= Object.assign(makeNode(), { id });
@@ -75,7 +75,12 @@ selectCalDay('2026-12-27');
 t('英文星期年月', els.calWeekday.textContent === 'Sunday' && els.calLabel.textContent === 'December 2026');
 t('整月格 MON 表头', els.calGrid.innerHTML.includes('MON') && els.calGrid.innerHTML.includes('SUN'));
 t('艺人行六团', ['IVE','i-dle','KiiiKiii','IU','aespa','NAYEON'].every(x => els.calArtistRow.innerHTML.includes(x)));
-t('船舵渲染', els.calSide.innerHTML.includes('calWheel') && els.calSide.innerHTML.includes('<svg'));
+t('船舵渲染', els.calWheel.innerHTML.includes('<svg'));
+t('船舵首屏大日期行', html.indexOf('calBigDay')<html.indexOf('id="calWheel"') && html.indexOf('id="calWheel"')<html.indexOf('id="calWeekday"'));
+t('船舵不在事件板块底部', !/calSide[\s\S]{0,200}cal-wheel-wrap/.test(html.slice(html.indexOf("document.getElementById('calSide')"))));
+t('拖动阈值14px连续', html.includes('STEP_PX=14') && html.includes('while(acc>=STEP_PX)'));
+t('惯性多格', html.includes('Math.abs(vx)>0.35') && html.includes('Math.min(14'));
+t('点按左右半边', html.includes('e.clientX>=cx?1:-1'));
 toggleCalArtist('IVE');
 t('单选水印艺人名', els.calWatermark.textContent==='IVE' && els.calWatermark.hidden===false);
 toggleCalArtist('IU');
@@ -97,4 +102,17 @@ t('ics 无时间全天', ics.includes('DTSTART;VALUE=DATE:20270115'));
 toggleCalArtist('IVE'); // 取消 -> 全选
 t('取消后默认全选', globalThis.__cal.calArtists.length === 0);
 t('取消后水印回 Kpop', els.calWatermark.textContent==='Kpop' && els.calWatermark.hidden===false);
+// 真模拟船舵手势：连续拖动多格 + 点按右半边
+const wh=els.calWheel._h;
+t('船舵手势已绑定', !!(wh.pointerdown && wh.pointermove && wh.pointerup));
+const fire=(ev,x)=>wh[ev].forEach(fn=>fn({clientX:x,pointerId:1}));
+const dayBefore=els.calBigDay.textContent+' '+els.calLabel.textContent;
+fire('pointerdown',100); fire('pointermove',114); fire('pointermove',128); fire('pointermove',142);
+const dayDrag=els.calBigDay.textContent+' '+els.calLabel.textContent;
+t('连续拖动多格触发', dayDrag!==dayBefore);
+fire('pointerup',142);
+els.calWheel.getBoundingClientRect=()=>({left:0,width:68});
+const dayBeforeTap=els.calBigDay.textContent+' '+els.calLabel.textContent;
+fire('pointerdown',60); fire('pointerup',60);
+t('点按右半边转一格', (els.calBigDay.textContent+' '+els.calLabel.textContent)!==dayBeforeTap);
 console.log(`calendar-wheel ${n}/${n} ok`);
