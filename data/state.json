@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-27T10:17:30.495Z",
-  "eventsSHA256": "6bbe7a0953d4f9459a8f35743ab8682b8322a6f4f53bd3474e9111b912948893",
+  "updatedAt": "2026-12-27T10:33:07.473Z",
+  "eventsSHA256": "0fb0e2bd061a297f078940ea9871c0aeffdb6d54bc4f83f628d71b169c5ac040",
   "pendingReview": [
     {
       "id": "auto-berriz-2871",
@@ -934,29 +934,29 @@
       "partialErrors": [],
       "status": "failed"
     },
-    "fetchYouTube": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "empty",
-      "count": 0
-    },
     "fetchStarship": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
       "count": 0
     },
-    "fetchBerrizCalendar": {
+    "fetchYouTube": {
       "errors": [],
       "partialErrors": [],
-      "status": "ok",
-      "count": 39
+      "status": "empty",
+      "count": 0
     },
     "fetchIveJapan": {
       "errors": [],
       "partialErrors": [],
       "status": "ok",
       "count": 2
+    },
+    "fetchBerrizCalendar": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "ok",
+      "count": 39
     },
     "fetchBerrizNotices": {
       "errors": [],
