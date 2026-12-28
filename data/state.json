@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-28T21:33:01.048Z",
-  "eventsSHA256": "2087b77dd0f2243984432de26b6c349af7deda24ae41fad945bab7e6597124ae",
+  "updatedAt": "2026-12-28T21:47:51.046Z",
+  "eventsSHA256": "ee38d4ff2daad91ced78dc75c857fa088d866ccede75d6de6cf5eec4812a421c",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -277,13 +277,13 @@
       "partialErrors": [],
       "status": "failed"
     },
-    "fetchStarship": {
+    "fetchYouTube": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
       "count": 0
     },
-    "fetchYouTube": {
+    "fetchStarship": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
@@ -295,17 +295,17 @@
       "status": "ok",
       "count": 7
     },
-    "fetchBerrizCalendar": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "ok",
-      "count": 38
-    },
     "fetchTwiceNotice": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
       "count": 0
+    },
+    "fetchBerrizCalendar": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "ok",
+      "count": 38
     },
     "fetchIveJapan": {
       "errors": [],
