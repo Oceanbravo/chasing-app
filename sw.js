@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v75'; // 圓桌123第1項：機票/酒店兩段式（travel.js/css 進快取清單）
+const CACHE_NAME = 'chasing-v76'; // PUBLICATION-ISOLATION-REPAIR-02：原子升級（核心資源全驗證才啟用，失敗保留舊版）
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -36,19 +36,47 @@ const CORE_ASSETS = [
 
 self.addEventListener('message', (event) => { if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 
+// 原子升級：逐一抓取並驗證全部核心資源（HTTP ok）後才寫入新 cache；
+// 任一失敗（例如 503）整批放棄、刪掉未完成的新 cache 並讓 install 失敗，
+// 舊版 SW 與舊 cache 原封不動繼續服務。install 階段絕不 skipWaiting：
+// 新版只在頁面提示後由使用者確認（SKIP_WAITING 訊息）或舊分頁全關後啟用。
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'reload' })))).catch(() => {})
-  );
+  event.waitUntil((async () => {
+    const responses = [];
+    for (const url of CORE_ASSETS) {
+      const res = await fetch(new Request(url, { cache: 'reload' }));
+      if (!res || !res.ok) throw new Error('core asset failed: ' + url + ' ' + (res && res.status));
+      responses.push([url, res]);
+    }
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      for (const [url, res] of responses) await cache.put(url, res);
+      // 寫入後逐一回讀驗證，缺一即整批回退。
+      for (const url of CORE_ASSETS) {
+        if (!(await cache.match(url))) throw new Error('core asset missing after put: ' + url);
+      }
+    } catch (err) {
+      await caches.delete(CACHE_NAME).catch(() => {});
+      throw err;
+    }
+  })().catch(async (err) => {
+    // 抓取階段失敗時新 cache 可能尚未建立；確保不留半成品新 cache。
+    await caches.delete(CACHE_NAME).catch(() => {});
+    throw err;
+  }));
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => /^chasing-v\d+$/.test(k) && k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    // 啟用前再驗新 cache 完整；不完整就不刪舊 cache、不接管頁面。
+    const cache = await caches.open(CACHE_NAME);
+    for (const url of CORE_ASSETS) {
+      if (!(await cache.match(url))) throw new Error('refusing to activate incomplete cache, missing: ' + url);
+    }
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => /^chasing-v\d+$/.test(k) && k !== CACHE_NAME).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
