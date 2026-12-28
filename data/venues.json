@@ -439,6 +439,375 @@
           "why": "场馆在红河北岸、周边住宿餐饮少，住市中心更实际：老城走章阳/东竹桥、西湖走日新桥跨河去场馆；次日赶内排机场也顺路。代价是散场跨河打车，提前约车是关键。"
         }
       }
+    },
+    {
+      "id": "kr-goyang-mbc-dream-center",
+      "type": "permanent",
+      "status": "verified",
+      "name": "MBC Dream Center",
+      "nameOriginal": "MBC 드림센터（일산）",
+      "country": "KR",
+      "city": "高阳一山",
+      "lat": 37.65561,
+      "lng": 126.77049,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "경기도 고양시 일산동구 호수로 596",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://with.mbc.co.kr/eng/about/network/subsidiary/",
+        "https://mapcarta.com/W470497984"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "ive-mbc-gayo-prerec-yujin-1229",
+        "ive-mbc-gayo-prerec-group-1229",
+        "kiiikiii-mbc-gayo-1231"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "一山 MBC Dream Center",
+        "一山 MBC Dream Center（电视生放送）"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=MBC%20Dream%20Center%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EC%9D%BC%EC%82%B0%EB%8F%99%EA%B5%AC%20%ED%98%B8%EC%88%98%EB%A1%9C%20596",
+        "directions": "https://www.google.com/maps/search/?api=1&query=MBC%20Dream%20Center%20%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B3%A0%EC%96%91%EC%8B%9C%20%EC%9D%BC%EC%82%B0%EB%8F%99%EA%B5%AC%20%ED%98%B8%EC%88%98%EB%A1%9C%20596"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "3号线 정발산역（鼎钵山站）1号出口，步行约7–10分钟（约500m，按10分钟预留）",
+          "lastTrain": "跨年场散场大概率午夜后，常规末班基本赶不上回首尔市区（往首尔方向末班约23:27–23:45）；临时延长未核到官方公告，按打车或住一山规划，以当日公告为准",
+          "sources": [
+            "https://with.mbc.co.kr/eng/about/network/subsidiary/"
+          ]
+        },
+        "stay": {
+          "area": "一山鼎钵山站 / Lafesta·Western Dome 一带",
+          "why": "步行或短程打车可达、餐饮集中，避开午夜后3号线断班；住弘大/市中心只适合非跨年夜场且能接受打车回程"
+        }
+      }
+    },
+    {
+      "id": "kr-seoul-yes24-live-hall",
+      "type": "permanent",
+      "status": "verified",
+      "name": "YES24 LIVE HALL",
+      "nameOriginal": "예스24 라이브홀",
+      "country": "KR",
+      "city": "首尔",
+      "lat": 37.54575,
+      "lng": 127.108,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "서울특별시 광진구 구천면로 20",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://www.yes24livehall.com/",
+        "https://mapcarta.com/N7899831586"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "idle-miyeon-fancon-seoul-0131"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "YES24 LIVE HALL"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=YES24%20LIVE%20HALL%20%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B5%AC%EC%B2%9C%EB%A9%B4%EB%A1%9C%2020",
+        "directions": "https://www.google.com/maps/search/?api=1&query=YES24%20LIVE%20HALL%20%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B5%AC%EC%B2%9C%EB%A9%B4%EB%A1%9C%2020"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "5号线 광나루역（广纳鲁站）2号出口，步行5分钟（400m）往广津桥方向；场馆无观众停车场",
+          "lastTrain": "平日往西往十里行末班00:47，但贯通傍花末班23:50，其后为区间车看清终点；周末往西末班提前至23:58，以当日时刻表为准",
+          "sources": [
+            "https://www.yes24livehall.com/"
+          ]
+        },
+        "stay": {
+          "area": "千户一带（5号线西行一站、换乘8号线）",
+          "why": "直达且酒店餐饮比场馆所在住宅区多；次选蚕室经千户换8号线，选择更多但多一次换乘"
+        }
+      }
+    },
+    {
+      "id": "jp-tokyo-toyosu-pit",
+      "type": "permanent",
+      "status": "verified",
+      "name": "Toyosu PIT",
+      "nameOriginal": "豊洲PIT",
+      "country": "JP",
+      "city": "东京",
+      "lat": 35.64968,
+      "lng": 139.78831,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "東京都江東区豊洲6丁目1-23",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://toyosu.pia-pit.jp/",
+        "https://mapcarta.com/N5290907221"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "idle-miyeon-fancon-tokyo-0211"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "Toyosu PIT（豊洲PIT）"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=Toyosu%20PIT%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%9D%B1%E5%8C%BA%E8%B1%8A%E6%B4%B26%E4%B8%81%E7%9B%AE1-23",
+        "directions": "https://www.google.com/maps/search/?api=1&query=Toyosu%20PIT%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%9D%B1%E5%8C%BA%E8%B1%8A%E6%B4%B26%E4%B8%81%E7%9B%AE1-23"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "ゆりかもめ新豊洲駅步行3分钟；有楽町線豊洲駅步行12分钟（官网ACCESS口径）；无观众停车场",
+          "lastTrain": "新豊洲往新桥末班23:44，之后只到有明别上错车；备选步行12分钟到豊洲站乘有楽町線（末班约0:06往池袋），预留步行进站时间，以当日时刻为准",
+          "sources": [
+            "https://toyosu.pia-pit.jp/",
+            "https://www.yurikamome.co.jp/station-timetable/u-15.html"
+          ]
+        },
+        "stay": {
+          "area": "豊洲/新豊洲站周边",
+          "why": "步行回酒店避开末班，次日有楽町線进城方便；次选银座/有楽町一带有楽町線直达豊洲站"
+        }
+      }
+    },
+    {
+      "id": "mo-cotai-broadway-theatre",
+      "type": "permanent",
+      "status": "verified",
+      "name": "Broadway Theatre",
+      "nameOriginal": "百老匯舞台（澳門百老匯）",
+      "country": "MO",
+      "city": "澳门路氹",
+      "lat": 22.14688,
+      "lng": 113.55241,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "澳門路氹城蓮花海濱大馬路（Avenida Marginal Flor de Lotus, Cotai）",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://www.broadwaymacau.com.mo/",
+        "https://www.macaotourism.gov.mo/en/events/whatson/4698?month=10"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "idle-miyeon-fancon-macau-0220"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "Broadway Theatre（Broadway Macau）"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=Broadway%20Theatre%20%E6%BE%B3%E9%96%80%E8%B7%AF%E6%B0%B9%E5%9F%8E%E8%93%AE%E8%8A%B1%E6%B5%B7%E6%BF%B1%E5%A4%A7%E9%A6%AC%E8%B7%AF%EF%BC%88Avenida%20Marginal%20Flor%20de%20Lotus%2C%20Cotai%EF%BC%89",
+        "directions": "https://www.google.com/maps/search/?api=1&query=Broadway%20Theatre%20%E6%BE%B3%E9%96%80%E8%B7%AF%E6%B0%B9%E5%9F%8E%E8%93%AE%E8%8A%B1%E6%B5%B7%E6%BF%B1%E5%A4%A7%E9%A6%AC%E8%B7%AF%EF%BC%88Avenida%20Marginal%20Flor%20de%20Lotus%2C%20Cotai%EF%BC%89"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "巴士站「蓮花海濱大馬路／百老匯」就在场馆旁；轻轨氹仔线排角站/路氹西站经澳門銀河天桥步行约10–15分钟，按15分钟预留跟指示牌",
+          "lastTrain": "轻轨尾班周一至四约23:15、周五至日约23:59（全线口径）；演出延长以澳门轻轨逐场公告为准，不要预设加班车，穿梭巴士末班未核实不作回程依据",
+          "sources": [
+            "https://www.broadwaymacau.com.mo/"
+          ]
+        },
+        "stay": {
+          "area": "路氹城澳門百老匯/澳門銀河一带",
+          "why": "天桥步行可达，散场不用赌末班轻轨；次选氹仔旧城区/官也街，餐饮本地化，轻轨或短程打车可达"
+        }
+      }
+    },
+    {
+      "id": "th-bangkok-rajamangala",
+      "type": "permanent",
+      "status": "verified",
+      "name": "Rajamangala National Stadium",
+      "nameOriginal": "สนามราชมังคลากีฬาสถาน",
+      "country": "TH",
+      "city": "曼谷",
+      "lat": 13.7554,
+      "lng": 100.6227,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "286 Soi Ramkhamhaeng 24 Yaek 18, Hua Mak, Bang Kapi, Bangkok 10240",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://www.sat.or.th/",
+        "https://en.wikipedia.org/wiki/Rajamangala_Stadium"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "iu-known-person-bangkok-0116",
+        "iu-known-person-bangkok-0117"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "Rajamangala National Stadium"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=Rajamangala%20National%20Stadium%20286%20Soi%20Ramkhamhaeng%2024%20Yaek%2018%2C%20Hua%20Mak%2C%20Bang%20Kapi%2C%20Bangkok%2010240",
+        "directions": "https://www.google.com/maps/search/?api=1&query=Rajamangala%20National%20Stadium%20286%20Soi%20Ramkhamhaeng%2024%20Yaek%2018%2C%20Hua%20Mak%2C%20Bang%20Kapi%2C%20Bangkok%2010240"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "无步行可达轨道站：最近 Airport Rail Link Ramkhamhaeng站约2.7km步行33分钟；常用 Hua Mak站下车再打车/Grab约10–15分钟",
+          "lastTrain": "散场打车排队久，不要按末班倒推：ARL约午夜收车、黄线接驳更早断，优先预订接送或住近场馆，以当日运营为准",
+          "sources": [
+            "https://www.sat.or.th/",
+            "https://en.wikipedia.org/wiki/Rajamangala_Stadium"
+          ]
+        },
+        "stay": {
+          "area": "Ramkhamhaeng / Hua Mak 场馆周边",
+          "why": "散场步行/短途打车回，避免深夜跨城堵车；观光餐饮少。住 Phaya Thai/Sukhumvit 白天方便但散场回程长、末班接驳紧"
+        }
+      }
+    },
+    {
+      "id": "ph-bulacan-philippine-sports-stadium",
+      "type": "permanent",
+      "status": "verified",
+      "name": "Philippine Sports Stadium",
+      "nameOriginal": "Philippine Sports Stadium (Ciudad de Victoria)",
+      "country": "PH",
+      "city": "布拉干",
+      "lat": 14.79472,
+      "lng": 120.95056,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "Ciudad de Victoria, Bocaue, Bulacan 3018",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Philippine_Sports_Stadium"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "iu-known-person-bulacan-0130",
+        "iu-known-person-bulacan-0131"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "Philippine Sports Stadium"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=Philippine%20Sports%20Stadium%20Ciudad%20de%20Victoria%2C%20Bocaue%2C%20Bulacan%203018",
+        "directions": "https://www.google.com/maps/search/?api=1&query=Philippine%20Sports%20Stadium%20Ciudad%20de%20Victoria%2C%20Bocaue%2C%20Bulacan%203018"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "无轨道交通：园区 North Luzon Express Terminal巴士总站距场馆约690m步行10分钟；马尼拉过来靠NLEX包车/主办方接驳/P2P巴士，接驳逐场公布无固定班表",
+          "lastTrain": "无官方固定末班可核：深夜巴士稀少、网约车不可靠，必须提前确认当场主办方接驳或包车并约定集合点",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philippine_Sports_Stadium"
+          ]
+        },
+        "stay": {
+          "area": "Quezon City SM North EDSA / TriNoma 一带",
+          "why": "历史接驳出发点集中、酒店餐饮多，但距场馆约30km受NLEX拥堵影响；近场馆 Bocaue一带车程短但步行范围无酒店、选择少需提前订"
+        }
+      }
+    },
+    {
+      "id": "tw-kaohsiung-national-stadium",
+      "type": "permanent",
+      "status": "verified",
+      "name": "Kaohsiung National Stadium",
+      "nameOriginal": "高雄國家體育場（世運主場館）",
+      "country": "TW",
+      "city": "高雄",
+      "lat": 22.7023314,
+      "lng": 120.2946956,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "高雄市左營區世運大道100號",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://iplay.sports.gov.tw/gyminfo/IndexPrint/11825",
+        "https://sports.kcg.gov.tw/"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "iu-known-person-kaohsiung-0213",
+        "iu-known-person-kaohsiung-0214"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "Kaohsiung National Stadium（高雄国家体育场）"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=Kaohsiung%20National%20Stadium%20%E9%AB%98%E9%9B%84%E5%B8%82%E5%B7%A6%E7%87%9F%E5%8D%80%E4%B8%96%E9%81%8B%E5%A4%A7%E9%81%93100%E8%99%9F",
+        "directions": "https://www.google.com/maps/search/?api=1&query=Kaohsiung%20National%20Stadium%20%E9%AB%98%E9%9B%84%E5%B8%82%E5%B7%A6%E7%87%9F%E5%8D%80%E4%B8%96%E9%81%8B%E5%A4%A7%E9%81%93100%E8%99%9F"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "高雄捷运红线 R17世运站1号出口步行约800公尺（约10分钟，官方交通信息）",
+          "lastTrain": "R17末班往小港24:18、往岡山24:35；美丽岛转橘线更早（往大寮23:38/哈瑪星23:58）；演唱会加密/接驳逐场公告，以当日为准",
+          "sources": [
+            "https://iplay.sports.gov.tw/gyminfo/IndexPrint/11825",
+            "https://www.krtc.com.tw/Guide/station_traintime?n=R17"
+          ]
+        },
+        "stay": {
+          "area": "左营高铁站 / 巨蛋一带（红线R16–R14）",
+          "why": "距场馆1–3站、散场逆人潮少、转高铁方便；高雄车站/美丽岛酒店多但留意橘线转乘末班"
+        }
+      }
+    },
+    {
+      "id": "au-sydney-engie-stadium",
+      "type": "permanent",
+      "status": "verified",
+      "name": "ENGIE Stadium",
+      "nameOriginal": "Sydney Showground Stadium",
+      "country": "AU",
+      "city": "悉尼",
+      "lat": -33.84306,
+      "lng": 151.06778,
+      "crs": "WGS-84 (EPSG:4326)",
+      "address": "Grand Parade, Sydney Olympic Park, NSW 2127",
+      "coordinateBasis": "OSM/Mapcarta/Wikipedia 地圖數據（非場館官方公布）",
+      "sources": [
+        "https://www.sydneyshowground.com.au/engie-stadium/",
+        "https://www.gwsgiants.com.au/news/1500983/diploma-in-business"
+      ],
+      "verifiedAt": "2026-12-28",
+      "eventIds": [
+        "iu-known-person-sydney-0227"
+      ],
+      "sessions": [],
+      "matchLocations": [
+        "Engie Stadium"
+      ],
+      "navigation": {
+        "provider": "Google Maps",
+        "view": "https://www.google.com/maps/search/?api=1&query=ENGIE%20Stadium%20Grand%20Parade%2C%20Sydney%20Olympic%20Park%2C%20NSW%202127",
+        "directions": "https://www.google.com/maps/search/?api=1&query=ENGIE%20Stadium%20Grand%20Parade%2C%20Sydney%20Olympic%20Park%2C%20NSW%202127"
+      },
+      "guide": {
+        "verifiedAt": "2026-12-28",
+        "transport": {
+          "nearest": "Olympic Park Station（T7线）距场馆约400m步行5分钟；通常Lidcombe转T7约10分钟一班，大型活动可能有直达加班车逐场公告",
+          "lastTrain": "T7往Lidcombe常规末班00:01，22:41后班距20分钟（不含活动加班车）；Lidcombe接续末班另查当晚Trip Planner",
+          "sources": [
+            "https://www.sydneyshowground.com.au/engie-stadium/",
+            "https://transportnsw.info/documents/timetables/93-T7-Olympic-Park-Line-20261030.pdf"
+          ]
+        },
+        "stay": {
+          "area": "Sydney Olympic Park 园区内",
+          "why": "步行回酒店免挤火车，但活动日房价高餐饮有限；Parramatta/CBD选择多，回程靠T7转乘预留末班余量"
+        }
+      }
     }
   ]
 }
