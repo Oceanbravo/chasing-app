@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-28T21:17:24.083Z",
-  "eventsSHA256": "cabcdc38a98abe13c84a8a6e73919437d13152238a82c2f44cc3df94486cb7c2",
+  "updatedAt": "2026-12-28T21:33:01.048Z",
+  "eventsSHA256": "2087b77dd0f2243984432de26b6c349af7deda24ae41fad945bab7e6597124ae",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -277,20 +277,13 @@
       "partialErrors": [],
       "status": "failed"
     },
-    "fetchYouTube": {
+    "fetchStarship": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
       "count": 0
     },
-    "fetchTwiceNotice": {
-      "errors": [
-        "TWICE 官网 Notice 抓取失败，跳过： HTTP 403"
-      ],
-      "partialErrors": [],
-      "status": "failed"
-    },
-    "fetchStarship": {
+    "fetchYouTube": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
@@ -307,6 +300,12 @@
       "partialErrors": [],
       "status": "ok",
       "count": 38
+    },
+    "fetchTwiceNotice": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "empty",
+      "count": 0
     },
     "fetchIveJapan": {
       "errors": [],
