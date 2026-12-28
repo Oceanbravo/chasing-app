@@ -138,7 +138,9 @@
     }catch(_){
       if(tipsEl) tipsEl.textContent = t('{count}條', { count: 0 });
     }
-    if(checkinsEl) checkinsEl.textContent = t('{count}次', { count: 0 });
+    // D05-A：打卡次數由本機 owner 分桶模組負責（訪客/鎖定/讀不到不顯示假 0）
+    if(checkinsEl && !window.ChasingLocalCheckin?.syncCount?.())
+      checkinsEl.textContent = t('{count}次', { count: 0 });
   }
 
   async function refreshTipCountCloud(){

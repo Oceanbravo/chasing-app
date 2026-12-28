@@ -944,6 +944,7 @@ input,select,textarea{font-family:inherit}
 <link rel="stylesheet" href="assets/ui-v2-coordination.css">
 <link rel="stylesheet" href="assets/venue-map.css">
 <link rel="stylesheet" href="assets/travel.css">
+<link rel="stylesheet" href="assets/local-checkin.css">
 <link rel="stylesheet" href="assets/fan-spots.css">
 <link rel="stylesheet" href="assets/layout.css">
 <link rel="stylesheet" href="assets/code-entry.css">
@@ -1856,13 +1857,10 @@ function showMePanel(name){
   if(name==='messages') window.ChasingMeSettings?.loadNotifications?.();
 }
 function renderMeCheckins(){
+  // D05-A 本機私人文字到訪（assets/local-checkin.js，owner 分桶）
+  if(window.ChasingLocalCheckin){ window.ChasingLocalCheckin.render(); return; }
   const host = document.getElementById('meCheckinsList');
-  if(!host) return;
-  if(!window.ChasingCloud?.session?.()){
-    host.innerHTML = '<p class="ui-v2-muted">'+uiT('請先登入再查看打卡。')+'</p>';
-    return;
-  }
-  host.innerHTML = '<p class="ui-v2-muted">'+uiT('目前沒有打卡紀錄。本站尚未開通現場打卡。')+'</p>';
+  if(host) host.innerHTML = '<p class="ui-v2-muted">'+uiT('正在取得已核實場館…')+'</p>';
 }
 function switchPage(page){
   if(page==='spots'){
@@ -4080,6 +4078,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/profile-cloud.js"></script>
 <script src="assets/event-tips.js"></script>
 <script src="assets/me-settings.js"></script>
+<script src="assets/local-checkin.js"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) {

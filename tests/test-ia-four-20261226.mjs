@@ -53,8 +53,8 @@ t('我的收藏是唯一入口且列表不在目錄首屏',
   && !html.split('id="page-settings"')[1].includes('r04PlanList'));
 t('刪四方塊', !html.includes('class="plan-links"'));
 t('未登入引導且打卡不放假資料',
-  me.includes('id="meLoginGuide"') && html.includes('請先登入再查看打卡。')
-  && html.includes('目前沒有打卡紀錄。本站尚未開通現場打卡。')
+  me.includes('id="meLoginGuide"') && html.includes('assets/local-checkin.js')
+  && !html.includes('本站尚未開通現場打卡')
   && fan.includes('請先登入再查看我的帖子。') && fan.includes('mountOwnPosts'));
 
 const settings = html.split('id="page-settings"')[1].split('<nav class="tabbar"')[0];

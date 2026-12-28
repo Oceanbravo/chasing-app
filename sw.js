@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v75'; // 圓桌123第1項：機票/酒店兩段式（travel.js/css 進快取清單）
+const CACHE_NAME = 'chasing-v76'; // D05-A 本機私人文字到訪（local-checkin.js/css 進快取清單；私人紀錄只在 localStorage，SW 不快取）
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -29,6 +29,8 @@ const CORE_ASSETS = [
   './assets/profile-cloud.js',
   './assets/event-tips.js',
   './assets/me-settings.js',
+  './assets/local-checkin.js',
+  './assets/local-checkin.css',
   './assets/fan-spots.css',
   './assets/code-entry.css',
   './assets/layout.css'
