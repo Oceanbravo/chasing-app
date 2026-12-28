@@ -15,9 +15,8 @@ t('佔位符實跑替換', tLocal('評論「{title}」',{title:'廣州塔燈光�
 // b) 分頁拉滿 + 發布回讀
 t('loadCloud 分頁 offset 上限1000', spots.includes('offset<1000')&&spots.includes('&offset='));
 t('發布 return=representation 回讀驗證', submit.includes("Prefer:'return=representation'")&&submit.includes('insert-not-visible'));
-// f) GoatCounter 只掛載點：註解在、真腳本不在
-t('GoatCounter 掛載點註解在', idx.includes('GoatCounter 掛載點（預留，未啟用）'));
-t('無真 GoatCounter 腳本載入（註解示例不算）', !idx.replace(/<!--[\s\S]*?-->/g,'').includes('gc.zgo.at'));
+// f) GoatCounter 已啟用（2026-12-29 Kamen 批准，oceanbravo）
+t('GoatCounter oceanbravo 腳本啟用', idx.replace(/<!--[\s\S]*?-->/g,'').includes('data-goatcounter="https://oceanbravo.goatcounter.com/count"')&&idx.includes('gc.zgo.at/count.js'));
 // SW
-t('SW v67', sw.includes("chasing-v74"));
+t('SW v76', sw.includes("chasing-v76"));
 console.log(`\n${n-f}/${n} PASS`); process.exit(f?1:0);

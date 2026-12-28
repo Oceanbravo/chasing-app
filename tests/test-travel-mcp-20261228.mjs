@@ -43,7 +43,7 @@ t('handler 上游挂 502 不造假',down.status===502&&(await down.json()).ok===
 // 接线与 SW
 const html=rd('index.html'), sw=rd('sw.js');
 t('index 挂 travel css/js/host/mount',html.includes('assets/travel.css')&&html.includes('assets/travel.js')&&html.includes('data-travel-host')&&html.includes('ChasingTravel?.mount'));
-t('SW v75 且 travel 进缓存清单',sw.includes("chasing-v75")&&sw.includes("'./assets/travel.js'")&&sw.includes("'./assets/travel.css'"));
+t('SW v76 且 travel 进缓存清单',sw.includes("chasing-v76")&&sw.includes("'./assets/travel.js'")&&sw.includes("'./assets/travel.css'"));
 t('Worker 未部署明说',rd('worker/README.md').includes('未部署，需 Kamen 操作'));
 
 console.log(`\n${n-f}/${n} passed`);
