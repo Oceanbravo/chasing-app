@@ -320,6 +320,8 @@
     "還沒有帳號？填郵箱密碼點註冊，再去郵箱點確認信。":["还没有账号？填邮箱密码点注册，再去邮箱点确认信。", "No account yet? Enter email and password, tap Register, then open the confirmation email.", "계정이 없나요? 이메일과 비밀번호를 입력해 가입한 뒤 확인 메일을 열어 주세요."],
     "收藏已同步到雲端":["收藏已同步到云端", "Saved events synced to the cloud", "저장한 일정이 클라우드에 동기화되었습니다"],
     "雲端同步失敗：收藏仍在本機，請稍後再試。":["云端同步失败：收藏仍在本机，请稍后再试。", "Cloud sync failed. Saved events remain on this device; try again later.", "클라우드 동기화에 실패했습니다. 저장은 이 기기에 남아 있습니다. 잠시 후 다시 시도하세요."],
+    "要把此裝置上的訪客收藏匯入這個帳號嗎？取消則訪客收藏保持獨立，不會上傳。":["要把此设备上的访客收藏导入这个账号吗？取消则访客收藏保持独立，不会上传。", "Import this device's guest saved events into this account? Cancel keeps guest saves separate and uploads nothing.", "이 기기의 게스트 저장을 이 계정으로 가져올까요? 취소하면 게스트 저장은 분리된 채 업로드되지 않습니다."],
+    "已登出。此帳號收藏已收起，畫面回到訪客收藏；雲端收藏沒有刪。":["已登出。此账号收藏已收起，画面回到访客收藏；云端收藏没有删。", "Signed out. This account's saves are put away; showing guest saves. Cloud saves were not deleted.", "로그아웃했습니다. 이 계정의 저장은 보관되고 게스트 저장이 표시됩니다. 클라우드 저장은 삭제되지 않았습니다."],
     "登入成功，收藏已同步。":["登录成功，收藏已同步。", "Signed in. Saved events synced.", "로그인했습니다. 저장한 일정이 동기화되었습니다."],
     "登入已過期，請重新登入。":["登录已过期，请重新登录。", "Your session expired. Please sign in again.", "로그인이 만료되었습니다. 다시 로그인하세요."],
     "註冊完成，請查郵箱點確認信連結，再回來登入。如果點完跳到打不開的頁面，確認通常已經生效，直接回本站登入即可。":["注册完成，请查邮箱点确认信链接，再回来登录。如果点完跳到打不开的页面，确认通常已经生效，直接回本站登录即可。", "Registered. Open the confirmation link in your email, then come back and sign in. If the link lands on a page that will not open, confirmation has usually worked — just sign in here.", "가입했습니다. 이메일의 확인 링크를 연 뒤 돌아와 로그인하세요. 링크가 열리지 않는 페이지로 가더라도 확인은 보통 완료된 것이니 여기서 로그인하세요."],
