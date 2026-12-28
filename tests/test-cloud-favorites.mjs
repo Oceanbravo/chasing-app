@@ -11,13 +11,13 @@ t('零 CDN/第三方 SDK',!/unpkg|cdn\.|supabase-js|import\(|from 'http/.test(js
 t('Auth REST 驗證碼端點+refresh+user',['/auth/v1/otp','/auth/v1/verify','/auth/v1/token?grant_type=password',
   '/auth/v1/token?grant_type=refresh_token','/auth/v1/recover','/auth/v1/logout','/auth/v1/user'].every(x=>js.includes(x)));
 t('redirect_to 回本站（非寫死 localhost）',js.includes('redirect_to=')&&js.includes('location.origin+location.pathname')&&!js.includes('localhost'));
-t('收藏只送 user_id/event_id（4 欄表）',js.includes('({user_id:session.user.id,event_id})')&&
+t('收藏只送 user_id/event_id（4 欄表）',js.includes('({user_id:uid,event_id})')&&
   !/created_at:|updated_at:|snapshot:|title:/.test(js));
 t('upsert 防重 PK',js.includes('on_conflict=user_id,event_id')&&js.includes('resolution=merge-duplicates'));
-t('GET/DELETE 都帶 user_id 過濾',js.includes("?select=event_id&user_id=eq.")&&js.includes("?user_id=eq.'+encodeURIComponent(session.user.id)+\n      '&event_id=eq."));
+t('GET/DELETE 都帶 user_id 過濾',js.includes("?select=event_id&user_id=eq.")&&js.includes("?user_id=eq.'+encodeURIComponent(uid)+\n      '&event_id=eq."));
 t('密碼不儲存（storage 只寫 session/收藏）',!/(localStorage|sessionStorage)\.setItem\([^)]*password/i.test(js)&&
   !js.includes('console.'));
-t('登入聯集上傳本機獨有、恢復雲端為準',js.includes("mode==='merge'")&&js.includes("syncFavorites('cloud')")&&js.includes('localOnly'));
+t('D01 登入只上傳同意匯入、恢復雲端為準',js.includes("mode==='merge'")&&js.includes("syncFavorites('cloud')")&&js.includes('importIds')&&js.includes('window.confirm')&&js.includes("bucketKey")&&js.includes("switchOwner('guest')"));
 t('雲端失敗回滾+明示',js.includes('收藏未能寫入雲端，已還原')&&js.includes('before===null'));
 t('確認信/重設 hash 消費且 token 移出網址',js.includes("type')==='recovery'")&&js.includes('history.replaceState'));
 t('錯誤如實映射（密碼錯/未確認/429/網路）',['invalid_credentials','email_not_confirmed','429','network'].every(x=>js.includes(x)));
@@ -25,7 +25,7 @@ t('世代守衛擋登出後舊結果',js.includes('gen!==generation'));
 t('入口：側邊欄+我的頭像層，設定頁無帳號表單',idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry')&&!idx.includes('id="uiV2Account"')
   &&idx.includes('data-me-open')&&js.includes('openAccountLayer')&&js.includes('使用密碼登入')&&!js.includes('cloud-login-big')&&!js.includes('id="cloudAuthForm"'));
 t('coordination 讓位真雲端',rd('assets/ui-v2-coordination.js').includes('window.ChasingCloud'));
-t('SW v55+CORE+私人排除',sw.includes("'chasing-v74'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
+t('SW v55+CORE+私人排除',sw.includes("'chasing-v76'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
 t('登出刊頭不帶暱稱、保存頭像要雲端確認',js.includes("session?nicknameNow():''")&&js.includes('result?.cloud')
   &&!js.includes("layerNotice(t('已儲存'),'ok')"));
 t('詳情/設定文案跟上真功能',idx.includes('登入後同步雲端')&&!idx.includes('帳號與雲端同步不可用'));
