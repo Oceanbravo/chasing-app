@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v74'; // 圓桌123第3項退回修：統一截止正則／IANA時區／過期描述按類型
+const CACHE_NAME = 'chasing-v75'; // 圓桌123第1項：機票/酒店兩段式（travel.js/css 進快取清單）
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,8 @@ const CORE_ASSETS = [
   './assets/ui-v2-coordination.js',
   './assets/venue-map.js',
   './assets/venue-map.css',
+  './assets/travel.js',
+  './assets/travel.css',
   './assets/fan-spots.js',
   './assets/fanhub-submit.js',
   './assets/cloud-favorites.js',

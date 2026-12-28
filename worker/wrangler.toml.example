@@ -1,0 +1,7 @@
+# 示例，未启用。复制为 wrangler.toml 后按 worker/README.md 方式 B 部署。
+name = "chasing-flights-proxy"
+main = "flights-proxy.mjs"
+compatibility_date = "2026-12-28"
+# 独立部署时需把站点域名的 /api/flights 路由绑到本 Worker；
+# workers.dev 子域不支持自定义路由，那种情况用 README 方式 A 合并进现有 Worker。
+# routes = [{ pattern = "chasing-app.chasing4u.workers.dev/api/flights", zone_name = "chasing4u.workers.dev" }]
