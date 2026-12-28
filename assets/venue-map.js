@@ -182,7 +182,7 @@
     let current=list[0];
     const tabs=list.length>1?`<div class="venue-map-tabs" role="tablist" aria-label="${esc(t('場館'))}">${list.map((v,i)=>
       `<button type="button" role="tab" data-venue-tab="${esc(v.id)}" aria-selected="${i===0}">${esc(v.name)}${v.sessions.length?` <small>${esc(v.sessions.map(s=>s.date.slice(5)).join(' / '))}</small>`:''}</button>`).join('')}</div>`:'';
-    host.innerHTML=`${tabs}<div class="venue-map-canvas" data-venue-canvas tabindex="0"></div><div data-venue-text>${venueText(current,ev)}</div>`;
+    host.innerHTML=`${tabs}<div data-venue-text>${venueText(current,ev)}</div><div class="venue-map-canvas" data-venue-canvas tabindex="0"></div>`; // 交通/酒店文字在地圖上方，先看到不用等圖磚
     const canvas=host.querySelector('[data-venue-canvas]'), text=host.querySelector('[data-venue-text]');
     let map=null;
     function select(v,move=true){
