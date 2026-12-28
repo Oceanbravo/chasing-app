@@ -60,8 +60,8 @@ t('state SHA 對齊 events.json（管線 STATE_MISMATCH 守衛）',
     === createHash('sha256').update(rd('data/events.json')).digest('hex'));
 const ven = JSON.parse(rd('data/venues.json'));
 const v = ven.venues.find(x => x.id === 'jp-tokyo-mufg-stadium-kokuritsu');
-t('場館第 7 館：OSM way 499552719＋Wikidata Q14862239＋官方地址＋兩筆 eventIds',
-  ven.venues.length === 8 && v && v.osm.id === 499552719 && v.wikidata === 'Q14862239'
+t('場館 16 館（國立為其中一館）：OSM way 499552719＋Wikidata Q14862239＋官方地址＋兩筆 eventIds',
+  ven.venues.length === 16 && v && v.osm.id === 499552719 && v.wikidata === 'Q14862239'
   && v.address === '〒160-0013 東京都新宿区霞ヶ丘町10-1'
   && v.lat === 35.6779193 && v.lng === 139.7147296
   && v.eventIds.join() === 'auto-ivejp-OF10449-2027-07-03,auto-ivejp-OF10449-2027-07-04'
@@ -69,7 +69,7 @@ t('場館第 7 館：OSM way 499552719＋Wikidata Q14862239＋官方地址＋兩
 t('官方入口逐筆登記（entryEvidence 兩筆 OF10449，不放寬域名）',
   (idx.match(/auto-ivejp-OF10449-2027-07-0[34]',\{date:/g) || []).length === 2
   && idx.includes("cd=OF10449',artist:'IVE',kind:'official'}"));
-t('SW v55 且無 v23 殘留', sw.includes("'chasing-v72'") && !sw.includes("'chasing-v23'"));
+t('SW v55 且無 v23 殘留', sw.includes("'chasing-v74'") && !sw.includes("'chasing-v23'"));
 t('FanHub 保留（投稿/帖子流接線未動）',
   idx.includes('fanhub') && rd('assets/fanhub-submit.js').length > 0);
 console.log(`\n${n - f}/${n}`); process.exit(f ? 1 : 0);
