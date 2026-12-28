@@ -1,0 +1,15 @@
+/* 详情页机票/酒店（E3：纸色/墨黑/主题蓝点缀，无圆角无阴影） */
+.travel-sec{margin:18px 0}
+.travel-head{font-weight:700;margin-bottom:8px}
+.travel-head span{color:#567ACE;margin-right:8px}
+.travel-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.travel-form input{border:1px solid currentColor;background:transparent;color:inherit;padding:6px 8px;width:7em}
+.travel-dates{opacity:.75;font-size:.9em}
+.travel-list{list-style:none;margin:0;padding:0}
+.travel-list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(128,128,128,.35)}
+.travel-price{font-weight:700;color:#567ACE;min-width:5.5em}
+.travel-detail{flex:1;min-width:0}
+.travel-leg span{opacity:.65;margin-right:6px}
+.travel-book{white-space:nowrap}
+.travel-note{opacity:.75;font-size:.9em;margin:8px 0}
+.travel-hotel{margin-top:10px}

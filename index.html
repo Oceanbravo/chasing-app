@@ -943,6 +943,7 @@ input,select,textarea{font-family:inherit}
 <link rel="stylesheet" href="assets/r04.css">
 <link rel="stylesheet" href="assets/ui-v2-coordination.css">
 <link rel="stylesheet" href="assets/venue-map.css">
+<link rel="stylesheet" href="assets/travel.css">
 <link rel="stylesheet" href="assets/fan-spots.css">
 <link rel="stylesheet" href="assets/layout.css">
 <link rel="stylesheet" href="assets/code-entry.css">
@@ -3358,6 +3359,7 @@ function openDetail(id, preferSnapshot){
     ${venueMissing ? '' : ((window.ChasingVenueMap?.venuesForEvent?.(ev)||[]).length
       ? `<div class="detail-map" data-venue-map-host></div>`
       : (venueSearch(ev) ? `<div class="detail-map-search" data-venue-map-host>${venueSearch(ev)}</div>` : ''))}
+    <div data-travel-host></div>
     <div data-fan-spots-host></div>
     <div class="ui-v2-detail-actions">
       ${active||saved.has(ev.id)?`<button class="btn btn-ghost" data-save="${escapeHtml(ev.id)}" aria-pressed="${saved.has(ev.id)}">${uiT(saved.has(ev.id)?'取消收藏':'收藏')}</button>`:''}
@@ -3378,6 +3380,7 @@ function openDetail(id, preferSnapshot){
   openModal('detailModal');
   const currentEvent=ChasingDatabase.events.find(e=>e.id===ev.id);
   if(currentEvent) window.ChasingVenueMap?.mountDetail(currentEvent, document.querySelector('#detailBody [data-venue-map-host]'));
+  if(currentEvent) window.ChasingTravel?.mount(currentEvent, document.querySelector('#detailBody [data-travel-host]'));
   if(currentEvent) window.ChasingFanSpots?.mountDetail(currentEvent, document.querySelector('#detailBody [data-fan-spots-host]')); // 只對現行活動，快照不掛物料
 }
 
@@ -4070,6 +4073,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/r04-integration.js"></script>
 <script src="assets/ui-v2-coordination.js"></script>
 <script src="assets/venue-map.js"></script>
+<script src="assets/travel.js"></script>
 <script src="assets/fan-spots.js"></script>
 <script src="assets/fanhub-submit.js"></script>
 <script src="assets/cloud-favorites.js"></script>
