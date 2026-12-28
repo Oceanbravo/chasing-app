@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-28T10:47:40.904Z",
-  "autoFetchedAt": "2026-12-28T10:47:40.904Z",
+  "updatedAt": "2026-12-28T11:03:06.025Z",
+  "autoFetchedAt": "2026-12-28T11:03:06.025Z",
   "manualVerifiedAt": "2026-12-27",
-  "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／Starship 官網公告／TWICE 官方網站 Notice（JYP）／aespa 日本官方網站 NEWS／IVE 日本官方網站／Berriz 日曆（IVE/KiiiKiii/IU）／Berriz 公告（IVE/i-dle/KiiiKiii/IU）／KOPIS 韩国官方演出库；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
+  "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／Starship 官網公告／TWICE 官方網站 Notice（JYP）／Berriz 日曆（IVE/KiiiKiii/IU）／aespa 日本官方網站 NEWS／IVE 日本官方網站／Berriz 公告（IVE/i-dle/KiiiKiii/IU）／KOPIS 韩国官方演出库；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
   "stars": [
     "IVE"
   ],
