@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-28T01:16:46.573Z",
-  "eventsSHA256": "a06a875566930e699bcede5842379ea1858307aa03cfd052cf190d3dfef9d836",
+  "updatedAt": "2026-12-28T01:32:51.403Z",
+  "eventsSHA256": "872dbb441466c87963338ec480bd457157cfbe55967f430a6bb9a551e25da1f6",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -283,11 +283,11 @@
       "status": "empty",
       "count": 0
     },
-    "fetchTwiceNotice": {
+    "fetchAespaJapan": {
       "errors": [],
       "partialErrors": [],
-      "status": "empty",
-      "count": 0
+      "status": "ok",
+      "count": 7
     },
     "fetchStarship": {
       "errors": [],
@@ -295,11 +295,11 @@
       "status": "empty",
       "count": 0
     },
-    "fetchAespaJapan": {
+    "fetchTwiceNotice": {
       "errors": [],
       "partialErrors": [],
-      "status": "ok",
-      "count": 7
+      "status": "empty",
+      "count": 0
     },
     "fetchBerrizCalendar": {
       "errors": [],
@@ -320,11 +320,10 @@
       "count": 16
     },
     "fetchKopis": {
-      "errors": [
-        "KOPIS_KOPIS STOP API_HTTP_400"
-      ],
+      "errors": [],
       "partialErrors": [],
-      "status": "failed"
+      "status": "ok",
+      "count": 1
     }
   },
   "notifiedPendingIds": [
