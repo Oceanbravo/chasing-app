@@ -16,6 +16,6 @@ t('eventArtistKey TWICE->NAYEON kept', html.includes("ev.star === 'TWICE' && /NA
 // 3 toast：RO loop 过滤+真错误记录；RO 回调 rAF 延后+宽度守卫
 t('error handler filters ResizeObserver loop', /ResizeObserver loop/.test(html) && html.includes("console.error('[CHASING] window error:'"));
 t('RO callback raf+width guard', r04.includes('strip.clientWidth===lastW') && r04.includes('requestAnimationFrame(()=>{ruler.refresh()'));
-t('SW v61', sw.includes("'chasing-v73'"));
+t('SW v61', sw.includes("'chasing-v74'"));
 console.log(`${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

@@ -2860,6 +2860,13 @@ function eventStatusLabel(ev){
   if(tags.includes('待核实') || tags.includes('待核實')) return '待核';
   return '';
 }
+// 節點名是否屬「截止型」：parseDeadlineCandidates（下一節點）與
+// latestExpiredDeadlineOf／expiredNodeLabel（已截止）共用同一份，避免簡體
+// 申请／预售／售票只進已截止、不進下一節點（IU 悉尼 2027-01-07 预售漏顯）。
+const DEADLINE_NODE_RE = /截止|應募|应募|招募|登記|登记|入金|受付|先行|申請|申请|預售|预售|售票|購票|购票|購買|购买/;
+function isDeadlineNodeName(name){
+  return DEADLINE_NODE_RE.test(name || '');
+}
 function parseDeadlineCandidates(ev){
   const out = [];
   const tzFallback = skeletonText(ev && ev.timezone) || '';
@@ -2867,12 +2874,14 @@ function parseDeadlineCandidates(ev){
     for(const n of ev.nodes){
       if(!n || typeof n !== 'object') continue;
       const name = skeletonText(n.name) || '截止';
-      if(!/截止|應募|招募|登記|入金|受付|先行|申請/.test(name)) continue; // 節點類型過濾：簽售/合影/結果公布等開始時間不是截止
+      if(!isDeadlineNodeName(name)) continue; // 節點類型過濾：簽售/合影/結果公布等開始時間不是截止
       const end = skeletonText(n.applyEnd) || skeletonText(n.end);
       if(!end) continue;
       const m = end.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}))?/);
       if(!m) continue;
-      out.push({ name, date:m[1], time:m[2] || '', timezone: skeletonText(n.timezone) || tzFallback || '未知', sort: m[1] + 'T' + (m[2] || '99:99') });
+      const cand = { name, date:m[1], time:m[2] || '', timezone: skeletonText(n.timezone) || tzFallback || '未知' };
+      cand.sort = deadlineSortKey(cand);
+      out.push(cand);
     }
   }
   const deadline = skeletonText(ev && ev.deadline);
@@ -2887,22 +2896,40 @@ function parseDeadlineCandidates(ev){
       const tzHit = part.match(/\b(KST|JST|HKT|ICT)\b/) || deadline.match(/官方未明示時區|官方未明示时区/);
       const timezone = tzHit ? (tzHit[1] || '官方未明示时区') : (tzFallback || '未知');
       const name = /序號|序号/.test(part) ? '序號登記截止' : /購買|购买/.test(part) ? '購買截止' : /先行/.test(part) ? '先行截止' : '截止';
-      out.push({ name, date, time, timezone, sort: date + 'T' + (time || '99:99') });
+      const cand = { name, date, time, timezone };
+      cand.sort = deadlineSortKey(cand);
+      out.push(cand);
     }
   }
   return out;
 }
 function deadlineAlreadyPassed(node, today, nowMs){
-  if(node.date < today) return true;
-  if(node.date > today || !node.time) return false;
+  // 時區已知時以絕對時刻判：悉尼/首爾截止日的牆鐘日期可比上海 today 早一天
+  // 已過、曼谷等西邊時區可晚一天未過，不能先用日期字串短路。
   const ts = deadlineTs(node);
   if(ts != null) return ts <= (nowMs == null ? Date.now() : nowMs);
+  if(node.date < today) return true;
+  if(node.date > today || !node.time) return false;
   // 官方未明示時區：不對外斷言時區，僅以台北/上海牆鐘判斷同日時刻是否已過，避免橫幅整日掛著過期截止。
   const wall = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false}).format(nowMs == null ? Date.now() : nowMs);
   return node.time <= wall;
 }
-function isDeadlineNodeName(name){
-  return /截止|應募|应募|招募|登記|登记|入金|受付|先行|申請|申请|預售|预售|售票|購票|购票|購買|购买/.test(name || '');
+function expiredNodePrefix(name){
+  const n = name || '';
+  if(/結果|结果|中選|中选|當選|当选/.test(n)) return '結果已公布';
+  // 申请類先判：「粉丝俱乐部预售申请」是申請截止，不是預售截止。
+  if(/申請|申请/.test(n)) return '申請已截止';
+  if(/應募|应募/.test(n)) return '應募已截止';
+  if(/招募/.test(n)) return '招募已截止';
+  if(/登記|登记/.test(n)) return '登記已截止';
+  if(/入金/.test(n)) return '入金已截止';
+  if(/受付/.test(n)) return '受付已截止';
+  if(/預售|预售/.test(n)) return '預售已截止';
+  if(/售票/.test(n)) return '售票已截止';
+  if(/購票|购票|購買|购买/.test(n)) return '購票已截止';
+  if(/先行/.test(n)) return '先行已截止';
+  if(/截止/.test(n)) return '已截止';
+  return '已結束';
 }
 function expiredNodeLabel(name){
   if(/結果|结果|中選|中选|當選|当选/.test(name || '')) return '已公布';
@@ -2926,11 +2953,15 @@ function latestExpiredDeadlineOf(ev, today, nowMs){
     for(const part of deadline.split(/[；;。]/)){
       if(!/已截止/.test(part)) continue;
       const m = part.match(/(\d{4}-\d{2}-\d{2})(?:\s+|T)?(\d{2}:\d{2})?/);
-      if(!m || m[1] > today) continue;
+      if(!m) continue;
       const name = /序號|序号/.test(part) ? '序號登記已截止' : /應募|应募/.test(part) ? '應募已截止' : /購買|购买/.test(part) ? '購買已截止' : '已截止';
       const tzHit = part.match(/\b(KST|JST|HKT|ICT)\b/) || deadline.match(/官方未明示時區|官方未明示时区/);
-      out.push({ name, date:m[1], time:m[2] || '', timezone: tzHit ? (tzHit[1] || '官方未明示時區') : '',
-        sort:m[1] + 'T' + (m[2] || '99:99') });
+      const cand = { name, date:m[1], time:m[2] || '', timezone: tzHit ? (tzHit[1] || '官方未明示時區') : '' };
+      // 手寫「已截止」且日期不晚於 today 照舊採信；日期晚於 today 只在
+      // 絕對時刻確已過（東邊時區同日邊界）時才算。
+      if(m[1] > today && !deadlineAlreadyPassed(cand, today, nowMs)) continue;
+      cand.sort = deadlineSortKey(cand);
+      out.push(cand);
     }
   }
   // 通用邏輯：節點結束時刻已過就自動算已截止，不靠 deadline 文案手寫「已截止」。
@@ -2944,9 +2975,10 @@ function latestExpiredDeadlineOf(ev, today, nowMs){
       if(!m) continue;
       const name = /已截止$/.test(rawName) ? rawName
         : /截止$/.test(rawName) ? rawName.replace(/截止$/, '已截止') : rawName + '已截止';
-      out.push({ name, date:m[1], time:m[2] || '',
-        timezone: skeletonText(n.timezone) || skeletonText(ev.timezone),
-        sort:m[1] + 'T' + (m[2] || '99:99') });
+      const cand = { name, date:m[1], time:m[2] || '',
+        timezone: skeletonText(n.timezone) || skeletonText(ev.timezone) };
+      cand.sort = deadlineSortKey(cand);
+      out.push(cand);
     }
   }
   const seen = new Set();
@@ -2965,15 +2997,45 @@ function pickNextDeadlineBar(events, today){
   }
   return best;
 }
+const DEADLINE_TZ_IANA = { KST:'Asia/Seoul', JST:'Asia/Tokyo', HKT:'Asia/Hong_Kong',
+  ICT:'Asia/Bangkok', PHT:'Asia/Manila', SGT:'Asia/Singapore', MYT:'Asia/Kuala_Lumpur',
+  WIB:'Asia/Jakarta', '北京時間':'Asia/Shanghai', '北京时间':'Asia/Shanghai' };
+function deadlineIanaTz(tz){
+  const t = String(tz || '').trim();
+  if(DEADLINE_TZ_IANA[t]) return DEADLINE_TZ_IANA[t];
+  // IANA 名（Asia/Seoul、Australia/Sydney 等）原樣交 Intl 驗證；未知/未明示回 null，
+  // 不替官方斷言時區。
+  return /^[A-Za-z_]+\/[A-Za-z_+\-]+(?:\/[A-Za-z_+\-]+)?$/.test(t) ? t : null;
+}
+function tzOffsetMsAt(iana, utcMs){
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone:iana, hourCycle:'h23',
+    year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', second:'2-digit' }).formatToParts(utcMs);
+  const v = {};
+  for(const part of parts) if(part.type !== 'literal') v[part.type] = Number(part.value);
+  return Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second) - utcMs;
+}
 function deadlineTs(node){
   if(!node || !node.date || !node.time) return null;
-  const tz = node.timezone;
-  const offset = (tz === 'HKT' || tz === 'Asia/Shanghai' || tz === '北京時間' || tz === '北京时间') ? 8 : tz === 'ICT' ? 7 : (tz === 'KST' || tz === 'JST') ? 9 : null;
-  if(offset == null) return null;
+  const iana = deadlineIanaTz(node.timezone);
+  if(!iana) return null;
   const p = typeof parseSafeDate === 'function' ? parseSafeDate(node.date) : null;
   const m = String(node.time).match(/^(\d{2}):(\d{2})$/);
   if(!p || !m) return null;
-  return Date.UTC(p.y, p.m-1, p.d, Number(m[1]) - offset, Number(m[2]));
+  const wallAsUtc = Date.UTC(p.y, p.m - 1, p.d, Number(m[1]), Number(m[2]));
+  try {
+    // 偏移隨日期算（含夏令時，如 Australia/Sydney 1 月 AEDT +11、7 月 AEST +10）；
+    // 先以牆鐘猜偏移、再以算出的時刻重算一次，跨 DST 切換邊界也收斂。
+    let ts = wallAsUtc - tzOffsetMsAt(iana, wallAsUtc);
+    ts = wallAsUtc - tzOffsetMsAt(iana, ts);
+    return ts;
+  } catch (_) { return null; }
+}
+function deadlineSortKey(node){
+  const ts = deadlineTs(node);
+  // 已知時區按絕對時刻排序（跨時區同牆鐘先後不一）；未知時區退回牆鐘字串。
+  return ts != null ? new Date(ts).toISOString()
+    : node.date + 'T' + (node.time || '99:99');
 }
 function deadlineRemainText(node, now){
   const ts = deadlineTs(node);
@@ -3093,7 +3155,7 @@ function renderLotteryRounds(ev, today){
     const label = expired ? expiredNodeLabel(name) : '';
     const tzLabel = tz ? deadlineTzLabel(tz) : (/官方未明示/.test(note) ? '' : '官方未明示時區');
     const rangePrefix = expired
-      ? uiT(label === '已截止' ? '申請已截止' : label) + '：'
+      ? uiT(expiredNodePrefix(name)) + '：'
       : (lottery ? uiT('申請') + ' ' : '');
     return '<div class="detail-round'+(i === cur ? ' is-current' : '')+(expired ? ' is-expired' : '')+'">'
       + '<div class="detail-round-name">'+escapeHtml(String(num))+'　'+escapeHtml(displayText(name))
@@ -3533,10 +3595,10 @@ function calendarDeadline(events){
   for(const ev of events){
     if(ev.date<today || !Array.isArray(ev.nodes))continue;
     for(const n of ev.nodes){
-      if(!n || !(n.applyEnd || /截止/.test(n.name)))continue;
+      if(!n || !(n.applyEnd || isDeadlineNodeName(n.name)))continue;
       const [node]=parseDeadlineCandidates({nodes:[{name:n.name,end:n.applyEnd||n.end,timezone:n.timezone}]});
       if(!node || !parseSafeDate(node.date))continue;
-      const instant=deadlineTs({...node,timezone:node.timezone==='Asia/Shanghai'?'HKT':node.timezone});
+      const instant=deadlineTs(node);
       if(instant==null ? node.date<today : instant<=Date.now())continue;
       candidates.push({ev,node,instant});
     }

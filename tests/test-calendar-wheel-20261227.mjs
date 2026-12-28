@@ -17,7 +17,7 @@ t('色带根治透明无模糊', !css.includes('rgba(20,27,38,.05)') && !css.inc
 t('板块微色差', css.includes('rgba(35,51,77,.55)') && css.includes('rgba(86,122,206,.07)'));
 t('选中方块滑动', css.includes('.cal-sel-hl') && css.includes('#567ACE') && css.includes('.34s'));
 t('按住放大', css.includes('.cal-wheel.is-pressing{transform:scale(1.4)'));
-t('SW v64', sw.includes('chasing-v73'));
+t('SW v64', sw.includes('chasing-v74'));
 t('Kpop水印规则代码', html.includes("calArtists.length===1?calArtists[0]:'Kpop'"));
 t('死CSS已清', !css.includes('.cal-mode-switch') && !css.includes('.cal-tip-btn') && !css.includes('#calWeekStrip'));
 t('未选默认全选提示', html.includes('cal-artist-hint') && html.includes('未選預設全選'));

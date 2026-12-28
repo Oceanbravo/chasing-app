@@ -32,6 +32,6 @@ t('catalog followable 六组', cat.includes("['ive','i-dle','kiiikiii','iu','aes
 t('筛选名单无 TWICE', ![fan, sub, pc, cat].some(s => /TWICE/.test(s)));
 t('FanHub 成员行改成員', fan.includes("t('成員')") && !fan.includes('全部成員'));
 t('语言包成員条目', lang.includes('"成員":["成员", "Members", "멤버"]') && !lang.includes('全部成員'));
-t('SW v66', sw.includes("'chasing-v73'"));
+t('SW v66', sw.includes("'chasing-v74'"));
 console.log(`\n${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
