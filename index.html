@@ -247,6 +247,8 @@ input,select,textarea{font-family:inherit}
 .detail-skel{margin:14px 0;padding:12px 0 4px;border-top:1px solid var(--border)}
 .detail-skel h4{font-size:14px;margin:0 0 8px}
 .detail-skel p,.detail-skel li{font-size:13.5px;line-height:1.6;color:var(--text-2)}
+.detail-round.is-expired{opacity:.72}
+.detail-round-expired{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--border);font-size:11px;letter-spacing:.04em;color:var(--text-3);vertical-align:2px}
 
 /* ============ Toolbar ============ */
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
@@ -2899,23 +2901,59 @@ function deadlineAlreadyPassed(node, today, nowMs){
   const wall = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false}).format(nowMs == null ? Date.now() : nowMs);
   return node.time <= wall;
 }
+function isDeadlineNodeName(name){
+  return /截止|應募|应募|招募|登記|登记|入金|受付|先行|申請|申请|預售|预售|售票|購票|购票|購買|购买/.test(name || '');
+}
+function expiredNodeLabel(name){
+  if(/結果|结果|中選|中选|當選|当选/.test(name || '')) return '已公布';
+  if(isDeadlineNodeName(name)) return '已截止';
+  return '已結束';
+}
+function nodeExpired(n, today, nowMs){
+  const end = skeletonText(n && (n.applyEnd || n.end));
+  const m = end.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}))?/);
+  if(!m) return false;
+  return deadlineAlreadyPassed({ date:m[1], time:m[2] || '', timezone:skeletonText(n.timezone) }, today, nowMs);
+}
 function nextDeadlineOf(ev, today, nowMs){
   const list = parseDeadlineCandidates(ev).filter(x => !deadlineAlreadyPassed(x, today, nowMs)).sort((a,b)=>a.sort.localeCompare(b.sort));
   return list[0] || null;
 }
-function latestExpiredDeadlineOf(ev, today){
-  const deadline = skeletonText(ev && ev.deadline);
-  if(!deadline) return null;
+function latestExpiredDeadlineOf(ev, today, nowMs){
   const out = [];
-  for(const part of deadline.split(/[；;。]/)){
-    if(!/已截止/.test(part)) continue;
-    const m = part.match(/(\d{4}-\d{2}-\d{2})(?:\s+|T)?(\d{2}:\d{2})?/);
-    if(!m || m[1] > today) continue;
-    const name = /序號|序号/.test(part) ? '序號登記已截止' : /應募|应募/.test(part) ? '應募已截止' : /購買|购买/.test(part) ? '購買已截止' : '已截止';
-    out.push({ name, date:m[1], time:m[2] || '', sort:m[1] + 'T' + (m[2] || '99:99') });
+  const deadline = skeletonText(ev && ev.deadline);
+  if(deadline){
+    for(const part of deadline.split(/[；;。]/)){
+      if(!/已截止/.test(part)) continue;
+      const m = part.match(/(\d{4}-\d{2}-\d{2})(?:\s+|T)?(\d{2}:\d{2})?/);
+      if(!m || m[1] > today) continue;
+      const name = /序號|序号/.test(part) ? '序號登記已截止' : /應募|应募/.test(part) ? '應募已截止' : /購買|购买/.test(part) ? '購買已截止' : '已截止';
+      const tzHit = part.match(/\b(KST|JST|HKT|ICT)\b/) || deadline.match(/官方未明示時區|官方未明示时区/);
+      out.push({ name, date:m[1], time:m[2] || '', timezone: tzHit ? (tzHit[1] || '官方未明示時區') : '',
+        sort:m[1] + 'T' + (m[2] || '99:99') });
+    }
   }
-  out.sort((a,b)=>b.sort.localeCompare(a.sort));
-  return out[0] || null;
+  // 通用邏輯：節點結束時刻已過就自動算已截止，不靠 deadline 文案手寫「已截止」。
+  if(Array.isArray(ev && ev.nodes)){
+    for(const n of ev.nodes){
+      if(!n || typeof n !== 'object') continue;
+      const rawName = skeletonText(n.name);
+      if(!isDeadlineNodeName(rawName) || !nodeExpired(n, today, nowMs)) continue;
+      const end = skeletonText(n.applyEnd || n.end);
+      const m = end.match(/^(\d{4}-\d{2}-\d{2})(?:[T\s](\d{2}:\d{2}))?/);
+      if(!m) continue;
+      const name = /已截止$/.test(rawName) ? rawName
+        : /截止$/.test(rawName) ? rawName.replace(/截止$/, '已截止') : rawName + '已截止';
+      out.push({ name, date:m[1], time:m[2] || '',
+        timezone: skeletonText(n.timezone) || skeletonText(ev.timezone),
+        sort:m[1] + 'T' + (m[2] || '99:99') });
+    }
+  }
+  const seen = new Set();
+  const uniq = out.filter(x => { const k = x.name + '|' + x.date + '|' + x.time;
+    if(seen.has(k)) return false; seen.add(k); return true; });
+  uniq.sort((a,b)=>b.sort.localeCompare(a.sort));
+  return uniq[0] || null;
 }
 function pickNextDeadlineBar(events, today){
   let best = null;
@@ -2955,8 +2993,8 @@ function homeDeadlinePool(){
 }
 function deadlineTzLabel(tz){
   const t=String(tz||'').trim();
-  if(!t||t==='未知') return '';
-  if(/官方未明示/.test(t)) return '官方未明示时区';
+  if(!t||/^(未知|待確認|待确认)$/.test(t)) return '官方未明示時區';
+  if(/官方未明示/.test(t)) return '官方未明示時區';
   if(t==='Asia/Shanghai'||t==='UTC+8'||t==='北京时间'||(/\bCST\b/.test(t)&&/中国|China|Shanghai|Beijing|北京/.test(t))) return '北京时间';
   if(t==='Asia/Seoul'||/\bKST\b/.test(t)) return 'KST';
   if(t==='Asia/Tokyo'||/\bJST\b/.test(t)) return 'JST';
@@ -3027,7 +3065,7 @@ function currentNodeIndex(nodes, today){
     const d = nodeEndDate(nodes[i]);
     if(d && d >= today) return i;
   }
-  return nodes.length - 1;
+  return -1; // 全部節點已過：不再把最後一輪標成進行中
 }
 function nodeApplyRange(n){
   const a = skeletonText(n && (n.applyStart || n.start));
@@ -3048,15 +3086,38 @@ function renderLotteryRounds(ev, today){
     const elig = skeletonText(n.eligibility);
     const range = nodeApplyRange(n);
     const tz = skeletonText(n.timezone);
+    const note = skeletonText(n.note);
     const lottery = isLotteryNode(n);
     const result = skeletonText(n.resultPay);
-    return '<div class="detail-round'+(i === cur ? ' is-current' : '')+'">'
-      + '<div class="detail-round-name">'+escapeHtml(String(num))+'　'+escapeHtml(displayText(name))+'</div>'
-      + (elig ? '<p>'+escapeHtml(uiT('資格'))+'：'+escapeHtml(displayText(elig))+'</p>' : '')
-      + (range ? '<p class="detail-round-deadline"><b>'+(lottery ? escapeHtml(uiT('申請'))+' ' : '')+escapeHtml(range)+(tz ? ' · '+escapeHtml(tz) : '')+'</b></p>' : '')
+    const expired = nodeExpired(n, today);
+    const label = expired ? expiredNodeLabel(name) : '';
+    const tzLabel = tz ? deadlineTzLabel(tz) : (/官方未明示/.test(note) ? '' : '官方未明示時區');
+    const rangePrefix = expired
+      ? uiT(label === '已截止' ? '申請已截止' : label) + '：'
+      : (lottery ? uiT('申請') + ' ' : '');
+    return '<div class="detail-round'+(i === cur ? ' is-current' : '')+(expired ? ' is-expired' : '')+'">'
+      + '<div class="detail-round-name">'+escapeHtml(String(num))+'　'+escapeHtml(displayText(name))
+      + (label ? '<span class="detail-round-expired">'+escapeHtml(uiT(label))+'</span>' : '')+'</div>'
+      + (elig ? '<p>'+escapeHtml(uiT('資格'))+(expired ? '（'+escapeHtml(uiT(label))+'）' : '')+'：'+escapeHtml(displayText(elig))+'</p>' : '')
+      + (range ? '<p class="detail-round-deadline"><b>'+escapeHtml(rangePrefix)+escapeHtml(range)+(tzLabel ? ' · '+escapeHtml(tzLabel) : '')+'</b></p>' : '')
+      + (note ? '<p class="detail-round-note">'+escapeHtml(displayText(note))+'</p>' : '')
       + (lottery ? '<p>'+escapeHtml(uiT('結果／入金'))+'：'+escapeHtml(displayText(result || uiT('官方未公布')))+'</p>' : '')
       + '</div>';
   }).join('');
+}
+function renderSessionQuota(ev){
+  // 子場次名額分項（如 IVE 日本 ①每成員 15 名、②③④ 官方未公布）此前只在
+  // sessions/desc 資料裡、詳情不渲染；在此逐項明寫，不補未公布數字。
+  const list = ev && Array.isArray(ev.sessions) ? ev.sessions.filter(x => x && typeof x === 'object') : [];
+  if(!list.length) return '';
+  const rows = list.map(x => {
+    const label = skeletonText(x.label);
+    const note = skeletonText(x.note);
+    if(!label && !note) return '';
+    return '<li>'+escapeHtml(displayText([label, note].filter(Boolean).join(' · ')))+'</li>';
+  }).filter(Boolean).join('');
+  if(!rows) return '';
+  return '<div class="detail-session-quota"><p><b>'+escapeHtml(uiT('子場次與名額'))+'</b></p><ul>'+rows+'</ul></div>';
 }
 function detailStepItems(ev){
   if(Array.isArray(ev && ev.steps)) return ev.steps.filter(x => skeletonText(x)).map(x => skeletonText(x));
@@ -3088,6 +3149,8 @@ function renderDetailSkeleton(ev){
     const bits = [];
     const desc = skeletonText(ev.desc);
     if(desc) bits.push('<p class="detail-legacy" data-skel="legacy">'+escapeHtml(displayText(desc))+'</p>');
+    const quota = renderSessionQuota(ev);
+    if(quota) bits.push(quota);
     const official = officialEntryHtml(ev);
     if(official) bits.push('<section class="detail-skel" data-skel="official"><h4><span class="e3-sec-num">04</span> '+escapeHtml(uiT('官方入口'))+'</h4>'+official+'</section>');
     const src = detailSourceLine(ev);
@@ -3097,17 +3160,21 @@ function renderDetailSkeleton(ev){
   const sections = [];
   const status = eventStatusLabel(ev);
   const next = nextDeadlineOf(ev, today);
-  if(status || next){
+  const expired = next ? null : latestExpiredDeadlineOf(ev, today);
+  if(status || next || expired){
     const bits = [];
     if(status) bits.push('<p>'+escapeHtml(uiT('狀態'))+'：'+escapeHtml(status)+'</p>');
-    if(next) bits.push('<p>'+escapeHtml(uiT('下一節點'))+'：'+escapeHtml(next.name)+' · '+escapeHtml([next.date, next.time].filter(Boolean).join(' '))+(next.timezone && !isPlaceholderText(next.timezone) ? ' · '+escapeHtml(next.timezone) : '')+'</p>');
+    if(next) bits.push('<p>'+escapeHtml(uiT('下一節點'))+'：'+escapeHtml(next.name)+' · '+escapeHtml([next.date, next.time, deadlineTzLabel(next.timezone)].filter(Boolean).join(' '))+'</p>');
+    if(expired) bits.push('<p>'+escapeHtml(expired.name)+' · '+escapeHtml([expired.date, expired.time, deadlineTzLabel(expired.timezone)].filter(Boolean).join(' '))+'</p>');
     sections.push('<section class="detail-skel" data-skel="status"><h4><span class="e3-sec-num">01</span> '+escapeHtml(uiT('狀態與下一節點'))+'</h4>'+bits.join('')+'</section>');
   }
   const eligibility = skeletonText(ev.eligibility);
   const rounds = renderLotteryRounds(ev, today);
-  if(eligibility || rounds){
+  const quota = renderSessionQuota(ev);
+  if(eligibility || rounds || quota){
     const bits = [];
     if(eligibility) bits.push('<p class="detail-elig-sum">'+escapeHtml(displayText(eligibility))+'</p>');
+    if(quota) bits.push(quota);
     if(rounds) bits.push(rounds);
     sections.push('<section class="detail-skel" data-skel="eligibility"><h4><span class="e3-sec-num">02</span> '+escapeHtml(uiT('資格與抽選'))+'</h4>'+bits.join('')+'</section>');
   }
@@ -3553,7 +3620,7 @@ function renderCalendar(selectFirst=false){
     bar.innerHTML=`<small>${uiT('下一個截止')}</small>
       <button data-open-detail="${escapeHtml(ev.id)}">
         <b>${escapeHtml(node.date.slice(5).replace('-','.'))} ${escapeHtml(node.time)}
-          <small>${escapeHtml(node.timezone)}</small></b>
+          <small>${escapeHtml(deadlineTzLabel(node.timezone))}</small></b>
         <span>${escapeHtml(eventArtistKey(ev))} · ${escapeHtml(node.name)}</span>
       </button>`;
   }

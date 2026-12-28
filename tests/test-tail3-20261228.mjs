@@ -19,5 +19,5 @@ t('發布 return=representation 回讀驗證', submit.includes("Prefer:'return=r
 t('GoatCounter 掛載點註解在', idx.includes('GoatCounter 掛載點（預留，未啟用）'));
 t('無真 GoatCounter 腳本載入（註解示例不算）', !idx.replace(/<!--[\s\S]*?-->/g,'').includes('gc.zgo.at'));
 // SW
-t('SW v67', sw.includes("chasing-v72"));
+t('SW v67', sw.includes("chasing-v73"));
 console.log(`\n${n-f}/${n} PASS`); process.exit(f?1:0);
