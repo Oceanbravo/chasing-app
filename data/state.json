@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-28T00:47:52.459Z",
-  "eventsSHA256": "233cdb9f9c61ad94c73667816ae0aea2756f27b4aa24b3fcb42ef27eb404e1eb",
+  "updatedAt": "2026-12-28T01:02:57.092Z",
+  "eventsSHA256": "211e019b44c45c675a9559326fb0d274e511e9222611c18604afb2057d9cc712",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -283,12 +283,11 @@
       "status": "empty",
       "count": 0
     },
-    "fetchTwiceNotice": {
-      "errors": [
-        "TWICE 官网 Notice 抓取失败，跳过： HTTP 403"
-      ],
+    "fetchAespaJapan": {
+      "errors": [],
       "partialErrors": [],
-      "status": "failed"
+      "status": "ok",
+      "count": 7
     },
     "fetchStarship": {
       "errors": [],
@@ -296,17 +295,11 @@
       "status": "empty",
       "count": 0
     },
-    "fetchAespaJapan": {
+    "fetchTwiceNotice": {
       "errors": [],
       "partialErrors": [],
-      "status": "ok",
-      "count": 7
-    },
-    "fetchIveJapan": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "ok",
-      "count": 2
+      "status": "empty",
+      "count": 0
     },
     "fetchBerrizCalendar": {
       "errors": [],
@@ -314,11 +307,17 @@
       "status": "ok",
       "count": 39
     },
+    "fetchIveJapan": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "ok",
+      "count": 2
+    },
     "fetchBerrizNotices": {
       "errors": [],
       "partialErrors": [],
       "status": "ok",
-      "count": 18
+      "count": 16
     },
     "fetchKopis": {
       "errors": [],
