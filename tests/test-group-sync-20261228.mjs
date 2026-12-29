@@ -1,6 +1,7 @@
 // 全站团体筛选同步（2026-12-28）：白名单六组 IVE/i-dle/KiiiKiii/IU/aespa/NAYEON，
 // TWICE 团体移除、FanHub 成员行删「只看團體」。逐处守：首页/活动/搜索/侧栏(visibleStars)、
 // 日历(CAL_ARTISTS)、FanHub 筛选(fan-spots)、发帖选团体(fanhub-submit)、关注(profile-cloud)、目录(catalog)。
+import {currentCache} from './support/snapshot.mjs';
 import fs from 'node:fs';
 const rd = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let pass = 0, fail = 0;
@@ -32,6 +33,6 @@ t('catalog followable 六组', cat.includes("['ive','i-dle','kiiikiii','iu','aes
 t('筛选名单无 TWICE', ![fan, sub, pc, cat].some(s => /TWICE/.test(s)));
 t('FanHub 成员行改成員', fan.includes("t('成員')") && !fan.includes('全部成員'));
 t('语言包成員条目', lang.includes('"成員":["成员", "Members", "멤버"]') && !lang.includes('全部成員'));
-t('SW v66', sw.includes("'chasing-v74'"));
+t('SW 快取版本', currentCache(sw));
 console.log(`\n${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

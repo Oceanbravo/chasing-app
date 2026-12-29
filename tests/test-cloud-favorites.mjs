@@ -1,5 +1,6 @@
 // 雲端登入＋收藏同步靜態契約（2026-12-21）。真請求形狀/UI 路徑由 Mock 攔截冒煙驗；
 // 真帳號端到端 NOT RUN（需創始人確認信）。後端真測：user_favorites 4 欄、RLS 本人、autoconfirm=false。
+import {currentCache} from './support/snapshot.mjs';
 import {readFileSync} from 'node:fs';
 const rd=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 let n=0,f=0; const t=(name,c,x='')=>{n++;if(!c){f++;console.log('FAIL',name,x);}};
@@ -25,7 +26,7 @@ t('世代守衛擋登出後舊結果',js.includes('gen!==generation'));
 t('入口：側邊欄+我的頭像層，設定頁無帳號表單',idx.includes('data-cloud-entry')&&idx.includes('cloudProfileEntry')&&!idx.includes('id="uiV2Account"')
   &&idx.includes('data-me-open')&&js.includes('openAccountLayer')&&js.includes('使用密碼登入')&&!js.includes('cloud-login-big')&&!js.includes('id="cloudAuthForm"'));
 t('coordination 讓位真雲端',rd('assets/ui-v2-coordination.js').includes('window.ChasingCloud'));
-t('SW v55+CORE+私人排除',sw.includes("'chasing-v74'")&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
+t('SW 快取版本+CORE+私人排除',currentCache(sw)&&sw.includes('./assets/cloud-favorites.js')&&sw.includes("req.headers.has('Authorization')"));
 t('登出刊頭不帶暱稱、保存頭像要雲端確認',js.includes("session?nicknameNow():''")&&js.includes('result?.cloud')
   &&!js.includes("layerNotice(t('已儲存'),'ok')"));
 t('詳情/設定文案跟上真功能',idx.includes('登入後同步雲端')&&!idx.includes('帳號與雲端同步不可用'));
