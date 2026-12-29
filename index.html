@@ -1667,17 +1667,12 @@ const VERIFIED_20261223_IDS = new Set(['ive-sbs-1224',
   'ive-encore-0129',
   'ive-encore-0130',
   'ive-encore-0131',
-  'aespa-20270306-synk-complaexity-japan-tokyo',
-  'aespa-20270307-synk-complaexity-japan-tokyo',
-  'aespa-20270403-synk-complaexity-japan-osaka',
-  'aespa-20270404-synk-complaexity-japan-osaka',
   'auto-ivejp-OF10449-2027-07-03',
   'auto-ivejp-OF10449-2027-07-04']);
 const VERIFIED_20261224_IDS = new Set(['ive-fansign-hellolive-1227']);
-// 創始人限定簽核 5 筆（鏡像 assets/founder-approved.mjs 台帳，只作信任標示）。
-const FOUNDER_APPROVED_IDS = new Set(['aespa-20270306-synk-complaexity-japan-tokyo',
-  'aespa-20270307-synk-complaexity-japan-tokyo','aespa-20270403-synk-complaexity-japan-osaka',
-  'aespa-20270404-synk-complaexity-japan-osaka','nayeon-mg-tokyo-20270123']);
+// 創始人限定簽核公開列（鏡像 assets/founder-approved.mjs 公開台帳，只作信任標示；
+// HOLD 列不在公開產物，身份守衛見 ChasingHold）。
+const FOUNDER_APPROVED_IDS = new Set(['nayeon-mg-tokyo-20270123']);
 function trustInfo(ev){
   // 來源／核實狀態只按現有欄位派生，不冒充：存檔未二核如實標；未來 12 筆以 2026-12-23 逐場核實為準。
   if(!ev || typeof ev !== 'object') return { source:'待核實', status:'待核實' };
@@ -2091,7 +2086,7 @@ function renderHomeChrome(){
     const cities = [];
     const seen = new Set();
     (ChasingDatabase.events || []).forEach(ev => {
-      if(!ev || REMOVED_EVENT_IDS.has(ev.id)) return;
+      if(!ev || REMOVED_EVENT_IDS.has(ev.id) || isHoldEventId(ev.id)) return;
       if(safeDateSep(ev.date,'-') < today) return;
       if(artist && !eventMatchesStarFilter(ev)) return;
       const en = cityEnglish(ev.city);
@@ -2209,8 +2204,10 @@ function renderFilterOptions(){
 /* ---------- 行程列表 ---------- */
 // 本機快照按原始文字 ID 儲存，絕不回填共享清單或推測時區。
 const savedKey = 'chasing-local-favorites-v1';
-/* 2026-12-21 aespa 四場拆筆：舊 1 筆收藏/深鏈指向東京 3/6 筆（快照內容已過時，改以現行資料為準）。 */
-const EVENT_ID_MIGRATIONS = { 'aespa-japan-dome-2027-general':'aespa-20270306-synk-complaexity-japan-tokyo' };
+/* HOLD 期間舊收藏/深鏈身份原樣保留（不遷移到公開 ID、不顯示內容）；
+   身份比對走 assets/founder-approved.mjs 的同一份 ChasingHold 雜湊守衛。 */
+const EVENT_ID_MIGRATIONS = {};
+function isHoldEventId(id){ return !!(window.ChasingHold && window.ChasingHold.isHoldEventId(id)); }
 function migrateEventId(id){ return EVENT_ID_MIGRATIONS[id] || id; }
 /* 2026-12-21 清假輪退回修改：已下架（來源未核實）id。舊 events/收藏快照/雲端都不得
    把它們當行程帶回；收藏只留 id，MY PLAN 明示已下架可移除。
@@ -2248,6 +2245,7 @@ function toggleSaved(id){
   try{
     const next = readSaved();
     if(next.has(id)) next.delete(id);
+    else if(isHoldEventId(id)) throw Error();
     else {
       const item = ChasingDatabase.events.find(e=>e.id===id);
       if(!validScheduleItem(item)) throw Error();
@@ -2270,11 +2268,7 @@ function resetEventFilters(){
 // 只有獨立核准的逐活動證據可升級標籤；不信任載荷自行宣告的身份。
 const entryEvidence = new Map([
  // 創始人限定簽核筆的逐筆入口證據（不放寬域名白名單）：
- // aespa 一般先行已於 2026-12-20 截止，四筆只指官網公告（不留死抽選入口）；NAYEON 指 TWICE 日本官方公告。
- ['aespa-20270306-synk-complaexity-japan-tokyo',{date:'2027-03-06',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
- ['aespa-20270307-synk-complaexity-japan-tokyo',{date:'2027-03-07',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
- ['aespa-20270403-synk-complaexity-japan-osaka',{date:'2027-04-03',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
- ['aespa-20270404-synk-complaexity-japan-osaka',{date:'2027-04-04',url:'https://aespa-official.jp/news/dometour2027-general/',artist:'aespa',kind:'official'}],
+ // NAYEON 指 TWICE 日本官方公告；HOLD 列不留公開入口證據。
  ['nayeon-mg-tokyo-20270123',{date:'2027-01-23',url:'https://www.twicejapan.com/news/detail/2059',artist:'TWICE',kind:'official'}],
  ['ive-pubg-1202',{date:'2026-12-02',url:'https://www.youtube.com/watch?v=fGXETh7z86I',artist:'IVE',kind:'official'}],
  // ASEA：組委會直頁未直核到，不掛 trot 排名頁冒充官方公告；官方入口待核。
@@ -2440,7 +2434,7 @@ function buildEventICS(ev, now){
 // 收藏只留 id：詳情/分享/匯出永遠以站上現行資料為準，已下架 id 不渲染行程。
 function selectedEvent(id, preferSnapshot){
   id = migrateEventId(id);
-  if(REMOVED_EVENT_IDS.has(id)) return undefined;
+  if(REMOVED_EVENT_IDS.has(id) || isHoldEventId(id)) return undefined;
   return ChasingDatabase.events.find(e=>e.id===id);
 }
 function downloadEventICS(id, preferSnapshot){
@@ -2487,7 +2481,7 @@ function applyTickets(data){
   return true;
 }
 function validNode(n,now){
-  return n && ticketState(n,now) && liveProof(ChasingDatabase.events.find(e=>e.id===n.eventId));
+  return n && !isHoldEventId(n.eventId) && ticketState(n,now) && liveProof(ChasingDatabase.events.find(e=>e.id===n.eventId));
 }
 // 離線、刷新和失效時同時清除已打開詳情的舊節點。
 function clearProof(){
@@ -2521,7 +2515,7 @@ function ticketDualTime(node){
   return '首爾 ' + f('Asia/Seoul') + ' · 中國 ' + f('Asia/Shanghai');
 }
 function ticketNodesFor(ev, now){
-  return TICKET_NODES.filter(n => liveProof(ev) && n.eventId === ev.id && ticketState(n, now));
+  return TICKET_NODES.filter(n => !isHoldEventId(ev && ev.id) && !isHoldEventId(n.eventId) && liveProof(ev) && n.eventId === ev.id && ticketState(n, now));
 }
 function ticketHtml(ev, now){
   return ticketNodesFor(ev, now).map(function(n){
@@ -2724,6 +2718,11 @@ let __chasingHashOpened = '';
 function openEventFromHash(){
   const id = parseEventHash(typeof location !== 'undefined' ? location.hash : '');
   if(!id || id === __chasingHashOpened) return;
+  if(isHoldEventId(migrateEventId(id))){
+    __chasingHashOpened = id;
+    toast(uiT('這場活動暫時無法顯示'));
+    return;
+  }
   const ev = (window.ChasingDatabase?.events || []).find(e=>e.id===id);
   if(!ev) return; // 資料未到或 id 不存在：正常顯示首頁，資料到後會再試
   __chasingHashOpened = id;
@@ -2742,7 +2741,7 @@ function renderEvents(keepPage=false){
   try{ renderTicketBanner(); }catch(_){} // 行程/開票資料誰先到都刷一次橫幅
   if(!keepPage) visibleCount=20;
   const only=document.getElementById('favoritesOnly').checked;
-  const pool=ChasingDatabase.events.filter(e=>!REMOVED_EVENT_IDS.has(e.id) && (!only || saved.has(e.id)));
+  const pool=ChasingDatabase.events.filter(e=>!REMOVED_EVENT_IDS.has(e.id) && !isHoldEventId(e.id) && (!only || saved.has(e.id)));
   const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const scope = document.getElementById('filterScope')?.value || '';
   const sourceToday = shanghaiToday();
@@ -3049,7 +3048,7 @@ function deadlineRemainText(node, now){
 function homeDeadlinePool(){
   const events = (typeof ChasingDatabase !== 'undefined' && Array.isArray(ChasingDatabase.events))
     ? ChasingDatabase.events : [];
-  return events.filter(e => e && !REMOVED_EVENT_IDS.has(e.id) && (!state.filterStars.length || eventMatchesStarFilter(e)));
+  return events.filter(e => e && !REMOVED_EVENT_IDS.has(e.id) && !isHoldEventId(e.id) && (!state.filterStars.length || eventMatchesStarFilter(e)));
 }
 function deadlineTzLabel(tz){
   const t=String(tz||'').trim();
@@ -3327,6 +3326,7 @@ function detailTimezoneLabel(ev){
   return tz;
 }
 function openDetail(id, preferSnapshot){
+  if(isHoldEventId(migrateEventId(id))){ toast(uiT('這場活動暫時無法顯示')); return; }
   const ev=selectedEvent(id, preferSnapshot);
   const active=ChasingDatabase.events.includes(ev);
   if(!ev){ toast(uiT('找不到該行程')); return; }
@@ -3540,7 +3540,7 @@ function buildCalIcs(events,todayStr){
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CHASING//Calendar//ZH','CALSCALE:GREGORIAN'];
   const now=calIcsStamp(new Date());
   for(const ev of events){
-    if(!ev || !parseSafeDate(ev.date) || ev.date<todayStr) continue;
+    if(!ev || isHoldEventId(ev.id) || !parseSafeDate(ev.date) || ev.date<todayStr) continue;
     const title=`${eventArtistKey(ev)} ${ev.shortTitle||ev.title||''}`.trim();
     const timeMatch=String(ev.time||'').match(/(\d{1,2}):(\d{2})/);
     lines.push('BEGIN:VEVENT',`UID:${ev.id}@chasing`,`DTSTAMP:${now}`,`SUMMARY:${calIcsEscape(title)}`);
@@ -3561,7 +3561,7 @@ function buildCalIcs(events,todayStr){
   return lines.join('\r\n');
 }
 function downloadCalIcs(){
-  const events=(ChasingDatabase.events||[]).filter(ev=>ev&&!REMOVED_EVENT_IDS.has(ev.id)&&calEventVisible(ev));
+  const events=(ChasingDatabase.events||[]).filter(ev=>ev&&!REMOVED_EVENT_IDS.has(ev.id)&&!isHoldEventId(ev.id)&&calEventVisible(ev));
   const ics=buildCalIcs(events,shanghaiToday());
   const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
   const url=URL.createObjectURL(blob);
@@ -3607,7 +3607,7 @@ function calendarDeadline(events){
     ?a.instant-b.instant:a.node.sort.localeCompare(b.node.sort))[0];
 }
 function renderCalendar(selectFirst=false){
-  const events=(ChasingDatabase.events||[]).filter(ev=>ev&&!REMOVED_EVENT_IDS.has(ev.id)&&calEventVisible(ev));
+  const events=(ChasingDatabase.events||[]).filter(ev=>ev&&!REMOVED_EVENT_IDS.has(ev.id)&&!isHoldEventId(ev.id)&&calEventVisible(ev));
   const byDate=new Map();
   for(const ev of events){
     const p=parseSafeDate(ev.date);
@@ -3779,7 +3779,7 @@ function changeAvatar(input){
 
 /* ---------- 数据导出 / 重置 ---------- */
 function exportDatabase(){
-  const data = JSON.stringify({ stars: ChasingDatabase.stars, events: ChasingDatabase.events }, null, 2);
+  const data = JSON.stringify({ stars: ChasingDatabase.stars, events: ChasingDatabase.events.filter(e=>!isHoldEventId(e.id)) }, null, 2);
   const blob = new Blob([data], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3808,7 +3808,7 @@ function saveDatabase(){
   try{
     localStorage.setItem(DB_KEY, JSON.stringify({
       stars: ChasingDatabase.stars,
-      events: ChasingDatabase.events,
+      events: ChasingDatabase.events.filter(e=>!isHoldEventId(e.id)),
       savedAt: new Date().toISOString()
     }));
   }catch(_){
@@ -3845,12 +3845,19 @@ function loadDatabase(){
     // 清假前版本（或無版本）的本機 events 整份丟棄：含下架筆/舊文案，離線或抓取
     // 失敗時也不得顯示，等站上資料載入覆蓋；清假後寫入的快取才可離線用，且仍濾下架 id。
     const staleVersion = localStorage.getItem('chasing-db-ver') !== DB_VERSION;
-    if(Array.isArray(data.events) && !staleVersion)
+    // HOLD 守衛未載入時不信任本機舊列（fail-closed，等共享資料重載）；
+    // 守衛在場時濾掉 HOLD 列並立即寫回，舊內容不只是不顯示、是真的清掉。
+    const holdGuardReady = !!(window.ChasingHold && window.ChasingHold.isHoldEventId);
+    const hadHoldRows = Array.isArray(data.events) && holdGuardReady && data.events.some(e => isHoldEventId(e.id));
+    if(Array.isArray(data.events) && !staleVersion && holdGuardReady)
       ChasingDatabase.events = data.events.filter(e => !REMOVED_EVENT_IDS.has(e.id)
+        && !isHoldEventId(e.id)
         && !(e.id in EVENT_ID_MIGRATIONS));
+    else if(Array.isArray(data.events) && !holdGuardReady)
+      ChasingDatabase.events = [];
     state.dbCorruptLocked = false;
     try{
-      if(hadLegacy || localStorage.getItem('chasing-db-ver') !== DB_VERSION){
+      if(hadLegacy || hadHoldRows || localStorage.getItem('chasing-db-ver') !== DB_VERSION){
         saveDatabase();
         localStorage.setItem('chasing-db-ver', DB_VERSION);
       }
@@ -3967,7 +3974,7 @@ function loadSharedEvents(){
       const dateEl = document.getElementById('dataUpdatedAt');
       if(dateEl) dateEl.textContent = dataDateText();
       var prevEvents = ChasingDatabase.events;
-      ChasingDatabase.events = data.events;
+      ChasingDatabase.events = data.events.filter(e=>!isHoldEventId(e.id));
       try{
         renderStars(); renderFilterOptions(); renderChips(); renderHomeChrome();
         renderEvents();
@@ -4077,6 +4084,7 @@ document.addEventListener('DOMContentLoaded', init);
 <script src="assets/profile-cloud.js"></script>
 <script src="assets/event-tips.js"></script>
 <script src="assets/me-settings.js"></script>
+<script type="module" src="./assets/founder-approved.mjs"></script>
 <script type="module" src="./assets/catalog.mjs"></script>
 <script>
 if ('serviceWorker' in navigator) {
@@ -4098,7 +4106,25 @@ if ('serviceWorker' in navigator) {
       if(reloading) return;
       if(prompted && document.querySelector('#swUpdateBar button')?.disabled){ reloading = true; location.reload(); }
     });
+    // 離線就緒狀態（REPAIR-03）：向 SW 查詢快取完整性，數據不完整時
+    // ready=false，絕不宣稱可離線。狀態暴露於 dataset 與全域變量供驗證。
+    function applyOfflineReady(msg){
+      if(!msg || msg.type !== 'CHASING_OFFLINE_READY') return;
+      window.__CHASING_OFFLINE_READY__ = msg;
+      document.documentElement.dataset.offlineReady = msg.ready ? 'true' : 'false';
+    }
+    navigator.serviceWorker.addEventListener('message', function(e){ applyOfflineReady(e.data); });
+    function queryOfflineReady(){
+      var sw = navigator.serviceWorker.controller;
+      if(!sw || typeof MessageChannel === 'undefined') return;
+      var ch = new MessageChannel();
+      ch.port1.onmessage = function(e){ applyOfflineReady(e.data); };
+      sw.postMessage({type:'CHASING_OFFLINE_READY_QUERY'}, [ch.port2]);
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', queryOfflineReady);
     navigator.serviceWorker.register('sw.js').then(function(reg){
+      queryOfflineReady();
+      if(reg.active) queryOfflineReady();
       if(reg.waiting) promptUpdate(reg);
       reg.addEventListener('updatefound', function(){
         var worker = reg.installing; if(!worker) return;
