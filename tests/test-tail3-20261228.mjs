@@ -1,4 +1,5 @@
 // 施工3尾巴回歸（2026-12-28）：{title}佔位符 / FanHub分頁+發布回讀 / GoatCounter掛載點 / SW版號
+import {currentCache} from './support/snapshot.mjs';
 import {readFileSync} from 'node:fs';
 const R=new URL('../',import.meta.url), rd=p=>readFileSync(new URL(p,R),'utf8');
 let n=0,f=0; const t=(name,c,x='')=>{n++;console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`);if(!c)f++;};
@@ -18,5 +19,5 @@ t('發布 return=representation 回讀驗證', submit.includes("Prefer:'return=r
 // f) GoatCounter 已啟用（2026-12-29 Kamen 批准，oceanbravo）
 t('GoatCounter oceanbravo 腳本啟用', idx.replace(/<!--[\s\S]*?-->/g,'').includes('data-goatcounter="https://oceanbravo.goatcounter.com/count"')&&idx.includes('gc.zgo.at/count.js'));
 // SW
-t('SW v76', sw.includes("chasing-v76"));
+t('SW 快取版本', currentCache(sw));
 console.log(`\n${n-f}/${n} PASS`); process.exit(f?1:0);

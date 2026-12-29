@@ -1,5 +1,6 @@
 // 六件套驗收測試（2026-12-26）：時間軸預設全部+獨立藝人篩選、活動預設時間軸、
 // 底欄「我的」未讀紅點、應用內通知橫幅、深色模式真接+手繪SVG三選、Google登入。
+import {currentCache} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -86,8 +87,8 @@ t('Google 登入按鈕與 redirectTo 當前源',
   && cloud.includes('location.origin+location.pathname')
   && cloud.includes('cloudGoogleBtn'));
 
-// SW v55
-t('SW 升至 chasing-v74', sw.includes("'chasing-v74'"));
+// SW 快取版本
+t('SW 快取版本', currentCache(sw));
 
 console.log(`\n${n - f}/${n}`);
 process.exit(f ? 1 : 0);

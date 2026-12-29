@@ -1,5 +1,6 @@
 // 圓桌123第3項（2026-12-28）：A 過期節點自動已截止標籤+過去時描述
-// B 票根時區空白顯「官方未明示時區」 C IVE日本01-16/17名額分項渲染 SW v74（退回3項修）
+// B 票根時區空白顯「官方未明示時區」 C IVE日本01-16/17名額分項渲染 SW 快取版本（退回3項修）
+import {currentCache} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -110,5 +111,5 @@ t('F 前綴分類', api.expiredNodePrefix('粉丝俱乐部预售申请') === '�
 t('F 渲染不再一律申請已截止', !idx.includes("label === '已截止' ? '申請已截止'"));
 
 t('venues 16 館', venues.length === 16, String(venues.length));
-t('SW v74', sw.includes("'chasing-v74'") && !sw.includes("'chasing-v73'"));
+t('SW 快取版本', currentCache(sw) && !sw.includes("'chasing-v73'"));
 console.log(`\n${n - f}/${n} PASS`); process.exit(f ? 1 : 0);

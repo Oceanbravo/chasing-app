@@ -1,5 +1,6 @@
 // 創始人限定簽核真檔測試（2026-12-21 清假輪：aespa 四場拆筆＋NAYEON＝5 筆；2026-12-24 創始人確認拆四筆在簽核範圍內）。
 // 執行：node tests/test-founder-approved.mjs ；任何失敗非零退出。
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import { readFileSync } from "node:fs";
 import { PUBLISHED_SNAPSHOT_SOURCE_ID, updatePublicCatalog } from "../data-layer/adapter.mjs";
 import { FOUNDER_DECISION, FOUNDER_LEDGER, uiArtistIds, validateFounderApproved } from "../assets/founder-approved.mjs";
@@ -26,8 +27,9 @@ const approved = validateFounderApproved(file);
 t("真檔整份校驗通過", Array.isArray(approved) && approved.length === 5);
 
 // ---- 經 ALLOW＋台帳閘門
+const exactCatalog = (response, name) => response.ok && matchesRoster(response.catalog.events, name, "eventId");
 const result = run(approved, [FOUNDER_DECISION.decisionId]);
-t("catalog ＝ 181 legacy ＋ 5 簽核候選", result.ok && result.catalog.events.length === 186,
+t("catalog ＝ 現行 legacy ＋ 5 簽核候選", exactCatalog(result,"combined"),
   `${result.ok} ${result.catalog?.events.length}`);
 t("legacy ID 全保留", snapshot.events.every(r => result.catalog.events.some(e => e.eventId === r.id)));
 t("withheld 不含簽核筆", !result.catalog.withheld.some(w => ledgerIds.includes(w.eventId)));
@@ -45,10 +47,10 @@ const badProof = clone(file); badProof.events[1].admissionProof.decisionId = "FO
 t("proof 不符 → 整檔不採用", validateFounderApproved(badProof) === null);
 const missing = clone(file); missing.events.pop();
 t("少一筆 → 整檔不採用", validateFounderApproved(missing) === null);
-t("無台帳 → ALLOW 全擋、只剩 181", run(approved, null).catalog.events.length === 181);
-t("台帳 decisionId 不符 → 全擋", run(approved, ["OTHER-DECISION"]).catalog.events.length === 181);
+t("無台帳 → ALLOW 全擋、只剩原 ID", exactCatalog(run(approved, null), "legacy"));
+t("台帳 decisionId 不符 → 全擋", exactCatalog(run(approved, ["OTHER-DECISION"]), "legacy"));
 t("PENDING 形狀進閘門也擋",
-  run(approved.map(e => ({ ...e, admission: "PENDING_REVIEW" })), [FOUNDER_DECISION.decisionId]).catalog.events.length === 181);
+  exactCatalog(run(approved.map(e => ({ ...e, admission: "PENDING_REVIEW" })), [FOUNDER_DECISION.decisionId]), "legacy"));
 
 // ---- NAYEON solo 與 UI 投影
 const nayeon = result.catalog.events.find(e => e.eventId === "nayeon-mg-tokyo-20270123");
@@ -73,8 +75,8 @@ t("5 顯示列過等效校驗、無 admission 欄、star 合法",
   [...aespaAll, nayeon].every(e => validRow(e.legacy) && !("admission" in e.legacy)
     && ["IVE", "aespa", "TWICE"].includes(e.legacy.star)));
 t("併後陣列可當公開快照重驗（離線恢復）",
-  updatePublicCatalog(null, { sourceId: PUBLISHED_SNAPSHOT_SOURCE_ID,
-    data: { events: [...snapshot.events, ...aespaAll.map(e => e.legacy), nayeon.legacy] } }).catalog.events.length === 186);
+  exactCatalog(updatePublicCatalog(null, { sourceId: PUBLISHED_SNAPSHOT_SOURCE_ID,
+    data: { events: [...snapshot.events, ...aespaAll.map(e => e.legacy), nayeon.legacy] } }), "combined"));
 const aespaText = JSON.stringify(aespaAll.map(e => e.legacy)), nayeonText = JSON.stringify(nayeon.legacy);
 t("aespa 四筆明列四場／已截止／未明示時區／票價／無死抽選入口",
   ["2027-03-06","2027-03-07","2027-04-03","2027-04-04","東京ドーム","京セラドーム大阪",
@@ -97,9 +99,9 @@ for (const [e, url, kind] of [
 }
 t("visibleStars 改資料驅動、不再寫死三團", html.includes("function visibleStars()") && html.includes("eventArtistKey") && !html.includes("['IVE','aespa','TWICE'].includes(s.name)"));
 const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-t("SW v55 且簽核檔 no-store", sw.includes("'chasing-v74'") && sw.includes("/data/founder-approved.json"));
-t("events.json 181 筆多團白名單、無 vote_url、隔離 2 筆不在",
-  snapshot.events.length === 181 && snapshot.events.every(r => ["IVE","i-dle","KiiiKiii","IU"].includes(r.star) && !("vote_url" in r))
+t("SW 快取版本 且簽核檔 no-store", currentCache(sw) && sw.includes("/data/founder-approved.json"));
+t("events.json 現行 ID 多團白名單、無 vote_url、隔離 2 筆不在",
+  matchesRoster(snapshot.events,"legacy") && snapshot.events.every(r => ["IVE","i-dle","KiiiKiii","IU"].includes(r.star) && !("vote_url" in r))
   && !snapshot.events.some(r => ["ive-sg-1223","ive-minive-hk-1204"].includes(r.id)));
 
 console.log(`\n${pass} PASS / ${fail} FAIL`);

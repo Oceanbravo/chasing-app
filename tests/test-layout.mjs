@@ -1,4 +1,5 @@
 // 佈局修正＋FanHub 測試（2026-12-21）：側邊欄／手機底欄結構、FanHub 彙總純函數、舊 ugc 不復活。
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import {readFileSync} from 'node:fs';
 const R=new URL('../',import.meta.url), rd=p=>readFileSync(new URL(p,R),'utf8');
 let n=0,f=0; const t=(name,c,x='')=>{n++;console.log(`${c?'PASS':'FAIL'} ${name}${c?'':' :: '+x}`);if(!c)f++;};
@@ -11,7 +12,7 @@ const pure=js.split('FAN-SPOTS-LOGIC-START')[1].split('FAN-SPOTS-LOGIC-END')[0].
 const L=new Function(pure+';return {fanHubRows,fanFeedPosts,fanPostCardHtml,validateFanSpots};')();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tt=(k,v)=>v?k.replace(/\{(\w+)\}/g,(s,x)=>String(v[x]??s)):k;
-const NOW=new Date(2026,11,21,2,0);
+const NOW=new Date('2026-12-23T02:00:00+08:00');
 
 // 載入順序：layout.css 必須在 coordination 之後（根因就是後載入蓋掉底欄）
 t('layout.css 最後載入',html.indexOf('assets/layout.css')>html.indexOf('assets/ui-v2-coordination.css')
@@ -34,9 +35,12 @@ t('當前頁墨黑',css.includes('.tabbar button.active{color:var(--ink,#16130E)
 t('設定高亮我的、藝人高亮首頁、舊場館進活動地圖',html.includes("if(page==='lineup') return 'discover'")
   &&html.includes("if(page==='spots') return 'calendar'")
   &&html.includes("if(page==='settings') return 'profile'"));
-t('我的頁行式目錄：收藏唯一入口＋設定，無四方塊',html.includes('class="e3-index"')
-  &&html.includes('data-me-panel="saved"')&&html.includes('data-ui-text="我的收藏"')
-  &&html.includes("onclick=\"switchPage('settings')\"")
+const profile=html.split('id="page-profile"')[1].split('id="page-settings"')[0];
+const grid=profile.split('class="me-quick-grid"')[1].split('</nav>')[0];
+t('我的頁三個快捷入口，收藏唯一，設定留在行列表',
+  [...grid.matchAll(/data-me-panel="([^"]+)"/g)].map(m=>m[1]).join() === 'saved,posts,messages'
+  &&profile.split('data-me-panel="saved"').length===2&&grid.includes('data-ui-text="我的收藏"')
+  &&profile.split('class="me-row-list"')[1].includes("onclick=\"switchPage('settings')\"")
   &&!html.includes('class="plan-links"')&&!html.includes('id="page-spots"'));
 
 // 桌面側邊欄
@@ -59,7 +63,7 @@ t('switchPage 進 fanhub 渲染',js.includes("if(page==='fanhub')mountHub()"));
 
 // 彙總純函數（真資料，物料初始空）
 const rows=L.fanHubRows([],all,NOW);
-t('未來活動全列（44 場：2026-12-27 待核分流上站 IU19/美延/KiiiKiii4 後）',rows.length===44,String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
+t('未來活動全列（含東京和澳門）',matchesRoster(rows.map(r=>r.ev),'upcomingDec23'),String(rows.length)+' '+rows.map(r=>r.ev.id).join(','));
 t('按日期排序',rows.every((r,i)=>!i||rows[i-1].dates[0]<=r.dates[0]));
 t('含 aespa 四場各一筆＋NAYEON',rows.filter(r=>r.ev.star==='aespa').length===4
   &&rows.some(r=>r.ev.id==='aespa-20270404-synk-complaexity-japan-osaka')
@@ -86,7 +90,9 @@ t('過期物料僅目錄保留，詳情下架',L.fanFeedPosts([base],[],all,late
 t('篩別場無帖',L.fanFeedPosts([base],[],all,NOW,'ive-encore-0130').length===0);
 t('XSS 轉義',!h.includes('<b>x</b>')&&h.includes('&lt;b&gt;'));
 t('未知 eventId 不串場',L.fanFeedPosts([{...base,eventId:'nope'}],[],all,NOW).length===0);
-t('我的頁最頂登入入口在目錄前',html.indexOf('id="cloudProfileEntry"')<html.indexOf('class="e3-index"'));
+t('我的頁最頂登入入口在目錄前',profile.includes('id="cloudProfileEntry"')
+  &&profile.indexOf('id="cloudProfileEntry"')<profile.indexOf('class="me-quick-grid"')
+  &&profile.indexOf('class="me-quick-grid"')<profile.indexOf('class="me-row-list"'));
 t('SW 新版提示＋SKIP_WAITING',html.includes('有新版，點此刷新')&&html.includes('updatefound')&&sw.includes('SKIP_WAITING'));
 
 // 四語＋SW
@@ -103,8 +109,11 @@ t('首頁列表狀態三檔且無待核', html.includes("uiT('待確認')") && h
 t('桌面內容容器 1080 且水印跟容器寬',css.includes('max-width:1080px')&&html.includes('function watermarkBoxWidth')
   &&html.includes('watermarkBoxWidth()')&&!html.includes('vw * 0.20')
   &&!css.includes('.content,.page,.e3-folio'));
-t('我的頁頭像刊頭 64px 與未登入狀態句',html.includes('id="meAvatar"')&&html.includes('點頭像登入，同步收藏與暱稱')
-  &&css.includes('.me-avatar')&&css.includes('width:64px;height:64px'));
+t('我的頁 96px 頭像、可登入、未登入同步提示',
+  /data-me-open aria-label="登入 \/ 註冊">\s*<span class="me-avatar" id="meAvatar"/.test(profile)
+  &&profile.includes('id="meNickname" data-ui-text="未登入"')
+  &&profile.includes('登入後可同步收藏、查看線索、帖子與消息。未登入不展示假資料。')
+  &&/#page-profile \.me-avatar\{\s*width:96px;\s*height:96px;/.test(css));
 t('設定頁去掉帳號三鈕表單',!html.includes('id="cloudEmail"')&&!html.includes('選擇頭像')&&!html.includes('id="uiV2Account"')&&html.includes('id="profileFollows"'));
 t('側欄藝人改文字加細星號、無藍圓頭像',html.includes('star-row ${on?\'active\':\'\'}')
   &&html.includes('${on?\'<span class="e3-star">*</span>\':\'\'}')
@@ -135,7 +144,7 @@ t('票根只取當前藝人未來截止，無節點則 hidden', html.includes('f
   && html.includes('eventMatchesStarFilter(e)')
   && html.includes("if(!hit){ bar.hidden = true; bar.innerHTML = '';")
   && css.includes('.e3-ticket[hidden]{display:none}'));
-t('SW v55＋layout.css CORE',sw.includes("'chasing-v74'")&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v40'"));
+t('SW 快取版本＋layout.css CORE',currentCache(sw)&&sw.includes('./assets/layout.css')&&!sw.includes("'chasing-v40'"));
 t('深色漸變固定層（iOS 不用 background-attachment:fixed）',css.includes('html[data-theme="dark"] body::before')&&css.includes('position:fixed;inset:0;z-index:-1')&&!css.includes('background-attachment:fixed;'));
-t('186 筆（events 181＋簽核 5）',all.length===186,String(all.length));
+t('現行 ID＋簽核 5',matchesRoster(all,'combined'),String(all.length));
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

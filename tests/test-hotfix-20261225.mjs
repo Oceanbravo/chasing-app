@@ -1,5 +1,6 @@
 // 真機截圖五項熱修（2026-12-25）：FanHub 標題藍、場館名單過濾去重、地圖三態、藝人名錄、PWA 安全區。
 // 不改活動資料。PWA 真機安全區不在本檔自報 PASS。
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -66,8 +67,8 @@ t('手機頂欄與底欄安全區，熱區 44px，桌面規則不套安全區',
   && !/@media\(min-width:769px\)[\s\S]*padding-top:env\(safe-area-inset-top\)/.test(css));
 t('首頁無頂欄時 CHASING 字標仍避開狀態欄',
   css.includes('body[data-page="discover"] .content{padding-top:calc(8px + env(safe-area-inset-top))}'));
-t('SW v55', sw.includes("'chasing-v74'") && !sw.includes("'chasing-v36'"));
-t('活動資料筆數未因本輪改動', all.length === 159, String(all.length));
+t('SW 快取版本', currentCache(sw) && !sw.includes("'chasing-v36'"));
+t('活動資料完整 ID 集合', matchesRoster(all,'combined'), String(all.length));
 
 console.log(`\n${n - f}/${n}`);
 process.exit(f ? 1 : 0);

@@ -37,7 +37,7 @@ t('无图无日期仍跳过', fetchSrc.includes('if (!/<img[\\s>]/i.test(bodyHtm
 const wf = readFileSync(new URL('../.github/workflows/update-events.yml', import.meta.url), 'utf8');
 t('workflow 在提交前跑通知', wf.indexOf('notify-pending.mjs') > wf.indexOf('fetch-events.mjs')
   && wf.indexOf('notify-pending.mjs') < wf.indexOf('publish-checked.sh'));
-t('webhook 走 secret 不写死', wf.includes('SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}'));
+t('投遞 HOLD 不載入 webhook 或密鑰', !wf.includes('SLACK_WEBHOOK_URL') && wf.includes('投遞 HOLD'));
 
 const curated = JSON.parse(readFileSync(new URL('../data/curated-events.json', import.meta.url), 'utf8'));
 const bj = curated.events.find(e => e.id === 'ive-fansign-yizhiyu-beijing-0123');
