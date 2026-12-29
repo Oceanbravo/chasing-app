@@ -26,6 +26,9 @@ Unless expressly stated otherwise, CHASING is an independent project and is not 
 
 The materials are provided "AS IS", without warranties of any kind, express or implied, to the maximum extent permitted by applicable law.
 
-## Permissions
+## Permissions and Contact
 
-Requests for permission to use CHASING proprietary materials must be directed to the project owner via the GitHub repository (for example, by opening an issue where enabled). See [LICENSE](LICENSE) for the full notice.
+For permission requests, licensing inquiries, copyright concerns, or business cooperation relating to CHASING, please contact:
+[chasing4u@outlook.com](mailto:chasing4u@outlook.com)
+
+All rights not expressly granted are reserved. See [LICENSE](LICENSE) for the full notice.
