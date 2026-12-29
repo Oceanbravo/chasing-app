@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-29T11:18:10.105Z",
-  "eventsSHA256": "1e9b058d50966e4693bb64c68d9d0ce675b316354a4b87b5cf4c631713093734",
+  "updatedAt": "2026-12-29T11:33:14.493Z",
+  "eventsSHA256": "1eb7b17b28efa4fe79a7ad4e555257e019a1592c4f592a943d2817fb1683bc82",
   "pendingReview": [
     {
       "id": "watch-ive-anyoung-taipei-20261229",
@@ -63,12 +63,6 @@
       ],
       "status": "failed"
     },
-    "fetchYouTube": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "empty",
-      "count": 0
-    },
     "fetchStarship": {
       "errors": [
         "Starship 官网公告源陈旧：最新公告 2026.11.04 已超45天未更新，IVE/KiiiKiii 行程不在此源（2026-12-29 实测），按 failed 告警，不记为无更新。"
@@ -82,17 +76,23 @@
       ],
       "status": "failed"
     },
-    "fetchTwiceNotice": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "empty",
-      "count": 0
-    },
     "fetchAespaJapan": {
       "errors": [],
       "partialErrors": [],
       "status": "ok",
       "count": 7
+    },
+    "fetchYouTube": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "empty",
+      "count": 0
+    },
+    "fetchTwiceNotice": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "empty",
+      "count": 0
     },
     "fetchIveJapan": {
       "errors": [],
