@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-29T10:46:43.983Z",
-  "eventsSHA256": "2887d757b35d8ac1328b64b506d9cbe7ad367e4b462a45866256d1191788763b",
+  "updatedAt": "2026-12-29T11:03:27.006Z",
+  "eventsSHA256": "5081a21e779e10202bf813073654200ac04afe3143a6bbb36ec6265c089e6a90",
   "pendingReview": [
     {
       "id": "watch-ive-anyoung-taipei-20261229",
@@ -113,17 +113,10 @@
       "count": 16
     },
     "fetchKopis": {
-      "errors": [
-        "KOPIS_KOPIS STOP API_HTTP_400"
-      ],
-      "partialErrors": [
-        {
-          "star": "fetchKopis",
-          "kind": "source-failed",
-          "error": "KOPIS_KOPIS STOP API_HTTP_400"
-        }
-      ],
-      "status": "failed"
+      "errors": [],
+      "partialErrors": [],
+      "status": "ok",
+      "count": 1
     }
   },
   "notifiedPendingIds": [
@@ -131,7 +124,6 @@
   ],
   "notifiedPartialErrorKeys": [
     "fetchIveSite|source-failed|IVE 官网抓取失败，按 failed 告警： fetch failed",
-    "fetchStarship|source-failed|Starship 官网公告源陈旧：最新公告 2026.11.04 已超45天未更新，IVE/KiiiKiii 行程不在此源（2026-12-29 实测），按 failed 告警，不记为无更新。",
-    "fetchKopis|source-failed|KOPIS_KOPIS STOP API_HTTP_400"
+    "fetchStarship|source-failed|Starship 官网公告源陈旧：最新公告 2026.11.04 已超45天未更新，IVE/KiiiKiii 行程不在此源（2026-12-29 实测），按 failed 告警，不记为无更新。"
   ]
 }
