@@ -5634,7 +5634,7 @@
       "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-01-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132,000 韩元（含税），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节，结束时间可能延后。巡演版海报已公布东京（2027-02-11 Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站对应条目。售票节点据 YES24 官方页（IdPerf 61661）核实：粉丝俱乐部认证、预售与一般售票时间及限购见本条 nodes。据 Cube Berriz 官方公告 3015 与 YES24 官方页核实。",
       "address": "YES24 LIVE HALL",
       "route": [],
-      "ticket_url": "",
+      "ticket_url": "https://m.ticket.yes24.com/Perf/Detail/PerfInfo.aspx?IdPerf=61661",
       "guide": {
         "checklist": [
           "以官方公告與售票平台最新通知为准"
@@ -5681,7 +5681,8 @@
           "timezone": "Asia/Seoul",
           "status": "已核"
         }
-      ]
+      ],
+      "eligibility": "粉丝俱乐部预售资格：NEVERLAND 于 2026-12-20 前入会者。认证时姓名与会员号须一致（生日已取消核对），须用本人 ID；一个 YES24 ID 只能绑定一个 Berriz 账号；会员须有效至演出日；预售确认后会员不可取消退款。"
     },
     {
       "id": "idle-miyeon-fancon-tokyo-0211",
