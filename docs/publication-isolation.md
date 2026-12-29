@@ -6,10 +6,26 @@ the real build is BLOCKED by design until the founder approves each file.
 Candidate rebuilt fresh from main `71465d19359d1c5d213abe9bd14f81402ed6847d`
 (includes #101/#102/#106/#107 data; #109/#110 not included), transplanting the
 REPAIR-03 mechanism from PR #100 (history of #94/#100 retained, not rewritten).
-SW `chasing-v82` (main is v81 — never downgrade, never reuse a cache name
-with different contents). Allowlist re-pinned onto this baseline: closure
+SW `chasing-v83` (main is v81, PR #111 candidate was v82 — never downgrade,
+never reuse a cache name with different contents; v81/v82 are old caches
+deleted on activate after verify). Allowlist re-pinned onto this baseline: closure
 still exactly 102 files; 64 pins drifted vs PR #100 (62 calendar ICS +
 `data/events.json` + `sw.js`), all 102 remain `pending-founder-approval`.
+
+## P0-2 integration (aespa conflict isolation, 2026-12-30)
+Single integration candidate on the PR #111 baseline applying the P0-1 fix
+(evidence PR #82): `assets/catalog.mjs` + `data-layer/adapter.mjs` isolate
+the 4 conflicting aespa events (snapshot 189 vs founder-approved ledger)
+instead of failing the whole catalog read. Visible catalog = 186
+(185 non-conflicting + 1 NAYEON); the 4 aespa events stay withheld pending
+founder decision — not approved, not published by this candidate. Offline
+precache still retains the raw 189-event snapshot; 186 is the visible layer.
+SW bumped v82 -> v83 because precached `catalog.mjs` changed. Allowlist
+re-pinned: closure still exactly 102, all 102 `pending-founder-approval`,
+0 approved, real build still BLOCKED (exit 2). Known gap: generated
+`calendar/*.ics` still contains the 4 aespa events (generator reads
+events.json); after founder approves/decides the four, ICS assets must be
+regenerated/re-pinned (and excluded if not approved) before any publish.
 
 ## Public set = runtime dependency closure (102 files)
 Derived by `scripts/build-public-release.mjs --print-closure` from the actual
@@ -58,7 +74,7 @@ never masquerade as the current build, and no partial dist is consumable.
 `publication-manifest.json` + `SHA256SUMS` are generated OUTSIDE the public
 root (`public:false`); they are never public files.
 
-## PWA atomic upgrade + first-load offline (sw.js chasing-v82)
+## PWA atomic upgrade + first-load offline (sw.js chasing-v83)
 Root cause fixed: dynamic data (`data/events.json` etc.) was not in the
 precache list and only entered the cache via the fetch handler — but on
 first load the page is not yet SW-controlled, so its fetches never cached;

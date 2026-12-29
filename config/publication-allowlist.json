@@ -27,7 +27,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "aa667e4e4a6f110b98c2ff1122cdf9df6c0bceb9f3398eaea51e564e0c04086e",
+      "sha256": "dda31a37737c6b9213a9b5b1124ab14d5a4cc683381abe7c6855bcca0c27c54a",
       "review_status": "pending-founder-approval"
     },
     {
@@ -972,7 +972,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "ce18893a808e449f60d665963c714df7c7ec85dba321a367363112b5cb0e687e",
+      "sha256": "b9467dc6142af6518c40a899f84b91294b3b86634958655ce46e5a06867802ff",
       "review_status": "pending-founder-approval"
     },
     {
@@ -1176,7 +1176,7 @@
         "index.html serviceWorker.register"
       ],
       "mime": "text/javascript",
-      "sha256": "18f938aa2771692555d6fab0141d8eab761a4bb572f59661c59bc9530641d95f",
+      "sha256": "5cebd09ba1d32b3a81cead919230a25f7b50a661f1b1e26b7715155ffe1f0603",
       "review_status": "pending-founder-approval"
     }
   ]
