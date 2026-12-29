@@ -14,8 +14,7 @@
 // UID 為 <id>@chasing、SUMMARY 為「藝人 短標題」、有時間者換算 UTC 並以
 // +2 小時為結束、無時間者全天事件。差異（訂閱端更嚴格，故補齊）：
 //   1. 行折疊 75 octets（RFC 5545），長 DESCRIPTION 不再整行輸出；
-//   2. timezone 缺失時先從 time 文字裡的時區縮寫（KST/JST/ICT…）推斷，
-//      推不到才退回 Asia/Shanghai（匯出版直接退回上海，KST 場次會差 1 小時）；
+//   2. 時區不明、DST 跳時或重時不猜 UTC，改用日期提示；
 //   3. 加 X-WR-CALNAME / REFRESH-INTERVAL / X-PUBLISHED-TTL，訂閱端顯示
 //      日曆名並知道建議刷新節奏；
 //   4. all.ics 只含白名單六組（全站口徑），不含白名單外藝人。
@@ -23,6 +22,8 @@
 // 逐字相同，不會因重跑多出無意義 diff。
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readPair } from './publish-events.mjs';
+import { realDate, validateSnapshot } from './pipeline-integrity.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -68,7 +69,7 @@ export function allSubscriptions() {
 // 與 index.html eventArtistKey 同口徑：TWICE 團體不列，NAYEON 個人活動歸 NAYEON。
 export function eventArtistKey(ev) {
   const title = `${(ev && ev.shortTitle) || ''} ${(ev && ev.title) || ''}`;
-  if (ev && ev.star === 'TWICE' && /NAYEON/i.test(title)) return 'NAYEON';
+  if (ev && ev.star === 'TWICE' && /(?:^|[^a-z0-9])NAYEON(?![a-z0-9])/i.test(title.normalize('NFKC'))) return 'NAYEON';
   return (ev && ev.star) || '';
 }
 
@@ -105,33 +106,42 @@ export function icsStamp(dt) {
   return dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 }
 
-// 當地日期+時間+IANA 時區 → UTC Date（與 index.html calTzToUtc 同算法）。
+// Round-trip the wall clock with the offsets on either side of a transition.
+// A local time in a gap has zero matches, a fold has two. Neither is an instant.
 export function tzToUtc(dateStr, timeStr, tz) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const [hh, mm] = timeStr.split(':').map(Number);
-  let utc = Date.UTC(y, m - 1, d, hh, mm);
+  if (!realDate(dateStr) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(timeStr) || !tz) return null;
+  const wall = Date.parse(dateStr + 'T' + timeStr + ':00Z');
   try {
-    for (let i = 0; i < 2; i++) {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-      }).formatToParts(new Date(utc)).reduce((o, p) => ((o[p.type] = p.value), o), {});
-      const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute);
-      utc += Date.UTC(y, m - 1, d, hh, mm) - asUtc;
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    });
+    const local = ms => {
+      const fields = Object.fromEntries(formatter.formatToParts(ms).map(p => [p.type,p.value]));
+      return Date.UTC(+fields.year, +fields.month - 1, +fields.day, +fields.hour, +fields.minute);
+    };
+    const matches = new Set();
+    for (const hours of [-36, 0, 36]) {
+      const sample = wall + hours * 3600000;
+      const candidate = wall - (local(sample) - sample);
+      if (local(candidate) === wall) matches.add(candidate);
     }
-  } catch (_) { /* 時區名無效時退回把當地時間當 UTC，總比整檔生成失敗好 */ }
-  return new Date(utc);
+    return matches.size === 1 ? new Date([...matches][0]) : null;
+  } catch { return null; }
 }
 
-export function inferTimezone(ev) {
-  if (ev && ev.timezone) return ev.timezone;
-  const t = String((ev && ev.time) || '');
-  const m = t.match(/\b(KST|JST|HKT|TST|SGT|ICT|PHT|MYT|WIB|WITA|WIT|AEST|AEDT|EST|EDT|PST|PDT|GMT|BST|CET|CEST|CST)\b/);
-  if (m) return TZ_ABBREV[m[1]];
-  return 'Asia/Shanghai';
+// The legacy helper's default is retained for callers that use a display hint.
+// Calendar generation explicitly requests null on missing or ambiguous evidence.
+export function inferTimezone(ev, fallback = 'Asia/Shanghai') {
+  const zone = ev?.timezone;
+  if (zone != null && typeof zone !== 'string') return null;
+  if (zone && (zone === 'UTC' || zone.includes('/'))) return zone;
+  const match = String(ev?.time || '').match(/\b(KST|JST|HKT|TST|SGT|ICT|PHT|MYT|WIB|WITA|WIT|AEST|AEDT|EST|EDT|PST|PDT|GMT|BST|CET|CEST|CST|UTC)\b/);
+  const code = zone || match?.[1];
+  if (code === 'UTC' || code === 'GMT') return 'UTC';
+  if (fallback === null && ['CST','BST'].includes(code)) return null;
+  return Object.hasOwn(TZ_ABBREV, code) ? TZ_ABBREV[code] : fallback;
 }
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function nextDateStr(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -157,30 +167,34 @@ export function buildIcs(events, artists, todayStr, stamp) {
     'X-PUBLISHED-TTL:PT12H',
   ];
   const future = (Array.isArray(events) ? events : [])
-    .filter((ev) => ev && ev.id && DATE_RE.test(ev.date || '') && ev.date >= todayStr
+    .filter((ev) => ev && ev.id && realDate(ev.date) && ev.date >= todayStr
       && !REMOVED_EVENT_IDS.has(ev.id) && wanted.has(eventArtistKey(ev)))
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1
-      : String(a.time || '') < String(b.time || '') ? -1 : 1));
+    .sort((a, b) => a.date.localeCompare(b.date) ||
+      String(a.time || '').localeCompare(String(b.time || '')) || String(a.id).localeCompare(String(b.id)));
   for (const ev of future) {
     const title = `${eventArtistKey(ev)} ${ev.shortTitle || ev.title || ''}`.trim();
-    const timeMatch = String(ev.time || '').match(/(\d{1,2}):(\d{2})/);
+    const text = String(ev.time || '').normalize('NFKC');
+    const startText = text.match(/(?:開演|开演|show starts?)\s*[:：]?\s*(\d{1,2}:\d{2})/i)?.[1] ??
+      (/^\s*(?:開場|开场|入場|入场|doors?|受付)|(?:開演|开演|時間|时间)\s*(?:未公布|未定|待確認|待确认|TBA)/i.test(text) ? '' : text);
+    const timeMatch = startText.match(/(?:^|[^\d])(\d{1,2}):(\d{2})(?!\d)/);
     lines.push('BEGIN:VEVENT', `UID:${ev.id}@chasing`, `DTSTAMP:${stamp}`,
       `SUMMARY:${icsEscape(title)}`);
-    if (timeMatch) {
-      const start = tzToUtc(ev.date,
-        `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`, inferTimezone(ev));
+    if (/^(cancelled|canceled|已取消|取消)$/i.test(ev.status || '')) lines.push('STATUS:CANCELLED');
+    const start = timeMatch && tzToUtc(ev.date,
+      timeMatch[1].padStart(2, '0') + ':' + timeMatch[2], inferTimezone(ev, null));
+    if (start) {
       lines.push(`DTSTART:${icsStamp(start)}`,
         `DTEND:${icsStamp(new Date(start.getTime() + 2 * 3600000))}`);
     } else {
       lines.push(`DTSTART;VALUE=DATE:${ev.date.replace(/-/g, '')}`,
-        `DTEND;VALUE=DATE:${nextDateStr(ev.date)}`);
+        `DTEND;VALUE=DATE:${nextDateStr(realDate(ev.endDate) && ev.endDate >= ev.date ? ev.endDate : ev.date)}`);
     }
     const loc = [ev.location, ev.city].filter(Boolean).join(' · ');
     if (loc) lines.push(`LOCATION:${icsEscape(loc)}`);
     const descParts = [];
     if (ev.desc) descParts.push(String(ev.desc).slice(0, 300));
     const src = ev.official_url || ev.sourceUrl || '';
-    if (/^https?:\/\//.test(src)) {
+    if (/^https?:\/\//.test(src) && !/[\r\n]/.test(src)) {
       lines.push(`URL:${src}`);
       descParts.push(src);
     }
@@ -197,20 +211,34 @@ export function shanghaiToday(now = new Date()) {
   }).format(now);
 }
 
+// Keep previously verified bytes if the only difference would be the
+// ingestion clock. A real change or date rollover still regenerates the file.
+export function calendarBytes(data, sub, today, prior = '') {
+  const stamp = icsStamp(new Date(data.updatedAt));
+  const next = buildIcs(data.events, sub.artists, today, stamp);
+  return prior && prior.replace(/^DTSTAMP:\d{8}T\d{6}Z(?=\r?$)/gm, 'DTSTAMP:' + stamp) === next
+    ? prior : next;
+}
+
 function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const data = JSON.parse(readFileSync(join(root, 'data/events.json'), 'utf8'));
-  const events = Array.isArray(data.events) ? data.events : [];
-  const updated = Date.parse(data.updatedAt);
-  const stamp = icsStamp(Number.isFinite(updated) ? new Date(updated) : new Date());
+  // Manual generation must honour the same source boundary as the staged job.
+  // A read-only audit of already stored bytes is available via check-calendar.
+  const {events:data} = readPair(readFileSync(join(root, 'data/events.json')),
+    readFileSync(join(root, 'data/state.json')));
+  validateSnapshot(data.events, 'INVALID_INPUT');
   const today = shanghaiToday();
   const outDir = join(root, 'calendar');
   mkdirSync(outDir, { recursive: true });
   const subs = allSubscriptions();
-  for (const { slug, artists } of subs) {
-    writeFileSync(join(outDir, slug + '.ics'), buildIcs(events, artists, today, stamp));
+  for (const sub of subs) {
+    const file = join(outDir, sub.slug + '.ics');
+    let prior;
+    try { prior = readFileSync(file, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    const next = calendarBytes(data, sub, today, prior);
+    if (next !== prior) writeFileSync(file, next);
   }
-  console.log(`calendar ics: ${subs.length} files, today=${today}, stamp=${stamp}`);
+  console.log('calendar ics:', subs.length, 'files, today=' + today);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
