@@ -81,11 +81,11 @@ t("併後陣列可當公開快照重驗（離線恢復）",
   updatePublicCatalog(null, { sourceId: PUBLISHED_SNAPSHOT_SOURCE_ID,
     data: { events: [...snapshot.events, nayeon.legacy] } }, { isHoldEventId }).catalog.events.length === 186);
 
-// ---- SW：v84 且簽核檔 network-only 不預快取
+// ---- SW：v85 且簽核檔 network-only 不預快取
 const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const dataAssets = sw.match(/const DATA_ASSETS = \[([\s\S]*?)\];/)?.[1] || "";
-t("SW v84 且簽核檔 no-store 不預快取",
-  sw.includes("'chasing-v84'") && sw.includes("/data/founder-approved.json")
+t("SW v85 且簽核檔 no-store 不預快取",
+  sw.includes("'chasing-v85'") && sw.includes("/data/founder-approved.json")
   && !dataAssets.includes("founder-approved"));
 
 console.log(`\n${pass} PASS / ${fail} FAIL`);

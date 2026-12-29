@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v84'; // HOLD artifact exclusion on PR #113 (v83): precached events/venues/catalog/index changed (4 HOLD events removed from precache payload), bump to v84; v81/v82/v83 are old caches deleted on activate after verify, never reuse/downgrade
+const CACHE_NAME = 'chasing-v85'; // PM11 offline-fallback HOLD boundary on PR #114 (v84): install, network writes, cache reads and offline fallback all apply the same HOLD guard, so a rolled-back 189-event payload can never enter the v85 cache or a visitor-readable response; v81/v82/v83/v84 are old caches deleted on activate after verify, never reuse/downgrade
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -46,23 +46,170 @@ const DATA_ASSETS = [
 ];
 const PRECACHE_ASSETS = [...CORE_ASSETS, ...DATA_ASSETS];
 
-// 離線就緒驗證：快取必須含全部預快取資源，且 events.json 可解析、
-// events 為非空陣列。數據不完整時 ready=false，絕不宣稱就緒。
+// HOLD 身份守衛（與 assets/founder-approved.mjs 同一份 ID 雜湊名單，
+// 經典 SW 不能 import 模組，故在此鏡像；一致性由
+// tests/test-hold-sw-offline-fallback.mjs 逐字比對兩份名單）。
+// 公開產物不含 HOLD 原 ID／UID；這裡也只有雜湊。邊界規則（PM11）：
+// events.json 檢出 HOLD 列時整列隔離、只回傳／快取去 HOLD 後的乾淨
+// 快照；其他文字載荷（index／venues／ICS／簽核檔等）檢出 HOLD 身份
+// token 時整份拒絕，不回傳、不寫入新版快取，改回退上次乾淨快取，
+// 無乾淨快取時回 503 離線／隔離提示。快取讀取同樣過守衛：已污染的
+// events 條目自癒改寫為乾淨版，其他污染條目刪除，絕不原樣回退。
+const HOLD_EVENT_ID_HASHES = [
+  '22af50e10e78fdd8',
+  'f082b580c891adb1',
+  '17fd1e6a65156a01',
+  '14c6d5462f0bf10a',
+  'f0902589939ecacd', // 拆筆前舊別名身份
+];
+const HOLD_HASH_SET = new Set(HOLD_EVENT_ID_HASHES);
+// 現行 HOLD ID 與舊別名的長度（token 預篩，避免逐字雜湊整份文件）。
+const HOLD_ID_LENGTHS = [29, 43];
+
+function holdEventIdHash(id) {
+  // HOLD ID 為 ASCII；非 ASCII 字串不可能命中名單，直接回空。
+  // ASCII 時逐字元雜湊與 founder-approved.mjs 的 UTF-8 版等價。
+  if (typeof id !== 'string' || !id) return '';
+  let h = 0xcbf29ce484222325n;
+  for (let i = 0; i < id.length; i++) {
+    const b = id.charCodeAt(i);
+    if (b > 0x7f) return '';
+    h ^= BigInt(b);
+    h = (h * 0x100000001b3n) & 0xffffffffffffffffn;
+  }
+  return h.toString(16).padStart(16, '0');
+}
+
+function isHoldEventId(id) {
+  return HOLD_HASH_SET.has(holdEventIdHash(id));
+}
+
+// 文字載荷是否含 HOLD 身份 token（原 ID，或 UID 形如 <id>@… 時 @ 前的
+// token；token 後接 -/_ 後綴時也查前綴）。只認身份，不猜活動欄位。
+function textHasHoldIdentity(text) {
+  if (!text) return false;
+  const tokens = text.match(/[A-Za-z0-9][A-Za-z0-9_-]*/g) || [];
+  for (const token of tokens) {
+    for (const len of HOLD_ID_LENGTHS) {
+      if (token.length === len && isHoldEventId(token)) return true;
+      if (token.length > len && (token[len] === '-' || token[len] === '_')
+        && isHoldEventId(token.slice(0, len))) return true;
+    }
+  }
+  return false;
+}
+
+function isTextLike(pathHint, response) {
+  const type = (response && response.headers && response.headers.get
+    && response.headers.get('content-type')) || '';
+  if (/^(text\/|application\/(json|javascript|xml|manifest\+json))/.test(type)) return true;
+  return /(\.html?|\.json|\.m?js|\.css|\.ics|\.webmanifest|\.txt|\.xml|\/)$/i.test(pathHint || '');
+}
+
+async function responseText(response) {
+  try {
+    if (!response || typeof response.clone !== 'function') return null;
+    const copy = response.clone();
+    if (!copy || typeof copy.text !== 'function') return null;
+    return await copy.text();
+  } catch { return null; }
+}
+
+function holdQuarantineResponse() {
+  return new Response(JSON.stringify({ error: 'hold-quarantined', offline: true }), {
+    status: 503,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Chasing-Hold-Quarantined': '1',
+      'X-Chasing-Stale': '1',
+    },
+  });
+}
+
+function offlineResponse() {
+  return new Response(JSON.stringify({ error: 'offline' }), {
+    status: 503,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Chasing-Stale': '1',
+    },
+  });
+}
+
+// events.json 專用：解析後隔離 HOLD 列。乾淨原樣回傳（保留位元組）；
+// 有 HOLD 列則回傳去 HOLD 的乾淨快照；解析失敗、去 HOLD 後為空、或
+// 列外仍殘留 HOLD 身份 token 時回 null（整份拒絕，交回退邏輯）。
+async function guardEventsResponse(response) {
+  const text = await responseText(response);
+  if (text === null) return response;
+  let data = null;
+  try { data = JSON.parse(text); } catch { return null; }
+  if (!data || !Array.isArray(data.events) || data.events.length === 0) return null;
+  const kept = data.events.filter((e) => !(e && isHoldEventId(e.id)));
+  const quarantined = data.events.length - kept.length;
+  if (!quarantined) return textHasHoldIdentity(text) ? null : response;
+  if (!kept.length) return null;
+  const cleanText = JSON.stringify({ ...data, events: kept });
+  if (textHasHoldIdentity(cleanText)) return null;
+  const headers = new Headers(response.headers || {});
+  headers.delete('content-length');
+  headers.delete('content-encoding');
+  headers.delete('etag');
+  headers.set('Content-Type', 'application/json');
+  headers.set('X-Chasing-Hold-Quarantined', String(quarantined));
+  return new Response(cleanText, { status: response.status || 200, headers });
+}
+
+// 統一守衛：合格回傳可回傳／可快取的 response（events 可能已被
+// 淨化），不合格回 null。二進位資源（圖示等）不掃描。
+async function guardResponse(pathHint, response) {
+  if (!response) return null;
+  if ((pathHint || '').endsWith('/data/events.json') || pathHint === './data/events.json') {
+    return guardEventsResponse(response);
+  }
+  if (!isTextLike(pathHint, response)) return response;
+  const text = await responseText(response);
+  if (text === null) return response;
+  return textHasHoldIdentity(text) ? null : response;
+}
+
+// 快取讀取守衛：污染的 events 條目改寫為乾淨版後回傳；其他污染條目
+// 刪除並回 null，讓呼叫端走網路或離線提示，絕不原樣回退污染內容。
+async function guardedCacheMatch(cache, key, pathHint) {
+  const cached = await cache.match(key);
+  if (!cached) return null;
+  const guarded = await guardResponse(pathHint, cached);
+  if (!guarded) {
+    if (typeof cache.delete === 'function') await cache.delete(key).catch(() => {});
+    return null;
+  }
+  if (guarded !== cached && typeof cache.put === 'function') {
+    await cache.put(key, guarded.clone()).catch(() => {});
+  }
+  return guarded;
+}
+
+// 離線就緒驗證：快取必須含全部預快取資源、全部通過 HOLD 守衛，
+// 且 events.json 可解析、events 為非空陣列。數據不完整或含 HOLD
+// 身份時 ready=false，絕不宣稱就緒；污染的 events 條目在此自癒
+// 改寫為乾淨版，其他污染條目刪除並計入 missing。
 async function verifyOfflineReady() {
   const missing = [];
   let eventCount = 0;
   try {
     const cache = await caches.open(CACHE_NAME);
     for (const url of PRECACHE_ASSETS) {
-      if (!(await cache.match(url))) missing.push(url);
-    }
-    const ev = await cache.match('./data/events.json');
-    if (ev) {
-      try {
-        const data = await ev.clone().json();
-        if (data && Array.isArray(data.events)) eventCount = data.events.length;
-        if (!eventCount) missing.push('./data/events.json (empty events)');
-      } catch { missing.push('./data/events.json (unparseable)'); }
+      const guarded = await guardedCacheMatch(cache, url, url);
+      if (!guarded) { missing.push(url); continue; }
+      if (url === './data/events.json') {
+        try {
+          const data = await guarded.clone().json();
+          if (data && Array.isArray(data.events)) eventCount = data.events.length;
+          if (!eventCount) missing.push('./data/events.json (empty events)');
+        } catch { missing.push('./data/events.json (unparseable)'); }
+      }
     }
   } catch { missing.push('(cache unreadable)'); }
   return { type: 'CHASING_OFFLINE_READY', ready: missing.length === 0, cache: CACHE_NAME, eventCount, missing };
@@ -91,16 +238,21 @@ self.addEventListener('install', (event) => {
     for (const url of PRECACHE_ASSETS) {
       const res = await fetch(new Request(url, { cache: 'reload' }));
       if (!res || !res.ok) throw new Error('core asset failed: ' + url + ' ' + (res && res.status));
+      // HOLD 邊界（PM11）：回退的舊版載荷（例如 189 筆含 4 HOLD 的
+      // events）不得原樣進新版快取。events 先隔離 HOLD 列、只快取
+      // 乾淨快照；其他文字載荷含 HOLD 身份即整批放棄、保留舊版。
+      const guarded = await guardResponse(url, res);
+      if (!guarded) throw new Error('hold-quarantined precache asset, refusing atomic upgrade: ' + url);
       // 數據載荷驗證：events 必須可解析且非空，否則整批放棄、保留舊版，
       // 絕不把空活動快照當成可離線就緒的新版啟用。
       if (url === './data/events.json') {
         let data = null;
-        try { data = await res.clone().json(); } catch {}
+        try { data = await guarded.clone().json(); } catch {}
         if (!data || !Array.isArray(data.events) || data.events.length === 0) {
           throw new Error('events payload invalid/empty, refusing atomic upgrade');
         }
       }
-      responses.push([url, res]);
+      responses.push([url, guarded]);
     }
     const cache = await caches.open(CACHE_NAME);
     try {
@@ -122,10 +274,20 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    // 啟用前再驗新 cache 完整；不完整就不刪舊 cache、不接管頁面。
+    // 啟用前再驗新 cache 完整且通過 HOLD 守衛；不完整或含 HOLD
+    // 身份就不刪舊 cache、不接管頁面，並刪掉污染的新 cache，避免
+    // 舊版 SW 的全域 caches.match 撈到它。污染的 events 條目先
+    // 自癒為乾淨版再啟用，舊 cache 仍在刪舊步驟才清除。
     const cache = await caches.open(CACHE_NAME);
     for (const url of PRECACHE_ASSETS) {
-      if (!(await cache.match(url))) throw new Error('refusing to activate incomplete cache, missing: ' + url);
+      const raw = await cache.match(url);
+      if (!raw) throw new Error('refusing to activate incomplete cache, missing: ' + url);
+      const guarded = await guardResponse(url, raw);
+      if (!guarded) {
+        await caches.delete(CACHE_NAME).catch(() => {});
+        throw new Error('refusing to activate hold-quarantined cache: ' + url);
+      }
+      if (guarded !== raw) await cache.put(url, guarded.clone());
     }
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => /^chasing-v\d+$/.test(k) && k !== CACHE_NAME).map((k) => caches.delete(k)));
@@ -154,8 +316,20 @@ self.addEventListener('fetch', (event) => {
   ) return;
 
   if (url.origin !== self.location.origin) return;
-  // 開票節點不允許離線回退。
-  if (url.pathname.endsWith('/data/tickets.json') || url.pathname.endsWith('/data/founder-approved.json')) { event.respondWith(fetch(req,{cache:'no-store'})); return; }
+  // 開票節點不允許離線回退；回退的舊版簽核檔若含 HOLD 身份，整份
+  // 隔離回 503，不把 HOLD 列交給訪客（頁面據此只顯示 legacy）。
+  if (url.pathname.endsWith('/data/tickets.json') || url.pathname.endsWith('/data/founder-approved.json')) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(req, { cache: 'no-store' });
+        const guarded = await guardResponse(url.pathname, response);
+        return guarded || holdQuarantineResponse();
+      } catch {
+        return offlineResponse();
+      }
+    })());
+    return;
+  }
 
   // 頁面與共享行程優先從網路獲取，離線時使用最近快取。
   // 注意：快取時間不在 SW 記錄，由頁面在 localStorage（chasing-events-cached-at）
@@ -170,24 +344,33 @@ self.addEventListener('fetch', (event) => {
     const cacheRequest = isHome ? './index.html' : (dataKey || req);
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      // 標識網路失敗時的舊回應，避免頁面誤將快取時間刷新。
+      const pathHint = isHome ? './index.html' : (dataKey || url.pathname);
+      // 標識網路失敗時的舊回應，避免頁面誤將快取時間刷新。回退只用
+      // 通過 HOLD 守衛的乾淨快取；污染條目已被 guardedCacheMatch
+      // 淨化或刪除，無乾淨快取時回原失敗或 503 隔離／離線提示。
       async function fallback(failure) {
-        const cached = await cache.match(cacheRequest);
-        if (!cached || isHome) return cached || failure;
+        const cached = await guardedCacheMatch(cache, cacheRequest, pathHint);
+        if (!cached) return failure;
+        if (isHome) return cached;
         const headers = new Headers(cached.headers);
         headers.set('X-Chasing-Stale','1');
-        return new Response(cached.body, { headers });
+        return new Response(cached.body, { status: cached.status || 200, headers });
       }
       try {
         const response = await fetch(req, { cache: 'no-cache' });
-        if (response.ok) {
-          await cache.put(cacheRequest, response.clone()).catch(() => {});
-          return response;
+        // HOLD 邊界（PM11）：200 回退載荷也先過守衛。events 隔離
+        // HOLD 列後回傳並快取乾淨版；其他載荷含 HOLD 身份則不回傳、
+        // 不寫快取，保留上次乾淨資料走 stale 回退。
+        const guarded = await guardResponse(pathHint, response);
+        if (!guarded) return fallback(holdQuarantineResponse());
+        if (guarded.ok) {
+          await cache.put(cacheRequest, guarded.clone()).catch(() => {});
+          return guarded;
         }
-        if (response.status < 500) return response;
-        return fallback(response);
+        if (guarded.status < 500) return guarded;
+        return fallback(guarded);
       } catch {
-        return fallback(Response.error());
+        return fallback(offlineResponse());
       }
     })());
     return;
@@ -195,22 +378,25 @@ self.addEventListener('fetch', (event) => {
 
   // 靜態資源優先讀快取。能走到這裡的只剩同源公開靜態資源：
   // 私人請求已在上方顯式排除，跨域請求亦已放行，絕不會被寫入快取。
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => {
-          if (req.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-        });
-    })
-  );
+  // 只讀新版快取（不全域 caches.match，避免撈到舊版污染條目），
+  // 快取與網路回應都先過 HOLD 守衛才回傳／寫入（ICS 等文字載荷
+  // 含 HOLD UID 即整份隔離回 503，不進訪客響應或新版快取）。
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await guardedCacheMatch(cache, req, url.pathname);
+    if (cached) return cached;
+    try {
+      const res = await fetch(req);
+      const guarded = await guardResponse(url.pathname, res);
+      if (!guarded) return holdQuarantineResponse();
+      if (guarded.ok) await cache.put(req, guarded.clone()).catch(() => {});
+      return guarded;
+    } catch {
+      if (req.mode === 'navigate') {
+        const home = await guardedCacheMatch(cache, './index.html', './index.html');
+        if (home) return home;
+      }
+      return offlineResponse();
+    }
+  })());
 });

@@ -6,9 +6,9 @@ the real build is BLOCKED by design until the founder approves each file.
 Candidate rebuilt fresh from main `71465d19359d1c5d213abe9bd14f81402ed6847d`
 (includes #101/#102/#106/#107 data; #109/#110 not included), transplanting the
 REPAIR-03 mechanism from PR #100 (history of #94/#100 retained, not rewritten).
-SW `chasing-v84` (main is v81, PR #111 candidate was v82, PR #113 was v83 — never downgrade,
-never reuse a cache name with different contents; v81/v82/v83 are old caches
-deleted on activate after verify). Allowlist re-pinned onto this baseline: closure
+SW `chasing-v85` (main is v81, PR #111 candidate was v82, PR #113 was v83,
+PR #114 was v84 — never downgrade, never reuse a cache name with different
+contents; v81/v82/v83/v84 are old caches deleted on activate after verify). Allowlist re-pinned onto this baseline: closure
 still exactly 102 files; 64 pins drifted vs PR #100 (62 calendar ICS +
 `data/events.json` + `sw.js`), all 102 remain `pending-founder-approval`.
 
@@ -64,6 +64,43 @@ excludes the four from the actual publishable output, not only the UI:
   all 102 `pending-founder-approval`, 0 approved, real build BLOCKED
   (exit 2). Nobody self-approved.
 
+## PM11 offline-fallback HOLD boundary (SW v85, on PR #114)
+
+PM11 counterexamples against the #114 `sw.js` (evidence issue #2 comment
+8196208644): install fed the rolled-back #113 189-event payload cached the
+4 HOLD rows in the new cache, and a network 200 with the same payload
+returned and cached them — install only checked a non-empty events array
+and the network path cached successful responses verbatim. The v85 SW
+applies the same HOLD boundary (ID-hash guard mirrored from
+`assets/founder-approved.mjs`; public artifacts still contain no HOLD ID,
+UID or event fields) at every entry point:
+
+- Install: every precache response passes the guard before the new cache
+  is written. `data/events.json` has HOLD rows quarantined and only the
+  clean snapshot is cached; any other text payload (index, venues, ICS,
+  scripts) containing a HOLD identity token fails the whole install,
+  deletes the half-built v85 cache and keeps the old SW/cache serving.
+  A fresh install with no old cache likewise leaves no v85 cache.
+- Network responses: `events.json` is returned and cached only after
+  HOLD-row quarantine (`X-Chasing-Hold-Quarantined: <count>`); other
+  text payloads containing a HOLD identity are neither returned nor
+  cached — the last clean cached copy is served stale
+  (`X-Chasing-Stale: 1`), or a 503 quarantine/offline JSON hint when no
+  clean copy exists. Network-only `tickets/founder-approved.json` are
+  quarantined the same way (503, never cached).
+- Cache reads / offline fallback: only the v85 cache is read (no global
+  `caches.match` into old caches). A poisoned cached `events.json`
+  self-heals to the clean snapshot before serving; other poisoned
+  entries are purged and answered with the 503 hint, never served raw.
+- Activate: the new cache is re-verified against the guard before old
+  caches are deleted or clients claimed; a poisoned non-events entry
+  deletes the v85 cache and keeps the old SW, a poisoned events entry
+  self-heals first. Offline-ready verification applies the same guard.
+- Residual boundary: an already-active older SW (v84 or earlier) keeps
+  its old behavior until v85 activates; the catalog isolation layer
+  still withholds the four from display in that window. Real-device
+  upgrade/offline behavior is NOT RUN.
+
 ## Public set = runtime dependency closure (102 files)
 Derived by `scripts/build-public-release.mjs --print-closure` from the actual
 graph: `index.html` src/href + dynamic import + page-relative `fetch()`,
@@ -111,7 +148,7 @@ never masquerade as the current build, and no partial dist is consumable.
 `publication-manifest.json` + `SHA256SUMS` are generated OUTSIDE the public
 root (`public:false`); they are never public files.
 
-## PWA atomic upgrade + first-load offline (sw.js chasing-v84)
+## PWA atomic upgrade + first-load offline (sw.js chasing-v85)
 Root cause fixed: dynamic data (`data/events.json` etc.) was not in the
 precache list and only entered the cache via the fetch handler — but on
 first load the page is not yet SW-controlled, so its fetches never cached;
