@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-29T07:16:01.649Z",
-  "eventsSHA256": "0bc78dbfc9995b1c4ac1324b387ba09171f7c9007c3fe8f24dc0e2e0f977fc38",
+  "updatedAt": "2026-12-29T07:32:34.018Z",
+  "eventsSHA256": "3762e80858ea44b2ea87222cac22d5c404fbbf1d9870916a250650acf6d8bf80",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -277,13 +277,6 @@
       "partialErrors": [],
       "status": "failed"
     },
-    "fetchTwiceNotice": {
-      "errors": [
-        "TWICE 官网 Notice 抓取失败，跳过： HTTP 403"
-      ],
-      "partialErrors": [],
-      "status": "failed"
-    },
     "fetchYouTube": {
       "errors": [],
       "partialErrors": [],
@@ -291,6 +284,12 @@
       "count": 0
     },
     "fetchStarship": {
+      "errors": [],
+      "partialErrors": [],
+      "status": "empty",
+      "count": 0
+    },
+    "fetchTwiceNotice": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
@@ -321,11 +320,10 @@
       "count": 16
     },
     "fetchKopis": {
-      "errors": [
-        "KOPIS_KOPIS STOP TimeoutError"
-      ],
+      "errors": [],
       "partialErrors": [],
-      "status": "failed"
+      "status": "ok",
+      "count": 1
     }
   },
   "notifiedPendingIds": [
