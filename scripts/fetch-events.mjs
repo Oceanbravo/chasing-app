@@ -2,7 +2,7 @@
 // 由 GitHub Actions 排程運行（實際成功節奏不保證，2026-12-18 後曾停約 3 天），輸出 data/events.json。
 // 只用 Node 内置功能，不装任何依赖包。
 //
-// 数据源（最终清单，共 8 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
+// 数据源（共 11 个入口，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
 //   1. X（付费，按量）：IVE 官方 X 账号 @IVEstarship 的新帖，$0.005/条，用 since_id 只拉新帖。
 //   2. IVE 官网（免费）：抓 https://www.ive-starship.com/ 。2026-12-24 实测该址是
 //      Sony/Columbia 宣传页（标题 IVE | Switch），/tour /schedule /news /events 返回同一份
@@ -30,11 +30,18 @@
 //          签售会单独处理：标题/正文含 fansign/签售等词时，打上「签售会」标签，并从正文认出
 //          承办平台（Starship Square / YES24 / Ktown4u 等）记到 platform 字段，网站详情页展示。
 // 來源失敗與合法零筆分開記錄；發布失敗由工作流中止。
-import { readFile } from 'node:fs/promises';
+import { readFile, appendFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { checkContinuity, realDate, reviewReason, uniqueBatch, validEvent, validateQueue, validateSnapshot } from './pipeline-integrity.mjs';
 import { spawn } from 'node:child_process';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { publish } from './publish-events.mjs';
 const source = new AsyncLocalStorage();
+// An authenticated nonempty page can consist entirely of unrelated posts.
+// Preserve the consumed page cursor without treating it as a valid event update.
+const consumedPage = Symbol('consumedPage');
+const rateLimited = Symbol('rateLimited');
 function rows(value) {
   if (!Array.isArray(value)) throw Error('BAD_RESPONSE');
   return value;
@@ -121,8 +128,9 @@ const KNOWN_VENUES = [
   ['KINTEX', ['高阳', 'KINTEX', '韩国']],
   ['MUFG', ['东京', 'MUFG Stadium（日本国立竞技场）', '亚洲']],
   ['Tokyo Dome', ['东京', '东京巨蛋 Tokyo Dome', '亚洲']],
-  ['Kaohsiung', ['高雄', '高雄国家体育场', '亚洲']],
-  ['高雄', ['高雄', '高雄国家体育场', '亚洲']],
+  ['Kaohsiung National Stadium', ['高雄', '高雄国家体育场', '亚洲']],
+  ['高雄国家体育场', ['高雄', '高雄国家体育场', '亚洲']],
+  ['高雄國家體育場', ['高雄', '高雄国家体育场', '亚洲']],
 ];
 
 const MONTHS = {
@@ -133,21 +141,26 @@ const MONTHS = {
 };
 
 function log(...args) { console.log('[fetch-events]', ...args); }
+// state.json and workflow logs are readable outside the review team. Never
+// persist HTTP bodies, credentials, or parser excerpts as diagnostics.
+function diagnostic(value) {
+  let message = String(value?.message ?? value);
+  for (const secret of [APIFY_TOKEN, X_BEARER_TOKEN, YOUTUBE_API_KEY, process.env.KOPIS_API_KEY]) {
+    if (secret) message = message.replaceAll(secret, '[redacted]').replaceAll(encodeURIComponent(secret), '[redacted]');
+  }
+  return message.replace(/https?:\/\/\S+/gi, '[url]').replace(/[\r\n]/g,' ').slice(0,240);
+}
 function warn(...args) {
   const entry = source.getStore();
-  const msg = args.map((a) => String(a)).join(' ').slice(0, 240);
-  if (entry) {
-    entry.errors.push(msg);
-    console.warn('[fetch-events][warn]', ...args);
-    return;
-  }
-  console.warn('[fetch-events][warn]', ...args);
+  const msg = diagnostic(args.map((a) => String(a)).join(' '));
+  if (entry) entry.errors.push(msg);
+  console.warn('[fetch-events][warn]', msg);
 }
 // 部分失败（单团/单条详情/单月）：不作废整批，但绝不静默——记入 report.partialErrors
 // 随 state.sources 落盘，notify-pending 据此发 Slack 告警（2026-12-27 复核退回项）。
 function partialWarn(star, kind, detail) {
   const entry = source.getStore();
-  const error = String(detail).slice(0, 240);
+  const error = diagnostic(detail);
   if (entry) (entry.partialErrors ??= []).push({ star, kind, error });
   console.warn(`[fetch-events][warn] 部分失败 [${star}] ${kind}：${error}`);
 }
@@ -158,7 +171,7 @@ export async function collectSource(fn) {
     const items = await source.run(entry, fn);
     return { entry, items };
   } catch (e) {
-    if (!entry.errors.length) entry.errors.push(String(e?.message || e).slice(0, 240));
+    if (!entry.errors.length) entry.errors.push(e instanceof SyntaxError ? 'INVALID_JSON' : diagnostic(e));
     return { entry, items: undefined };
   }
 }
@@ -242,11 +255,12 @@ function hasScheduleKeyword(text) {
   return SCHEDULE_KEYWORDS.some((k) => lower.includes(k.toLowerCase()));
 }
 
-function matchKnownVenue(text) {
+export function matchKnownVenue(text) {
+  const hits = new Map();
   for (const [key, value] of KNOWN_VENUES) {
-    if ((text || '').includes(key)) return value;
+    if (String(text || '').toLowerCase().includes(key.toLowerCase())) hits.set(value[1], value);
   }
-  return null;
+  return hits.size === 1 ? [...hits.values()][0] : null;
 }
 
 // 签售会判定与承办平台识别：只认正文里明确写出的平台名，认不出就写「待确认」，绝不猜。
@@ -373,7 +387,7 @@ export function isQuarantined(ev) {
     && (!f.words.includes('minive') || /香港|hong kong|hopewell|合和/.test(text)));
 }
 // 新 auto 筆（previous/curated 都沒有的 id）未經人工核實不直接上站：進待核清單
-// （state.pendingReview），人工核實寫進 curated 後才發布。既有 id 照常更新。
+// （state.pendingReview），人工核實寫進 curated 後才發布。publish 是舊 API 的已知 ID 桶，build 只比對提示。
 // 注意：state.json 在公開倉庫，pendingReview 的未核實原文公開可見（不在網站畫面）。
 export function partitionAuto(auto, knownIds) {
   const publish = [], pending = [];
@@ -421,24 +435,25 @@ function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabe
   return ev;
 }
 
-function validEvent(ev) {
-  return ev && typeof ev.id === 'string' && ev.id &&
-    typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date) &&
-    typeof ev.title === 'string' && ev.title &&
-    typeof ev.star === 'string' && ev.star;
-}
+const stableSuffix = value => createHash('sha256').update(value.normalize('NFKC')).digest('hex').slice(0, 24);
+const nativeId = id => (typeof id === 'string' && /^[\w-]{1,128}$/.test(id) && !/^(undefined|null)$/i.test(id)) ||
+  (Number.isSafeInteger(id) && id > 0);
 
 async function fetchJson(url, options, timeoutMs = 20000) {
   const res = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  try { return await res.json(); }
+  catch (e) {
+    if (e instanceof SyntaxError) throw Error('INVALID_JSON');
+    throw e;
+  }
 }
 
 // ================= 来源 1：X（付费，按量） =================
 // 官方 API v2，按量收费：读一条帖子 $0.005；24 小时内重复读取同一资源去重计费。
 // 用 since_id 只拉新帖：IVE 官方账号一天约 1–3 条新帖，一个月约 $0.15–0.5。
 // 需要 Secrets：X_BEARER_TOKEN（App-Only Bearer Token）。没有就跳过。
-async function fetchX(state) {
+export async function fetchX(state) {
   if (!X_BEARER_TOKEN) {
     log('X：无 X_BEARER_TOKEN，跳过。');
     return null;
@@ -461,11 +476,13 @@ async function fetchX(state) {
     let url = `https://api.x.com/2/users/${userId}/tweets?max_results=10&exclude=retweets,replies&tweet.fields=created_at`;
     if (state.xSinceId) url += `&since_id=${encodeURIComponent(state.xSinceId)}`;
     const data = await fetchJson(url, { headers });
-    if (data.errors) warn('X：API 返回错误：', JSON.stringify(data.errors).slice(0, 300));
+    if (data.errors) throw Error('X_API_ERROR');
     const tweets = rows(data.data ?? (data.meta?.result_count === 0 ? [] : null)).slice().reverse(); // 从旧到新处理
     let maxId = state.xSinceId;
     for (const tw of tweets) {
-      if (maxId === null || BigInt(tw.id) > BigInt(maxId)) maxId = tw.id;
+      if (typeof tw?.id !== 'string' || !/^\d+$/.test(tw.id) || typeof tw.text !== 'string')
+        throw Error('INVALID_TWEET');
+      if (maxId == null || BigInt(tw.id) > BigInt(maxId)) maxId = tw.id;
       const text = tw.text || '';
       if (!hasScheduleKeyword(text)) continue;
       const ref = tw.created_at ? new Date(tw.created_at) : new Date();
@@ -483,6 +500,7 @@ async function fetchX(state) {
       }));
     }
     state.xSinceId = maxId;
+    if (tweets.length) state[consumedPage] = true;
     log(`X：读到 ${tweets.length} 条新帖，新增 ${out.length} 条候选。`);
   } catch (e) {
     warn('X 抓取失败，跳过：', e.message);
@@ -520,7 +538,7 @@ export async function fetchIveSite() {
       const d = new Date(date + 'T00:00:00Z');
       if (d - now > 90 * 24 * 3600 * 1000 || now - d > 2 * 24 * 3600 * 1000) continue;
       out.push(makeAutoEvent({
-        id: `auto-ive-${Buffer.from(s.slice(0, 60)).toString('base64url').slice(0, 12)}`,
+        id: `auto-ive-${stableSuffix(s)}`,
         star: 'IVE',
         title: s.trim().slice(0, 80),
         date,
@@ -571,8 +589,9 @@ export async function fetchStarship() {
     const latestDate = latest && latest.date ? new Date(String(latest.date).replace(/\./g, '-')) : null;
     const now = new Date();
     for (const b of boards) {
-      const star = /kiiikiii|키키/i.test(b.title || '') ? 'KiiiKiii'
-        : /ive|아이브/i.test(b.title || '') ? 'IVE' : null;
+      if (!b || !nativeId(b.id) || !b.title?.trim()) throw Error('INVALID_BOARD');
+      const star = /kiiikiii|키키/i.test(b.title.normalize('NFKC')) ? 'KiiiKiii'
+        : /(?:^|[^a-z0-9])ive(?![a-z0-9])|아이브/i.test(b.title.normalize('NFKC')) ? 'IVE' : null;
       if (!star) continue;
       // 公告日期 45 天内的才看，避免翻旧闻。
       const pub = b.date ? new Date(String(b.date).replace(/\./g, '-')) : null;
@@ -583,8 +602,10 @@ export async function fetchStarship() {
           `${STARSHIP_BOARDS}/${encodeURIComponent(b.id)}?category=notice`,
           { headers },
         );
-      } catch (e) { partialWarn(star, 'Starship 公告详情', `公告 ${b.id} 详情读取失败：${e.message}`); continue; }
-      if (!detail) continue;
+      } catch (e) { partialWarn(star, '公告', 'Starship ' + b.id + ' ' + e.message); continue; }
+      if (!detail || (!detail.title && !detail.desc)) {
+        partialWarn(star, '公告', 'Starship ' + b.id + ' INVALID_DETAIL'); continue;
+      }
       const text = `${detail.title || b.title || ''}\n${detail.desc || b.desc || ''}`;
       if (!hasScheduleKeyword(text)) continue;
       const ref = pub && !Number.isNaN(pub.getTime()) ? pub : now;
@@ -625,26 +646,24 @@ async function fetchYouTube() {
   try {
     let channelId = YOUTUBE_CHANNEL_ID_FALLBACK;
     try {
-      const r = await fetch(
+      const j = await fetchJson(
         `https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=${YOUTUBE_HANDLE}&key=${YOUTUBE_API_KEY}`,
       );
-      const j = await r.json();
       if (j.items && j.items[0] && j.items[0].id) channelId = j.items[0].id;
     } catch (e) { warn('YouTube 解析频道 ID 失败，用兜底常量：', e.message); }
 
     // 查官方频道最新视频（100 单位/次，每小时跑一次约 2400 单位/天，免费额度 10000/天）。
-    const res = await fetch(
+    const data = await fetchJson(
       `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&type=video&order=date&maxResults=10&key=${YOUTUBE_API_KEY}`,
     );
-    if (!res.ok) throw Error("YOUTUBE_HTTP");
-    const data = await res.json();
     if (data.error) {
-      warn('YouTube API 返回错误：', data.error.message || JSON.stringify(data.error));
+      warn('YOUTUBE_API_ERROR');
       return [];
     }
     const now = new Date();
     for (const item of rows(data.items)) {
-      const s = item.snippet || {};
+      if (!nativeId(item?.id?.videoId) || !item.snippet?.title?.trim()) throw Error('INVALID_VIDEO');
+      const s = item.snippet;
       const published = new Date(s.publishedAt || now);
       // 只看最近 30 天的视频，避免把旧视频翻出来当新行程。
       if (now - published > 30 * 24 * 3600 * 1000) continue;
@@ -680,7 +699,7 @@ async function fetchYouTube() {
 //   POST /v2/acts/{actor}/runs → 轮询运行状态 → GET /v2/datasets/{id}/items
 // 注意：这是非官方抓取——Instagram 官方不允许拉取他人账号帖子，
 // 第三方监控可能不稳定、被限流或封禁，抓到的数据只当“待核实”的补充。
-async function fetchInstagram(state) {
+export async function fetchInstagram(state) {
   if (!APIFY_TOKEN) {
     log('IG：无 APIFY_TOKEN，跳过。');
     return null;
@@ -688,6 +707,7 @@ async function fetchInstagram(state) {
   const now = Date.now();
   const last = state.igLastCheck ? new Date(state.igLastCheck).getTime() : 0;
   if (now - last < IG_CHECK_INTERVAL_HOURS * 3600 * 1000) {
+    state[rateLimited] = true;
     log(`IG：距上次检查不足 ${IG_CHECK_INTERVAL_HOURS} 小时，跳过（控费）。`);
     return null;
   }
@@ -708,7 +728,7 @@ async function fetchInstagram(state) {
       },
     );
     if (!startRes.ok) throw new Error(`启动运行失败 HTTP ${startRes.status}`);
-    const run = await startRes.json();
+    const run = await startRes.json().catch(() => { throw Error('APIFY_INVALID_JSON'); });
     const runId = run.data && run.data.id;
     const datasetId = run.data && run.data.defaultDatasetId;
     if (!runId || !datasetId) throw new Error('Apify 未返回运行 ID 或数据集 ID');
@@ -738,8 +758,9 @@ async function fetchInstagram(state) {
       const date = extractDate(text, published);
       if (!date) continue; // 没有明确日期就不要。
       const shortcode = it.shortCode || it.id || '';
+      if (shortcode && !nativeId(shortcode)) throw Error('INVALID_POST_ID');
       out.push(makeAutoEvent({
-        id: `auto-ig-${shortcode || Buffer.from(it.url || caption.slice(0, 40)).toString('base64url').slice(0, 12)}`,
+        id: `auto-ig-${shortcode || stableSuffix(it.url || caption)}`,
         star: 'IVE',
         title: caption.replace(/\s+/g, ' ').trim().slice(0, 80) || 'IVE Instagram 帖子',
         date,
@@ -750,6 +771,7 @@ async function fetchInstagram(state) {
       }));
     }
     state.igLastCheck = new Date().toISOString();
+    state[consumedPage] = true; // Apify completed. Preserve its existing rate limit.
     log(`IG：读到 ${Array.isArray(items) ? items.length : 0} 条帖子，新增 ${out.length} 条候选。`);
   } catch (e) {
     warn('IG 抓取失败，跳过：', e.message);
@@ -786,8 +808,11 @@ export async function fetchBerrizNotices() {
       const now = new Date();
       let added = 0;
       for (const n of contents) {
-        const title = (n.title || '').trim();
-        if (!title) continue;
+        const title = (n?.title || '').trim();
+        if (!title || !nativeId(n.communityNoticeId)) {
+          partialWarn(g.star, '公告', 'INVALID_NOTICE');
+          continue;
+        }
         if (!hasScheduleKeyword(title)) continue; // 标题没有行程关键词就不取详情，省请求。
         const pub = n.reservedAt ? new Date(n.reservedAt) : now;
         if (!Number.isNaN(pub.getTime()) && now - pub > 45 * 24 * 3600 * 1000) continue; // 45 天前的旧公告不看。
@@ -880,13 +905,13 @@ export async function fetchBerrizCalendar() {
     'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
   };
   const now = new Date();
-  const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
+  const [y, m] = kstDate(now).split('-').map(Number);
   const months = [[y, m], m === 12 ? [y + 1, 1] : [y, m + 1]];
   // 按团隔离：单团两月全失败只记该团；全部团失败才 warn 让整批作废告警。
   const groups = BERRIZ_GROUPS.filter((g) => g.calendar !== false);
   const failures = [];
   for (const g of groups) {
-    const seen = new Set();
+    const seen = new Map();
     let added = 0, monthOk = 0;
     for (const [yy, mm] of months) {
       let data;
@@ -896,8 +921,18 @@ export async function fetchBerrizCalendar() {
         monthOk++;
       } catch (e) { partialWarn(g.star, '日历', `${yy}-${mm} 读取失败，跳过该月：${e.message}`); continue; }
       for (const e of data) {
-        if (!e || seen.has(e.id)) continue;
-        seen.add(e.id);
+        if (!nativeId(e?.id) || typeof e.title !== 'string' || !e.title.trim() ||
+            typeof e.isAllDay !== 'boolean' || !realDate(e.startDate?.slice?.(0,10)) ||
+            !/(?:Z|[+-]\d\d:\d\d)$/.test(e.startDate) || !Number.isFinite(Date.parse(e.startDate))) {
+          partialWarn(g.star, '日历', 'INVALID_SCHEDULE');
+          continue;
+        }
+        const facts = [e.title, e.type, e.startDate, e.isAllDay];
+        if (seen.has(e.id)) {
+          if (!isDeepStrictEqual(seen.get(e.id), facts)) throw Error('REVIEW_CONFLICTING_NATIVE_ID');
+          continue;
+        }
+        seen.set(e.id, facts);
         // IU 白名单（ETC 噪音）；其余团沿用原 skip 名单。
         if (g.calendarTypes ? !g.calendarTypes.includes(e.type) : BERRIZ_CALENDAR_SKIP_TYPES.has(e.type)) continue;
         const date = kstDate(e.startDate);
@@ -953,7 +988,7 @@ function htmlLines(html) {
   return stripTags(t.replace(/\n/g, '\u0001')).split('\u0001').map((l) => l.trim()).filter(Boolean);
 }
 
-async function fetchIveJapan() {
+export async function fetchIveJapan() {
   const out = [];
   const headers = { 'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)' };
   try {
@@ -963,7 +998,7 @@ async function fetchIveJapan() {
     // 空殼或非官網回應不能當作成功的空清單。
     if (!listHtml.includes('IVE JAPAN OFFICIAL SITE') || !listHtml.includes('entry_list')) throw Error('BAD_JP_LIST');
     const now = new Date();
-    const today = now.toISOString().slice(0, 10);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(now);
     const items = [];
     const seenCd = new Set();
     for (const m of listHtml.matchAll(/href="([^"]*newsShw\.php[^"]*cd=(OF\d+)[^"]*)"[^>]*>([\s\S]{0,400}?)<\/a>/g)) {
@@ -984,10 +1019,10 @@ async function fetchIveJapan() {
       try {
         const r = await fetch(`https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=${it.cd}`,
           { headers, signal: AbortSignal.timeout(20000) });
-        if (!r.ok) { warn(`IVE 日本官网 ${it.cd} HTTP ${r.status}，跳过。`); continue; }
+        if (!r.ok) { partialWarn('IVE', '公告', it.cd + ' HTTP ' + r.status); continue; }
         lines = htmlLines(await r.text());
-      } catch (e) { warn(`IVE 日本官网 ${it.cd} 详情失败，跳过：`, e.message); continue; }
-      const seenHere = new Set();
+      } catch (e) { partialWarn('IVE', '公告', it.cd + ' ' + e.message); continue; }
+      const sessions = new Map();
       for (let i = 0; i < lines.length; i++) {
         // 形态 A：「●YYYY年M月D日」实施日期行；形态 B：行首「YYYY年M月D日(曜)【城市】场馆」
         // （応募期間/抽選結果発表 等带前缀的行两种形态都匹配不上）
@@ -996,8 +1031,6 @@ async function fetchIveJapan() {
         if (!m || (!/^[●■◆]/.test(lines[i]) && !inline)) continue;
         const date = toISO(+m[1], +m[2], +m[3]);
         if (!date || date < today) continue; // 只收今天起的
-        if (seenHere.has(date)) continue; // 同一公告同日期只收一条
-        seenHere.add(date);
         // 紧随其后 3 行内找会場
         let venueHint = inline ? [inline[1], inline[2].trim().slice(0, 60), '亚洲'] : null;
         for (let j = i + 1; !venueHint && j < Math.min(i + 4, lines.length); j++) {
@@ -1005,8 +1038,13 @@ async function fetchIveJapan() {
           if (v) { venueHint = [v[1] || '日本', v[2].trim().slice(0, 60), '亚洲']; break; }
           if (/^[●■◆]/.test(lines[j])) break;
         }
-        out.push(makeAutoEvent({
+        const start = lines[i].normalize('NFKC').match(/開演\s*[:：]?\s*((?:[01]?\d|2[0-3]):[0-5]\d)(?:\s*(JST))?/);
+        const time = start ? start[1] + (start[2] ? ' JST' : '') : undefined;
+        const session = stableSuffix(JSON.stringify([lines[i], venueHint]));
+        if (!sessions.has(date)) sessions.set(date, new Map());
+        sessions.get(date).set(session, makeAutoEvent({
           id: `auto-ivejp-${it.cd}-${date}`,
+          time,
           star: 'IVE',
           title: it.title,
           date,
@@ -1016,69 +1054,20 @@ async function fetchIveJapan() {
           rawText: `${it.title} ${lines[i]}`,
         }));
       }
+      // Preserve the legacy single-row key. Distinct lines on the same date
+      // carry stable review-only suffixes, independent of HTML order.
+      for (const group of sessions.values()) {
+        for (const [session, ev] of group) {
+          if (group.size > 1) ev.id += '-slot-' + session;
+          out.push(ev);
+        }
+      }
     }
     log(`IVE 日本官网：${items.length} 条相关公告中新增 ${out.length} 条候选。`);
   } catch (e) {
     warn('IVE 日本官网抓取失败，跳过：', e.message);
   }
   return out;
-}
-
-// 在 Berriz 日历里是韩文标题（如“Mnet <엠카운트다운>”），归一化前缀比对不上，需用拉丁
-// token 交集判断。token 取标题里的拉丁/数字词（≥3 字符），去掉通用词；交集占较小一方
-// token 集的一半以上才算同一条。日期相差 ≤1 天才比（全日程条目在人工文件里的日期可能
-// 早一天，见 kstDate 注释）；相差 1 天时交集须含非电视台 token（打歌节目每周固定，
-// 隔日同台的两档节目不能误判为同一条）。两标题含不同类型词（如 팬미팅 vs 콘서트、
-// RELEASE vs 听歌会）时视为不同行程，不去重；同一天/相邻两天的两场签售会（同专辑、
-// 不同平台）也是两场不同活动，平台不同就不去重。
-const TOKEN_STOPLIST = new Set(['ive', 'ep', 'live', 'show', 'tour', 'music', 'the', 'and', 'feat', 'for', '2026', '2027', '2025', '2024', '2023']);
-const BROADCASTER_TOKENS = new Set(['sbs', 'mbc', 'kbs', 'kbs2', 'mnet', 'ena', 'mbn', 'jtbc', 'tvn']);
-function titleTokens(s) {
-  const set = new Set();
-  for (const t of (s || '').toLowerCase().match(/[a-z0-9]+/g) || []) {
-    if (t.length >= 3 && !TOKEN_STOPLIST.has(t)) set.add(t);
-  }
-  return set;
-}
-const TYPE_WORD_GROUPS = [
-  ['fansign', ['fansign', 'fan sign', '签售', '팬사인', '팬싸인']],
-  ['fanmeeting', ['fanmeeting', 'fan meeting', '팬미팅', '见面会']],
-  ['concert', ['concert', '콘서트', '演唱会', '巡演', 'tour', 'encore', '安可']],
-  ['showcase', ['showcase', '쇼케이스']],
-  ['awards', ['awards', '어워즈', '颁奖', '시상식', '가요대전']],
-  ['festival', ['festival', '音乐节']],
-  ['release', ['release', '발매', '回归', 'comeback', '음원']],
-  ['listening', ['listening party', '听歌会', '리스닝 파티']],
-  ['popup', ['pop-up', 'popup', '快闪', '팝업스토어']],
-];
-function titleTypeGroups(s) {
-  const lower = (s || '').toLowerCase();
-  const groups = new Set();
-  for (const [name, keys] of TYPE_WORD_GROUPS) {
-    if (keys.some((k) => lower.includes(k.toLowerCase()))) groups.add(name);
-  }
-  return groups;
-}
-function tokenClash(a, b) {
-  // 日本官网日期是公告明写的实施日期，不存在全日程差一天问题；
-  // 同名连场（如 1/16 東京、1/17 大阪）不能被差一天规则误杀。
-  if (a.date !== b.date && String(a.id).startsWith('auto-ivejp-') && String(b.id).startsWith('auto-ivejp-')) return false;
-  const da = new Date(a.date + 'T00:00:00Z'), db = new Date(b.date + 'T00:00:00Z');
-  const dayDiff = Math.abs((da - db) / 86400000);
-  if (dayDiff > 1) return false;
-  const ta = titleTokens(a.title), tb = titleTokens(b.title);
-  if (!ta.size || !tb.size) return false;
-  const shared = [...ta].filter((t) => tb.has(t));
-  if (!shared.length) return false;
-  if (shared.length / Math.min(ta.size, tb.size) < 0.5) return false;
-  if (dayDiff === 1 && !shared.some((t) => !BROADCASTER_TOKENS.has(t))) return false;
-  const ga = titleTypeGroups(a.title), gb = titleTypeGroups(b.title);
-  if (ga.size && gb.size && ![...ga].some((g) => gb.has(g))) return false;
-  if (ga.has('fansign') && gb.has('fansign')) {
-    const pa = matchPlatform(a.title), pb = matchPlatform(b.title);
-    if (pa && pb && pa !== pb) return false;
-  }
-  return true;
 }
 
 // ================= 来源 10/11：aespa 日本官网 NEWS + TWICE 官网 Notice（候选发现） =================
@@ -1205,7 +1194,8 @@ export function twiceNoticeToEvents(items, now = new Date()) {
   const out = [];
   for (const it of items || []) {
     if (now - new Date(it.pubDate + 'T00:00:00Z') > NOTICE_WINDOW_MS) continue;
-    if (!NAYEON_NAME_KEYWORDS.some((k) => it.title.toUpperCase().includes(k.toUpperCase()))) continue;
+    if (!NAYEON_NAME_KEYWORDS.some(k => k === 'NAYEON'
+      ? /(?:^|[^A-Z0-9])NAYEON(?![A-Z0-9])/i.test(it.title.normalize('NFKC')) : it.title.includes(k))) continue;
     if (!TWICE_ACTIVITY_KEYWORDS.some((k) => it.title.toUpperCase().includes(k.toUpperCase()))) continue;
     const ev = makeAutoEvent({
       id: `auto-twice-notice-${it.num}`,
@@ -1251,14 +1241,15 @@ export function kopisToEvents(records) {
     if (!k || !Array.isArray(k.artists) || !k.artists.includes('IVE')) continue;
     if (!/^[A-Za-z0-9_-]{1,50}$/.test(k.mt20id || '')) continue;
     const date = String(k.prfpdfrom || '').replaceAll('.', '-');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !k.prfnm) continue;
+    const end = String(k.prfpdto || '').replaceAll('.', '-');
+    if (!realDate(date) || (end && (!realDate(end) || end < date)) || !k.prfnm?.trim()) continue;
     const ev = makeAutoEvent({
       id: 'auto-kopis-' + k.mt20id, star: 'IVE', title: k.prfnm, date,
       sourceUrl: 'https://www.kopis.or.kr/', venueHint: ['待确认', k.fcltynm || '待确认', '亚洲'],
       sourceLabel: 'KOPIS 韩国官方演出库', rawText: k.prfnm, time: k.dtguidance || '未公布',
       extraTags: ['KOPIS'],
     });
-    ev.endDate = String(k.prfpdto || '').replaceAll('.', '-');
+    if (end) ev.endDate = end;
     ev.desc = '自动抓取（KOPIS 候选发现），未经人工核实，绝不自动上站。KOPIS ID ' + k.mt20id
       + '；期间 ' + k.prfpdfrom + ' — ' + k.prfpdto + '（期间不展开为每日场次，逐场日期待人工核）'
       + '；场馆 ' + (k.fcltynm || '待确认') + '；票价 ' + (k.pcseguidance || '待官方确认')
@@ -1280,7 +1271,8 @@ async function fetchKopis() {
     child.on('close', code => code === 0 ? resolve(out) : reject(Error('KOPIS_' + (err.trim().slice(0, 60) || code))));
   });
   const data = JSON.parse(stdout);
-  return kopisToEvents(data.records);
+  for (const id of data.review ?? []) log('REVIEW', 'KOPIS_IDENTITY', stableSuffix(String(id)));
+  return kopisToEvents(rows(data.records));
 }
 
 export function dedupe(curated, auto) {
@@ -1294,7 +1286,7 @@ export function dedupe(curated, auto) {
     // 必須同時把該 id 從前端 REMOVED_EVENT_IDS 移除；否則請用新 id。只寫 curated 不夠。
     if (isFounderExcluded(ev)) continue; // 創始人排除名單：curated 也不得把這兩個 ID 寫回
     if (isQuarantined(ev)) warn('curated 含隔離名單條目，視為人工核實放行：', ev.id);
-    if (!validEvent(ev)) { warn('人工文件里有字段不全的条目，已跳过：', JSON.stringify(ev).slice(0, 120)); continue; }
+    if (!validEvent(ev)) throw Error('INVALID_CURATED');
     if (seen.has(ev.id)) continue;
     seen.add(ev.id);
     result.push(ev);
@@ -1303,14 +1295,7 @@ export function dedupe(curated, auto) {
     if (isQuarantined(ev)) continue;
     if (!validEvent(ev)) continue;
     if (seen.has(ev.id)) continue; // 人工优先：同 id 的自动条目丢弃。
-    // 同一天 + 标题高度重合，视为同一行程，人工优先。
-    // 标题归一化要保留中韩文（旧写法 [^A-Za-z0-9] 会把纯韩文标题都归一化成空串，
-    // 导致同一天的两条不同韩文行程被误判为同一条）。
-    const norm = (s) => (s || '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase().slice(0, 12);
-    const clash = result.some((c) => c.date === ev.date && norm(c.title) === norm(ev.title));
-    if (clash) continue;
-    // 跨语言 token 比对：韩文标题 vs 中文标题的同一行程（如打歌舞台、颁奖礼、签售会）。
-    if (result.some((c) => tokenClash(c, ev))) continue;
+    // 跨來源、不同日期或同日不同場次不可按標題吞掉。比對提示僅供待核使用。
     seen.add(ev.id);
     result.push(ev);
   }
@@ -1318,104 +1303,143 @@ export function dedupe(curated, auto) {
   return result;
 }
 
-function validate(list, label) {
-  if (!Array.isArray(list) || !list.every(validEvent) ||
-      new Set(list.map(e => e.id)).size !== list.length) throw Error(label);
+// Only curated rows can supersede a published record. Absence, a title match,
+// or an automatic observation of a familiar ID is not a removal or approval.
+export function trustedRows(previous, curated) {
+  validateSnapshot(previous, 'INVALID_PREVIOUS');
+  validateSnapshot(curated, 'INVALID_CURATED');
+  const merged = dedupe(curated, previous);
+  validateSnapshot(merged, 'INVALID_OUTPUT');
+  checkContinuity(previous, merged, isQuarantined);
+  return merged;
 }
 
-async function build(previous, state) {
-  validate(previous.events, 'INVALID_PREVIOUS');
+const providers = { fetchX, fetchIveSite, fetchStarship, fetchYouTube,
+  fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan, fetchKopis,
+  fetchAespaJapan, fetchTwiceNotice };
+
+async function readCurated() {
+  try { return JSON.parse(await readFile(CURATED_PATH, 'utf8')); }
+  catch (error) { throw Error(error.code === 'ENOENT' ? 'MISSING_CURATED' : 'UNREADABLE_CURATED'); }
+}
+
+async function runProvider(name, fn, state) {
+  const draft = structuredClone(state);
+  const { entry, items } = await collectSource(() => fn(draft));
+  let accepted = [];
+  if (items === null && !entry.errors.length) entry.status = 'skipped';
+  else {
+    try {
+      if (entry.errors.length) throw Error('SOURCE_ERROR');
+      accepted = uniqueBatch(items);
+      entry.status = entry.partialErrors.length ? 'partial' : (accepted.length ? 'ok' : 'empty');
+      entry.count = accepted.length;
+    } catch (e) {
+      if (!entry.errors.length) entry.errors.push(e.message);
+      entry.status = 'failed';
+      entry.partialErrors.push({ star: name, kind: 'source-failed', error: entry.errors.join('; ').slice(0, 240) });
+    }
+  }
+  return { name, entry, items: accepted, draft };
+}
+
+export async function build(previous, state, options = {}) {
   for (const key of ['xUserId', 'xSinceId', 'igLastCheck']) {
     if (state[key] != null && typeof state[key] !== 'string') throw Error('INVALID_CURSOR');
   }
-  let curated, curatedDoc;
-  try {
-    curatedDoc = JSON.parse(await readFile(CURATED_PATH, 'utf8'));
-    curated = curatedDoc.events;
-  } catch (error) {
-    throw Error(error.code === 'ENOENT' ? 'MISSING_CURATED' : 'UNREADABLE_CURATED');
-  }
-  validate(curated, 'INVALID_CURATED');
+  validateQueue(state.pendingReview === undefined ? [] : state.pendingReview);
+  const curatedDoc = options.curatedDoc ?? await readCurated();
+  const curated = curatedDoc.events;
+  const merged = trustedRows(previous.events, curated);
   log('curated', curated.length);
-  if (!curated.length && previous.events.some(e => !e.id.startsWith('auto-')))
-    throw Error('CURATED_EMPTY');
-  const autoEvents = [];
-  const report = {};
-  const providers = { fetchX, fetchIveSite, fetchStarship, fetchYouTube,
-    fetchInstagram, fetchBerrizNotices, fetchBerrizCalendar, fetchIveJapan, fetchKopis,
-    fetchAespaJapan, fetchTwiceNotice };
-  // 各來源只在完整成功時推進自己的游標。部分讀取失敗的批次不採用。
-  const results = await Promise.all(Object.entries(providers).map(async ([name, fn]) => {
-    const draft = { ...state };
-    const { entry, items } = await collectSource(() => fn(draft));
-    report[name] = entry;
-    try {
-      if (items === null) { entry.status = 'skipped'; return; }
-      if (items === undefined || entry.errors.length || !items.every(validEvent)) throw Error();
-      // 部分失败不作废整批，但状态标 partial（不显示 ok），partialErrors 随 state 落盘+Slack 告警。
-      entry.status = entry.partialErrors.length ? 'partial' : (items.length ? 'ok' : 'empty');
-      entry.count = items.length;
-      return { name, items, draft };
-    } catch {
-      if (!entry.errors.length) entry.errors.push('INVALID_BATCH');
-      entry.status = 'failed';
-      // 整源 failed 必须进 Slack 告警（2026-12-29 fetchIveSite failed 无告警教训）：
-      // 镜像进 partialErrors，notify-pending 按 star|kind|error 去重，恢复后清记录再犯重报。
-      (entry.partialErrors ??= []).push({ star: name, kind: 'source-failed', error: entry.errors.join('; ').slice(0, 240) });
-    }
-  }));
-  for (const r of results) {
-    if (!r) continue;
-    autoEvents.push(...r.items);
-    if (r.name === 'fetchX') {
-      state.xUserId = r.draft.xUserId ?? null;
-      state.xSinceId = r.draft.xSinceId ?? null;
-    }
-    if (r.name === 'fetchInstagram') state.igLastCheck = r.draft.igLastCheck ?? null;
-  }
-  log('sources', JSON.stringify(report));
-  const sources = Object.values(report);
-  if (!sources.some(s => s.count !== undefined)) throw Error('ALL_FAILED');
+  const review = options.onReview ?? ((reason, item) => log('REVIEW', reason, stableSuffix(item.id)));
+  const byId = new Map(merged.map(e => [e.id,e]));
   const knownIds = new Set([...previous.events, ...curated].map(e => e.id));
-  const { publish: autoPublish, pending } = partitionAuto(autoEvents.filter(e => !isQuarantined(e)), knownIds);
-  state.pendingReview = mergePendingReview(state.pendingReview, pending, knownIds); // 待核累積去重：不進 events.json，人工核實進 curated 才上站（state.json 公開，見 mergePendingReview 註）
-  const merged = dedupe(curated, autoPublish);
-  if (!merged.length && previous.events.length) throw Error('EMPTY_REPLACEMENT');
-  // 增量來源的零筆回應不能視作刪除通知。
-  const ids = new Set(merged.map(e => e.id));
-  for (const e of previous.events)
-    if (!isQuarantined(e) && !ids.has(e.id) && (e.id.startsWith('auto-') || sources.some(s => s.status === 'failed')))
-      merged.push(e);
-  validate(merged, 'INVALID_OUTPUT');
-  merged.sort((a,b) => a.date.localeCompare(b.date));
-  state.sources = report;
+  const manualIds = new Set(curated.map(e => e.id));
+  for (const old of previous.events)
+    if (byId.has(old.id) && !manualIds.has(old.id)) review('MISSING_FROM_CURATED', old);
 
-  const nowIso = new Date().toISOString();
-  const payload = {
-    // updatedAt/autoFetchedAt 只許管線成功運行時推進；manualVerifiedAt 來自人工檔
+  // Promise.all preserves declaration order even across out-of-order completions.
+  const results = await Promise.all(Object.entries(options.providers ?? providers)
+    .map(([name, fn]) => runProvider(name, fn, state)));
+  const report = Object.fromEntries(results.map(r => [r.name, r.entry]));
+  log('sources', JSON.stringify(report));
+  const usable = results.filter(r => r.items.length);
+  if (!usable.length) throw Error(results.some(r => r.entry.count === 0) ? 'ALL_EMPTY_OR_FAILED' : 'ALL_FAILED');
+  const observations = uniqueBatch(usable.flatMap(r => r.items).filter(e => !isQuarantined(e)));
+  const { publish: known, pending } = partitionAuto(observations, knownIds);
+  for (const item of known) {
+    const trusted = byId.get(item.id);
+    const reason = trusted && reviewReason(trusted, item);
+    if (reason) review(reason, item);
+  }
+  const queued = new Map((state.pendingReview || []).map(e => [e.id, e]));
+  const revised = new Set();
+  for (const item of pending) {
+    const prior = queued.get(item.id);
+    if (prior && prior.star !== item.star) throw Error('REVIEW_PENDING_IDENTITY_CONFLICT');
+    if (prior && isDeepStrictEqual(prior, item)) continue;
+    if (prior) { revised.add(item.id); review('PENDING_REVISION', item); }
+    for (const other of [...merged, ...queued.values()]) {
+      if (other.id === item.id) continue;
+      const reason = reviewReason(other, item);
+      if (reason) { review(reason, item); break; }
+    }
+    queued.set(item.id, item);
+  }
+  const next = { ...state, sources: report,
+    pendingReview: mergePendingReview(state.pendingReview, pending, knownIds) };
+  validateQueue(next.pendingReview);
+  if (Array.isArray(state.notifiedPendingIds)) {
+    const live = new Set(next.pendingReview.map(e => e.id));
+    next.notifiedPendingIds = state.notifiedPendingIds.filter(id => live.has(id) && !revised.has(id));
+  }
+  for (const { name, entry, draft } of results) {
+    if (entry.status !== 'ok' && !(entry.status === 'empty' && draft[consumedPage])) continue;
+    if (name === 'fetchX') {
+      next.xUserId = draft.xUserId ?? null;
+      next.xSinceId = draft.xSinceId ?? null;
+    }
+    if (name === 'fetchInstagram') next.igLastCheck = draft.igLastCheck ?? null;
+  }
+  const manualVerifiedAt = typeof curatedDoc.updatedAt === 'string' ? curatedDoc.updatedAt.slice(0, 10) : null;
+  if (manualVerifiedAt != null && !realDate(manualVerifiedAt)) throw Error('INVALID_MANUAL_DATE');
+  // A deliberate wait after an IG checkpoint is not a fresh observation.
+  // Log the skip, but do not publish a second commit just to record the wait.
+  const comparable = structuredClone(next);
+  if (state.sources?.fetchInstagram && results.some(r => r.name === 'fetchInstagram' && r.draft[rateLimited]))
+    comparable.sources.fetchInstagram = state.sources.fetchInstagram;
+  if (isDeepStrictEqual(comparable, state) && isDeepStrictEqual(previous.events, merged) &&
+      previous.manualVerifiedAt === manualVerifiedAt) return previous;
+  Object.assign(state, next);
+  const nowIso = (options.now ?? new Date()).toISOString();
+  return {
+    ...previous,
     updatedAt: nowIso,
     autoFetchedAt: nowIso,
-    manualVerifiedAt: typeof curatedDoc.updatedAt === 'string' ? curatedDoc.updatedAt.slice(0, 10) : null,
+    manualVerifiedAt,
     source: (() => {
       const labels = { fetchX: 'X @IVEstarship', fetchIveSite: 'IVE 官網', fetchStarship: 'Starship 官網公告',
         fetchYouTube: 'YouTube @IVEstarship', fetchInstagram: 'Instagram @ivestarship',
         fetchBerrizNotices: 'Berriz 公告（IVE/i-dle/KiiiKiii/IU）', fetchBerrizCalendar: 'Berriz 日曆（IVE/KiiiKiii/IU）', fetchIveJapan: 'IVE 日本官方網站', fetchKopis: 'KOPIS 韩国官方演出库',
         fetchAespaJapan: 'aespa 日本官方網站 NEWS', fetchTwiceNotice: 'TWICE 官方網站 Notice（JYP）' };
-      const ran = Object.entries(report).filter(([, r]) => r.count !== undefined).map(([n]) => labels[n] || n);
+      const ran = Object.entries(report).filter(([, r]) => r.status === 'ok').map(([n]) => labels[n] || n);
       return 'CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主'
         + (ran.length ? '，本輪自動抓取成功運行的來源：' + ran.join('／') : '，本輪無自動來源成功運行')
         + '；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；'
         + 'Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。';
     })(),
-    stars: ['IVE'],
     events: merged,
   };
-  return payload;
 }
 
 // 匯入去重函式不啟動任何正式來源。
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
-publish(OUTPUT_PATH, STATE_PATH, build).catch(error => {
+publish(OUTPUT_PATH, STATE_PATH, build).then(async changed => {
+  log(changed ? 'PAIR_UPDATED' : 'NO_CHANGE');
+  if (process.env.GITHUB_OUTPUT)
+    await appendFile(process.env.GITHUB_OUTPUT, 'collected_at=' + new Date().toISOString() + '\n');
+}).catch(error => {
   console.error('[fetch-events][error]', error.code || (error instanceof SyntaxError ? 'INVALID_JSON' : error.message));
   process.exitCode = 1;
 });
