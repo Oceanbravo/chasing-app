@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-29T05:48:06.599Z",
-  "eventsSHA256": "ea9896f326cd84d9f72d50ec081f01eb89135ed727d78da544f49ed6ab6bf426",
+  "updatedAt": "2026-12-29T06:02:40.168Z",
+  "eventsSHA256": "79a374623114d2b2d56ac15091e641a158b037befaec6a6deb71fa6737b50141",
   "pendingReview": [
     {
       "id": "auto-aespa-jp-happyholiday2026",
@@ -283,23 +283,17 @@
       "status": "empty",
       "count": 0
     },
-    "fetchTwiceNotice": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "empty",
-      "count": 0
-    },
     "fetchStarship": {
       "errors": [],
       "partialErrors": [],
       "status": "empty",
       "count": 0
     },
-    "fetchAespaJapan": {
+    "fetchTwiceNotice": {
       "errors": [],
       "partialErrors": [],
-      "status": "ok",
-      "count": 7
+      "status": "empty",
+      "count": 0
     },
     "fetchBerrizCalendar": {
       "errors": [],
@@ -318,6 +312,13 @@
       "partialErrors": [],
       "status": "ok",
       "count": 16
+    },
+    "fetchAespaJapan": {
+      "errors": [
+        "aespa 日本官网 NEWS 抓取失败，跳过： fetch failed"
+      ],
+      "partialErrors": [],
+      "status": "failed"
     },
     "fetchKopis": {
       "errors": [],
