@@ -583,13 +583,15 @@ export async function fetchStarship() {
       fetchJson(`${STARSHIP_BOARDS}?category=notice&page=1&pageSize=20&search=KiiiKiii`, { headers }),
     ]);
     const byId = new Map();
-    for (const list of lists) for (const b of rows(list && list.boards)) if (b && b.id != null) byId.set(String(b.id), b);
+    for (const list of lists) for (const b of rows(list && list.boards)) {
+      if (!b || !nativeId(b.id) || typeof b.title !== 'string' || !b.title.trim()) throw Error('INVALID_BOARD');
+      byId.set(String(b.id), b);
+    }
     const boards = [...byId.values()];
     const latest = (lists[0] && Array.isArray(lists[0].boards) && lists[0].boards[0]) || null;
     const latestDate = latest && latest.date ? new Date(String(latest.date).replace(/\./g, '-')) : null;
     const now = new Date();
     for (const b of boards) {
-      if (!b || !nativeId(b.id) || !b.title?.trim()) throw Error('INVALID_BOARD');
       const star = /kiiikiii|키키/i.test(b.title.normalize('NFKC')) ? 'KiiiKiii'
         : /(?:^|[^a-z0-9])ive(?![a-z0-9])|아이브/i.test(b.title.normalize('NFKC')) ? 'IVE' : null;
       if (!star) continue;
