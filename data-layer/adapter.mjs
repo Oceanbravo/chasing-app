@@ -115,12 +115,29 @@ export function validatePublishedSnapshot(snapshot) {
   return { ok: errors.length === 0, errors, events: errors.length ? [] : events };
 }
 
+function canonicalJson(v) {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(",")}]`;
+  const keys = Object.keys(v).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(",")}}`;
+}
+
+function diffLegacyKeys(a, b) {
+  const keys = [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].sort();
+  return keys.filter((k) => canonicalJson(a?.[k]) !== canonicalJson(b?.[k]));
+}
+
 // 更新入口：成功回傳新 catalog（筆數動態，新增可見、移除即消失）；
 // 失敗回傳舊 catalog 本身（retainedPrevious:true），呼叫端據 ok 顯示狀態，不得清空畫面。
+// P0-1：當呼叫端傳入 protectedIds（例如 FOUNDER_LEDGER 的 ID 集合）時，
+// 對同 ID 的公開快照與簽核紀錄採 fail-closed 規則：
+// - 內容完全一致 → 合法去重（只保留一筆，記於 deduplicated）；
+// - 內容衝突 → 隔離雙方並於 withheld 保留可核證診斷，不得讓未核准內容進入目錄；
+// - 缺少／無效授權紀錄 → 隔離該受保護 ID，防止繞過授權驗證。
 export function updatePublicCatalog(
   previousCatalog,
   snapshot,
-  { registry = REGISTRY, internalEvents = [], admissionLedger = null } = {},
+  { registry = REGISTRY, internalEvents = [], admissionLedger = null, protectedIds = null } = {},
 ) {
   const checked = validatePublishedSnapshot(snapshot);
   if (!checked.ok) {
@@ -128,17 +145,72 @@ export function updatePublicCatalog(
   }
   const legacyIds = new Set(checked.events.map((e) => e.eventId));
   const extraWithheld = [];
+  const deduplicated = [];
+  const handledProtectedIds = new Set();
   const internal = [];
+  const guardSet = protectedIds instanceof Set && protectedIds.size > 0
+    ? protectedIds
+    : (Array.isArray(protectedIds) && protectedIds.length > 0 ? new Set(protectedIds) : null);
+  const ledgerSet = new Set(Array.isArray(admissionLedger) ? admissionLedger : []);
+  const validApprovedById = new Map();
+  if (guardSet) {
+    for (const e of internalEvents) {
+      if (e?.admission === ADMISSION.ALLOW && e?.admissionProof?.decisionId && ledgerSet.has(e.admissionProof.decisionId)) {
+        validApprovedById.set(e.eventId, e);
+      }
+    }
+  }
+  const acceptedLegacy = [];
+  for (const ev of checked.events) {
+    if (!guardSet || !guardSet.has(ev.eventId)) {
+      acceptedLegacy.push(ev);
+      continue;
+    }
+    handledProtectedIds.add(ev.eventId);
+    const approved = validApprovedById.get(ev.eventId);
+    if (!approved) {
+      extraWithheld.push({
+        eventId: ev.eventId,
+        reason: "PROTECTED_ID_UNVERIFIED",
+        detail: "受簽核保護 ID 缺乏有效授權紀錄，已隔離防止未核准內容旁路進入",
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID],
+        snapshotRecord: ev.legacy,
+      });
+      continue;
+    }
+    const diffKeys = diffLegacyKeys(ev.legacy, approved.legacy);
+    if (diffKeys.length === 0) {
+      acceptedLegacy.push(ev);
+      deduplicated.push({
+        eventId: ev.eventId,
+        reason: "LEGACY_APPROVED_IDENTICAL_DEDUP",
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID, approved.admissionProof.decisionId],
+      });
+    } else {
+      extraWithheld.push({
+        eventId: ev.eventId,
+        reason: "LEGACY_APPROVED_CONFLICT",
+        detail: `公開快照與簽核紀錄同 ID 內容衝突（差異欄位：${diffKeys.join(", ")}），已隔離待裁決`,
+        diffKeys,
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID, approved.admissionProof.decisionId],
+        snapshotRecord: ev.legacy,
+        approvedRecord: approved.legacy,
+      });
+    }
+  }
   for (const e of internalEvents) {
     if (e?.admission === ADMISSION.LEGACY) {
       extraWithheld.push({ eventId: e.eventId, reason: "internalEvents 自稱 LEGACY 不放行（legacy 只來自公開 loader 快照）" });
     } else if (legacyIds.has(e?.eventId)) {
-      extraWithheld.push({ eventId: e.eventId, reason: "與公開快照 id 重複，公開快照為準" });
+      if (!handledProtectedIds.has(e.eventId)) {
+        extraWithheld.push({ eventId: e.eventId, reason: "與公開快照 id 重複，公開快照為準" });
+      }
     } else internal.push(e);
   }
-  const catalog = toUiCatalog([...checked.events, ...internal], {
+  const catalog = toUiCatalog([...acceptedLegacy, ...internal], {
     registry, includeLegacyPublished: true, admissionLedger,
   });
   catalog.withheld = [...catalog.withheld, ...extraWithheld];
+  catalog.deduplicated = deduplicated;
   return { ok: true, catalog, retainedPrevious: false, errors: [], eventCount: catalog.events.length };
 }

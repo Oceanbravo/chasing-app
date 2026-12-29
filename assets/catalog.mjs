@@ -18,15 +18,27 @@ export async function readPublished(){
   if(r.ok&&!r.redirected&&r.url===approvedUrl.href&&!r.headers.has('X-Chasing-Stale'))
    approved=validateFounderApproved(await r.json());
  }catch{approved=null}
+ const ledgerIds=new Set(Object.keys(FOUNDER_LEDGER));
  const result=updatePublicCatalog(previous,{sourceId:PUBLISHED_SNAPSHOT_SOURCE_ID,data:snapshot},
-  approved?{internalEvents:approved,admissionLedger:[FOUNDER_DECISION.decisionId]}:{});
+  {...(approved?{internalEvents:approved,admissionLedger:[FOUNDER_DECISION.decisionId]}:{}),protectedIds:ledgerIds});
  if(!result.ok)throw Error('INVALID_ROWS');
- // 只併通過閘門者的顯示列進頁面行程陣列；withheld 永不併。離線快取存的是
- // 併後已驗證版本，restore() 精確比對後重驗，是恢復已驗證渲染而非重新准入。
- const published=result.catalog.events.filter(e=>Object.hasOwn(FOUNDER_LEDGER,e.eventId)&&e.legacy);
- if(result.catalog.events.length!==snapshot.events.length+published.length)throw Error('INVALID_ROWS');
- const data={...snapshot,events:[...snapshot.events,...published.map(e=>e.legacy)]};
- return {data,commit(){
+ // 只從通過閘門與衝突隔離的 result.catalog.events 投影唯一顯示列；withheld 永不併入。
+ // 離線快取存的是已驗證且去重後的可見版本，restore() 精確比對後重驗。
+ const events=result.catalog.events.map(e=>e.legacy).filter(Boolean);
+ if(events.length!==result.catalog.events.length)throw Error('INVALID_ROWS');
+ const data={...snapshot,events};
+ const quarantinedIds=result.catalog.withheld.filter(w=>w.reason==='LEGACY_APPROVED_CONFLICT'||w.reason==='PROTECTED_ID_UNVERIFIED').map(w=>w.eventId);
+ const deduplicatedIds=(result.catalog.deduplicated||[]).map(d=>d.eventId);
+ const diagnostics={
+  snapshotCount:snapshot.events.length,
+  visibleCount:events.length,
+  quarantinedCount:quarantinedIds.length,
+  quarantinedIds,
+  deduplicatedIds,
+  retainedIds:events.map(e=>e.id),
+  withheld:result.catalog.withheld,
+ };
+ return {data,diagnostics,commit(){
   project(result.catalog);
   // 離線只恢復已驗證且成功渲染的同一版本，不信任任意本機新增列。
   try{localStorage.setItem('chasing-approved-catalog-v3',JSON.stringify(data.events))}catch{}
