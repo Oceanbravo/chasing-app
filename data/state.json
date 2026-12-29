@@ -3,8 +3,8 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-29T10:03:15.000Z",
-  "eventsSHA256": "3f2c1ad09efc561c1c93fb801b5632d7decc2e4b996db7fbddfb596fc31e6990",
+  "updatedAt": "2026-12-29T10:17:34.732Z",
+  "eventsSHA256": "d93c0c16cb6899769bc5cd40027781729409acabd73de50c586c81a6cfd0fb25",
   "pendingReview": [
     {
       "id": "watch-ive-anyoung-taipei-20261229",
@@ -54,7 +54,13 @@
       "errors": [
         "IVE 官网抓取失败，按 failed 告警： fetch failed"
       ],
-      "partialErrors": [],
+      "partialErrors": [
+        {
+          "star": "fetchIveSite",
+          "kind": "source-failed",
+          "error": "IVE 官网抓取失败，按 failed 告警： fetch failed"
+        }
+      ],
       "status": "failed"
     },
     "fetchYouTube": {
@@ -63,23 +69,37 @@
       "status": "empty",
       "count": 0
     },
+    "fetchTwiceNotice": {
+      "errors": [
+        "TWICE 官网 Notice 抓取失败，跳过： HTTP 403"
+      ],
+      "partialErrors": [
+        {
+          "star": "fetchTwiceNotice",
+          "kind": "source-failed",
+          "error": "TWICE 官网 Notice 抓取失败，跳过： HTTP 403"
+        }
+      ],
+      "status": "failed"
+    },
     "fetchStarship": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "empty",
-      "count": 0
+      "errors": [
+        "Starship 官网公告源陈旧：最新公告 2026.11.04 已超45天未更新，IVE/KiiiKiii 行程不在此源（2026-12-29 实测），按 failed 告警，不记为无更新。"
+      ],
+      "partialErrors": [
+        {
+          "star": "fetchStarship",
+          "kind": "source-failed",
+          "error": "Starship 官网公告源陈旧：最新公告 2026.11.04 已超45天未更新，IVE/KiiiKiii 行程不在此源（2026-12-29 实测），按 failed 告警，不记为无更新。"
+        }
+      ],
+      "status": "failed"
     },
     "fetchAespaJapan": {
       "errors": [],
       "partialErrors": [],
       "status": "ok",
       "count": 7
-    },
-    "fetchTwiceNotice": {
-      "errors": [],
-      "partialErrors": [],
-      "status": "empty",
-      "count": 0
     },
     "fetchBerrizCalendar": {
       "errors": [],
@@ -106,6 +126,12 @@
       "count": 1
     }
   },
-  "notifiedPendingIds": [],
-  "notifiedPartialErrorKeys": []
+  "notifiedPendingIds": [
+    "watch-ive-anyoung-taipei-20261229"
+  ],
+  "notifiedPartialErrorKeys": [
+    "fetchIveSite|source-failed|IVE 官网抓取失败，按 failed 告警： fetch failed",
+    "fetchTwiceNotice|source-failed|TWICE 官网 Notice 抓取失败，跳过： HTTP 403",
+    "fetchStarship|source-failed|Starship 官网公告源陈旧：最新公告 2026.11.04 已超45天未更新，IVE/KiiiKiii 行程不在此源（2026-12-29 实测），按 failed 告警，不记为无更新。"
+  ]
 }
