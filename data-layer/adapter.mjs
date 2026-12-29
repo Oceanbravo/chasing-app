@@ -137,8 +137,13 @@ function diffLegacyKeys(a, b) {
 export function updatePublicCatalog(
   previousCatalog,
   snapshot,
-  { registry = REGISTRY, internalEvents = [], admissionLedger = null, protectedIds = null } = {},
+  { registry = REGISTRY, internalEvents = [], admissionLedger = null, protectedIds = null, isHoldEventId = null } = {},
 ) {
+  // HOLD 守衛（founder 2026-12-30）：同一份守衛由呼叫端注入
+  // （assets/founder-approved.mjs）。HOLD 身份無論出現在公開快照、
+  // 簽核檔、舊快取或離線恢復列，一律隔離且診斷不回顯活動內容；
+  // 即使快照與簽核內容完全一致也不得去重放行。
+  const holdCheck = typeof isHoldEventId === "function" ? isHoldEventId : () => false;
   const checked = validatePublishedSnapshot(snapshot);
   if (!checked.ok) {
     return { ok: false, catalog: previousCatalog ?? null, retainedPrevious: Boolean(previousCatalog), errors: checked.errors };
@@ -162,6 +167,16 @@ export function updatePublicCatalog(
   }
   const acceptedLegacy = [];
   for (const ev of checked.events) {
+    if (holdCheck(ev.eventId)) {
+      handledProtectedIds.add(ev.eventId);
+      extraWithheld.push({
+        eventId: ev.eventId,
+        reason: "FOUNDER_HOLD",
+        detail: "founder 維持 HOLD，公開產物排除且不顯示內容；原紀錄保存在來源層",
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID],
+      });
+      continue;
+    }
     if (!guardSet || !guardSet.has(ev.eventId)) {
       acceptedLegacy.push(ev);
       continue;
@@ -199,7 +214,16 @@ export function updatePublicCatalog(
     }
   }
   for (const e of internalEvents) {
-    if (e?.admission === ADMISSION.LEGACY) {
+    if (e?.eventId && holdCheck(e.eventId)) {
+      if (!handledProtectedIds.has(e.eventId)) {
+        extraWithheld.push({
+          eventId: e.eventId,
+          reason: "FOUNDER_HOLD",
+          detail: "founder 維持 HOLD，簽核紀錄不進公開產物且不顯示內容",
+          sources: [e.admissionProof?.decisionId].filter(Boolean),
+        });
+      }
+    } else if (e?.admission === ADMISSION.LEGACY) {
       extraWithheld.push({ eventId: e.eventId, reason: "internalEvents 自稱 LEGACY 不放行（legacy 只來自公開 loader 快照）" });
     } else if (legacyIds.has(e?.eventId)) {
       if (!handledProtectedIds.has(e.eventId)) {

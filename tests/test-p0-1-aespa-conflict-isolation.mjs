@@ -1,23 +1,26 @@
-// P0-1 驗收測試矩陣：aespa 四場衝突隔離、授權缺失／無效不旁路、合法去重、
+// P0-1 驗收測試矩陣：aespa 四場 HOLD 隔離、授權缺失／無效不旁路、舊產物回滾、
 // 離線快取重開、其他整批安全檢查及 UI/ICS/收藏 ID 身份對照。
 // 執行：node tests/test-p0-1-aespa-conflict-isolation.mjs
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { PUBLISHED_SNAPSHOT_SOURCE_ID, updatePublicCatalog } from "../data-layer/adapter.mjs";
-import { FOUNDER_DECISION, FOUNDER_LEDGER, uiArtistIds, validateFounderApproved } from "../assets/founder-approved.mjs";
+import { FOUNDER_DECISION, FOUNDER_LEDGER, isHoldEventId, uiArtistIds, validateFounderApproved } from "../assets/founder-approved.mjs";
 import { eventArtistKey } from "../scripts/generate-calendar-ics.mjs";
 
 const rd = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-const rawSnapshot = rd("../data/events.json");
-const rawApproved = rd("../data/founder-approved.json");
+const rawSnapshot = rd("../data/events.json"); // HOLD-excluded public snapshot: 185
+const rawApproved = rd("../data/founder-approved.json"); // public sign-off rows: NAYEON only
+const holdSource = rd("../data/hold/founder-hold-source.json"); // excluded source layer
 const ledgerIds = Object.keys(FOUNDER_LEDGER);
-const aespaConflictIds = ledgerIds.filter((id) => id.startsWith("aespa-"));
+const aespaConflictIds = holdSource.records.map((r) => r.eventId);
 const nayeonId = "nayeon-mg-tokyo-20270123";
-const unrelatedLegacyIds = rawSnapshot.events
-  .map((e) => e.id)
-  .filter((id) => !Object.hasOwn(FOUNDER_LEDGER, id));
+const unrelatedLegacyIds = rawSnapshot.events.map((e) => e.id);
+// Pre-HOLD payloads reconstructed only from the source layer, to prove
+// old-cache / rollback / bypass data cannot re-display HOLD content.
+const oldSnapshot = { ...rawSnapshot, events: [...rawSnapshot.events, ...holdSource.records.map((r) => r.publishedSnapshotRecord)] };
+const oldApproved = { ...rawApproved, events: [...holdSource.records.map((r) => r.founderApprovedRecord), ...rawApproved.events] };
 
 let pass = 0, fail = 0;
 async function test(name, fn) {
@@ -98,39 +101,25 @@ const missingResponse = (href) => ({
   json: async () => { throw new Error("404"); },
 });
 
-// 1. 首次無快取 + 真實基線（189 legacy + 5 approved，其中 4 場 aespa 衝突）
+// 1. 首次無快取 + 真實基線（185 公開快照 + 1 NAYEON，HOLD 4 場不在產物）
 let committedCache = null;
-await test("首次無快取：4 場衝突隔離，185 無衝突 + 1 NAYEON 可讀（共 186）", async () => {
+await test("首次無快取：185 無衝突 + 1 NAYEON 可讀（共 186），HOLD 不在產物", async () => {
   const { mod, published, store } = await loadCatalogEnv({
     eventsPayload: rawSnapshot,
     approvedResponse: okJsonResponse(rawApproved),
   });
   const res = await mod.readPublished();
-  assert.equal(rawSnapshot.events.length, 189);
+  assert.equal(rawSnapshot.events.length, 185);
+  assert.equal(rawApproved.events.length, 1);
   assert.equal(unrelatedLegacyIds.length, 185);
-  assert.equal(res.diagnostics.snapshotCount, 189);
+  assert.equal(res.diagnostics.snapshotCount, 185);
   assert.equal(res.diagnostics.visibleCount, 186);
-  assert.equal(res.diagnostics.quarantinedCount, 4);
-  assert.deepEqual([...res.diagnostics.quarantinedIds].sort(), [...aespaConflictIds].sort());
+  assert.equal(res.diagnostics.quarantinedCount, 0);
   assert.equal(res.data.events.length, 186);
-
-  // 無關活動 ID 集合完整保留
   const visibleIds = new Set(res.data.events.map((e) => e.id));
   for (const id of unrelatedLegacyIds) assert.ok(visibleIds.has(id), `missing unrelated ${id}`);
   assert.ok(visibleIds.has(nayeonId), "missing approved NAYEON");
-  // 衝突 4 場未進入可見目錄
-  for (const id of aespaConflictIds) assert.ok(!visibleIds.has(id), `leaked conflict ${id}`);
-
-  // 診斷保留可核證原件、差異欄位與來源
-  const conflictWithheld = res.diagnostics.withheld.filter((w) => w.reason === "LEGACY_APPROVED_CONFLICT");
-  assert.equal(conflictWithheld.length, 4);
-  for (const w of conflictWithheld) {
-    assert.ok(Array.isArray(w.diffKeys) && w.diffKeys.length > 0);
-    assert.ok(w.snapshotRecord && w.approvedRecord);
-    assert.deepEqual(w.sources, [PUBLISHED_SNAPSHOT_SOURCE_ID, FOUNDER_DECISION.decisionId]);
-  }
-
-  // commit() 寫入已驗證快取
+  for (const id of aespaConflictIds) assert.ok(!visibleIds.has(id), `leaked HOLD ${id}`);
   res.commit();
   assert.equal(published.value.events.length, 186);
   const cached = JSON.parse(store.get("chasing-approved-catalog-v3"));
@@ -139,8 +128,8 @@ await test("首次無快取：4 場衝突隔離，185 無衝突 + 1 NAYEON 可�
   committedCache = cached;
 });
 
-// 2. 已有快取重開（restore()）
-await test("已有快取重開：精確恢復已驗證 186 筆，無衝突 4 場", async () => {
+// 2. 已有快取重開（restore()），含舊快取混入 HOLD 列
+await test("已有快取重開：精確恢復已驗證 186 筆，無 HOLD 4 場", async () => {
   assert.ok(Array.isArray(committedCache) && committedCache.length === 186);
   const { published } = await loadCatalogEnv({
     eventsPayload: rawSnapshot,
@@ -152,6 +141,21 @@ await test("已有快取重開：精確恢復已驗證 186 筆，無衝突 4 場
   assert.equal(published.value.events.length, 186);
   for (const id of aespaConflictIds) {
     assert.ok(!published.value.events.some((e) => e.eventId === id));
+  }
+});
+
+await test("舊快取混入 HOLD 列重開：HOLD 不回顯，其餘 186 恢復", async () => {
+  const oldRows = [...clone(committedCache), ...holdSource.records.map((r) => clone(r.publishedSnapshotRecord))];
+  const { published } = await loadCatalogEnv({
+    eventsPayload: rawSnapshot,
+    approvedResponse: okJsonResponse(rawApproved),
+    cachedRows: oldRows,
+    initialDbEvents: clone(oldRows),
+  });
+  assert.ok(published.value, "restore should publish filtered cache");
+  assert.equal(published.value.events.length, 186);
+  for (const id of aespaConflictIds) {
+    assert.ok(!published.value.events.some((e) => e.eventId === id), `HOLD re-displayed ${id}`);
   }
 });
 
@@ -167,26 +171,24 @@ await test("損毀／篡改快取重開：拒絕恢復", async () => {
   assert.equal(published.value, null);
 });
 
-// 3. 授權檔缺失 → 不可旁路
-await test("授權檔缺失（404）：4 受保護 aespa ID 隔離不旁路，185 無關活動可讀", async () => {
+// 3. 授權檔缺失 → NAYEON 不旁路，185 照常，HOLD 仍不在
+await test("授權檔缺失（404）：185 無關活動可讀，NAYEON 不旁路", async () => {
   const { mod, published } = await loadCatalogEnv({
     eventsPayload: rawSnapshot,
     approvedResponse: missingResponse,
   });
   const res = await mod.readPublished();
   assert.equal(res.data.events.length, 185);
-  assert.equal(res.diagnostics.quarantinedCount, 4);
-  const unverified = res.diagnostics.withheld.filter((w) => w.reason === "PROTECTED_ID_UNVERIFIED");
-  assert.equal(unverified.length, 4);
   const ids = new Set(res.data.events.map((e) => e.id));
   for (const id of unrelatedLegacyIds) assert.ok(ids.has(id));
-  for (const id of ledgerIds) assert.ok(!ids.has(id), `bypassed protected id ${id}`);
+  assert.ok(!ids.has(nayeonId));
+  for (const id of aespaConflictIds) assert.ok(!ids.has(id));
   res.commit();
   assert.equal(published.value.events.length, 185);
 });
 
-// 4. 授權檔無效（偽造 proof / 多一筆）→ 不可旁路
-await test("授權檔無效（偽造 proof）：4 受保護 aespa ID 隔離不旁路，185 無關活動可讀", async () => {
+// 4. 授權檔無效（偽造 proof / 塞額外筆 / 塞 HOLD 列）→ 整份不採用
+await test("授權檔無效（偽造 proof）：整份不採用，185 可讀", async () => {
   const forged = clone(rawApproved);
   forged.events[0].admissionProof.decisionId = "FORGED";
   const { mod } = await loadCatalogEnv({
@@ -195,47 +197,77 @@ await test("授權檔無效（偽造 proof）：4 受保護 aespa ID 隔離不�
   });
   const res = await mod.readPublished();
   assert.equal(res.data.events.length, 185);
-  assert.equal(res.diagnostics.quarantinedCount, 4);
-  for (const id of ledgerIds) assert.ok(!res.data.events.some((e) => e.id === id));
+  assert.ok(!res.data.events.some((e) => e.id === nayeonId));
 });
 
-await test("授權檔無效（塞第 6 筆）：整份不採用，4 受保護 ID 隔離，185 可讀", async () => {
-  const extra = clone(rawApproved);
-  extra.events.push({ ...clone(rawApproved.events[0]), eventId: "fake-6th-event", legacy: { ...clone(rawApproved.events[0].legacy), id: "fake-6th-event" } });
-  const { mod } = await loadCatalogEnv({
-    eventsPayload: rawSnapshot,
-    approvedResponse: okJsonResponse(extra),
-  });
-  const res = await mod.readPublished();
-  assert.equal(res.data.events.length, 185);
-  assert.equal(res.diagnostics.quarantinedCount, 4);
+await test("授權檔塞 HOLD 列或額外筆：整份不採用，HOLD 不回顯，185 可讀", async () => {
+  for (const extra of [clone(holdSource.records[0].founderApprovedRecord),
+    { ...clone(rawApproved.events[0]), eventId: "fake-extra-event", legacy: { ...clone(rawApproved.events[0].legacy), id: "fake-extra-event" } }]) {
+    const payload = clone(rawApproved);
+    payload.events.push(extra);
+    assert.equal(validateFounderApproved(payload), null);
+    const { mod } = await loadCatalogEnv({
+      eventsPayload: rawSnapshot,
+      approvedResponse: okJsonResponse(payload),
+    });
+    const res = await mod.readPublished();
+    assert.equal(res.data.events.length, 185);
+    for (const id of aespaConflictIds) assert.ok(!res.data.events.some((e) => e.id === id));
+  }
 });
 
-// 5. 合法四場去重（快照四筆與簽核四筆內容完全一致）
-await test("合法四場去重：同 ID 內容一致時每場恰出現 1 次，共 190 筆", async () => {
-  const approvedById = new Map(rawApproved.events.map((e) => [e.eventId, e.legacy]));
-  const alignedSnapshot = clone(rawSnapshot);
-  alignedSnapshot.events = alignedSnapshot.events.map((r) => (approvedById.has(r.id) ? clone(approvedById.get(r.id)) : r));
-  const { mod, published } = await loadCatalogEnv({
-    eventsPayload: alignedSnapshot,
+// 5. HOLD 旁路：舊快照 189 + 舊簽核 5 筆（衝突版與一致版）都不得回顯
+await test("舊產物回滾（189 快照 + 新簽核）：4 場 FOUNDER_HOLD 隔離，186 可讀，診斷不回顯內容", async () => {
+  const { mod, published, store } = await loadCatalogEnv({
+    eventsPayload: oldSnapshot,
     approvedResponse: okJsonResponse(rawApproved),
   });
   const res = await mod.readPublished();
-  assert.equal(res.diagnostics.quarantinedCount, 0);
-  assert.deepEqual([...res.diagnostics.deduplicatedIds].sort(), [...aespaConflictIds].sort());
-  assert.equal(res.data.events.length, 190);
-  const counts = new Map();
-  for (const e of res.data.events) counts.set(e.id, (counts.get(e.id) || 0) + 1);
-  for (const id of ledgerIds) assert.equal(counts.get(id), 1, `expected exactly 1 for ${id}`);
-  res.commit();
-  assert.equal(published.value.events.length, 190);
-  // UI 投影身份檢查：NAYEON → twice、aespa 四場 → aespa
-  const nayeon = published.value.events.find((e) => e.eventId === nayeonId);
-  assert.deepEqual(nayeon.artistIds, ["twice"]);
-  for (const id of aespaConflictIds) {
-    const ev = published.value.events.find((e) => e.eventId === id);
-    assert.deepEqual(ev.artistIds, ["aespa"]);
+  assert.equal(res.diagnostics.snapshotCount, 189);
+  assert.equal(res.diagnostics.visibleCount, 186);
+  assert.equal(res.diagnostics.quarantinedCount, 4);
+  assert.deepEqual([...res.diagnostics.quarantinedIds].sort(), [...aespaConflictIds].sort());
+  const held = res.diagnostics.withheld.filter((w) => w.reason === "FOUNDER_HOLD");
+  assert.equal(held.length, 4);
+  for (const w of held) {
+    assert.ok(!("snapshotRecord" in w) && !("approvedRecord" in w), "diagnostics must not echo HOLD content");
+    assert.ok(!JSON.stringify(w).includes("COMPLaeXITY"));
   }
+  res.commit();
+  assert.equal(published.value.events.length, 186);
+  const cached = JSON.parse(store.get("chasing-approved-catalog-v3"));
+  for (const id of aespaConflictIds) assert.ok(!cached.some((e) => e.id === id));
+});
+
+await test("版本混雜（189 快照 + 舊 5 簽核）：舊簽核整份拒絕，HOLD 不回顯，185 可讀", async () => {
+  assert.equal(validateFounderApproved(oldApproved), null);
+  const { mod } = await loadCatalogEnv({
+    eventsPayload: oldSnapshot,
+    approvedResponse: okJsonResponse(oldApproved),
+  });
+  const res = await mod.readPublished();
+  assert.equal(res.diagnostics.visibleCount, 185);
+  assert.equal(res.diagnostics.quarantinedCount, 4);
+  for (const id of aespaConflictIds) assert.ok(!res.data.events.some((e) => e.id === id));
+});
+
+await test("HOLD 內容一致也不去重放行：同 ID 一致版仍隔離，共 186", async () => {
+  const aligned = clone(oldSnapshot);
+  const byId = new Map(holdSource.records.map((r) => [r.eventId, r.founderApprovedRecord.legacy]));
+  aligned.events = aligned.events.map((r) => (byId.has(r.id) ? clone(byId.get(r.id)) : r));
+  const res = updatePublicCatalog(null, { sourceId: PUBLISHED_SNAPSHOT_SOURCE_ID, data: aligned }, {
+    internalEvents: validateFounderApproved(rawApproved),
+    admissionLedger: [FOUNDER_DECISION.decisionId],
+    protectedIds: new Set(ledgerIds),
+    isHoldEventId,
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.catalog.events.length, 186);
+  assert.equal(res.catalog.withheld.filter((w) => w.reason === "FOUNDER_HOLD").length, 4);
+  assert.deepEqual(res.catalog.deduplicated, []);
+  for (const id of aespaConflictIds) assert.ok(!res.catalog.events.some((e) => e.eventId === id));
+  const nayeon = res.catalog.events.find((e) => e.eventId === nayeonId);
+  assert.deepEqual(uiArtistIds(nayeon, res.catalog.artists), ["twice"]);
 });
 
 // 6. 其他錯誤輸入：整批安全檢查不可旁路
@@ -251,13 +283,11 @@ await test("整批安全檢查：空快照／重複 ID／大小寫重複／壞�
     ["injected-admission", { sourceId: PUBLISHED_SNAPSHOT_SOURCE_ID, data: { events: [{ ...rawSnapshot.events[0], admission: "ALLOW" }] } }],
   ];
   for (const [label, snap] of badCases) {
-    const r = updatePublicCatalog(prev, snap, { protectedIds: new Set(ledgerIds) });
+    const r = updatePublicCatalog(prev, snap, { protectedIds: new Set(ledgerIds), isHoldEventId });
     assert.equal(r.ok, false, `${label} should fail`);
     assert.equal(r.retainedPrevious, true, `${label} should retain previous`);
     assert.equal(r.catalog, prev, `${label} should return exact previous ref`);
   }
-
-  // readPublished() 來源錯誤（offline / stale / redirect / HTTP 500）
   for (const [label, opts] of [
     ["offline", { onLine: false }],
     ["stale", { staleEvents: true }],
@@ -269,24 +299,25 @@ await test("整批安全檢查：空快照／重複 ID／大小寫重複／壞�
   }
 });
 
-// 7. UI / ICS / 收藏 ID 身份對照
-await test("UI／ICS／收藏 ID 身份對照：衝突隔離不改寫原 ID，ICS key 口徑一致", async () => {
+// 7. 身份保留：原 ID／舊別名／歷史 UID 在來源層，守衛只認身份不顯示內容
+await test("身份對照：HOLD 原 ID 與舊別名被守衛認出，來源層保留原 ID／UID／簽核", async () => {
+  for (const r of holdSource.records) {
+    assert.ok(isHoldEventId(r.eventId));
+    assert.equal(r.icsUid, `${r.eventId}@chasing`);
+    assert.equal(r.founderApprovedRecord.admissionProof.decisionId, FOUNDER_DECISION.decisionId);
+    assert.equal(r.publishedSnapshotRecord.id, r.eventId);
+    assert.equal(r.curatedRecord.id, r.eventId);
+  }
+  assert.ok(isHoldEventId(holdSource.legacyAlias.fromId));
+  assert.equal(holdSource.legacyAlias.toId, aespaConflictIds[0]);
+  assert.ok(!isHoldEventId(nayeonId));
   const approved = validateFounderApproved(rawApproved);
   const res = updatePublicCatalog(null, { sourceId: PUBLISHED_SNAPSHOT_SOURCE_ID, data: rawSnapshot }, {
     internalEvents: approved,
     admissionLedger: [FOUNDER_DECISION.decisionId],
     protectedIds: new Set(ledgerIds),
+    isHoldEventId,
   });
-  assert.equal(res.ok, true);
-  // 收藏／舊連結 ID 在診斷紀錄中保持原字不變
-  for (const id of aespaConflictIds) {
-    const w = res.catalog.withheld.find((x) => x.eventId === id);
-    assert.ok(w, `missing withheld diagnostic for ${id}`);
-    assert.equal(w.snapshotRecord.id, id);
-    assert.equal(w.approvedRecord.id, id);
-    assert.equal(`${w.approvedRecord.id}@chasing`, `${id}@chasing`);
-  }
-  // NAYEON 與無關活動 UI / ICS artist key 對齊
   const nayeon = res.catalog.events.find((e) => e.eventId === nayeonId);
   assert.equal(eventArtistKey(nayeon.legacy), "NAYEON");
   assert.deepEqual(uiArtistIds(nayeon, res.catalog.artists), ["twice"]);

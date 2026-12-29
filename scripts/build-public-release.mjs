@@ -39,6 +39,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { canonicalAllowlistPathError } from './publication-path.mjs';
+import { isHoldEventId } from '../assets/founder-approved.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
@@ -217,6 +218,38 @@ function sniffMime(p, data) {
   }
 }
 
+// HOLD 產物閘門：從實際待發布產物查身份，不只查 UI／檔案數。
+// ICS 查 UID、JSON 查 id/eventId/eventIds、文字檔查 <id>@chasing UID 形狀；
+// 命中同一份 founder HOLD 守衛即整批失敗（先於 pending BLOCKED 判定）。
+function checkNoHoldArtifact(p, data) {
+  const text = data.toString('utf8');
+  const hit = (id) => typeof id === 'string' && isHoldEventId(id.replace(/@chasing$/, ''));
+  if (p.endsWith('.ics')) {
+    for (const m of text.matchAll(/^UID:(.+)$/gm)) {
+      if (hit(m[1].trim())) fail(`HOLD event leaked into public artifact: ${p} (UID)`);
+    }
+    return;
+  }
+  if (p.endsWith('.json') || p.endsWith('.webmanifest')) {
+    let doc; try { doc = JSON.parse(text); } catch { return; }
+    const walk = (v) => {
+      if (Array.isArray(v)) return v.some(walk);
+      if (!v || typeof v !== 'object') return false;
+      for (const [k, val] of Object.entries(v)) {
+        if ((k === 'id' || k === 'eventId') && hit(val)) return true;
+        if (k === 'eventIds' && Array.isArray(val) && val.some(hit)) return true;
+        if (walk(val)) return true;
+      }
+      return false;
+    };
+    if (walk(doc)) fail(`HOLD event leaked into public artifact: ${p} (event id field)`);
+    return;
+  }
+  for (const m of text.matchAll(/([A-Za-z0-9][A-Za-z0-9_-]*)@chasing/g)) {
+    if (hit(m[1])) fail(`HOLD event leaked into public artifact: ${p} (UID)`);
+  }
+}
+
 function loadAllowlist() {
   let allow;
   try { allow = JSON.parse(fs.readFileSync(allowlistPath, 'utf8')); }
@@ -275,6 +308,7 @@ function validate(allow, closure) {
     const data = fs.readFileSync(path.join(root, e.path));
     if (sha256(data) !== e.sha256) fail(`sha256 mismatch (source changed since pin; re-pin + re-approve): ${e.path}`);
     sniffMime(e.path, data);
+    checkNoHoldArtifact(e.path, data);
   }
   if (blocked.length) {
     throw new BuildError(

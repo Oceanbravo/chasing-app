@@ -6,8 +6,8 @@ the real build is BLOCKED by design until the founder approves each file.
 Candidate rebuilt fresh from main `71465d19359d1c5d213abe9bd14f81402ed6847d`
 (includes #101/#102/#106/#107 data; #109/#110 not included), transplanting the
 REPAIR-03 mechanism from PR #100 (history of #94/#100 retained, not rewritten).
-SW `chasing-v83` (main is v81, PR #111 candidate was v82 — never downgrade,
-never reuse a cache name with different contents; v81/v82 are old caches
+SW `chasing-v84` (main is v81, PR #111 candidate was v82, PR #113 was v83 — never downgrade,
+never reuse a cache name with different contents; v81/v82/v83 are old caches
 deleted on activate after verify). Allowlist re-pinned onto this baseline: closure
 still exactly 102 files; 64 pins drifted vs PR #100 (62 calendar ICS +
 `data/events.json` + `sw.js`), all 102 remain `pending-founder-approval`.
@@ -26,6 +26,43 @@ re-pinned: closure still exactly 102, all 102 `pending-founder-approval`,
 `calendar/*.ics` still contains the 4 aespa events (generator reads
 events.json); after founder approves/decides the four, ICS assets must be
 regenerated/re-pinned (and excluded if not approved) before any publish.
+
+## HOLD artifact exclusion (founder decision, 2026-12-30)
+Founder decided the 4 aespa events remain **HOLD** (evidence issue #2
+comment 8195781789, PM11). This candidate is built from the fixed PR #113
+SHA `55ba6ad55e5726b4f0e5eacfbcbac4fbb0fab45f` (#113 itself unchanged) and
+excludes the four from the actual publishable output, not only the UI:
+
+- Source layer (explicitly excluded from the closure/allowlist, never
+  precached): `data/hold/founder-hold-source.json` preserves the original
+  IDs, snapshot/curated/founder-approved source records, the unrevoked
+  founder sign-off and the historical ICS UIDs. Nothing is deleted,
+  renumbered, rewritten or unsigned. `data/curated-events.json` also
+  retains the curated rows and stays out of the closure.
+- Public artifacts: `data/events.json` 189 -> 185 rows,
+  `data/founder-approved.json` 5 -> 1 row (NAYEON only, existing behavior
+  unchanged), `data/venues.json` event references removed, all 63
+  `calendar/*.ics` regenerated at the fixed generation date 2026-12-29
+  (32 files change, each byte-identical to baseline minus exactly the 4
+  HOLD VEVENTs; `aespa.ics` has 0 events, `all.ics` 43 -> 39 UIDs),
+  `index.html` trust/evidence mirrors cleaned. Visible catalog stays 186
+  (185 + NAYEON).
+- One HOLD guard (`assets/founder-approved.mjs`, ID-hash identity only —
+  public artifacts contain no HOLD ID, UID or event fields) feeds the
+  list, detail/deep-link, favorites placeholder, ticketing, calendar
+  export/subscription generation, offline restore/local-DB purge, the
+  data pipeline output filter and the publication builder. The builder
+  fails the whole build if a HOLD UID/id field appears in any closure
+  artifact, before the pending-approval BLOCKED check.
+- SW `chasing-v84`: precache payload is the 185-event snapshot; old
+  v81/v82/v83 caches are deleted on activate after verify; a failed
+  install keeps the old SW/cache, whose isolation layer still withholds
+  the four from display. Old favorites/links (including the pre-split
+  alias) keep their identity and resolve to a HOLD placeholder with no
+  event content.
+- Allowlist re-pinned onto this candidate: closure still exactly 102,
+  all 102 `pending-founder-approval`, 0 approved, real build BLOCKED
+  (exit 2). Nobody self-approved.
 
 ## Public set = runtime dependency closure (102 files)
 Derived by `scripts/build-public-release.mjs --print-closure` from the actual
@@ -74,7 +111,7 @@ never masquerade as the current build, and no partial dist is consumable.
 `publication-manifest.json` + `SHA256SUMS` are generated OUTSIDE the public
 root (`public:false`); they are never public files.
 
-## PWA atomic upgrade + first-load offline (sw.js chasing-v83)
+## PWA atomic upgrade + first-load offline (sw.js chasing-v84)
 Root cause fixed: dynamic data (`data/events.json` etc.) was not in the
 precache list and only entered the cache via the fetch handler — but on
 first load the page is not yet SW-controlled, so its fetches never cached;

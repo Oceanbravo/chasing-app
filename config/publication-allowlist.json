@@ -27,7 +27,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "dda31a37737c6b9213a9b5b1124ab14d5a4cc683381abe7c6855bcca0c27c54a",
+      "sha256": "b0cb07175690292870fc321d4ef5d6f084dc28fb69d38acb4dd6d07dc7316b6c",
       "review_status": "pending-founder-approval"
     },
     {
@@ -39,7 +39,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "77e2b51c6d6230777f75f191d7c493e13cb47c1f9c823941486d48fdd36ef607",
+      "sha256": "1ee64848c2f91d2b2880724ce761a20530396eea48025b0a76c9f6d9f6f52241",
       "review_status": "pending-founder-approval"
     },
     {
@@ -87,7 +87,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "6eabff980e863c2795aff5fa5aeef45848b7cadd26f128b1ddc5e5a5de991d74",
+      "sha256": "a40dd0488d020af43a4a398331b0d78be15fb62f98e50fa811d2d9e55d91b349",
       "review_status": "pending-founder-approval"
     },
     {
@@ -108,10 +108,11 @@
       "purpose": "runtime dependency closure",
       "required_by": [
         "assets/catalog.mjs import",
+        "index.html src/href",
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "e60a61062ebea42bab258d62b024e74e916d525de879434e4cbb0627667cf667",
+      "sha256": "d963992820225afc54d9f4aa2a0e560e2e7da9ff45ba11f2da991099d98cada2",
       "review_status": "pending-founder-approval"
     },
     {
@@ -159,7 +160,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "103778a1aa7c33d2830cebd8f2cf66f182527aeae97f4dc028554df896baa5e9",
+      "sha256": "ea1db358db094d8ec3bad1b0d8ddef4ea13985464ec792b6edef6fe706858100",
       "review_status": "pending-founder-approval"
     },
     {
@@ -278,7 +279,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "2a6c6768f1e51908e110e900af021c080df720ef3454a1f6f6574428cb50378d",
+      "sha256": "32f5e69cb84babf192eb937cb24ba2cba7a3066ba5a35520f9a9350410ed6bd4",
       "review_status": "pending-founder-approval"
     },
     {
@@ -289,7 +290,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "2ba1bf6d4f398a48dc6212e3a385dec9d76a2750dde12c668ce2e41193639cd9",
+      "sha256": "57a3b788f274b8f2911ff6bd7278076a9b0401e2766abec96c24c4ef6d4aa3cc",
       "review_status": "pending-founder-approval"
     },
     {
@@ -300,7 +301,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "9c4f5ce0d7b176b9b7a1d7111efbfa55c1fc01b1ea3a243e131748a59462efa1",
+      "sha256": "c6585e55fee5b8fd6e42e6b82b3072924fd92a9742a99b656944d0e0d639f06e",
       "review_status": "pending-founder-approval"
     },
     {
@@ -322,7 +323,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "0db34ec252d6cc3c83502334233b7e56d45f8c8f34d821e28f16dacd36d774b6",
+      "sha256": "b72d61871b14a943568515357cca43456ab3a30263fd61f94e82b5a9dfc86493",
       "review_status": "pending-founder-approval"
     },
     {
@@ -333,7 +334,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "d796721dd09077514ba7eb608c9069993f18a6e28d02dbfedcd896b9740910a8",
+      "sha256": "8e5ce9480791575851a6b2952e4bad04d9daba40b8fcd58086b49d97cb21867f",
       "review_status": "pending-founder-approval"
     },
     {
@@ -355,7 +356,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "1367e1ea08795223370a1218313035f4e842daa7bc5cb130417a4c8017cb4a51",
+      "sha256": "0ab791bb7bb71f89153dcdc94ed43fad9dec9005a95815813cfa3f68ba77e271",
       "review_status": "pending-founder-approval"
     },
     {
@@ -366,7 +367,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "515c81de543ed2c6dc6af9d146afd2ca9c439cf5ce693dfa76ee78856cff53b0",
+      "sha256": "03338d69dc9f6a22f472d48f210aa38322d5ddb4503cfd0ba60cc23e631eab5d",
       "review_status": "pending-founder-approval"
     },
     {
@@ -399,7 +400,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "9cd1c9169ce5990cce26fb1afb13f9a7e30764b4693a2e8a22a5d6ee92fb3ab6",
+      "sha256": "ebde2e122bf6a8fcc9b15bfddfcd76cab3041d7c89b323b089e6e86d039a5c0d",
       "review_status": "pending-founder-approval"
     },
     {
@@ -410,7 +411,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "5db593304239907987dc9184cb6b8e165dc3f51b96864f8fd65faf347de18d76",
+      "sha256": "432d1a5d018e6138eafddb5a57c90cbd2e06adec23f76b8a14104de43de845f6",
       "review_status": "pending-founder-approval"
     },
     {
@@ -432,7 +433,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "436213fa4c64352b9b651405b840651fddc4574bb5b3e125d8e3e578803d8b87",
+      "sha256": "b4e60ae1929bae3251c2ae6b7e9e36159af8a9173e90208fa67ab67c31978b31",
       "review_status": "pending-founder-approval"
     },
     {
@@ -443,7 +444,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "00ba52aa1d7fcdb6cdca6b50abcec92e7be5f4b1e6f08f6a269989462c04a5be",
+      "sha256": "a0699894b9e11009856ba07e2b5b5a680969c53e23323167d0d489c51312caf1",
       "review_status": "pending-founder-approval"
     },
     {
@@ -498,7 +499,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "5950ce6c1acda788755a59d55e273c376a1e17e67c84c95ab33948d641a433e6",
+      "sha256": "c0911e6bf9a086c89a923119726bee9e2a562334d59005e1cb1d7fdc6e83f23c",
       "review_status": "pending-founder-approval"
     },
     {
@@ -509,7 +510,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "bf58689d933eefccadbed3e827e3aabe5c21b87d1a4f0ae789fc7317ba328d02",
+      "sha256": "a4418880a141b69565ef3ebe0e0106bd21cb5dc0ee8844480443e7840b19f92e",
       "review_status": "pending-founder-approval"
     },
     {
@@ -542,7 +543,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "1f73de74dfddea277cc24d747e2e84f25c101a4ce3f78b4196a58b60149ef6d9",
+      "sha256": "4d8ca4053bb6e5605dc80ce11a4619caa9b795b3e5cde8b21bc9dcc1a1f8cc82",
       "review_status": "pending-founder-approval"
     },
     {
@@ -553,7 +554,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "777e9ac6619d8fdd979d13ac150f541cce475426394e2b4585d4ebae53695675",
+      "sha256": "6044f4cdc81b3cf694b196e116db05bfbbec4d4a895b72c986c29668bacec200",
       "review_status": "pending-founder-approval"
     },
     {
@@ -575,7 +576,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "ee76667d9290dbafc3a8beabd98186cef7ac7e2f64506161ea11302d8677e70e",
+      "sha256": "d6ac2256070e314f270c7aae1ae792ec703f30870c9787e1b130ce36ab03dba5",
       "review_status": "pending-founder-approval"
     },
     {
@@ -586,7 +587,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "d308d9ad01b936351c47c09c4ef0c04608e71ce976d42b862b16cd90691f31cc",
+      "sha256": "39b051f23aeafaf62d49fe846632957b520857f8b819aaa803813f0751fa91da",
       "review_status": "pending-founder-approval"
     },
     {
@@ -608,7 +609,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "180b93567c276dcbefab5fa58810818a3d941e84350f4c07615d110ce15b68df",
+      "sha256": "bb0db622899e36dc218d55a51b88ea36e70b94906b9e398ae96dba879e0f61bd",
       "review_status": "pending-founder-approval"
     },
     {
@@ -619,7 +620,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "96e4d767910a891d9acab60c0f02cd2118120115d2bd627647bf7e98c309a6f7",
+      "sha256": "b666a7ba2d10a821014e69c5ae92966c6e69c650fda35c832712b587d4c663df",
       "review_status": "pending-founder-approval"
     },
     {
@@ -652,7 +653,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "73828208633f4f4d041c557c29c775a379d3ed48f92ea8404f312069c42afe64",
+      "sha256": "cfd7ea85b5a15359cb2a04f0ee357bca2fa3afde5280cfd079c21133f2d8a383",
       "review_status": "pending-founder-approval"
     },
     {
@@ -663,7 +664,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "1811e101174246766f9d8cca40a2d3b279f5c70e76423dc5629e99f5add3c547",
+      "sha256": "4fbb9244bf1c7112a8ea50936132474482d6395d24d816d5183547768e9bd722",
       "review_status": "pending-founder-approval"
     },
     {
@@ -685,7 +686,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "8d7ae82c572f1526205ac8c9c6770955266d76ec78f23624cd70ea6cd41f6f57",
+      "sha256": "a51e04f326e0e5f085bb7106ae3284f0480e51a3ae249ad0bbb2320b38c444df",
       "review_status": "pending-founder-approval"
     },
     {
@@ -740,7 +741,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "0c83c9c605e01109a35c17f580aff11fdd59fdbb698ee85d50e612065c889ac5",
+      "sha256": "3f4242a5b30a8f135a90d0d7b3bb6ef15f54eba8c51b13bc7d00467bc6166674",
       "review_status": "pending-founder-approval"
     },
     {
@@ -751,7 +752,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "e4719e6fee23eeb9b4475ae617ea503ee7a15502c79a76dfe4a0b592fbb87ec7",
+      "sha256": "5e8fe439a4a4e19f5f7c25997a40788e13ff5256c9b56b9836456e46095ca3c0",
       "review_status": "pending-founder-approval"
     },
     {
@@ -784,7 +785,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "fa1e6b5989174e149353486e89f1f1fd3ecee009fa37ae789aa70aea2c4a984c",
+      "sha256": "debe8a74b0bac8b91b16cb5015be6eb2248167745a5bdb06b605a1ae918c6ef2",
       "review_status": "pending-founder-approval"
     },
     {
@@ -795,7 +796,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "b201017e4cca53090e9f1ca87e22b30c34b2196c587dfd2c466ef29b2e03a278",
+      "sha256": "a0770e18388ba41b254e6f22dc423afaab05498f2f877413b26f6c420b4208d8",
       "review_status": "pending-founder-approval"
     },
     {
@@ -817,7 +818,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "923931a306dd9fd5b05a346f6f915cb39c2fb127478d9bfe3ae594b9aec3e32f",
+      "sha256": "9e6a6f6a25891a2e5e60e3ea4edf2d1648ba4908081059d44c829d5a6fc8b2a3",
       "review_status": "pending-founder-approval"
     },
     {
@@ -828,7 +829,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "eccf530f1c56e1bb4dae98a38fbf8729fa475860c613f8105b960aaefdac7724",
+      "sha256": "dc0b5f9b5f90cb7e018987c9824eb4f9c7fec11dbd187a7099d3531d3e8c900a",
       "review_status": "pending-founder-approval"
     },
     {
@@ -883,7 +884,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "d6838a3cb8e4a020dbd11d31c63512a6325e307f92a7fa7fbf53a0e5338f12e1",
+      "sha256": "ce8b90f3635c28e300d4c15a3a1b8eae7806a8317baba944e9faf4a3afcc2c2f",
       "review_status": "pending-founder-approval"
     },
     {
@@ -894,7 +895,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "9a4a3c41aaa159dc897c8a7e0b3c0c4e1b94c3285efc610b7acfd4287a37bca1",
+      "sha256": "99f2d6c5e1104697977eb565e315babbde5d5b5e5d5b03919247c3084b7c7b30",
       "review_status": "pending-founder-approval"
     },
     {
@@ -916,7 +917,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "e23637012d5d5b2ac103093b90038ff4b585e511c11fbda6ed340b73d8f5531f",
+      "sha256": "b05ec6f402d08c646be3b7b869004cfb580c92083830d589cf447f38401c78af",
       "review_status": "pending-founder-approval"
     },
     {
@@ -927,7 +928,7 @@
         "index.html calSubscriptionSlug"
       ],
       "mime": "text/calendar",
-      "sha256": "778e9e7a34cca7a794f596ed3cc0e46a6548ed113e68c09f950da115d11d67b3",
+      "sha256": "922a81a2bfb0268dbc81ac9fb71aedaa3321f3910d08714c42da44cb0c8b040c",
       "review_status": "pending-founder-approval"
     },
     {
@@ -972,7 +973,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/javascript",
-      "sha256": "b9467dc6142af6518c40a899f84b91294b3b86634958655ce46e5a06867802ff",
+      "sha256": "40bb27b0fbe68ed843ddccf9a5098ae9a1d41417936377c800fc65e86c1fd64f",
       "review_status": "pending-founder-approval"
     },
     {
@@ -1010,7 +1011,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "application/json",
-      "sha256": "2da16598191ffaea4be927922361ea2e6e075b229d9bd88a799bea32985eab62",
+      "sha256": "1ecfeece62492d218897bc004a09b277ab3f31b0c15524684227902f98ac2452",
       "review_status": "pending-founder-approval"
     },
     {
@@ -1022,7 +1023,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "application/json",
-      "sha256": "3cb8a6c9cb68c403fd66a2a0f328aa627bd941f7f43d8917fde7c91a61da485c",
+      "sha256": "bae01fe6b8edd41329e57a9f4672859fa2974ce93c2f8fb7e1eef4373c3f0be5",
       "review_status": "pending-founder-approval"
     },
     {
@@ -1033,7 +1034,7 @@
         "assets/catalog.mjs new URL(import.meta.url)"
       ],
       "mime": "application/json",
-      "sha256": "33eaaef2970d8b33c5eeff15d40986360b3f7fc9a6a1715b0615060ffb9836df",
+      "sha256": "5d22930192d297f0437598cbbb6a3fe8ed7caf40681627ab2f027fc751ca99b9",
       "review_status": "pending-founder-approval"
     },
     {
@@ -1080,7 +1081,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "application/json",
-      "sha256": "c93b436591e2e0f68d45d41af7f16b46e64288da46b7b694bd9d778e72e36940",
+      "sha256": "3f6f8a1f1f402415b24de81824191a64d266e83bca40ab39dcff3c3af6aacc8b",
       "review_status": "pending-founder-approval"
     },
     {
@@ -1141,7 +1142,7 @@
         "sw.js CORE/DATA precache"
       ],
       "mime": "text/html",
-      "sha256": "351a62bff52f151d63b63993ef4ce5b03e8168303be62ad8f0e2c8a43d657473",
+      "sha256": "56d218a9ba7801786ae725d4ed4bd68da31244f4ec5df21ad07b72570629b650",
       "review_status": "pending-founder-approval"
     },
     {
@@ -1176,7 +1177,7 @@
         "index.html serviceWorker.register"
       ],
       "mime": "text/javascript",
-      "sha256": "5cebd09ba1d32b3a81cead919230a25f7b50a661f1b1e26b7715155ffe1f0603",
+      "sha256": "edd55e239198de321235530b18a964c3d6a3b34c0d3f76305f7f0cfd60436a1d",
       "review_status": "pending-founder-approval"
     }
   ]

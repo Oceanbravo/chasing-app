@@ -243,7 +243,7 @@ for (const [name, mut] of faults) {
 // ---- SW atomic upgrade (vm mock) ----
 async function runSw({ failUrl = null } = {}) {
   const listeners = {};
-  const stores = new Map([['chasing-v81', new Map([['./index.html', { ok: true, status: 200 }]])], ['chasing-v82', new Map([['./index.html', { ok: true, status: 200 }]])]]); // old: main v81 + #111 v82
+  const stores = new Map([['chasing-v81', new Map([['./index.html', { ok: true, status: 200 }]])], ['chasing-v82', new Map([['./index.html', { ok: true, status: 200 }]])], ['chasing-v83', new Map([['./index.html', { ok: true, status: 200 }]])]]); // old: main v81 + #111 v82 + #113 v83
   let skipWaitingCalls = 0, claimCalls = 0;
   const caches = {
     async open(name) {
@@ -285,29 +285,29 @@ async function runSw({ failUrl = null } = {}) {
   let installFailed = false;
   try { await sw.fire('install'); } catch { installFailed = true; }
   ok('SW core 503 -> install fails', installFailed);
-  ok('SW core 503 -> no half-built new cache', !sw.stores.has('chasing-v83'));
-  ok('SW core 503 -> old caches v81/v82 intact', sw.stores.has('chasing-v81') && sw.stores.has('chasing-v82'));
+  ok('SW core 503 -> no half-built new cache', !sw.stores.has('chasing-v84'));
+  ok('SW core 503 -> old caches v81/v82/v83 intact', sw.stores.has('chasing-v81') && sw.stores.has('chasing-v82') && sw.stores.has('chasing-v83'));
   ok('SW install never skipWaiting', sw.stats().skipWaitingCalls === 0);
 }
 {
   const sw = await runSw();
   await sw.fire('install');
-  const core = sw.stores.get('chasing-v83');
+  const core = sw.stores.get('chasing-v84');
   ok('SW install caches all core assets', core && core.size >= 30, `size ${core && core.size}`);
   ok('SW old cache kept until activate', sw.stores.has('chasing-v81'));
   await sw.fire('activate');
-  ok('SW activate deletes old caches v81/v82 only after verify', !sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v82') && sw.stores.has('chasing-v83'));
+  ok('SW activate deletes old caches v81/v82/v83 only after verify', !sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v82') && !sw.stores.has('chasing-v83') && sw.stores.has('chasing-v84'));
   ok('SW activate claims clients', sw.stats().claimCalls === 1);
 }
 {
   // Activate with incomplete new cache must refuse and keep old cache.
   const sw = await runSw();
-  sw.stores.set('chasing-v83', new Map([['./index.html', { ok: true }]]));
+  sw.stores.set('chasing-v84', new Map([['./index.html', { ok: true }]]));
   let refused = false;
   try { await sw.fire('activate'); } catch { refused = true; }
   ok('SW activate refuses incomplete cache, old kept', refused && sw.stores.has('chasing-v81'));
 }
-ok('SW version chasing-v83 above main v81 and #111 v82', fs.readFileSync('sw.js', 'utf8').includes("'chasing-v83'"));
+ok('SW version chasing-v84 above main v81, #111 v82 and #113 v83', fs.readFileSync('sw.js', 'utf8').includes("'chasing-v84'"));
 
 
 // ---- REPAIR-03: builder case/alias faults ----
@@ -397,7 +397,7 @@ for (const [name, mut] of aliasFaults) {
 // root scope and /chasing-app/ subpath scope. Real-device: NOT RUN.
 async function runSwReal({ scope, failData = false, emptyEvents = false } = {}) {
   const listeners = {};
-  const stores = new Map([['chasing-v81', new Map([['./index.html', new Response('old')]])], ['chasing-v82', new Map([['./index.html', new Response('old')]])]]); // old: main v81 + #111 v82
+  const stores = new Map([['chasing-v81', new Map([['./index.html', new Response('old')]])], ['chasing-v82', new Map([['./index.html', new Response('old')]])], ['chasing-v83', new Map([['./index.html', new Response('old')]])]]); // old: main v81 + #111 v82 + #113 v83
   let online = true;
   const norm = (u) => {
     let s = String(u.url || u);
@@ -466,9 +466,9 @@ async function runSwReal({ scope, failData = false, emptyEvents = false } = {}) 
   };
   return { stores, fire, fetchViaSw, queryReady, goOffline: () => { online = false; } };
 }
-// Offline precache retains the raw snapshot (189 events in data/events.json);
-// visible catalog is 186 after P0-1 aespa conflict isolation (4 withheld) —
-// different layers, both asserted (visible count in test-p0-1-*).
+// Offline precache carries the HOLD-excluded snapshot (185 events in
+// data/events.json, no HOLD rows); visible catalog is 186 = 185 + NAYEON
+// (visible count asserted in test-p0-1-* / test-hold-*).
 const realEventCount = JSON.parse(fs.readFileSync('data/events.json', 'utf8')).events.length;
 for (const scope of ['https://example.test/', 'https://example.test/chasing-app/']) {
   const label = scope.endsWith('/chasing-app/') ? 'subpath' : 'root';
@@ -485,12 +485,13 @@ for (const scope of ['https://example.test/', 'https://example.test/chasing-app/
   const evData = ev ? await ev.json().catch(() => null) : null;
   ok(`offline reopen full events retained (${label})`, !!evData && Array.isArray(evData.events) && evData.events.length === realEventCount,
     `got ${evData && evData.events && evData.events.length} want ${realEventCount}`);
+  ok(`offline precache has no HOLD rows (${label})`, !!evData && !evData.events.some((e) => String(e.id).startsWith('aespa-2027')));
   for (const d of ['data/groups.json', 'data/venues.json', 'data/fan-spots.json']) {
     const r = await sw.fetchViaSw(scope + d);
     ok(`offline reopen ${d} (${label})`, !!r && r.status === 200);
   }
   // Incomplete cache must not report ready.
-  sw.stores.get('chasing-v83').delete('./data/events.json');
+  sw.stores.get('chasing-v84').delete('./data/events.json');
   const notReady = await sw.queryReady();
   ok(`offline-ready false when data missing (${label})`, !!notReady && notReady.ready === false && notReady.missing.length > 0);
 }
@@ -499,14 +500,14 @@ for (const scope of ['https://example.test/', 'https://example.test/chasing-app/
   const sw = await runSwReal({ scope: 'https://example.test/', failData: true });
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
-  ok('SW data 503 -> install fails, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v83'));
+  ok('SW data 503 -> install fails, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v84'));
 }
 {
   // Empty events payload: refuse upgrade, never ready with zero events.
   const sw = await runSwReal({ scope: 'https://example.test/', emptyEvents: true });
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
-  ok('SW empty events -> install refused, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v83'));
+  ok('SW empty events -> install refused, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v84'));
 }
 
 console.log(`RESULT ${pass} pass ${fail} fail`);

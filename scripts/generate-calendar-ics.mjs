@@ -23,12 +23,14 @@
 // 逐字相同，不會因重跑多出無意義 diff。
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { isHoldEventId } from '../assets/founder-approved.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // 與 index.html ARTIST_WHITELIST 同序（2026-12-27 Kamen 定第一批六組）。
 export const ARTIST_WHITELIST = ['IVE', 'i-dle', 'KiiiKiii', 'IU', 'aespa', 'NAYEON'];
 // 與 index.html REMOVED_EVENT_IDS 同步：已下架活動不得進訂閱檔。
+// HOLD 身份走 assets/founder-approved.mjs 同一份守衛：不得進任何單團／組合 ICS。
 export const REMOVED_EVENT_IDS = new Set(['ive-sg-1223', 'ive-minive-hk-1204']);
 
 // timezone 欄位缺失時，從 time 文字推斷（只認明確縮寫，不猜城市名）。
@@ -158,7 +160,7 @@ export function buildIcs(events, artists, todayStr, stamp) {
   ];
   const future = (Array.isArray(events) ? events : [])
     .filter((ev) => ev && ev.id && DATE_RE.test(ev.date || '') && ev.date >= todayStr
-      && !REMOVED_EVENT_IDS.has(ev.id) && wanted.has(eventArtistKey(ev)))
+      && !REMOVED_EVENT_IDS.has(ev.id) && !isHoldEventId(ev.id) && wanted.has(eventArtistKey(ev)))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1
       : String(a.time || '') < String(b.time || '') ? -1 : 1));
   for (const ev of future) {
@@ -203,7 +205,11 @@ function main() {
   const events = Array.isArray(data.events) ? data.events : [];
   const updated = Date.parse(data.updatedAt);
   const stamp = icsStamp(Number.isFinite(updated) ? new Date(updated) : new Date());
-  const today = shanghaiToday();
+  // 固定生成日期可由 --today=YYYY-MM-DD 指定（HOLD 比較時避免無關過期漂移）；
+  // 預設仍為 Asia/Shanghai 當日，管線行為不變。
+  const todayArg = process.argv.find((a) => a.startsWith('--today='));
+  const today = todayArg ? todayArg.slice('--today='.length) : shanghaiToday();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw new Error('invalid --today');
   const outDir = join(root, 'calendar');
   mkdirSync(outDir, { recursive: true });
   const subs = allSubscriptions();
