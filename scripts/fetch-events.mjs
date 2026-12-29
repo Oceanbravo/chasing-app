@@ -106,9 +106,9 @@ function kstTime(iso) {
 const SCHEDULE_KEYWORDS = [
   'concert', 'encore', 'tour', 'showcase', 'fan meeting', 'fanmeeting',
   'comeback', 'festival', 'awards', 'ceremony', 'pop-up', 'popup',
-  'listening party', 'fansign',
+  'listening party', 'fansign', 'exhibition',
   '演唱会', '安可', '巡演', '见面会', '回归', '音乐节', '颁奖', '快闪',
-  '听歌会', '签售', '首演', '开唱', '개봉', '발매',
+  '听歌会', '签售', '首演', '开唱', '展览', '전시회', '개봉', '발매',
   '팬사인', '팬싸인', '팬미팅', '콘서트', '쇼케이스',
 ];
 
@@ -347,6 +347,13 @@ export const FOUNDER_EXCLUDED_IDS = new Set([
   'auto-berriz-2998', 'auto-berriz-cal-6b20a8c57cf2033aa3c836b6',
   'auto-berriz-3003', 'auto-berriz-cal-6b2201277cf2033aa3c836c6',
   'auto-berriz-cal-6b129ccd719aa89886961eb1', 'auto-berriz-cal-6af15a4743c3109d984b509a',
+  // 2026-12-29 清待核积压9条：aespa 日本官网旧公告，内容已核实上站（四场巨蛋等），
+  // state 清空只防 Slack 重报，id 写进代码才防下一轮抓取回流 pendingReview。
+  'auto-aespa-jp-happyholiday2026', 'auto-aespa-jp-kissntell-remix',
+  'auto-aespa-jp-dometour2027-fc', 'auto-aespa-jp-dometour2027-fc02',
+  'auto-aespa-jp-dometour2027-smtown', 'auto-aespa-jp-dometour2027-premiumseat',
+  'auto-aespa-jp-dometour2027-docomo', 'auto-aespa-jp-dometour2027-general',
+  'auto-aespa-jp-dometour2027-general2',
 ]);
 export function isFounderExcluded(ev) {
   return Boolean(ev && FOUNDER_EXCLUDED_IDS.has(ev.id));
@@ -545,14 +552,28 @@ export async function fetchStarship() {
   const out = [];
   try {
     const headers = { 'User-Agent': 'CHASING-events-bot/1.0', Accept: 'application/json' };
-    const list = await fetchJson(
-      `${STARSHIP_BOARDS}?category=notice&page=1&pageSize=20`,
-      { headers },
-    );
-    const boards = rows(list && list.boards);
+    // 2026-12-29 实测诊断（STARSHIP WEEK 纽约展漏抓）：/api/boards?category=notice
+    // 最新一条停在 2026.11.04（演员/CRAVITY），IVE 相关公告自 2023 年后未再更新、
+    // KiiiKiii 最新 2026.08.10 专辑公告；search=IVE/KiiiKiii 同样只有旧专辑公告，
+    // 无展览/行程。旧逻辑只看最新20条标题含 IVE，必然 0 条且被记 empty（假健康）。
+    // 修法：①最新列表 + search=IVE/KiiiKiii 三路合并去重，标题匹配 IVE/KiiiKiii；
+    // ②最新公告日期超过 45 天未更新 = 源陈旧，按 failed 告警（进 Slack，去重），
+    //    不再记 empty 冒充无更新；源恢复更新后自动回到 ok/empty。
+    const lists = await Promise.all([
+      fetchJson(`${STARSHIP_BOARDS}?category=notice&page=1&pageSize=20`, { headers }),
+      fetchJson(`${STARSHIP_BOARDS}?category=notice&page=1&pageSize=20&search=IVE`, { headers }),
+      fetchJson(`${STARSHIP_BOARDS}?category=notice&page=1&pageSize=20&search=KiiiKiii`, { headers }),
+    ]);
+    const byId = new Map();
+    for (const list of lists) for (const b of rows(list && list.boards)) if (b && b.id != null) byId.set(String(b.id), b);
+    const boards = [...byId.values()];
+    const latest = (lists[0] && Array.isArray(lists[0].boards) && lists[0].boards[0]) || null;
+    const latestDate = latest && latest.date ? new Date(String(latest.date).replace(/\./g, '-')) : null;
     const now = new Date();
     for (const b of boards) {
-      if (!/ive|아이브/i.test(b.title || '')) continue;
+      const star = /kiiikiii|키키/i.test(b.title || '') ? 'KiiiKiii'
+        : /ive|아이브/i.test(b.title || '') ? 'IVE' : null;
+      if (!star) continue;
       // 公告日期 45 天内的才看，避免翻旧闻。
       const pub = b.date ? new Date(String(b.date).replace(/\./g, '-')) : null;
       if (pub && !Number.isNaN(pub.getTime()) && now - pub > 45 * 24 * 3600 * 1000) continue;
@@ -562,7 +583,7 @@ export async function fetchStarship() {
           `${STARSHIP_BOARDS}/${encodeURIComponent(b.id)}?category=notice`,
           { headers },
         );
-      } catch (e) { warn(`Starship 公告 ${b.id} 详情读取失败：`, e.message); continue; }
+      } catch (e) { partialWarn(star, 'Starship 公告详情', `公告 ${b.id} 详情读取失败：${e.message}`); continue; }
       if (!detail) continue;
       const text = `${detail.title || b.title || ''}\n${detail.desc || b.desc || ''}`;
       if (!hasScheduleKeyword(text)) continue;
@@ -571,7 +592,7 @@ export async function fetchStarship() {
       if (!date) continue; // 没有明确的行程日期就不要。
       out.push(makeAutoEvent({
         id: `auto-starship-${b.id}`,
-        star: 'IVE',
+        star,
         title: (detail.title || b.title).trim(),
         date,
         sourceUrl: `https://www.starship-ent.com/board/notice/${b.id}`,
@@ -580,7 +601,12 @@ export async function fetchStarship() {
         rawText: text,
       }));
     }
-    log(`Starship 官网：最新 ${boards.length} 条公告中 IVE 相关新增 ${out.length} 条候选。`);
+    log(`Starship 官网：合并 ${boards.length} 条公告（最新 ${latest ? latest.date : '无'}），IVE/KiiiKiii 相关新增 ${out.length} 条候选。`);
+    if (!out.length && latestDate && !Number.isNaN(latestDate.getTime())
+        && now - latestDate > 45 * 24 * 3600 * 1000) {
+      warn(`Starship 官网公告源陈旧：最新公告 ${latest.date} 已超45天未更新，IVE/KiiiKiii 行程不在此源（2026-12-29 实测），按 failed 告警，不记为无更新。`);
+      return [];
+    }
   } catch (e) {
     warn('Starship 官网抓取失败，按 failed 告警：', e && e.message ? e.message : e);
   }
@@ -1333,6 +1359,9 @@ async function build(previous, state) {
     } catch {
       if (!entry.errors.length) entry.errors.push('INVALID_BATCH');
       entry.status = 'failed';
+      // 整源 failed 必须进 Slack 告警（2026-12-29 fetchIveSite failed 无告警教训）：
+      // 镜像进 partialErrors，notify-pending 按 star|kind|error 去重，恢复后清记录再犯重报。
+      (entry.partialErrors ??= []).push({ star: name, kind: 'source-failed', error: entry.errors.join('; ').slice(0, 240) });
     }
   }));
   for (const r of results) {
