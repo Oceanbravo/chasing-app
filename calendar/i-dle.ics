@@ -8,7 +8,7 @@ REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-seoul-0131@chasing
-DTSTAMP:20261229T031744Z
+DTSTAMP:20261229T034725Z
 SUMMARY:i-dle 美延FAN-CON·首尔
 DTSTART:20270131T090000Z
 DTEND:20270131T110000Z
@@ -19,13 +19,13 @@ DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
  ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
  ，结束时间可能延后。巡演版海报已公布东京（2027-02-11 
  Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
- 对应条目。售票节点细节在官方公告图片内，本条只写
- 正文已核信息。据 Cube Berriz 官方公告 3015 核实。\nhttps://
- berriz.in/en/i-dle/notice/3015/
+ 对应条目。售票节点据 YES24 官方页（IdPerf 61661）核实：
+ 粉丝俱乐部认证、预售与一般售票时间及限购见本条 node
+ s。据 Cube Berriz 官方公告 \nhttps://berriz.in/en/i-dle/notice/3015/
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-tokyo-0211@chasing
-DTSTAMP:20261229T031744Z
+DTSTAMP:20261229T034725Z
 SUMMARY:i-dle 美延FAN-CON·东京
 DTSTART:20270211T080000Z
 DTEND:20270211T100000Z
@@ -43,7 +43,7 @@ DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉东京站
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-macau-0220@chasing
-DTSTAMP:20261229T031744Z
+DTSTAMP:20261229T034725Z
 SUMMARY:i-dle 美延FAN-CON·澳门
 DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270221
