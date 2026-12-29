@@ -27,9 +27,14 @@ export function pendingToNotify(state) {
 
 export function partialErrorsOf(state) {
   const out = [];
-  for (const [name, r] of Object.entries(state?.sources || {}))
+  for (const [name, r] of Object.entries(state?.sources || {})) {
     for (const pe of Array.isArray(r?.partialErrors) ? r.partialErrors : [])
       if (pe && pe.star && pe.kind) out.push({ source: name, star: pe.star, kind: pe.kind, error: String(pe.error || '') });
+    // 整源 failed 同样告警（2026-12-29 fetchIveSite failed 只进 errors、Slack 无声教训）：
+    // fetch-events 已镜像进 partialErrors，这里兜底旧 state/漏镜像，按同一 key 去重不双报。
+    if (r?.status === 'failed' && !out.some(pe => pe.source === name && pe.kind === 'source-failed'))
+      out.push({ source: name, star: name, kind: 'source-failed', error: (Array.isArray(r.errors) ? r.errors.join('; ') : '').slice(0, 240) || 'failed' });
+  }
   return out;
 }
 export const partialKey = (pe) => `${pe.star}|${pe.kind}|${pe.error}`;
@@ -37,7 +42,7 @@ export function formatPartialLines(partials) {
   if (!partials.length) return [];
   const lines = partials.slice(0, 10).map(pe => `• [${pe.star}] ${pe.kind}：${pe.error}`);
   if (partials.length > 10) lines.push(`…另有 ${partials.length - 10} 条，见 data/state.json sources`);
-  return ['⚠ CHASING 数据源部分失败（其余团候选照常，整批未作废）：', ...lines];
+  return ['⚠ CHASING 数据源失败/部分失败（其余来源照常，failed 源本轮无候选）：', ...lines];
 }
 
 export function formatMessage(fresh, firstRun, total, partials = []) {

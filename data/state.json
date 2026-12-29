@@ -3,260 +3,40 @@
   "xUserId": null,
   "xSinceId": null,
   "igLastCheck": null,
-  "updatedAt": "2026-12-29T09:47:54.146Z",
-  "eventsSHA256": "2ab164b51228bd32168c3b9c6d2998f2faff6dab5f11337257125ce471d7523e",
+  "updatedAt": "2026-12-29T10:00:32Z",
+  "eventsSHA256": "2cc7802be0a0dc3f82977efd3b4e8c3f3fe5b53e7829fb080352d0a0f07b877f",
   "pendingReview": [
     {
-      "id": "auto-aespa-jp-happyholiday2026",
-      "star": "aespa",
-      "title": "aespa The 1st Japan Mini Album『KISS N TELL』 Happy Holidayイベント開催のご案内",
-      "date": "2026-11-13",
+      "id": "watch-ive-anyoung-taipei-20261229",
+      "star": "IVE",
+      "title": "安俞真×张元英〈AN-YOUNG〉台北站预告 COMING SOON（日期场馆未公布，盯 @IVE_Exhibition 官方后续）",
+      "date": "2026-12-29",
       "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
+      "location": "台北（场馆未公布）",
+      "scope": "亚洲",
+      "city": "台北",
       "category": "Kpop",
       "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
+        "展览",
+        "待核",
+        "日期未公布",
+        "人工盯守"
       ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
+      "desc": "人工待核（2026-12-29 预告）：ANYUJIN×JANGWONYOUNG MEDIA EXHIBITION IN TAIPEI〈AN-YOUNG〉COMING SOON，日期、场馆、票务官方均未公布。date 为预告日占位、非活动日期，禁止据此上站；盯 IVE Exhibition 官方账号 @IVE_Exhibition 后续，公布日期场馆后回官方源逐项核实再写 curated 上站。首尔站已上站条目 ive-anyoung-0905 仅作背景，不推台北日期。",
+      "address": "台北（场馆未公布）",
       "route": [],
-      "ticket_url": "https://aespa-official.jp/news/happyholiday2026/",
+      "ticket_url": "",
       "guide": {
         "checklist": [
-          "以官方口径为准"
+          "盯 @IVE_Exhibition 官方后续，公布后再核日期/场馆/票务"
         ],
         "security": [
-          "不要向陌生人转账购买，警惕假票"
+          "日期场馆未公布前不要购买任何所谓预售/代订"
         ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-kissntell-remix",
-      "star": "aespa",
-      "title": "aespa × m-flo ☆Taku Takahashiのコラボレーションが実現！「KISS N TELL」リミックスヴァージョンが11月20日(金)に…",
-      "date": "2026-11-13",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/kissntell-remix/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-dometour2027-fc",
-      "star": "aespa",
-      "title": "aespa 2度目のドームツアー『2027 aespa LIVE TOUR - SYNK : COMPLaeXITY in JAPAN 』が開催決定！ファ…",
-      "date": "2026-11-16",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/dometour2027-fc/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-dometour2027-fc02",
-      "star": "aespa",
-      "title": "『2027 aespa LIVE TOUR - SYNK : COMPLaeXITY in JAPAN』ファンクラブ2次先行受付(抽選)スタート！",
-      "date": "2026-11-30",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/dometour2027-fc02/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-dometour2027-smtown",
-      "star": "aespa",
-      "title": "aespa 2度目のドームツアー『2027 aespa LIVE TOUR - SYNK : COMPLaeXITY in JAPAN』SMTOWN OF…",
-      "date": "2026-11-30",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/dometour2027-smtown/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-dometour2027-premiumseat",
-      "star": "aespa",
-      "title": "『2027 aespa LIVE TOUR - SYNK : COMPLaeXITY in JAPAN』プレミアムシート(アップグレードチケット)特典内容…",
-      "date": "2026-12-05",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/dometour2027-premiumseat/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-dometour2027-docomo",
-      "star": "aespa",
-      "title": "『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』ドコモ限定チケット販売のお知らせ",
-      "date": "2026-12-08",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/dometour2027-docomo/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-dometour2027-general",
-      "star": "aespa",
-      "title": "『2027 aespa LIVE TOUR - SYNK : COMPLaeXITY in JAPAN』一般先行受付(抽選)スタート！",
-      "date": "2026-12-08",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/dometour2027-general/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
-    },
-    {
-      "id": "auto-aespa-jp-dometour2027-general2",
-      "star": "aespa",
-      "title": "『2027 aespa LIVE TOUR - SYNK : COMPLaeXITY in JAPAN』一般2次先行受付(抽選)スタート！",
-      "date": "2026-12-25",
-      "time": "未公布",
-      "location": "待确认",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "公告待核",
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（aespa 日本官网 NEWS 公告发现），date 为公告发布日占位、非活动日期；须人工回官方原文逐场核日期/场馆/节点后写 curated。",
-      "address": "待确认",
-      "route": [],
-      "ticket_url": "https://aespa-official.jp/news/dometour2027-general2/",
-      "guide": {
-        "checklist": [
-          "以官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
+      },
+      "sourceUrl": "",
+      "status": "待核",
+      "verifiedAt": "2026-12-29"
     }
   ],
   "sources": {
@@ -326,16 +106,6 @@
       "count": 1
     }
   },
-  "notifiedPendingIds": [
-    "auto-aespa-jp-happyholiday2026",
-    "auto-aespa-jp-kissntell-remix",
-    "auto-aespa-jp-dometour2027-fc",
-    "auto-aespa-jp-dometour2027-fc02",
-    "auto-aespa-jp-dometour2027-smtown",
-    "auto-aespa-jp-dometour2027-premiumseat",
-    "auto-aespa-jp-dometour2027-docomo",
-    "auto-aespa-jp-dometour2027-general",
-    "auto-aespa-jp-dometour2027-general2"
-  ],
+  "notifiedPendingIds": [],
   "notifiedPartialErrorKeys": []
 }

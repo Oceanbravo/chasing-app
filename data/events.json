@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-29T09:47:54.146Z",
+  "updatedAt": "2026-12-29T10:00:32Z",
   "autoFetchedAt": "2026-12-29T09:47:54.146Z",
-  "manualVerifiedAt": "2026-12-27",
+  "manualVerifiedAt": "2026-12-29",
   "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／Starship 官網公告／aespa 日本官方網站 NEWS／TWICE 官方網站 Notice（JYP）／Berriz 日曆（IVE/KiiiKiii/IU）／IVE 日本官方網站／Berriz 公告（IVE/i-dle/KiiiKiii/IU）／KOPIS 韩国官方演出库；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
   "stars": [
     "IVE"
@@ -4820,6 +4820,120 @@
           "end": "2026-12-31",
           "timezone": "Asia/Seoul",
           "status": "已核"
+        }
+      ]
+    },
+    {
+      "id": "ive-starship-week-nyc-0103",
+      "shortTitle": "IVE·STARSHIP WEEK纽约展",
+      "star": "IVE",
+      "title": "STARSHIP WEEK 纽约展（IVE 参展）· bubble HOUSE NYC 1.3–23",
+      "desc": "Starship × DearU bubble HOUSE 合作展览 STARSHIP WEEK，2027-01-03 至 01-23 于 bubble HOUSE NYC（24 Union Square East），参展艺人含 IVE、KiiiKiii（另有 MONSTA X、CRAVITY、IDID、AEN，非本站白名单不单独建条）。每日 11:00–21:00 ET，预约 2026-12-22 12:00 ET 已开放，可 walk-in（视各时段人数）。现场含 IVE 舞台服装展示（BACKSTAGE，开始日期官方未公布）。官方未宣布成员到场，不要按见面行程安排。据 bubble HOUSE 官方 IG @bubblehouse_glb 2026-12-20 帖与 DearU 商店页核实。",
+      "date": "2027-01-03",
+      "time": "11:00–21:00（ET，纽约当地时间，每日）",
+      "location": "bubble HOUSE NYC（24 Union Square East）",
+      "scope": "全球",
+      "city": "纽约",
+      "category": "Kpop",
+      "tags": [
+        "展览",
+        "已官宣"
+      ],
+      "address": "24 Union Square East, New York, NY",
+      "route": [
+        "以 bubble HOUSE 官方预约页与现场指引为准"
+      ],
+      "ticket_url": "https://bubblestore-us.dearu.com",
+      "guide": {
+        "checklist": [
+          "预约已于 2026-12-22 12:00 ET 开放，经 bubble HOUSE Online Store 预约；可 walk-in（视各时段人数）",
+          "展期 2027-01-03 至 2027-01-23，每日 11:00–21:00 ET；单次参观约 50 分钟（据官方帖）",
+          "成员到场官方未宣布，不要按见面行程安排"
+        ],
+        "security": [
+          "只走官方预约渠道，警惕非官方代订与倒卖"
+        ]
+      },
+      "platform": "bubble HOUSE Online Store",
+      "sourceUrl": "https://www.instagram.com/p/DhJx7nNH0ru/",
+      "status": "已核",
+      "timezone": "America/New_York",
+      "verifiedAt": "2026-12-29",
+      "steps": "预约 2026-12-22 12:00 ET 已开放（各等级同时开放），经 bubble HOUSE Online Store 预约；也可 walk-in（视各时段人数）。展期 2027-01-03 至 2027-01-23，每日 11:00–21:00 ET。",
+      "eligibility": "官方未宣布成员到场；本条为展览/快闪空间参展信息，不是成员见面活动。",
+      "nodes": [
+        {
+          "name": "预约开放",
+          "start": "2026-12-22 12:00",
+          "end": "2026-12-22 12:00",
+          "timezone": "America/New_York",
+          "status": "已核",
+          "note": "ET；bubble HOUSE Online Store，各等级同时开放"
+        },
+        {
+          "name": "展览",
+          "start": "2027-01-03 11:00",
+          "end": "2027-01-23 21:00",
+          "timezone": "America/New_York",
+          "status": "已核",
+          "note": "每日 11:00–21:00 ET；可 walk-in（视各时段人数）；成员到场官方未宣布"
+        }
+      ]
+    },
+    {
+      "id": "kiiikiii-starship-week-nyc-0103",
+      "shortTitle": "KiiiKiii·STARSHIP WEEK纽约展",
+      "star": "KiiiKiii",
+      "title": "STARSHIP WEEK 纽约展（KiiiKiii 参展）· bubble HOUSE NYC 1.3–23",
+      "desc": "Starship × DearU bubble HOUSE 合作展览 STARSHIP WEEK，2027-01-03 至 01-23 于 bubble HOUSE NYC（24 Union Square East），参展艺人含 KiiiKiii、IVE（另有 MONSTA X、CRAVITY、IDID、AEN，非本站白名单不单独建条）。每日 11:00–21:00 ET，预约 2026-12-22 12:00 ET 已开放，可 walk-in（视各时段人数）。官方未宣布成员到场，不要按见面行程安排。据 bubble HOUSE 官方 IG @bubblehouse_glb 2026-12-20 帖与 DearU 商店页核实。",
+      "date": "2027-01-03",
+      "time": "11:00–21:00（ET，纽约当地时间，每日）",
+      "location": "bubble HOUSE NYC（24 Union Square East）",
+      "scope": "全球",
+      "city": "纽约",
+      "category": "Kpop",
+      "tags": [
+        "展览",
+        "已官宣"
+      ],
+      "address": "24 Union Square East, New York, NY",
+      "route": [
+        "以 bubble HOUSE 官方预约页与现场指引为准"
+      ],
+      "ticket_url": "https://bubblestore-us.dearu.com",
+      "guide": {
+        "checklist": [
+          "预约已于 2026-12-22 12:00 ET 开放，经 bubble HOUSE Online Store 预约；可 walk-in（视各时段人数）",
+          "展期 2027-01-03 至 2027-01-23，每日 11:00–21:00 ET；单次参观约 50 分钟（据官方帖）",
+          "成员到场官方未宣布，不要按见面行程安排"
+        ],
+        "security": [
+          "只走官方预约渠道，警惕非官方代订与倒卖"
+        ]
+      },
+      "platform": "bubble HOUSE Online Store",
+      "sourceUrl": "https://www.instagram.com/p/DhJx7nNH0ru/",
+      "status": "已核",
+      "timezone": "America/New_York",
+      "verifiedAt": "2026-12-29",
+      "steps": "预约 2026-12-22 12:00 ET 已开放（各等级同时开放），经 bubble HOUSE Online Store 预约；也可 walk-in（视各时段人数）。展期 2027-01-03 至 2027-01-23，每日 11:00–21:00 ET。",
+      "eligibility": "官方未宣布成员到场；本条为展览/快闪空间参展信息，不是成员见面活动。",
+      "nodes": [
+        {
+          "name": "预约开放",
+          "start": "2026-12-22 12:00",
+          "end": "2026-12-22 12:00",
+          "timezone": "America/New_York",
+          "status": "已核",
+          "note": "ET；bubble HOUSE Online Store，各等级同时开放"
+        },
+        {
+          "name": "展览",
+          "start": "2027-01-03 11:00",
+          "end": "2027-01-23 21:00",
+          "timezone": "America/New_York",
+          "status": "已核",
+          "note": "每日 11:00–21:00 ET；可 walk-in（视各时段人数）；成员到场官方未宣布"
         }
       ]
     },
