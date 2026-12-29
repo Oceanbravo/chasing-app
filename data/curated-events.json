@@ -6639,6 +6639,218 @@
           "status": "已核"
         }
       ]
+    },
+    {
+      "id": "aespa-20270306-synk-complaexity-japan-tokyo",
+      "shortTitle": "aespa巨蛋·东京",
+      "star": "aespa",
+      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 东京站",
+      "date": "2027-03-06",
+      "time": "18:30开演（16:30开场，日本当地时间）",
+      "location": "东京巨蛋",
+      "scope": "日本",
+      "city": "东京",
+      "category": "Kpop",
+      "tags": [
+        "演唱会",
+        "巡演",
+        "已官宣"
+      ],
+      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』东京站，2027-03-06 16:30开场 / 18:30开演，东京巨蛋。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。当落公布与入金时间官方尚未公布，公布后本站再补，不猜测。据 aespa 日本官方网站公告逐场核实。",
+      "address": "东京巨蛋",
+      "route": [],
+      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
+      "guide": {
+        "checklist": [
+          "以官方公告與售票平台最新通知为准"
+        ],
+        "security": [
+          "只走官方售票渠道，警惕倒卖与来路不明票源"
+        ]
+      },
+      "platform": "aespa日本官网",
+      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
+      "status": "已核",
+      "timezone": "Asia/Tokyo",
+      "verifiedAt": "2026-12-29",
+      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。当落公布与入金时间待官方公布。",
+      "nodes": [
+        {
+          "name": "一般2次先行受付（抽选）",
+          "start": "2026-12-25 12:00",
+          "end": "2027-01-11 23:59",
+          "status": "已核",
+          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
+          "timezone": "官方未明示时区"
+        },
+        {
+          "name": "演出",
+          "start": "2027-03-06 18:30",
+          "end": "2027-03-06 18:30",
+          "timezone": "Asia/Tokyo",
+          "status": "已核",
+          "note": "16:30开场"
+        }
+      ]
+    },
+    {
+      "id": "aespa-20270307-synk-complaexity-japan-tokyo",
+      "shortTitle": "aespa巨蛋·东京",
+      "star": "aespa",
+      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 东京站",
+      "date": "2027-03-07",
+      "time": "16:00开演（14:00开场，日本当地时间）",
+      "location": "东京巨蛋",
+      "scope": "日本",
+      "city": "东京",
+      "category": "Kpop",
+      "tags": [
+        "演唱会",
+        "巡演",
+        "已官宣"
+      ],
+      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』东京站，2027-03-07 14:00开场 / 16:00开演，东京巨蛋。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。当落公布与入金时间官方尚未公布，公布后本站再补，不猜测。据 aespa 日本官方网站公告逐场核实。",
+      "address": "东京巨蛋",
+      "route": [],
+      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
+      "guide": {
+        "checklist": [
+          "以官方公告與售票平台最新通知为准"
+        ],
+        "security": [
+          "只走官方售票渠道，警惕倒卖与来路不明票源"
+        ]
+      },
+      "platform": "aespa日本官网",
+      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
+      "status": "已核",
+      "timezone": "Asia/Tokyo",
+      "verifiedAt": "2026-12-29",
+      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。当落公布与入金时间待官方公布。",
+      "nodes": [
+        {
+          "name": "一般2次先行受付（抽选）",
+          "start": "2026-12-25 12:00",
+          "end": "2027-01-11 23:59",
+          "status": "已核",
+          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
+          "timezone": "官方未明示时区"
+        },
+        {
+          "name": "演出",
+          "start": "2027-03-07 16:00",
+          "end": "2027-03-07 16:00",
+          "timezone": "Asia/Tokyo",
+          "status": "已核",
+          "note": "14:00开场"
+        }
+      ]
+    },
+    {
+      "id": "aespa-20270403-synk-complaexity-japan-osaka",
+      "shortTitle": "aespa巨蛋·大阪",
+      "star": "aespa",
+      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 大阪站",
+      "date": "2027-04-03",
+      "time": "18:30开演（16:30开场，日本当地时间）",
+      "location": "京セラドーム大阪（大阪巨蛋）",
+      "scope": "日本",
+      "city": "大阪",
+      "category": "Kpop",
+      "tags": [
+        "演唱会",
+        "巡演",
+        "已官宣"
+      ],
+      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』大阪站，2027-04-03 16:30开场 / 18:30开演，京セラドーム大阪（大阪巨蛋）。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。当落公布与入金时间官方尚未公布，公布后本站再补，不猜测。据 aespa 日本官方网站公告逐场核实。",
+      "address": "京セラドーム大阪（大阪巨蛋）",
+      "route": [],
+      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
+      "guide": {
+        "checklist": [
+          "以官方公告與售票平台最新通知为准"
+        ],
+        "security": [
+          "只走官方售票渠道，警惕倒卖与来路不明票源"
+        ]
+      },
+      "platform": "aespa日本官网",
+      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
+      "status": "已核",
+      "timezone": "Asia/Tokyo",
+      "verifiedAt": "2026-12-29",
+      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。当落公布与入金时间待官方公布。",
+      "nodes": [
+        {
+          "name": "一般2次先行受付（抽选）",
+          "start": "2026-12-25 12:00",
+          "end": "2027-01-11 23:59",
+          "status": "已核",
+          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
+          "timezone": "官方未明示时区"
+        },
+        {
+          "name": "演出",
+          "start": "2027-04-03 18:30",
+          "end": "2027-04-03 18:30",
+          "timezone": "Asia/Tokyo",
+          "status": "已核",
+          "note": "16:30开场"
+        }
+      ]
+    },
+    {
+      "id": "aespa-20270404-synk-complaexity-japan-osaka",
+      "shortTitle": "aespa巨蛋·大阪",
+      "star": "aespa",
+      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 大阪站",
+      "date": "2027-04-04",
+      "time": "16:00开演（14:00开场，日本当地时间）",
+      "location": "京セラドーム大阪（大阪巨蛋）",
+      "scope": "日本",
+      "city": "大阪",
+      "category": "Kpop",
+      "tags": [
+        "演唱会",
+        "巡演",
+        "已官宣"
+      ],
+      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』大阪站，2027-04-04 14:00开场 / 16:00开演，京セラドーム大阪（大阪巨蛋）。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。当落公布与入金时间官方尚未公布，公布后本站再补，不猜测。据 aespa 日本官方网站公告逐场核实。",
+      "address": "京セラドーム大阪（大阪巨蛋）",
+      "route": [],
+      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
+      "guide": {
+        "checklist": [
+          "以官方公告與售票平台最新通知为准"
+        ],
+        "security": [
+          "只走官方售票渠道，警惕倒卖与来路不明票源"
+        ]
+      },
+      "platform": "aespa日本官网",
+      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
+      "status": "已核",
+      "timezone": "Asia/Tokyo",
+      "verifiedAt": "2026-12-29",
+      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。当落公布与入金时间待官方公布。",
+      "nodes": [
+        {
+          "name": "一般2次先行受付（抽选）",
+          "start": "2026-12-25 12:00",
+          "end": "2027-01-11 23:59",
+          "status": "已核",
+          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
+          "timezone": "官方未明示时区"
+        },
+        {
+          "name": "演出",
+          "start": "2027-04-04 16:00",
+          "end": "2027-04-04 16:00",
+          "timezone": "Asia/Tokyo",
+          "status": "已核",
+          "note": "14:00开场"
+        }
+      ]
     }
   ]
 }
