@@ -8,7 +8,8 @@
 // 数据源部分失败（state.sources.*.partialErrors，2026-12-27 复核退回项）走同一
 // Slack 出口：与待核通知合并发送，无待核时单独发送；按 star|kind|error 去重，
 // 同一失败只告警一次，恢复后清除记录、再犯重新告警。绝不静默。
-import { readFile, writeFile } from 'node:fs/promises';
+import { publish } from './publish-events.mjs';
+import { checkQueueForGit } from './pipeline-integrity.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,9 +53,7 @@ export function formatMessage(fresh, firstRun, total, partials = []) {
   return [head, ...lines, ...formatPartialLines(partials)].join('\n');
 }
 
-async function main() {
-  const webhook = process.env.SLACK_WEBHOOK_URL;
-  const state = JSON.parse(await readFile(STATE_PATH, 'utf8'));
+export async function notify(state, webhook) {
   const { fresh, firstRun, total } = pendingToNotify(state);
   const partials = partialErrorsOf(state);
   const partialKeys = partials.map(partialKey);
@@ -64,7 +63,7 @@ async function main() {
     // 失败已恢复：清掉旧告警记录，再犯时重新告警。
     if (notifiedPartial.size && partialKeys.join('\n') !== [...notifiedPartial].join('\n')) {
       state.notifiedPartialErrorKeys = partialKeys;
-      await writeFile(STATE_PATH, JSON.stringify(state, null, 2) + '\n');
+      return true;
     }
     console.log('[notify-pending] 无新增待核、无新数据源部分失败，不通知。');
     return;
@@ -94,10 +93,23 @@ async function main() {
   const pendingIds = new Set((state.pendingReview || []).map(e => e.id));
   state.notifiedPendingIds = [...notified].filter(id => pendingIds.has(id));
   state.notifiedPartialErrorKeys = partialKeys;
-  await writeFile(STATE_PATH, JSON.stringify(state, null, 2) + '\n');
   console.log(`[notify-pending] 已通知 ${fresh.length} 条待核、${freshPartials.length} 条数据源部分失败到 Slack。`);
+  return true;
+}
+
+async function main() {
+  const collected = process.env.CHASING_COLLECTED_AT;
+  if (!collected || !Number.isFinite(Date.parse(collected))) throw Error('MISSING_COLLECTION_RECEIPT');
+  await publish(path.join(ROOT, 'data', 'events.json'), STATE_PATH, async (events, state) => {
+    if (Date.parse(collected) < Date.parse(events.updatedAt)) throw Error('STALE_COLLECTION');
+    checkQueueForGit(state.pendingReview ?? []);
+    if (!await notify(state, process.env.SLACK_WEBHOOK_URL)) return events;
+    // An acknowledgement on a replay still requires a matched pair. Use
+    // the completed collector's receipt, never the Slack response time.
+    return { ...events, updatedAt: collected, autoFetchedAt: collected };
+  });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch(e => { console.log('[notify-pending] 异常跳过：', e.message); });
+  main().catch(e => { console.error('[notify-pending] STOP', e.code || e.message); process.exitCode = 1; });
 }
