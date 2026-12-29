@@ -592,6 +592,23 @@ html,body{overflow-x:hidden}
 .edition-about .e3-wordmark{font-size:22px}
 .edition-about .e3-wordmark .e3-star{font-size:18px}
 .edition-about p,.edition-empty{color:var(--mute);font-size:14px;margin:8px 0}
+.edition-about .e3-about-tagline{color:var(--ink);font-weight:600;letter-spacing:.02em;margin-top:4px}
+.edition-about .e3-about-note{font-size:12px;line-height:1.55;color:var(--weak);border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.edition-about .e3-about-copy{font-size:12px;color:var(--weak);margin-top:10px}
+.site-footer{
+  margin-top:auto;
+  padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);
+  color:var(--weak);
+  font-size:12px;
+  line-height:1.4;
+  text-align:center;
+}
+@media(max-width:899px){
+  .site-footer{
+    padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  }
+}
 #page-settings.edition{max-width:1080px;overflow:visible}
 #page-settings .me-mast{padding:22px 0 28px;border-bottom:2px solid var(--ink)}
 #page-settings .me-avatar{border-radius:50%;flex-basis:76px;height:76px}

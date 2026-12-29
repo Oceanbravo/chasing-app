@@ -15,6 +15,8 @@
     "語言":["语言", "Language", "언어"],
     "關於 CHASING":["关于 CHASING", "About CHASING", "CHASING 소개"],
     "K-pop 線下活動指南":["K-pop 线下活动指南", "K-pop live event guide", "K-pop 오프라인 행사 가이드"],
+    "由 KamenL 創立的獨立 K-pop 線下活動探索平台":["由 KamenL 创立的独立 K-pop 线下活动探索平台", "An independent K-pop offline-event discovery platform founded by KamenL", "KamenL이 설립한 독립 K-pop 오프라인 행사 탐색 플랫폼"],
+    "除非另有明確說明，CHASING 為獨立專案，與本平台提及的任何藝人、經紀公司、主辦單位或售票平台無隸屬、背書或官方合作關係。":["除非另有明确说明，CHASING 为独立项目，与本平台提及的任何艺人、经纪公司、主办单位或售票平台无隶属、背书或官方合作关系。", "Unless expressly stated otherwise, CHASING is an independent project and is not affiliated with, endorsed by, or officially associated with any artist, entertainment agency, event organizer, or ticketing platform referenced on this platform.", "별도로 명시되지 않는 한, CHASING은 독립 프로젝트이며 본 플랫폼에 언급된 아티스트, 소속사, 주최사 또는 티켓팅 플랫폼과 제휴, 보증 또는 공식적 관련이 없습니다."],
     "更多設定":["更多设置", "More settings", "기타 설정"],
     "全部帖子":["全部帖子", "All posts", "전체 글"],
     "場外物料":["场外物料", "Giveaways", "나눔"],

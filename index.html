@@ -948,6 +948,8 @@ input,select,textarea{font-family:inherit}
 <link rel="stylesheet" href="assets/layout.css">
 <link rel="stylesheet" href="assets/code-entry.css">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="author" content="KamenL">
+<meta name="copyright" content="Copyright (c) 2026 KamenL. All Rights Reserved.">
 <meta name="theme-color" content="#567ACE">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1394,6 +1396,9 @@ input,select,textarea{font-family:inherit}
         </div>
       </section>
     </div>
+    <footer class="site-footer" role="contentinfo">
+      <span>© 2026 KamenL. All rights reserved.</span>
+    </footer>
   </div>
 </div>
 
@@ -1501,7 +1506,10 @@ input,select,textarea{font-family:inherit}
     <div class="modal-body">
       <div class="edition-about">
         <span class="e3-wordmark">CHASING<sup class="e3-star">*</sup></span>
-        <p data-ui-text="K-pop 線下活動指南">K-pop 線下活動指南</p>
+        <p class="e3-about-tagline">Chase Your Star, Go Beyond.</p>
+        <p data-ui-text="由 KamenL 創立的獨立 K-pop 線下活動探索平台">由 KamenL 創立的獨立 K-pop 線下活動探索平台</p>
+        <p class="e3-about-note" data-ui-text="除非另有明確說明，CHASING 為獨立專案，與本平台提及的任何藝人、經紀公司、主辦單位或售票平台無隸屬、背書或官方合作關係。">除非另有明確說明，CHASING 為獨立專案，與本平台提及的任何藝人、經紀公司、主辦單位或售票平台無隸屬、背書或官方合作關係。</p>
+        <p class="e3-about-copy">© 2026 KamenL. All rights reserved.</p>
       </div>
     </div>
   </div>
@@ -4144,6 +4152,11 @@ if ('serviceWorker' in navigator) {
     };
   }
 })();
+</script>
+<script>
+try {
+  console.info('CHASING — Chase Your Star, Go Beyond. © 2026 KamenL. All rights reserved.');
+} catch(_) {}
 </script>
 </body>
 </html>
