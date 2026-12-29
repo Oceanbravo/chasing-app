@@ -5631,7 +5631,7 @@
         "粉丝见面会",
         "已官宣"
       ],
-      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-01-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132,000 韩元（含税），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节，结束时间可能延后。巡演版海报已公布东京（2027-02-11 Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站对应条目。售票节点细节在官方公告图片内，本条只写正文已核信息。据 Cube Berriz 官方公告 3015 核实。",
+      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-01-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132,000 韩元（含税），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节，结束时间可能延后。巡演版海报已公布东京（2027-02-11 Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站对应条目。售票节点据 YES24 官方页（IdPerf 61661）核实：粉丝俱乐部认证、预售与一般售票时间及限购见本条 nodes。据 Cube Berriz 官方公告 3015 与 YES24 官方页核实。",
       "address": "YES24 LIVE HALL",
       "route": [],
       "ticket_url": "",
@@ -5647,9 +5647,33 @@
       "sourceUrl": "https://berriz.in/en/i-dle/notice/3015/",
       "status": "已核",
       "timezone": "Asia/Seoul",
-      "verifiedAt": "2026-12-27",
-      "steps": "票价全席 132,000 韩元（含税）；售票节点以 Cube 官方公告 3015 图片与售票平台为准。",
+      "verifiedAt": "2026-12-29",
+      "steps": "票价全席 132,000 韩元（含税）。粉丝俱乐部认证 2026-12-31 14:00–2027-01-05 23:59 KST（资格：NEVERLAND 于 2026-12-20 前入会者）；粉丝俱乐部预售 2027-01-05 20:00 KST，每人限购 1 张；一般售票 2027-01-06 20:00 KST，每人限购 2 张（含预售已购）。售票平台 YES24（IdPerf 61661），据 YES24 官方页核实。",
       "nodes": [
+        {
+          "name": "粉丝俱乐部认证",
+          "start": "2026-12-31 14:00",
+          "end": "2027-01-05 23:59",
+          "timezone": "Asia/Seoul",
+          "status": "已核",
+          "note": "资格：NEVERLAND 于 2026-12-20 前入会者；KST"
+        },
+        {
+          "name": "粉丝俱乐部预售",
+          "start": "2027-01-05 20:00",
+          "end": "2027-01-05 20:00",
+          "timezone": "Asia/Seoul",
+          "status": "已核",
+          "note": "每人限购 1 张；KST，YES24"
+        },
+        {
+          "name": "一般售票",
+          "start": "2027-01-06 20:00",
+          "end": "2027-01-06 20:00",
+          "timezone": "Asia/Seoul",
+          "status": "已核",
+          "note": "每人限购 2 张（含预售已购）；KST，YES24"
+        },
         {
           "name": "演出",
           "start": "2027-01-31 18:00",
