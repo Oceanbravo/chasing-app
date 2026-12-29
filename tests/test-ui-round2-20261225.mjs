@@ -1,4 +1,5 @@
 // UI 第二輪（2026-12-25）：詳情結構化、首頁空狀態、FanHub 目錄行、報料隊列、SQL 草稿未執行。
+import {currentCache} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -24,14 +25,31 @@ t('東京國立兩場結構化且 curated 對賬',
     return a && b && JSON.stringify(a) === JSON.stringify(b)
       && a.nodes.length === 3 && a.price.official.includes('14,800') && Array.isArray(a.steps);
   }));
-t('其餘 events 內容未新增 price 物件',
-  events.filter(e => !e.id.includes('OF10449')).every(e => e.price == null || typeof e.price !== 'object'));
+const priceRows=events.filter(e=>e.price && typeof e.price==='object' && !e.id.includes('OF10449'));
+t('國立以外只有 OF10443 兩場新增結構化價格，與人工主檔逐欄一致',
+  priceRows.map(e=>e.id).sort().join() === 'auto-ivejp-OF10443-2027-01-16,auto-ivejp-OF10443-2027-01-17'
+  && priceRows.every(e=>e.price.official.includes('3,900 日圓')
+    && JSON.stringify(e)===JSON.stringify(curated.find(c=>c.id===e.id))));
 t('首頁空藝人保留即將舉行 0 場',
   idx.includes("uiT('即將舉行')") && idx.includes('{ count: 0 }')
   && idx.includes('此藝人目前沒有已核活動。'));
-t('全部藝人下拉資料驅動含 NAYEON 且雙向同步',
-  idx.includes("push('NAYEON')") && idx.includes('function pickStarFromSelect()')
-  && idx.includes('syncStarSelect();') && idx.includes('renderHomeChrome();'));
+// Execute the dropdown and both directions of synchronisation with a tiny DOM double.
+const select={value:''}, state={filterStars:[]};
+let redraws=0;
+const filter=new Function('document','state','renderHomeChrome',
+  "const ChasingDatabase={stars:[]},uiT=x=>x,escapeHtml=x=>x,renderStars=()=>{},renderChips=renderStars,renderCalendar=renderStars,renderEvents=renderStars;"+
+  idx.slice(idx.indexOf('const ARTIST_WHITELIST'),idx.indexOf('function eventMatchesStarFilter'))+
+  idx.slice(idx.indexOf('function syncStarSelect'),idx.indexOf('/* ---------- 顶部艺人 chips'))+
+  idx.match(/function renderFilterOptions\(\)\{[^]*?\n\}/)[0]+
+  ';return {renderFilterOptions,pickStarFromSelect,syncStarSelect}')(
+    {getElementById:id=>id==='filterStar'?select:null},state,()=>redraws++);
+filter.renderFilterOptions();
+select.value='NAYEON'; filter.pickStarFromSelect();
+t('下拉六組含 NAYEON，不帶入母團，選擇後刷新首頁',
+  [...select.innerHTML.matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]).join() === 'IVE,i-dle,KiiiKiii,IU,aespa,NAYEON'
+  &&state.filterStars.join()==='NAYEON'&&redraws===1);
+state.filterStars=['IVE']; filter.syncStarSelect();
+t('篩選反向同步下拉',select.value==='IVE');
 t('FanHub 目錄行只要標題、去掉英文 folio',
   hub.includes('fan-post-title') && hub.includes('fan-post-row')
   && !idx.includes('05 / FAN GOODS') && !idx.includes('02 / TIMELINE'));
@@ -49,7 +67,7 @@ t('SQL 草稿只建新表、不改現有表權限',
 t('詳情當前輪藍線其餘灰線',
   css.includes('.detail-round.is-current{border-left-color:var(--blue)}')
   && css.includes('border-left:3px solid var(--line)'));
-t('SW v55 含 event-tips.js', sw.includes("'chasing-v74'") && sw.includes('./assets/event-tips.js'));
+t('SW 快取版本 含 event-tips.js', currentCache(sw) && sw.includes('./assets/event-tips.js'));
 t('簽核 5 筆未改', founder.length === 5);
 
 const fakeWindow = {};

@@ -1,6 +1,7 @@
 // 詳情骨架／空分区不渲染／下一截止節點／兩源抓取接線（2026-12-24）
+import {matchesRoster} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
-import { fetchIveSite, fetchStarship, partitionAuto } from '../scripts/fetch-events.mjs';
+import { collectSource, fetchIveSite, fetchStarship, partitionAuto } from '../scripts/fetch-events.mjs';
 
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -12,10 +13,11 @@ const events = JSON.parse(rd('data/events.json')).events;
 const founder = JSON.parse(rd('data/founder-approved.json')).events.map(e => e.legacy);
 const all = [...events, ...founder];
 
-t('159 筆：HelloLive 與東京國立兩場可帶骨架欄，其餘舊筆仍無 timezone/nodes',
-  events.length === 154 && all.length === 159
-  && events.filter(e => e.id !== 'ive-fansign-hellolive-1227' && !e.id.includes('OF10449'))
-    .every(e => !('timezone' in e) && !('nodes' in e) && !('spots' in e))
+const structured=events.filter(e=>'timezone' in e || 'nodes' in e || 'spots' in e);
+t('骨架欄只出現在核對過的 ID，禁止 spots，保留 HelloLive 與國立兩場節點',
+  matchesRoster(events,'legacy') && matchesRoster(all,'combined')
+  && matchesRoster(structured,'structured') && events.every(e=>!('spots' in e))
+  && events.filter(e=>e.id.includes('OF10449')).length === 2
   && events.some(e => e.id === 'ive-fansign-hellolive-1227' && Array.isArray(e.nodes) && e.nodes.length === 4)
   && events.filter(e => e.id.includes('OF10449')).every(e => Array.isArray(e.nodes) && e.nodes.length === 3 && e.price && Array.isArray(e.steps)));
 
@@ -35,9 +37,13 @@ const skel = idx.split('/* DETAIL-SKELETON-START */')[1].split('/* DETAIL-SKELET
 const uiT = s => s, escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const displayText = v => String(v ?? '');
 const safeUrl = u => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : '#');
-const api = new Function('uiT', 'escapeHtml', 'displayText', 'safeUrl',
-  `${skel}; return { renderDetailSkeleton, officialEntryHtml, pickNextDeadlineBar, parseDeadlineCandidates, renderNextDeadlineBar };`)
-  (uiT, escapeHtml, displayText, safeUrl);
+// Keep the fixture's civil date and wall clock together. Include the actual
+// date parser so a missing dependency cannot make the unknown-zone test pass.
+const safeDate = idx.slice(idx.indexOf('function parseSafeDate'),idx.indexOf('function safeDateSep'));
+const clock = class extends Date { static now(){ return Date.parse('2026-12-25T00:00:00Z'); } };
+const api = new Function('Date', 'uiT', 'escapeHtml', 'displayText', 'safeUrl',
+  `${safeDate} ${skel}; return { deadlineTs, deadlineRemainText, renderDetailSkeleton, officialEntryHtml, pickNextDeadlineBar, parseDeadlineCandidates, renderNextDeadlineBar };`)
+  (clock, uiT, escapeHtml, displayText, safeUrl);
 
 const emptyEv = { id: 'empty-1', title: '空資料活動', date: '2027-01-01', star: 'IVE' };
 const emptyHtml = api.renderDetailSkeleton(emptyEv);
@@ -100,33 +106,49 @@ const iveHit = api.pickNextDeadlineBar(artistPool('IVE'), todayBar);
 const aespaHit = api.pickNextDeadlineBar(artistPool('aespa'), todayBar);
 const nayeonHit = api.pickNextDeadlineBar(artistPool('NAYEON'), todayBar);
 const twiceHit = api.pickNextDeadlineBar(artistPool('TWICE'), todayBar);
-t('全部：全站最近截止是 NAYEON 序號登記',
-  !!allHit && allHit.ev.id === 'nayeon-mg-tokyo-20270123' && allHit.node.date === '2026-12-25' && allHit.node.time === '18:00',
-  allHit ? `${allHit.ev.id} ${allHit.node.date} ${allHit.node.time}` : 'none');
+const registration = {id:'synthetic-registration',star:'TWICE',title:'NAYEON synthetic',date:'2027-01-23',
+  deadline:'序號登記至 2026-12-25 18:00（官方未明示時區）'};
+// Use comparable instants for ordering. Undisclosed zones have no known instant.
+const syntheticKst={...registration,title:'Synthetic',star:'IVE',deadline:'序號登記至 2026-12-25 18:00 KST'};
+const open = api.pickNextDeadlineBar([...all,syntheticKst],todayBar);
+t('開放中的序號登記會勝出，已截止的登記不遮蔽 HelloLive',
+  open?.ev.id===registration.id && open.node.date===todayBar && open.node.time==='18:00'
+  && allHit?.ev.id==='ive-fansign-hellolive-1227' && allHit.node.date===todayBar && allHit.node.time==='23:59');
 t('IVE：只看 IVE 未來截止，取 HelloLive 應募',
   !!iveHit && iveHit.ev.id === 'ive-fansign-hellolive-1227' && iveHit.node.date === '2026-12-25',
   iveHit ? `${iveHit.ev.id} ${iveHit.node.date} ${iveHit.node.time}` : 'none');
-t('aespa：無未來截止則不取票根', aespaHit == null, aespaHit ? aespaHit.ev.id : '');
-t('NAYEON：只看 NAYEON 截止',
-  !!nayeonHit && nayeonHit.ev.id === 'nayeon-mg-tokyo-20270123',
-  nayeonHit ? nayeonHit.ev.id : 'none');
+t('aespa：一般二次受付，過期後不取票根',
+  aespaHit?.ev.star==='aespa' && aespaHit.node.date==='2027-01-11' && aespaHit.node.time==='23:59'
+  && api.pickNextDeadlineBar(artistPool('aespa'),'2027-01-12')===null);
+t('NAYEON：只取未截止登記，當選通知不是截止',
+  artistPool('NAYEON').length===1 && artistPool('NAYEON')[0].deadline.includes('登記已截止')
+  && nayeonHit===null && api.pickNextDeadlineBar([registration],todayBar)?.ev.id===registration.id);
 t('TWICE：無對應已核活動則不取票根', twiceHit == null && artistPool('TWICE').length === 0);
-t('未知時區不算倒計時', idx.includes("if(offset == null) return null;")
-  && idx.includes("if(ts == null) return '';")
-  && !idx.includes("escapeHtml(hit.node.timezone)"));
+const node={date:todayBar,time:'18:00',timezone:'官方未明示時區'};
+t('未知時區不算倒計時，已知時區正向對照',
+  api.deadlineTs(node)===null && api.deadlineRemainText(node,clock.now())===''
+  && api.deadlineRemainText({...node,timezone:'KST'},clock.now())==='09:00:00'
+  && !idx.includes('escapeHtml(hit.node.timezone)'));
 
 t('首页有下一截止节点容器且无数据时 hidden',
   idx.includes('id="nextDeadlineBar"') && idx.includes('renderNextDeadlineBar')
   && idx.includes('homeDeadlinePool()'));
 t('详情接入九区骨架', idx.includes('renderDetailSkeleton(ev)'));
 
-console.log('\n--- live source probe ---');
-const ive = await fetchIveSite();
-t('IVE 官网本地实跑返回数组', Array.isArray(ive), String(ive && ive.length));
-const starship = await fetchStarship();
-t('Starship 本地实跑返回数组', Array.isArray(starship), String(starship && starship.length));
-console.log('IVE_SITE_ITEMS', JSON.stringify(ive.slice(0, 3)));
-console.log('STARSHIP_ITEMS', JSON.stringify(starship.slice(0, 3)));
+// Offline adapters only. A swallowed network error returning [] is not success.
+const originalFetch=globalThis.fetch;
+try {
+  const seen=[];
+  globalThis.fetch=async url=>{
+    seen.push(String(url));
+    if(String(url).includes('/api/boards?')) return Response.json({boards:[]});
+    return new Response('Synthetic no event. '.repeat(20));
+  };
+  const ive=await collectSource(fetchIveSite), starship=await collectSource(fetchStarship);
+  t('IVE 無行程結構視為失敗', Array.isArray(ive.items) && !ive.items.length && ive.entry.errors.join().includes('无行程结构') && seen[0].includes('ive-starship.com'));
+  t('Starship 有效空清單不更新', Array.isArray(starship.items) && !starship.entry.errors.length && !starship.items.length
+    && seen.length===2 && seen[1].includes('/api/boards?'));
+} finally { globalThis.fetch=originalFetch; }
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

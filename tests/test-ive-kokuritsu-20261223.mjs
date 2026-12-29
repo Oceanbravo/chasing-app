@@ -1,4 +1,5 @@
 // IVE 東京國立兩場上站（2026-12-23，官方 OF10449）：拆兩筆/三輪/信任/場館針/160。
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
@@ -13,10 +14,10 @@ const OFFICIAL = 'https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10
 const a = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-03');
 const b = all.find(e => e.id === 'auto-ivejp-OF10449-2027-07-04');
 
-t('186 筆（events 181＋founder 5）、id 唯一、未來場相對今日仍在',
-  all.length === 186 && doc.events.length === 181
-  && new Set(all.map(e => e.id)).size === 159
-  && all.filter(e => e.date >= new Date().toISOString().slice(0, 10)).length >= 1);
+t('兩個 ID 集合唯一，固定快照日仍含兩場未來演出',
+  matchesRoster(all,'combined') && matchesRoster(doc.events,'legacy')
+  && new Set(all.map(e => e.id)).size === all.length
+  && [a,b].every(e => e && e.date > '2026-12-29'));
 t('兩場拆兩筆：2027-07-03 六／07-04 日、MUFG、国立、開場15開演17 JST',
   a && b && a.date === '2027-07-03' && b.date === '2027-07-04'
   && a.desc.includes('2027-07-03（六）') && b.desc.includes('2027-07-04（日）')
@@ -69,7 +70,7 @@ t('場館 16 館（國立為其中一館）：OSM way 499552719＋Wikidata Q1486
 t('官方入口逐筆登記（entryEvidence 兩筆 OF10449，不放寬域名）',
   (idx.match(/auto-ivejp-OF10449-2027-07-0[34]',\{date:/g) || []).length === 2
   && idx.includes("cd=OF10449',artist:'IVE',kind:'official'}"));
-t('SW v55 且無 v23 殘留', sw.includes("'chasing-v74'") && !sw.includes("'chasing-v23'"));
+t('SW 快取版本 且無 v23 殘留', currentCache(sw) && !sw.includes("'chasing-v23'"));
 t('FanHub 保留（投稿/帖子流接線未動）',
   idx.includes('fanhub') && rd('assets/fanhub-submit.js').length > 0);
 console.log(`\n${n - f}/${n}`); process.exit(f ? 1 : 0);

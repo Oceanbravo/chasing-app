@@ -1,4 +1,5 @@
 // 我的 / 設置 / 消息中心 / 邊緣右滑返回 / 註銷帳號 / 全站減線測試（2026-12-26）
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -68,13 +69,13 @@ t('delete-account Edge Function 存在且驗證 JWT',
   && rd('supabase/functions/delete-account/index.ts').includes('SUPABASE_SERVICE_ROLE_KEY')
   && rd('supabase/functions/delete-account/index.ts').includes('/auth/v1/admin/users/'));
 
-// SW + 四語 + data 未改
-t('SW v55 含 me-settings.js',
-  sw.includes("'chasing-v74'") && sw.includes('./assets/me-settings.js'));
+// SW + 四語 + data 核對現行 ID
+t('SW 快取版本 含 me-settings.js',
+  currentCache(sw) && sw.includes('./assets/me-settings.js'));
 t('新增詞條四語齊全',
   ['編輯資料', '消息中心', '幫助與反饋', '退出登入', '註銷帳號', '暫無消息', '外觀', '跟隨系統']
     .every(k => lang.includes(JSON.stringify(k) + ':[')));
-t('未改 data/events.json', JSON.parse(rd('data/events.json')).events.length === 181);
+t('核對 data/events.json 現行 ID', matchesRoster(JSON.parse(rd('data/events.json')).events,'legacy'));
 
 console.log(`\n${n - f}/${n}`);
 process.exit(f ? 1 : 0);

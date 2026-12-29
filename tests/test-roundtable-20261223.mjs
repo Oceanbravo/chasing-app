@@ -1,5 +1,6 @@
 // 圓桌輪（2026-12-23）冒煙：排序/星期/時區/短名/信任標識/FanHub/160/aespa翻頁＋A線補正（SBS/金唱片/信任14+2，國立兩場後）。
 // 執行：node tests/test-roundtable-20261223.mjs ；任何失敗非零退出。
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -25,17 +26,17 @@ const L = new Function(`
            compareEventsForList, trustInfo, trustLine };
 `)();
 
-// 總數與未來 16
-t('總數 159（events 154＋founder 5）、id 唯一',
-  all.length === 159 && doc.events.length === 154 && new Set(all.map(e => e.id)).size === 159);
+// 總數與未來
+t('兩個 ID 集合唯一',
+  matchesRoster(all,'combined') && matchesRoster(doc.events,'legacy'));
 const sorted = [...all].sort((a, b) => L.compareEventsForList(a, b, TODAY));
 const future = sorted.filter(e => e.date >= TODAY), past = sorted.filter(e => e.date < TODAY);
-t('未來 17、過去 142', future.length === 17 && past.length === 142, `${future.length}/${past.length}`);
+t('未來場逐 ID、過去 142', matchesRoster(future,'upcomingDec23') && past.length === 142, `${future.length}/${past.length}`);
 t('未來在前升序、過去在後降序、不混排',
-  sorted.slice(0, 17).every(e => e.date >= TODAY) && sorted.slice(17).every(e => e.date < TODAY)
+  sorted.slice(0, future.length).every(e => e.date >= TODAY) && sorted.slice(future.length).every(e => e.date < TODAY)
   && future.every((e, i) => i === 0 || future[i - 1].date <= e.date)
   && past.every((e, i) => i === 0 || past[i - 1].date >= e.date),
-  sorted.slice(0, 17).map(e => e.date).join(','));
+  sorted.slice(0, future.length).map(e => e.date).join(','));
 const shuffled = [...all].reverse().sort((a, b) => L.compareEventsForList(a, b, TODAY));
 t('輸入順序反轉結果不變（穩定排序）',
   shuffled.map(e => e.id).join() === sorted.map(e => e.id).join());
@@ -68,12 +69,12 @@ const EXPECT_SHORT = {
   'aespa-20270306-synk-complaexity-japan-tokyo': 'aespa東京巨蛋演唱會',
   'aespa-20270404-synk-complaexity-japan-osaka': 'aespa大阪巨蛋演唱會',
 };
-t('未來 17 全有中文短名、抽查準確',
+t('未來場全有中文短名、抽查準確',
   future.every(e => e.shortTitle && !/[ぁ-ヿ가-힯]/.test(e.shortTitle))
   && Object.entries(EXPECT_SHORT).every(([id, s]) => by(id).shortTitle === s),
   future.map(e => e.shortTitle).join('|'));
-t('存量短名 83/159、無短名回退原題',
-  all.filter(e => e.shortTitle).length === 83
+t('存量短名逐 ID、無短名回退原題',
+  matchesRoster(all.filter(e => e.shortTitle),'shortTitles')
   && L.eventShortTitle({ title: '原題' }) === '原題'
   && L.eventShortTitle(by('ive-encore-0129')) === 'IVE首爾安可演唱會');
 t('curated 與 events 短名一致（共有 id）',
@@ -84,13 +85,25 @@ t('卡片用短名、詳情保留原題接線',
 
 // 信任標識
 const arch = all.filter(e => e.archiveNote);
-t('存檔未二核 77 筆如實標未二核', arch.length === 77
+t('存檔未二核逐 ID如實標未二核', matchesRoster(arch,'archives')
   && arch.every(e => L.trustInfo(e).status === '未二核'));
+const verifiedDec23 = new Set([
+  'ive-sbs-1224','auto-berriz-cal-6b16146202675887c25a5186','ive-encore-0129','ive-encore-0130','ive-encore-0131',
+  'auto-ivejp-OF10443-2027-01-16','auto-ivejp-OF10443-2027-01-17','nayeon-mg-tokyo-20270123',
+  'auto-ivejp-OF10449-2027-07-03','auto-ivejp-OF10449-2027-07-04',
+  'aespa-20270306-synk-complaexity-japan-tokyo','aespa-20270307-synk-complaexity-japan-tokyo',
+  'aespa-20270403-synk-complaexity-japan-osaka','aespa-20270404-synk-complaexity-japan-osaka',
+]);
 const PARTIAL2 = ['auto-berriz-2997', 'auto-berriz-cal-6b1f49f07cf2033aa3c8369c'];
 t('未來信任：已核實 15（含 HelloLive 核實日 2026-12-24）／部分 2 待核實',
   future.filter(e => L.trustInfo(e).status === '已核實').length === 15
-  && future.filter(e => !PARTIAL2.includes(e.id) && e.id !== 'ive-fansign-hellolive-1227')
-    .every(e => L.trustInfo(e).source === '官方源' && L.trustInfo(e).verifiedAt === '2026-12-23')
+  && [...verifiedDec23].every(id => {
+    const info=L.trustInfo(by(id));
+    return info.status==='已核實' && info.source==='官方源' && info.verifiedAt==='2026-12-23';
+  })
+  && future.filter(e => L.trustInfo(e).status === '人工整理核對').length === 29
+  && future.filter(e => L.trustInfo(e).status === '人工整理核對')
+    .every(e => L.trustInfo(e).source === '人工整理' && !L.trustInfo(e).verifiedAt)
   && L.trustInfo(by('ive-fansign-hellolive-1227')).source === '官方源'
   && L.trustInfo(by('ive-fansign-hellolive-1227')).status === '已核實'
   && L.trustInfo(by('ive-fansign-hellolive-1227')).verifiedAt === '2026-12-24'
@@ -129,9 +142,9 @@ const aespa = all.filter(e => e.star === 'aespa');
 const flipCount = aespa.reduce((s, e) => s
   + (e.desc.match(/入金締切已於 2026-12-22 23:59 截止/g) || []).length
   + (e.steps.match(/入金已於 2026-12-22 23:59 截止/g) || []).length
-  + (e.deadline.match(/入金已於 2026-12-22 23:59 截止/g) || []).length, 0);
+  + (String(e.deadline || '').match(/入金已於 2026-12-22 23:59 截止/g) || []).length, 0);
 t('aespa 翻頁 12 處、無催入金、premium/一般先行文案未誤改',
-  flipCount === 12 && aespa.every(e => !JSON.stringify(e).includes('請在締切前')
+  aespa.length === 4 && flipCount === 12 && aespa.every(e => !JSON.stringify(e).includes('請在締切前')
     && e.desc.includes('プレミアムチケット対象外') && e.steps.includes('premium 升級抽選已宣布')),
   String(flipCount));
 
@@ -161,7 +174,7 @@ t('SBS 按鈕標籤官方網站（指向官網首頁、非公告頁）',
 t('FanHub 頁面/我的入口/投稿入口仍在',
   idx.includes('id="page-fanhub"') && idx.includes("switchPage('fanhub')") && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js'));
-t('SW v55', sw.includes("'chasing-v74'") && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
+t('SW 快取版本', currentCache(sw) && !sw.includes("'chasing-v21'") && !sw.includes("'chasing-v19'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);

@@ -1,5 +1,6 @@
 // 圆桌123第1项：机票 Kiwi MCP 代理 + 酒店 Travelpayouts 挂载点（2026-12-28）。
 // 只验离线逻辑与 mock 上游；真实 Kiwi 查询与 Worker 部署不在本测试内（NOT RUN 见 evidence）。
+import {currentCache} from './support/snapshot.mjs';
 import {readFileSync} from 'node:fs';
 import {handleFlights, parseMcpSse, trimItineraries, buildKiwiArguments, validIsoDate} from '../worker/flights-proxy.mjs';
 const R=new URL('../',import.meta.url), rd=p=>readFileSync(new URL(p,R),'utf8');
@@ -43,7 +44,7 @@ t('handler 上游挂 502 不造假',down.status===502&&(await down.json()).ok===
 // 接线与 SW
 const html=rd('index.html'), sw=rd('sw.js');
 t('index 挂 travel css/js/host/mount',html.includes('assets/travel.css')&&html.includes('assets/travel.js')&&html.includes('data-travel-host')&&html.includes('ChasingTravel?.mount'));
-t('SW v76 且 travel 进缓存清单',sw.includes("chasing-v76")&&sw.includes("'./assets/travel.js'")&&sw.includes("'./assets/travel.css'"));
+t('SW 快取版本 且 travel 进缓存清单',currentCache(sw)&&sw.includes("'./assets/travel.js'")&&sw.includes("'./assets/travel.css'"));
 t('Worker 未部署明说',rd('worker/README.md').includes('未部署，需 Kamen 操作'));
 
 console.log(`\n${n-f}/${n} passed`);
