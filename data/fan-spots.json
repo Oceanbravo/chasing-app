@@ -6,7 +6,7 @@
     "id": "必填，唯一，建議 事件縮寫-發布者-序號",
     "eventId": "必填，必須是 data/events.json 或 founder-approved 顯示列的活動 id（未知 id 前端丟該筆，測試對真檔嚴查）",
     "sessionId": "可空(null)，場次識別預留；前端 legacy session 無 sessionId，多日活動請用 date",
-    "date": "可空，YYYY-MM-DD，物料所屬場次日；多日活動（如 aespa 四場）必填，須為該活動其中一場的日期",
+    "date": "可空，YYYY-MM-DD，物料所屬場次日；多日活動必填，須為該活動其中一場的日期",
     "publisher": "必填，發布者暱稱（照原帖，勿填真實姓名／聯絡方式）",
     "sourceUrl": "必填，原帖連結，只允許 https",
     "title": "必填，物料名稱",
