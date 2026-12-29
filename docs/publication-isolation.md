@@ -1,0 +1,140 @@
+# Publication isolation (PUBLICATION-ISOLATION-R03-REVISION)
+
+Status: mechanism only. NOT merged, NOT deployed, formal hosting switch NOT
+enabled. The committed allowlist is entirely `pending-founder-approval`, so
+the real build is BLOCKED by design until the founder approves each file.
+Candidate rebuilt fresh from main `71465d19359d1c5d213abe9bd14f81402ed6847d`
+(includes #101/#102/#106/#107 data; #109/#110 not included), transplanting the
+REPAIR-03 mechanism from PR #100 (history of #94/#100 retained, not rewritten).
+SW `chasing-v82` (main is v81 — never downgrade, never reuse a cache name
+with different contents). Allowlist re-pinned onto this baseline: closure
+still exactly 102 files; 64 pins drifted vs PR #100 (62 calendar ICS +
+`data/events.json` + `sw.js`), all 102 remain `pending-founder-approval`.
+
+## Public set = runtime dependency closure (102 files)
+Derived by `scripts/build-public-release.mjs --print-closure` from the actual
+graph: `index.html` src/href + dynamic import + page-relative `fetch()`,
+`manifest.webmanifest` icons, `sw.js` CORE/DATA precache lists, recursive JS
+`import` / `new URL(..., import.meta.url)`, CSS `url()`, and the calendar
+subscription slug expansion (6 artists -> 63 `calendar/*.ics`).
+Non-dependencies stay out: `logo-black.png`, `data/curated-events.json`,
+`data-layer/registry.json`, `data/state.json`, docs/scripts/tests/supabase/
+worker, the private publication manifest and governance ledger, etc.
+The allowlist must equal the closure exactly.
+
+## Approval contract
+`config/publication-allowlist.json` (default deny): every entry pins
+`path`, `mime`, `sha256`, `review_status`, `required_by`.
+Only `review_status: "approved"` publishes. `pending-founder-approval` (or
+any other value) BLOCKS the whole build (exit 2) with a named list — never
+silently included, never silently dropped. Nobody may self-approve: builder,
+tests and agents must keep every unreviewed entry pending.
+
+## Case / alias default-deny (REPAIR-03, retained)
+Canonical path rules live in `scripts/publication-path.mjs`, shared by the
+builder and the simulated serving layer in tests. The real hosting layer
+must enforce the same rules before any formal switch (NOT RUN).
+- Allowlist paths must be canonical: no URL-encoding (`%69`, `%2e%2e`,
+  double-encoded `%252e`), no dot segments (`./`, `a/./b`, `a/../b`), no
+  empty segments (`a//b`), no trailing slash, no backslash/hidden/absolute.
+- Exact-case on disk: every path segment must match the directory entry
+  byte-for-byte, so a case-insensitive filesystem cannot alias
+  `INDEX.html`/`Data/Events.json` onto the canonical file. A case-variant
+  of a closure path is rejected by name.
+- Serving layer (`resolvePublicRequest`): only `GET`/`HEAD`, only the exact
+  case-sensitive allowlisted path (or site root / `index.html`), for both
+  root hosting and the `/chasing-app` subpath. Case variants, encoded,
+  dot/empty segments, trailing-slash and directory-index aliases
+  (`assets/`, `assets/index.html`, `index.html/`) are 404 for GET and HEAD
+  alike; other methods are 405 even on allowed paths. The server must open
+  the resolver's returned canonical path, never the raw request path.
+
+## Transactional build
+Copy to unique staging dir -> verify exact set + hashes -> rename-swap into
+`dist/public`. Any failure/interruption: staging removed, previous output
+quarantined to `dist/public.quarantine-<id>` (preserved, not servable),
+`dist/.public.build-status.json` records blocked/failed. A stale success can
+never masquerade as the current build, and no partial dist is consumable.
+`publication-manifest.json` + `SHA256SUMS` are generated OUTSIDE the public
+root (`public:false`); they are never public files.
+
+## PWA atomic upgrade + first-load offline (sw.js chasing-v82)
+Root cause fixed: dynamic data (`data/events.json` etc.) was not in the
+precache list and only entered the cache via the fetch handler — but on
+first load the page is not yet SW-controlled, so its fetches never cached;
+direct offline reopen showed zero events.
+- `DATA_ASSETS` (`events/groups/venues/fan-spots/stage1-supplement.json`)
+  is precached atomically with `CORE_ASSETS` at install, for root and
+  subpath scopes (scope-relative keys; data requests canonicalize to the
+  precache key regardless of query). `tickets/founder-approved.json` stay
+  network-only (no offline fallback for ticketing nodes).
+- Install validates every precache response (HTTP ok) and the events
+  payload (parseable, `events` non-empty) before writing the new cache;
+  any failure (e.g. data 503, empty events) deletes the half-built cache,
+  fails install, and the trusted old SW/cache keep serving. Install never
+  `skipWaiting`; activate re-verifies completeness before deleting old
+  `chasing-v*` caches or claiming clients.
+- Verifiable offline-ready: SW answers `CHASING_OFFLINE_READY_QUERY`
+  (MessageChannel port or source) with
+  `{type:'CHASING_OFFLINE_READY', ready, cache, eventCount, missing}` and
+  broadcasts the same after activate. `ready` is true only when every
+  precache asset is present and events parse non-empty; incomplete data
+  reports `ready:false` with the missing list — never claims ready.
+  The page mirrors it to `window.__CHASING_OFFLINE_READY__` and
+  `document.documentElement.dataset.offlineReady`.
+
+## Dynamic data vs fixed allowlist — long-term compatibility
+Dynamic files (`data/events.json`, `calendar/*.ics`, …) change on the bot
+cadence (~15 min), so their sha256 pins go stale by design. Contract:
+1. Pins are exact and fail-closed: any byte change fails the build until
+   re-pinned. There is no "dynamic file" exemption from pinning or review.
+2. Re-pin flow: `node scripts/build-public-release.mjs --update-pins`
+   re-pins sha/mime from the closure; changed/new files reset to
+   `pending-founder-approval`; approval survives only for byte-identical
+   files. Re-pin + founder re-approval of the changed set is required
+   before any publish that includes new dynamic data.
+3. Practical cadence: publish is a deliberate act, not the bot cadence.
+   The bot keeps updating the source repo; a release takes a snapshot,
+   re-pins, lists drift (added/removed/changed vs the previous allowlist),
+   and waits for founder approval of exactly that drift. Unapproved drift
+   blocks the whole build — it is never partially published.
+4. SW side is independent of pins: each release bumps the cache version
+   above current main; the precache always carries the release's data
+   snapshot, and network-first fetch refreshes data when online.
+
+## Interface contract with the Ultra data pipeline
+Scope fence: this candidate does not change the Ultra pipeline; it defines
+the boundary it must satisfy before its output may be published.
+- Inputs the pipeline may produce (candidate data only): event records with
+  stable `id`, `date`, venue/city, source attribution, and verification
+  state. Pipeline output lands as pending candidates, never directly in
+  `data/events.json` and never auto-published.
+- Publication gate fields per file: `path`, `sha256`, `mime`,
+  `review_status`, `required_by` (allowlist entry). A data file may enter
+  the public set only via the closure (referenced by index/sw/fetch graph)
+  plus a pinned, founder-approved allowlist entry.
+- Fail-closed rules: unknown/extra file, hash drift without re-pin,
+  unapproved status, empty/invalid events payload, or a precache-contract
+  break each abort the build/install and keep the last trusted snapshot.
+  The pipeline must treat a BLOCKED build as "not published", surface it,
+  and never retry by weakening pins, statuses or path rules.
+- Versioning: data snapshot identity = allowlist sha256 set + SW cache
+  version. Rollback = previous approved allowlist + a new higher SW cache
+  version carrying the old contents.
+
+## Rollback
+- Builder/allowlist/docs/test: revert the PR; nothing was deployed.
+- Quarantined `dist/public`: rename `dist/public.quarantine-<id>` back
+  after checking `dist/.public.build-status.json`.
+- SW: a failed install leaves the previous version in control. Downgrade
+  by shipping old contents under a new higher cache name — never reuse a
+  cache name, never go below the live version.
+
+## NOT RUN / BLOCKED
+- Founder per-file approval of the 102 files: BLOCKED (all pending).
+- Formal switch of GitHub Pages / Cloudflare to serve only `dist/public`,
+  incl. hosting-layer enforcement of `publication-path.mjs` rules: NOT RUN.
+- Real-device first-load/offline-reopen and PWA upgrade: NOT RUN
+  (node vm SW/cache simulation + simulated serving layer only).
+- Workflow/CI enablement, repo privatization, remote DB/permission changes:
+  NOT RUN / out of scope.

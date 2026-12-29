@@ -4098,7 +4098,25 @@ if ('serviceWorker' in navigator) {
       if(reloading) return;
       if(prompted && document.querySelector('#swUpdateBar button')?.disabled){ reloading = true; location.reload(); }
     });
+    // 離線就緒狀態（REPAIR-03）：向 SW 查詢快取完整性，數據不完整時
+    // ready=false，絕不宣稱可離線。狀態暴露於 dataset 與全域變量供驗證。
+    function applyOfflineReady(msg){
+      if(!msg || msg.type !== 'CHASING_OFFLINE_READY') return;
+      window.__CHASING_OFFLINE_READY__ = msg;
+      document.documentElement.dataset.offlineReady = msg.ready ? 'true' : 'false';
+    }
+    navigator.serviceWorker.addEventListener('message', function(e){ applyOfflineReady(e.data); });
+    function queryOfflineReady(){
+      var sw = navigator.serviceWorker.controller;
+      if(!sw || typeof MessageChannel === 'undefined') return;
+      var ch = new MessageChannel();
+      ch.port1.onmessage = function(e){ applyOfflineReady(e.data); };
+      sw.postMessage({type:'CHASING_OFFLINE_READY_QUERY'}, [ch.port2]);
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', queryOfflineReady);
     navigator.serviceWorker.register('sw.js').then(function(reg){
+      queryOfflineReady();
+      if(reg.active) queryOfflineReady();
       if(reg.waiting) promptUpdate(reg);
       reg.addEventListener('updatefound', function(){
         var worker = reg.installing; if(!worker) return;
