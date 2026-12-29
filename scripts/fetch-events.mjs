@@ -34,6 +34,7 @@ import { readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { publish } from './publish-events.mjs';
+import { isHoldEventId } from '../assets/founder-approved.mjs';
 const source = new AsyncLocalStorage();
 function rows(value) {
   if (!Array.isArray(value)) throw Error('BAD_RESPONSE');
@@ -1379,12 +1380,14 @@ async function build(previous, state) {
   const knownIds = new Set([...previous.events, ...curated].map(e => e.id));
   const { publish: autoPublish, pending } = partitionAuto(autoEvents.filter(e => !isQuarantined(e)), knownIds);
   state.pendingReview = mergePendingReview(state.pendingReview, pending, knownIds); // 待核累積去重：不進 events.json，人工核實進 curated 才上站（state.json 公開，見 mergePendingReview 註）
-  const merged = dedupe(curated, autoPublish);
+  // HOLD（founder 2026-12-30）：來源層 curated 原紀錄保留，公開輸出
+  // events.json 一律排除同一份守衛命中的身份，管線重跑不得回填。
+  const merged = dedupe(curated, autoPublish).filter(e => !isHoldEventId(e.id));
   if (!merged.length && previous.events.length) throw Error('EMPTY_REPLACEMENT');
   // 增量來源的零筆回應不能視作刪除通知。
   const ids = new Set(merged.map(e => e.id));
   for (const e of previous.events)
-    if (!isQuarantined(e) && !ids.has(e.id) && (e.id.startsWith('auto-') || sources.some(s => s.status === 'failed')))
+    if (!isQuarantined(e) && !isHoldEventId(e.id) && !ids.has(e.id) && (e.id.startsWith('auto-') || sources.some(s => s.status === 'failed')))
       merged.push(e);
   validate(merged, 'INVALID_OUTPUT');
   merged.sort((a,b) => a.date.localeCompare(b.date));
