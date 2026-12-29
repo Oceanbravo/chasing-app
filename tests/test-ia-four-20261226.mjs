@@ -1,4 +1,5 @@
 // IA 四格改造（2026-12-26）：底欄 首頁/活動/FanHub/我的；活動三視圖；我的行式目錄；設定收口。
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -72,8 +73,8 @@ t('直角無圓角與少線樣式', /\.theme-picker-opt\{[^}]*border-radius:0/.t
   && css.includes('.e3-view-switch button.is-on{color:var(--ink)'));
 t('新詞條四語', ['查看全部', '日曆', '地圖', '我的收藏', '我的帖子', '我的打卡', '關於', '帳號編輯']
   .every(k => lang.includes(JSON.stringify(k) + ':[')));
-t('SW v55', sw.includes("'chasing-v74'") && !sw.includes("'chasing-v40'"));
-t('未改活動資料筆數斷言仍讀正式檔', JSON.parse(rd('data/events.json')).events.length === 181);
+t('SW 快取版本', currentCache(sw) && !sw.includes("'chasing-v40'"));
+t('核對現行活動 ID 集合', matchesRoster(JSON.parse(rd('data/events.json')).events,'legacy'));
 
 console.log(`\n${n - f}/${n}`);
 process.exit(f ? 1 : 0);

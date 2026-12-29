@@ -1,4 +1,5 @@
 // Fast contract checks. Run reply-notifications.sql in a disposable PG cluster for trigger behavior.
+import {currentCache} from './support/snapshot.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
@@ -18,5 +19,5 @@ assert.match(me,/type === 'reply'\) return t\('發表了回覆'\)/);
 assert.match(me,/notifTypeText\(item.type\)/);
 assert.match(me,/notifTypeText\(n.type\)/);
 assert.ok(read('assets/ui-v2-language.js').includes('"發表了回覆":['));
-assert.ok(read('sw.js').includes("'chasing-v74'"));
-console.log('PASS reply routing contract, reply copy, SW v55');
+assert.ok(currentCache(read('sw.js')));
+console.log('PASS reply routing contract, reply copy, SW 快取版本');

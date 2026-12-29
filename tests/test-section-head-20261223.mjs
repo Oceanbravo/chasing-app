@@ -1,5 +1,6 @@
 // 分段標題 A+B 緊急小修（2026-12-23）：大字加粗＋場數＋粗分隔線＋吸頂；
 // 過去活動灰化＋已結束標識，未來正常。只驗樣式/渲染接線，不改資料。
+import {currentCache, matchesRoster} from './support/snapshot.mjs';
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url), rd = p => readFileSync(new URL(p, R), 'utf8');
 let n = 0, f = 0;
@@ -13,7 +14,7 @@ const TODAY = '2026-12-23';
 const future = all.filter(e => e.date >= TODAY), past = all.filter(e => e.date < TODAY);
 
 // 資料未動：總數與未來/過去分界同圓桌輪
-t('資料 159 筆（HelloLive 入庫後）、未來 17、過去 142', all.length === 159 && future.length === 17 && past.length === 142,
+t('固定 12-23 完整分界，過去 142', matchesRoster(all,'combined') && matchesRoster(future,'upcomingDec23') && past.length === 142,
   `${all.length}/${future.length}/${past.length}`);
 
 // 首頁分段：場數在切片前算（不隨載入更多跳變）＋標題帶 sec-count
@@ -57,12 +58,12 @@ t('過去整體 opacity .42 灰化', css.includes('opacity:.42;filter:none')
   && css.includes('.ev.is-past:hover'));
 t('已結束標識樣式', css.includes('.ev-ended{') && css.includes('.sec-count{'));
 
-// 新詞條四語＋FanHub 保留＋SW v55
+// 新詞條四語＋FanHub 保留＋SW 快取版本
 t('已結束/{count} 場 四語詞條', lang.includes('"已結束":["已结束", "Ended", "종료됨"]')
   && lang.includes('"{count} 場":["{count} 场", "{count} events", "{count}개 행사"]'));
 t('FanHub 保留不砍不隱藏', idx.includes('id="page-fanhub"') && idx.includes('data-fanhub-submit')
   && idx.includes('assets/fanhub-submit.js') && idx.includes('assets/fan-spots.js'));
-t('SW v55 且無 v34 殘留', sw.includes("'chasing-v74'") && !sw.includes("'chasing-v34'"));
+t('SW 快取版本 且無 v34 殘留', currentCache(sw) && !sw.includes("'chasing-v34'"));
 
 console.log(`\n${n - f}/${n} PASS`);
 process.exit(f ? 1 : 0);
