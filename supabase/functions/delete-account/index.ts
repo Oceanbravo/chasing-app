@@ -1,9 +1,4 @@
-// CHASING 注销账号 Edge Function（2026-12-26）
-// 仅提交代码供创始人审阅，本任务未部署。
-// 流程：前端带当前用户 Bearer JWT 调 POST → 服务端用 SUPABASE_URL + SUPABASE_ANON_KEY 验证用户身份
-// → 再用 SUPABASE_SERVICE_ROLE_KEY 删除 auth.users 中对应账号（级联清理依赖外键的表）。
-// service role key 只存在于服务端环境变量，绝不进入前端，日志不输出任何密钥或 token。
-
+// Verify the caller, but do not mutate data until the deletion contract is available.
 const CORS_HEADERS = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
@@ -45,8 +40,7 @@ export async function handleDeleteAccount(req, deps = {}) {
 
   const supabaseUrl = String(envGet("SUPABASE_URL") ?? "").replace(/\/$/, "");
   const anonKey = String(envGet("SUPABASE_ANON_KEY") ?? "");
-  const serviceKey = String(envGet("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-  if (!supabaseUrl || !serviceKey) return jsonResponse(500, { error: "not_configured" });
+  if (!supabaseUrl || !anonKey) return jsonResponse(500, { error: "not_configured" });
 
   // 1) 使用当前用户的 JWT 向 Auth 验证身份，只允许删除自己。
   let userRes;
@@ -54,7 +48,7 @@ export async function handleDeleteAccount(req, deps = {}) {
     userRes = await fetchImpl(`${supabaseUrl}/auth/v1/user`, {
       method: "GET",
       headers: {
-        apikey: anonKey || serviceKey,
+        apikey: anonKey,
         authorization: `Bearer ${token}`,
       },
     });
@@ -71,26 +65,9 @@ export async function handleDeleteAccount(req, deps = {}) {
     return jsonResponse(401, { error: "invalid_user" });
   }
 
-  // 2) 使用 service role 删除 auth.users 记录（前端永不接触 service role）。
-  let delRes;
-  try {
-    delRes = await fetchImpl(`${supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
-      method: "DELETE",
-      headers: {
-        apikey: serviceKey,
-        authorization: `Bearer ${serviceKey}`,
-      },
-    });
-  } catch (_) {
-    log("delete-account admin delete unreachable");
-    return jsonResponse(502, { error: "delete_unreachable" });
-  }
-  if (!delRes || (delRes.status !== 200 && delRes.status !== 204)) {
-    log("delete-account admin delete status", delRes?.status ?? 0);
-    return jsonResponse(502, { error: "delete_failed" });
-  }
-
-  return jsonResponse(200, { ok: true, deleted: true });
+  // An Auth DELETE acknowledgement cannot prove Storage cleanup or finality.
+  // No durable job or write barrier exists in this schema.
+  return jsonResponse(503, { error: "deletion_unavailable" });
 }
 
 if (typeof Deno !== "undefined" && typeof Deno.serve === "function") {
