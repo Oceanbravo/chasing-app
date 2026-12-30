@@ -2208,7 +2208,7 @@ function renderFilterOptions(){
 
 /* ---------- 行程列表 ---------- */
 // 本機快照按原始文字 ID 儲存，絕不回填共享清單或推測時區。
-const savedKey = 'chasing-local-favorites-v1';
+let savedKey = 'chasing-local-favorites-v1:guest';
 /* 2026-12-21 aespa 四場拆筆：舊 1 筆收藏/深鏈指向東京 3/6 筆（快照內容已過時，改以現行資料為準）。 */
 const EVENT_ID_MIGRATIONS = { 'aespa-japan-dome-2027-general':'aespa-20270306-synk-complaexity-japan-tokyo' };
 function migrateEventId(id){ return EVENT_ID_MIGRATIONS[id] || id; }
@@ -2227,8 +2227,8 @@ function validScheduleItem(e){
     stepsOk && strings(e.tags) && strings(e.route) && (!e.guide || (typeof e.guide==='object' && !Array.isArray(e.guide) &&
       strings(e.guide.checklist) && strings(e.guide.security)));
 }
-function readSaved(){
-  const entries = JSON.parse(localStorage.getItem(savedKey) || '[]');
+function readSaved(key=savedKey){
+  const entries = JSON.parse(localStorage.getItem(key) || '[]');
   if(!Array.isArray(entries)) throw Error();
   const map = new Map();
   for(const item of entries){
