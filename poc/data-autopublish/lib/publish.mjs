@@ -2,7 +2,7 @@ import {mkdir,writeFile,rename,readFile,open,unlink,mkdtemp,rm,stat,readdir} fro
 import {join,resolve,dirname} from 'node:path';
 import {classify,project} from './admission.mjs';
 import {calendars,ics as makeIcs} from './calendar.mjs';
-import {ARTISTS,SCHEMA,canonId,canonical,digest,manifestBasis,verifyManifest,verifyBytes,validPublic,isHeld} from './common.mjs';
+import {ARTISTS,SCHEMA,canonId,canonical,digest,manifestBasis,verifyManifest,verifyBytes,validPublic,isHeld,verifyTerminalRows} from './common.mjs';
 export const ics=(events,now='2026-12-31T00:00:00Z')=>makeIcs(events,ARTISTS,now);
 export const policyHash=policy=>digest(canonical(policy));
 const json=x=>JSON.stringify(x,null,2)+'\n';
@@ -31,6 +31,7 @@ export async function readCurrent(root,expectedPolicyHash){
     }
   }
   if(new Set(events.map(e=>canonId(e.id))).size!==events.length)throw Error('duplicate-ID');
+  await verifyTerminalRows(m,events);
   return {manifest:m,events};
 }
 async function writeDurable(path,bytes,flag='wx'){
@@ -83,18 +84,21 @@ async function publishLocked({root,privateRoot,records,policy,expectedPrev,mode=
   const events=[...existing.values()].filter(e=>!isHeld(e)).sort((a,b)=>canonId(a.id).localeCompare(canonId(b.id),'en'));
   if(events.some(e=>!validPublic(e)))throw Error('invalid-public-projection');
   const withdrawalHashes=(await Promise.all([...tombstones].map(digest))).sort();
+  const withdrawnHashes=(await Promise.all([...tombstones].filter(id=>!existing.has(id)).map(digest))).sort();
+  if(prev&&prev.manifest.withdrawnHashes.some(h=>!withdrawnHashes.includes(h)))throw Error('withdrawal-regression');
   if(!events.length&&!prev)throw Error('empty-initial-snapshot');
-  if(!events.length&&prev?.events.length&&withdrawalHashes.length===prev.manifest.withdrawalHashes.length)throw Error('empty-guard');
-  if(prev&&canonical(events)===canonical(prev.events)&&canonical(withdrawalHashes)===canonical(prev.manifest.withdrawalHashes)){
+  if(!events.length&&prev?.events.length&&withdrawnHashes.length===prev.manifest.withdrawnHashes.length)throw Error('empty-guard');
+  if(prev&&canonical(events)===canonical(prev.events)&&canonical(withdrawalHashes)===canonical(prev.manifest.withdrawalHashes)&&canonical(withdrawnHashes)===canonical(prev.manifest.withdrawnHashes)){
     return {manifest:prev.manifest,review,deny,unchanged:true};
   }
   if(!Number.isFinite(Date.parse(now)))throw Error('invalid-clock');
   const contents={'events.json':json({schemaVersion:SCHEMA,events}),...calendars(events,now)};
   const digests=Object.fromEntries(await Promise.all(Object.entries(contents).map(async([path,str])=>[path,{sha256:await digest(str),size:new TextEncoder().encode(str).length}])));
-  const m={schemaVersion:SCHEMA,policyVersion:policy.policyVersion,policyHash:ph,timestamp:now,revision:(prev?.manifest.revision??0)+1,count:events.length,previous:prev?.manifest.generation??null,withdrawalHashes,digests};
+  const m={schemaVersion:SCHEMA,policyVersion:policy.policyVersion,policyHash:ph,timestamp:now,revision:(prev?.manifest.revision??0)+1,count:events.length,previous:prev?.manifest.generation??null,withdrawalHashes,withdrawnHashes,digests};
   m.generation='gen-'+await digest(canonical(manifestBasis(m)));
   m.files={events:'generations/'+m.generation+'/events.json',calendar:'generations/'+m.generation+'/calendar/all.ics'};
   await verifyManifest(m,ph);
+  await verifyTerminalRows(m,events);
   const stage=await mkdtemp(join(privateRoot,'staging-'));
   const genDir=join(root,'generations',m.generation);
   try{

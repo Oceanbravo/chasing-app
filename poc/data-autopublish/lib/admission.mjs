@@ -20,7 +20,7 @@ export function classify(rec,policy,existing=new Map(),tombstones=new Set()){
     if(!prior||rec.id!==prior.id||rec.artist!==prior.artist)return review('withdrawal-identity-unclear');
     return {decision:'AUTO',reason:'approved-withdrawal',action:'withdraw'};
   }
-  if(tombstones.has(canonId(rec.id))&&rec.status!=='cancelled')return deny('withdrawn-or-cancelled');
+  if(tombstones.has(canonId(rec.id))&&!(prior?.status==='cancelled'&&rec.status==='cancelled'))return deny('withdrawn-or-cancelled');
   if(!validPublic(project(rec,policy),src.allowedHosts))return review('invalid-value');
   if(prior&&(prior.id!==rec.id||prior.artist!==rec.artist||prior.date.slice(0,10)!==rec.date.slice(0,10)))return review('identity-or-day-conflict');
   return {decision:'AUTO',reason:'approved-fixture',action:rec.status==='cancelled'?'cancel':'upsert'};

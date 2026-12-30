@@ -6,7 +6,7 @@ import {publish,readCurrent,policyHash,ics} from '../lib/publish.mjs';
 import {classify} from '../lib/admission.mjs';
 import {createReader} from '../public/reader.js';
 import {fixtureServer} from '../lib/fixture-server.mjs';
-import {isHeld,subscriptions} from '../lib/common.mjs';
+import {isHeld,subscriptions,canonId,digest,canonical,manifestBasis,verifyTerminalRows} from '../lib/common.mjs';
 const policy=JSON.parse(await readFile(new URL('../policy.json',import.meta.url),'utf8')),ph=await policyHash(policy);
 const b={source:'official-public',method:'manual-fixture',rights:'self-authored-facts',artist:'IVE',timezone:'Asia/Seoul',venue:'Fixture hall',ticketUrl:'https://example.test',status:'scheduled',date:'2027-01-01T18:00:00'};
 const rec=(id,title=id,rest={})=>({...b,id,title,...rest});
@@ -53,6 +53,11 @@ await test('real HOLD identity and text markers are denied',async root=>{
    assert.equal(classify(rec(row.eventId),policy).decision,'DENY');
    assert.equal(classify(rec(row.eventId.toUpperCase()),policy).decision,'DENY');
    assert.equal(classify(rec('synthetic-safe',row.publishedSnapshotRecord.title),policy).decision,'DENY');
+   const title=row.publishedSnapshotRecord.title;
+   for(const whitespace of ['\t','\n','\r\n','  ','\u00a0']){
+     const variant=title.replace(/ /,whitespace);
+     assert.ok(classify(rec('synthetic-safe',variant),policy).decision==='DENY','HOLD whitespace variant escaped guard');
+   }
  }
  assert.ok(isHeld({id:f.legacyAlias.fromId}));
  const a=await first(root);const r=await update(root,a.manifest.generation,f.records.map(x=>rec(x.eventId)));
@@ -63,6 +68,8 @@ await test('trusted withdrawal cannot resurrect; untrusted withdrawal cannot del
  let r=await update(root,a.manifest.generation,[rec('a','x',{status:'withdrawn',source:'unknown'})]);assert.equal(r.unchanged,true);
  r=await update(root,a.manifest.generation,[rec('a','x',{status:'withdrawn'})]);assert.deepEqual(ids(await cur(root)),['b']);
  const back=await update(root,r.manifest.generation,[rec('a')]);assert.equal(back.unchanged,true);assert.equal(back.deny.length,1);
+ const cancelled=await update(root,r.manifest.generation,[rec('A','attempted reentry',{status:'cancelled'})]);
+ assert.equal(cancelled.unchanged,true);assert.equal(cancelled.deny.length,1);assert.deepEqual(ids(await cur(root)),['b']);
 });
 await test('lock and CAS: five real parallel same-parent pairs only one wins',async root=>{
  let previous=(await first(root)).manifest.generation;
@@ -137,5 +144,31 @@ await test('restricted, unapproved fields, invalid origin and case duplicates fa
  await assert.rejects(update(root,a.manifest.generation,[rec('a'),rec('A')]),/duplicate-input-ID/);
  assert.deepEqual(ids(await cur(root)),['a','b']);
 });
+
+await test('cancelled row remains public until withdrawn; cancelled-to-withdrawn can empty snapshot',async root=>{
+ const a=await publish({root,policy,expectedPrev:null,now:clock,records:[rec('a')]});
+ const c=await update(root,a.manifest.generation,[rec('a','c',{status:'cancelled'})]);
+ const repeated=await update(root,c.manifest.generation,[rec('a','c',{status:'cancelled'})]);assert.equal(repeated.unchanged,true);
+ assert.deepEqual(c.manifest.withdrawnHashes,[]);
+ assert.equal(c.manifest.withdrawalHashes.length,1);
+ const w=await update(root,c.manifest.generation,[rec('a','x',{status:'withdrawn'})]);
+ assert.equal(w.manifest.count,0);assert.deepEqual(w.manifest.withdrawnHashes,w.manifest.withdrawalHashes);
+ const back=await update(root,w.manifest.generation,[rec('a','attempt',{status:'cancelled'})]);
+ assert.equal(back.unchanged,true);assert.equal(back.deny.length,1);
+});
+await test('reader rejects self-consistent manifest disclosing a previously withdrawn cancelled row',async root=>{
+ const a=await first(root),w=await update(root,a.manifest.generation,[rec('a','x',{status:'withdrawn'})]);
+ const valid=await cur(root),row={...valid.events[0],id:'a',status:'cancelled'};
+ // construct checksum-valid forged payload that still declares a withdrawn row
+ const events=JSON.stringify({schemaVersion:'events-1',events:[...valid.events,row]});
+ const manifest=structuredClone(w.manifest);manifest.revision++;manifest.count=2;manifest.previous=w.manifest.generation;
+ manifest.digests['events.json']={sha256:await digest(events),size:new TextEncoder().encode(events).length};
+ manifest.generation='gen-'+await digest(canonical(manifestBasis(manifest)));
+ manifest.files={events:'generations/'+manifest.generation+'/events.json',calendar:'generations/'+manifest.generation+'/calendar/all.ics'};
+ const cal=await readFile(join(root,w.manifest.files.calendar),'utf8');
+ const f=createReader({base:'http://127.0.0.1/data',expectedPolicyHash:ph,fetchFn:async u=>new Response(u.endsWith('current.json')?JSON.stringify(manifest):u.endsWith('events.json')?events:cal,{status:200})});
+ await assert.rejects(f.refresh(),/withdrawal-resurrected/);
+});
+
 console.log('RESULT',passed,'PASS',failed,'FAIL',skipped,'NOT RUN');
 process.exitCode=failed?1:0;
