@@ -59,10 +59,12 @@
 
     const sessions=!ev.sessions?.length&&info?.sessions.length?`<details class="ui-v2-detail-fold"><summary data-ui-text="子場次詳情">子場次詳情</summary>
       ${info.sessions.map(s=>`<details class="ui-v2-session"><summary>${esc(s.label)}</summary><p>${esc(s.timeLabel||t('時間待官方確認'))}</p>${s.artistIds.length?`<p>${names(s.artistIds)}</p>`:''}${kind==='cancelled'?'':s.reminderReview?'':reminder(ev,s.id,account)}</details>`).join('')}</details>`:'';
-    const review=info?.sessions.filter(s=>s.reminderReview &&
+    const review=info?.sessions.filter(s=>(s.reminderReview||s.reminderContinuityRequired) &&
       account.reminderSessionIds.some(r=>r.eventId===ev.id&&r.sessionId===s.id))||[];
+    const orphan=info?account.reminderSessionIds.filter(r=>r.eventId===ev.id&&!info.sessions.some(s=>s.id===r.sessionId)):[];
+    const orphanWarning=orphan.map(r=>`<p>${esc(t('待重新確認'))} · ${esc(r.sessionId)} ${kind==='cancelled'?'':reminder(ev,r.sessionId,account)}</p>`).join('');
     const warning=review.map(s=>`<p>${esc(s.label)} · ${esc(t('待重新確認'))} ${kind==='cancelled'?'':reminder(ev,s.id,account)}</p>`).join('');
-    host.innerHTML=`${warning}${kind?`<div class="ui-v2-change"><b>${t(label[kind])}</b>${notice?.summary?`<p>${esc(notice.summary)}</p>`:''}</div>`:''}
+    host.innerHTML=`${warning}${orphanWarning}${kind?`<div class="ui-v2-change"><b>${t(label[kind])}</b>${notice?.summary?`<p>${esc(notice.summary)}</p>`:''}</div>`:''}
       ${sessions}
       ${info&&kind!=='cancelled'?`<div class="ui-v2-action-row">${reminder(ev,null,account)}</div>`:''}`;
   }

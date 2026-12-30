@@ -425,6 +425,7 @@ export function resolveFavorite(eventId, events) {
 // ---------------------------------------------------------------- U01 reminder 驗證
 // 定死契約（PM H0 U01 CONTRACT_REVIEW）：
 // 1. reminder 只接受 catalog 已知 eventId；給了 sessionId 就必須屬於該活動。
+//    Legacy label-derived sessionId 必須另有可信選場快照，不能靠 ID-only 自動繼承。
 // 2. 唯一例外：歷史快照——必須明示標記 source:"historical-snapshot"，且 snapshotId
 //    必須在呼叫端提供的受信任快照清單（trustedSnapshots，即該用戶已存的收藏／快照）內，
 //    且快照內 eventId 與請求一致。只帶標記、快照不受信任 → 拒絕。
@@ -450,30 +451,43 @@ export function validateReminderRequest(catalog, request, { trustedSnapshots = [
     }
     return { ok: true, dispatch: true, basis, errorCode: null, event, sessionId };
   }
+  function trustedPrior(snap) {
+    if (snap?.source !== "historical-snapshot" || !isNonEmptyString(snap?.snapshotId) || !isNonEmptyString(snap?.capturedAt)) {
+      return { error: reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "歷史快照標記不完整（source/snapshotId/capturedAt）") };
+    }
+    const matches = trustedSnapshots.filter(t => t?.snapshotId === snap.snapshotId);
+    if (matches.length !== 1 || matches[0].capturedAt !== snap.capturedAt) {
+      return { error: reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "snapshotId 或取得時間不在唯一受信任快照清單") };
+    }
+    if (matches[0].event?.eventId !== eventId) {
+      return { error: reject(ERROR_CODES.SNAPSHOT_MISMATCH, "快照 eventId 與請求不一致") };
+    }
+    return { event: matches[0].event };
+  }
   const known = (catalog?.events ?? []).find((e) => e.eventId === eventId);
   if (known) {
-    // 即使新版只剩一場，舊快照中的同名提醒仍不能自動移交給它。
-    if (sessionId != null && historicalSnapshot?.snapshotId) {
-      const prior = trustedSnapshots.find(t => t.snapshotId === historicalSnapshot.snapshotId);
-      if (prior?.event?.eventId === eventId) {
-        const old = checkEvent(prior.event, "historical-snapshot");
-        if (!old.ok) return old;
+    const current = checkEvent(known, "catalog");
+    if (!current.ok) return current;
+    if (sessionId != null) {
+      // A label-derived legacy key is a display/lookup key, not proof of continuity.
+      // A new or reconfirmed selection must also be captured by the trusted caller.
+      // A scheduled ID-only request cannot auto-inherit a surviving key.
+      const legacy = known.admission === ADMISSION.LEGACY || Array.isArray(known.legacy?.sessions);
+      if (historicalSnapshot !== null) {
+        const prior = trustedPrior(historicalSnapshot);
+        if (prior.error) return prior.error;
+        const checked = checkEvent(prior.event, "historical-snapshot");
+        if (!checked.ok) return checked;
+      } else if (legacy) {
+        return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "舊子場次鍵缺受信任的選場快照，待重新確認");
       }
     }
-    return checkEvent(known, "catalog");
+    return current;
   }
-  if (historicalSnapshot) {
-    const snap = historicalSnapshot;
-    if (snap.source !== "historical-snapshot" || !isNonEmptyString(snap.snapshotId) || !isNonEmptyString(snap.capturedAt)) {
-      return reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "歷史快照標記不完整（source/snapshotId/capturedAt）");
-    }
-    const trusted = trustedSnapshots.find((t) => t.snapshotId === snap.snapshotId);
-    if (!trusted) return reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "snapshotId 不在受信任快照清單");
-    // 以受信任清單內的快照內容為準，不用請求自帶的活動內容
-    if (trusted.event?.eventId !== eventId) {
-      return reject(ERROR_CODES.SNAPSHOT_MISMATCH, "快照 eventId 與請求不一致");
-    }
-    return checkEvent(trusted.event, "historical-snapshot");
+  if (historicalSnapshot !== null) {
+    const prior = trustedPrior(historicalSnapshot);
+    if (prior.error) return prior.error;
+    return checkEvent(prior.event, "historical-snapshot");
   }
   return reject(ERROR_CODES.UNKNOWN_EVENT, "eventId 不在 catalog，且無受信任歷史快照");
 }

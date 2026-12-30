@@ -42,14 +42,14 @@ console.log('prior ambiguity survives a now unique catalog entry');
 const rows=slots('first','second'),first=make(rows),next=make(rows.reverse());
 const request={eventId:first.eventId,sessionId:first.sessions[0].sessionId};
 assert.equal(request.sessionId,next.sessions[1].sessionId);
-assert.equal((await dispatchReminder({events:[next]},request,provider)).dispatched,true);
+assert.equal((await dispatchReminder({events:[next]},{...request,historicalSnapshot:snap},provider,{trustedSnapshots:[{...snap,event:first}]})).dispatched,true);
 assert.equal((await dispatchReminder({events:[make(slots('A','A'))]},{eventId:first.eventId},provider)).dispatched,true);
 assert.equal(calls,2);
 const data=JSON.parse(readFileSync(new URL('../data/events.json',import.meta.url)));
 for(const row of data.events.filter(x=>x.sessions?.length)){
  const item=makeForOrder(row);
  for(const s of item.sessions){
-  assert.equal((await dispatchReminder({events:[item]},{eventId:item.eventId,sessionId:s.sessionId},provider)).dispatched,true);
+  assert.equal((await dispatchReminder({events:[item]},{eventId:item.eventId,sessionId:s.sessionId,historicalSnapshot:snap},provider,{trustedSnapshots:[{...snap,event:item}]})).dispatched,true);
   console.log(item.eventId,s.sessionId);
  }
 }

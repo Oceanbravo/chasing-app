@@ -40,6 +40,7 @@ function project(source){
  const events=source.events.map(e=>{const artistIds=uiArtistIds(e,source.artists);
   return {...e,artistIds,sessions:e.sessions.map(s=>({
   ...(s.reminderReview?{reminderReview:true}:{}),
+  ...(e.legacy?.sessions?{reminderContinuityRequired:true}:{}),
   id:s.sessionId,note:s.note,startTime:s.startTime,timezone:s.timezone,label:s.label||[s.date,s.venue].filter(Boolean).join(' · ')||'子場次',
   timeLabel:[s.startTime,s.timezone].filter(Boolean).join(' '),artistIds
  }))}});
