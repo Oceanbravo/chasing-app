@@ -1,0 +1,1 @@
+{"policyVersion":"poc-1","schemaVersion":"events-1","approvedSources":{"official-public":{"methods":["manual-fixture"],"fields":["id","title","artist","date","timezone","venue","ticketUrl","status"],"rights":"self-authored-facts"}},"holdIds":["aespa-20270306-tokyo","aespa-20270307-tokyo","aespa-20270403-osaka","aespa-20270404-osaka"]}
