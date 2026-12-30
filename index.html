@@ -2254,6 +2254,7 @@ function toggleSaved(id){
       // Keep the in-memory snapshot independent, without changing its stored shape or ID.
       next.set(id,null); // 只存 id，不存快照
     }
+    if(window.ChasingCloud?.current?.()===false)return;
     localStorage.setItem(savedKey,JSON.stringify([...next].map(([key,item])=>item||key)));
     saved=next;
     renderEvents(true);
@@ -3789,6 +3790,7 @@ function exportDatabase(){
   toast('資料庫已匯出');
 }
 function resetDatabase(){
+  if(window.ChasingCloud?.current?.()===false)return;
   try{
     localStorage.removeItem('chasing-db');
     localStorage.removeItem(savedKey);

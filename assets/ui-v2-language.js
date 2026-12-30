@@ -323,6 +323,7 @@
     "要把此裝置上的訪客收藏匯入這個帳號嗎？取消則訪客收藏保持獨立，不會上傳。":["要把此设备上的访客收藏导入这个账号吗？取消则访客收藏保持独立，不会上传。", "Import this device's guest saved events into this account? Cancel keeps guest saves separate and uploads nothing.", "이 기기의 게스트 저장을 이 계정으로 가져올까요? 취소하면 게스트 저장은 분리된 채 업로드되지 않습니다."],
     "已登出。此帳號收藏已收起，畫面回到訪客收藏；雲端收藏沒有刪。":["已登出。此账号收藏已收起，画面回到访客收藏；云端收藏没有删。", "Signed out. This account's saves are put away; showing guest saves. Cloud saves were not deleted.", "로그아웃했습니다. 이 계정의 저장은 보관되고 게스트 저장이 표시됩니다. 클라우드 저장은 삭제되지 않았습니다."],
     "登入成功，收藏已同步。":["登录成功，收藏已同步。", "Signed in. Saved events synced.", "로그인했습니다. 저장한 일정이 동기화되었습니다."],
+    "帳號狀態已變更，請重新載入。":["账号状态已变更，请重新加载。","Account changed. Reload this page.","계정 상태가 변경되었습니다. 새로고침하세요."],
     "登入已過期，請重新登入。":["登录已过期，请重新登录。", "Your session expired. Please sign in again.", "로그인이 만료되었습니다. 다시 로그인하세요."],
     "註冊完成，請查郵箱點確認信連結，再回來登入。如果點完跳到打不開的頁面，確認通常已經生效，直接回本站登入即可。":["注册完成，请查邮箱点确认信链接，再回来登录。如果点完跳到打不开的页面，确认通常已经生效，直接回本站登录即可。", "Registered. Open the confirmation link in your email, then come back and sign in. If the link lands on a page that will not open, confirmation has usually worked — just sign in here.", "가입했습니다. 이메일의 확인 링크를 연 뒤 돌아와 로그인하세요. 링크가 열리지 않는 페이지로 가더라도 확인은 보통 완료된 것이니 여기서 로그인하세요."],
     "重設密碼信已寄出（若郵箱有帳號）。請點信中連結設定新密碼。":["重设密码信已寄出（若邮箱有账号）。请点信中链接设置新密码。", "Reset email sent if that address has an account. Open its link to set a new password.", "해당 이메일에 계정이 있으면 재설정 메일을 보냈습니다. 링크를 열어 새 비밀번호를 설정하세요."],

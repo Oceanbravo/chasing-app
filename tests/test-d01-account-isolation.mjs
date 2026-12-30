@@ -132,4 +132,41 @@ function makeEnv({confirmAnswer=false,cloud={},preset={}}={}){
   await p;
   t('expired queued import cancelled', !e.cloud.A.length&&!e.cloud.B.length);
 }
+// Synthetic sibling writes shared storage before this tab receives any event.
+const sessionKey='chasing-cloud-session-v1';
+function sibling(e,uid){
+  const s={access_token:'tok-'+uid,refresh_token:'ref-'+uid,user:{id:uid}};
+  e.store.set(sessionKey,JSON.stringify(s));
+}
+function mockLock(e){
+  const doc=e.sandbox.document;
+  doc.body={style:{setProperty(){}}};
+  doc.documentElement={append(el){doc.reload=el;}};
+}
+{
+  const e=makeEnv({cloud:{A:['a1'],B:['b1']}});
+  mockLock(e); await tick(); await e.api.signIn('A@x.test','pw');
+  const pending=e.api.syncFavorites('merge',['queued']);
+  sibling(e,'B');
+  const before=[...e.store],count=e.calls.length;
+  e.sandbox.toggleSaved('late');
+  await pending;
+  await e.api.signOut();
+  t('stale tab locks before storage event',!e.api.session&&!e.sandbox.saved.size&&e.sandbox.document.body.inert);
+  t('stale toggle, queued upload and logout do not change B or any bucket',JSON.stringify(before)===JSON.stringify([...e.store])&&count===e.calls.length);
+}
+{
+  const e=makeEnv({cloud:{A:[]}});
+  mockLock(e);await tick();
+  const pending=e.api.signIn('A@x.test','pw').catch(()=>false);
+  await e.api.signOut();await pending;
+  t('logout wins against delayed local login',!e.api.session&&!e.store.has(sessionKey));
+  await e.api.signIn('A@x.test','pw');
+  e.store.set(sessionKey,JSON.stringify({...e.api.session,access_token:'rotated'}));
+  e.sandbox.toggleSaved('ok');await tick();
+  t('same uid token rotation stays usable',e.api.session?.access_token==='rotated'&&e.cloud.A.includes('ok'));
+  e.store.set(sessionKey+':epoch','another-login');
+  e.sandbox.toggleSaved('blocked');await tick();
+  t('missed logout and relogin to same uid invalidates old epoch',!e.api.session&&!e.cloud.A.includes('blocked'));
+}
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
