@@ -5,6 +5,29 @@
 import { REGISTRY } from "./registry.mjs";
 import { ADMISSION, CONTRACT_VERSION, EVENT_ID_RE, legacyToEvent, publicOutput, validateEvent } from "./multi-artist.mjs";
 
+import {isHoldEventId, holdEventIdHash, FOUNDER_LEDGER} from '../assets/founder-approved.mjs';
+
+// The public ledger excludes held records. Also reject renamed sessions
+// spanning these days, without publishing the retained records.
+const heldDates = new Set(['2027-03-06','2027-03-07','2027-04-03','2027-04-04']);
+const withdrawn = new Set([
+  'ive-sg-1223', 'ive-minive-hk-1204',
+  'auto-berriz-cal-6b07a23690ffb213e402bf5d', 'auto-berriz-cal-6b18bbf102675887c25a518c',
+]);
+export function publicationBlock(row) {
+  const id = String(row?.id ?? row?.eventId ?? '').trim().toLowerCase();
+  if (withdrawn.has(id)) return 'HISTORICAL_HOLD';
+  if (isHoldEventId(id)) return 'FOUNDER_HOLD';
+  // A renamed event or a multi-session entry must not bypass the date hold.
+  if (String(row?.star).trim().toLowerCase() === 'aespa') {
+    if (heldDates.has(row.date) || (Array.isArray(row.sessions) &&
+        row.sessions.some(s => heldDates.has(s?.date)))) return 'FOUNDER_HOLD';
+    for (const date of heldDates)
+      if (row.date <= date && row.endDate >= date) return 'FOUNDER_HOLD';
+  }
+  return null;
+}
+
 export const ADAPTER_VERSION = "2.0.0";
 
 // 舊 data/events.json（{events:[...]}）→ 內部活動陣列，ID 原樣、admission=legacy。
@@ -115,30 +138,142 @@ export function validatePublishedSnapshot(snapshot) {
   return { ok: errors.length === 0, errors, events: errors.length ? [] : events };
 }
 
+function canonicalJson(v) {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(",")}]`;
+  const keys = Object.keys(v).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(",")}}`;
+}
+
+function diffLegacyKeys(a, b) {
+  const keys = [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].sort();
+  return keys.filter((k) => canonicalJson(a?.[k]) !== canonicalJson(b?.[k]));
+}
+
 // 更新入口：成功回傳新 catalog（筆數動態，新增可見、移除即消失）；
 // 失敗回傳舊 catalog 本身（retainedPrevious:true），呼叫端據 ok 顯示狀態，不得清空畫面。
+// P0-1：當呼叫端傳入 protectedIds（例如 FOUNDER_LEDGER 的 ID 集合）時，
+// 對同 ID 的公開快照與簽核紀錄採 fail-closed 規則：
+// - 內容完全一致 → 合法去重（只保留一筆，記於 deduplicated）；
+// - 內容衝突 → 隔離雙方並於 withheld 保留可核證診斷，不得讓未核准內容進入目錄；
+// - 缺少／無效授權紀錄 → 隔離該受保護 ID，防止繞過授權驗證。
 export function updatePublicCatalog(
   previousCatalog,
   snapshot,
-  { registry = REGISTRY, internalEvents = [], admissionLedger = null } = {},
+  { registry = REGISTRY, internalEvents = [], admissionLedger = null, protectedIds = null, isHoldEventId = null } = {},
 ) {
+  // HOLD 守衛（founder 2026-12-30）：同一份守衛由呼叫端注入
+  // （assets/founder-approved.mjs）。HOLD 身份無論出現在公開快照、
+  // 簽核檔、舊快取或離線恢復列，一律隔離且診斷不回顯活動內容；
+  // 即使快照與簽核內容完全一致也不得去重放行。
+  const holdCheck = typeof isHoldEventId === "function" ? isHoldEventId : () => false;
   const checked = validatePublishedSnapshot(snapshot);
   if (!checked.ok) {
     return { ok: false, catalog: previousCatalog ?? null, retainedPrevious: Boolean(previousCatalog), errors: checked.errors };
   }
   const legacyIds = new Set(checked.events.map((e) => e.eventId));
   const extraWithheld = [];
+  const deduplicated = [];
+  const handledProtectedIds = new Set();
   const internal = [];
+  const guardSet = protectedIds instanceof Set && protectedIds.size > 0
+    ? protectedIds
+    : (Array.isArray(protectedIds) && protectedIds.length > 0 ? new Set(protectedIds) : null);
+  const ledgerSet = new Set(Array.isArray(admissionLedger) ? admissionLedger : []);
+  const validApprovedById = new Map();
+  if (guardSet) {
+    for (const e of internalEvents) {
+      if (e?.admission === ADMISSION.ALLOW && e?.admissionProof?.decisionId && ledgerSet.has(e.admissionProof.decisionId)) {
+        validApprovedById.set(e.eventId, e);
+      }
+    }
+  }
+  const acceptedLegacy = [];
+  for (const ev of checked.events) {
+    const reason = publicationBlock(ev.legacy);
+    // v86 stored only the merged legacy projection. Match the existing
+    // signed row on restore. Network reads always require the ledger gate.
+    const restoredSolo = !guardSet && isHoldEventId && Object.hasOwn(FOUNDER_LEDGER, ev.eventId)
+      && holdEventIdHash(JSON.stringify(ev.legacy)) === '8021d3a1e6cd78e7';
+    if (reason === 'HISTORICAL_HOLD' ||
+        (Object.hasOwn(FOUNDER_LEDGER, ev.eventId.toLowerCase()) && !guardSet?.has(ev.eventId) && !restoredSolo)) {
+      // A rejected legacy spoof cannot displace a separately verified
+      // internal row. Protected ID conflicts below still isolate both.
+      if (!reason) legacyIds.delete(ev.eventId);
+      extraWithheld.push({eventId:ev.eventId, reason:reason || 'RESERVED_ID'});
+      continue;
+    }
+    if (reason || holdCheck(ev.eventId)) {
+      handledProtectedIds.add(ev.eventId);
+      extraWithheld.push({
+        eventId: ev.eventId,
+        reason: "FOUNDER_HOLD",
+        detail: "founder 維持 HOLD，公開產物排除且不顯示內容；原紀錄保存在來源層",
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID],
+      });
+      continue;
+    }
+    if (!guardSet || !guardSet.has(ev.eventId)) {
+      acceptedLegacy.push(ev);
+      continue;
+    }
+    handledProtectedIds.add(ev.eventId);
+    const approved = validApprovedById.get(ev.eventId);
+    if (!approved) {
+      extraWithheld.push({
+        eventId: ev.eventId,
+        reason: "PROTECTED_ID_UNVERIFIED",
+        detail: "受簽核保護 ID 缺乏有效授權紀錄，已隔離防止未核准內容旁路進入",
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID],
+        snapshotRecord: ev.legacy,
+      });
+      continue;
+    }
+    const diffKeys = diffLegacyKeys(ev.legacy, approved.legacy);
+    if (diffKeys.length === 0) {
+      acceptedLegacy.push(ev);
+      deduplicated.push({
+        eventId: ev.eventId,
+        reason: "LEGACY_APPROVED_IDENTICAL_DEDUP",
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID, approved.admissionProof.decisionId],
+      });
+    } else {
+      extraWithheld.push({
+        eventId: ev.eventId,
+        reason: "LEGACY_APPROVED_CONFLICT",
+        detail: `公開快照與簽核紀錄同 ID 內容衝突（差異欄位：${diffKeys.join(", ")}），已隔離待裁決`,
+        diffKeys,
+        sources: [PUBLISHED_SNAPSHOT_SOURCE_ID, approved.admissionProof.decisionId],
+        snapshotRecord: ev.legacy,
+        approvedRecord: approved.legacy,
+      });
+    }
+  }
   for (const e of internalEvents) {
-    if (e?.admission === ADMISSION.LEGACY) {
+    const reason = publicationBlock(e) || publicationBlock(e?.legacy);
+    if (reason === 'HISTORICAL_HOLD') {
+      extraWithheld.push({eventId:e.eventId, reason});
+    } else if (reason || (e?.eventId && holdCheck(e.eventId))) {
+      if (!handledProtectedIds.has(e.eventId)) {
+        extraWithheld.push({
+          eventId: e.eventId,
+          reason: "FOUNDER_HOLD",
+          detail: "founder 維持 HOLD，簽核紀錄不進公開產物且不顯示內容",
+          sources: [e.admissionProof?.decisionId].filter(Boolean),
+        });
+      }
+    } else if (e?.admission === ADMISSION.LEGACY) {
       extraWithheld.push({ eventId: e.eventId, reason: "internalEvents 自稱 LEGACY 不放行（legacy 只來自公開 loader 快照）" });
     } else if (legacyIds.has(e?.eventId)) {
-      extraWithheld.push({ eventId: e.eventId, reason: "與公開快照 id 重複，公開快照為準" });
+      if (!handledProtectedIds.has(e.eventId)) {
+        extraWithheld.push({ eventId: e.eventId, reason: "與公開快照 id 重複，公開快照為準" });
+      }
     } else internal.push(e);
   }
-  const catalog = toUiCatalog([...checked.events, ...internal], {
+  const catalog = toUiCatalog([...acceptedLegacy, ...internal], {
     registry, includeLegacyPublished: true, admissionLedger,
   });
   catalog.withheld = [...catalog.withheld, ...extraWithheld];
+  catalog.deduplicated = deduplicated;
   return { ok: true, catalog, retainedPrevious: false, errors: [], eventCount: catalog.events.length };
 }

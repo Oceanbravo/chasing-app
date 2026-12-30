@@ -133,7 +133,7 @@
     try{
       let remote=await cloudIds();
       if(gen!==generation)return false;
-      // aespa 拆筆：雲端舊 id 遷移到 3/6 筆（先寫新再刪舊；失敗就整輪失敗、不假裝同步）
+      // 舊 id 遷移（先寫新再刪舊；失敗就整輪失敗、不假裝同步）。HOLD 身份不遷移、不刪除。
       if(typeof migrateEventId==='function'&&remote.some(id=>migrateEventId(id)!==id)){
         const olds=remote.filter(id=>migrateEventId(id)!==id);
         await cloudUpsert(olds.map(migrateEventId));
@@ -156,7 +156,7 @@
       }
       const map=new Map();
       for(const id of finalIds)map.set(id,null); // 收藏只留 id，顯示以站上資料為準
-      for(const id of local.keys())if(removedIds.has(id))map.set(id,null);
+      for(const id of local.keys())if(removedIds.has(id)||(window.ChasingHold&&window.ChasingHold.isHoldEventId(id)))map.set(id,null);
       persistLocal(map); rerenderFavorites();
       syncState='synced'; renderAll(); return true;
     }catch(e){
