@@ -291,29 +291,29 @@ async function runSw({ failUrl = null } = {}) {
   let installFailed = false;
   try { await sw.fire('install'); } catch { installFailed = true; }
   ok('SW core 503 -> install fails', installFailed);
-  ok('SW core 503 -> no half-built new cache', !sw.stores.has('chasing-v88'));
+  ok('SW core 503 -> no half-built new cache', !sw.stores.has('chasing-v89'));
   ok('SW core 503 -> old caches v81-v85 intact', sw.stores.has('chasing-v81') && sw.stores.has('chasing-v82') && sw.stores.has('chasing-v83') && sw.stores.has('chasing-v84') && sw.stores.has('chasing-v85'));
   ok('SW install never skipWaiting', sw.stats().skipWaitingCalls === 0);
 }
 {
   const sw = await runSw();
   await sw.fire('install');
-  const core = sw.stores.get('chasing-v88');
+  const core = sw.stores.get('chasing-v89');
   ok('SW install caches all core assets', core && core.size >= 30, `size ${core && core.size}`);
   ok('SW old cache kept until activate', sw.stores.has('chasing-v81'));
   await sw.fire('activate');
-  ok('SW activate deletes old caches v81/v82/v83/v84/v85 only after verify', !sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v82') && !sw.stores.has('chasing-v83') && !sw.stores.has('chasing-v84') && !sw.stores.has('chasing-v85') && !sw.stores.has('chasing-v86') && sw.stores.has('chasing-v88'));
+  ok('SW activate deletes old caches v81/v82/v83/v84/v85 only after verify', !sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v82') && !sw.stores.has('chasing-v83') && !sw.stores.has('chasing-v84') && !sw.stores.has('chasing-v85') && !sw.stores.has('chasing-v86') && sw.stores.has('chasing-v89'));
   ok('SW activate claims clients', sw.stats().claimCalls === 1);
 }
 {
   // Activate with incomplete new cache must refuse and keep old cache.
   const sw = await runSw();
-  sw.stores.set('chasing-v88', new Map([['./index.html', { ok: true }]]));
+  sw.stores.set('chasing-v89', new Map([['./index.html', { ok: true }]]));
   let refused = false;
   try { await sw.fire('activate'); } catch { refused = true; }
   ok('SW activate refuses incomplete cache, old kept', refused && sw.stores.has('chasing-v81'));
 }
-ok('SW version chasing-v88 above main v81, #111 v82, #113 v83, #114 v84 and #115 v85', fs.readFileSync('sw.js', 'utf8').includes("'chasing-v88'"));
+ok('SW version chasing-v89 above main v81, #111 v82, #113 v83, #114 v84 and #115 v85', fs.readFileSync('sw.js', 'utf8').includes("'chasing-v89'"));
 
 
 // ---- REPAIR-03: builder case/alias faults ----
@@ -497,7 +497,7 @@ for (const scope of ['https://example.test/', 'https://example.test/chasing-app/
     ok(`offline reopen ${d} (${label})`, !!r && r.status === 200);
   }
   // Incomplete cache must not report ready.
-  sw.stores.get('chasing-v88').delete('./data/events.json');
+  sw.stores.get('chasing-v89').delete('./data/events.json');
   const notReady = await sw.queryReady();
   ok(`offline-ready false when data missing (${label})`, !!notReady && notReady.ready === false && notReady.missing.length > 0);
 }
@@ -506,14 +506,14 @@ for (const scope of ['https://example.test/', 'https://example.test/chasing-app/
   const sw = await runSwReal({ scope: 'https://example.test/', failData: true });
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
-  ok('SW data 503 -> install fails, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v88'));
+  ok('SW data 503 -> install fails, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v89'));
 }
 {
   // Empty events payload: refuse upgrade, never ready with zero events.
   const sw = await runSwReal({ scope: 'https://example.test/', emptyEvents: true });
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
-  ok('SW empty events -> install refused, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v88'));
+  ok('SW empty events -> install refused, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v89'));
 }
 
 console.log(`RESULT ${pass} pass ${fail} fail`);

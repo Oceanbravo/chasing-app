@@ -121,7 +121,7 @@ t("同一份守衛接線：列表／票務／日曆／離線／收藏／管線�
     assert.ok(fs.readFileSync(path.join(root, p), "utf8").includes("isHoldEventId"), p);
   }
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.ok(sw.includes("'chasing-v88'"));
+  assert.ok(sw.includes("'chasing-v89'"));
   assert.ok(!sw.includes("founder-hold-source"));
 });
 

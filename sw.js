@@ -1,7 +1,7 @@
 // 離線策略 B＋C（D015，2026-12-02）：公共快取只放公開資源。
 // 快取版本由 chasing-v2 升為 chasing-v3，因為快取策略有變（新增私人請求排除規則）；
 // 舊版 chasing-v2 由 activate 事件按 chasing-v\d+ 規則自動清除。
-const CACHE_NAME = 'chasing-v88'; // Separate integrated catalog and calendar from v87 during install.
+const CACHE_NAME = 'chasing-v89'; // Separate integrated catalog and calendar from v87 during install.
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -398,7 +398,9 @@ self.addEventListener('install', (event) => {
           throw new Error('events payload invalid/empty, refusing atomic upgrade');
         }
       }
-      responses.push([url, guarded]);
+      // HTTP/1.x 背壓修復：逐資產先 materialize body 再存入，釋放連線，
+      // 避免未消費 response 佔滿連線池導致 install 卡在第六資源。
+      if (typeof guarded.arrayBuffer === 'function') { const buf = await guarded.arrayBuffer(); responses.push([url, new Response(buf, { status: guarded.status, statusText: guarded.statusText, headers: guarded.headers })]); } else responses.push([url, guarded]);
     }
     const cache = await caches.open(CACHE_NAME);
     try {

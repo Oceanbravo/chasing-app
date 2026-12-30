@@ -87,7 +87,7 @@ t("併後陣列可當公開快照重驗（離線恢復）",
 const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const dataAssets = sw.match(/const DATA_ASSETS = \[([\s\S]*?)\];/)?.[1] || "";
 t("SW v88 且簽核檔 no-store 不預快取",
-  sw.includes("'chasing-v88'") && sw.includes("/data/founder-approved.json")
+  sw.includes("'chasing-v89'") && sw.includes("/data/founder-approved.json")
   && !dataAssets.includes("founder-approved"));
 
 console.log(`\n${pass} PASS / ${fail} FAIL / ${skip} SKIP`);

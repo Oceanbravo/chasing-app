@@ -28,7 +28,7 @@ if (!holdSource) {
   const guard = fs.readFileSync(path.join(root, 'assets/founder-approved.mjs'), 'utf8');
   const fps = (t) => [...t.matchAll(/\{ len: (\d+), h1: '([0-9a-f]{8})', h2: '([0-9a-f]{8})' \}/g)]
     .map((m) => m.slice(1).join(':'));
-  const okv = sw.includes("'chasing-v88'") && JSON.stringify(fps(sw)) === JSON.stringify(fps(guard)) && fps(sw).length === 11;
+  const okv = sw.includes("'chasing-v89'") && JSON.stringify(fps(sw)) === JSON.stringify(fps(guard)) && fps(sw).length === 11;
   console.log(okv ? 'PASS SW v88 + title/url fingerprint mirror (11)' : 'FAIL SW v88/fingerprint mirror');
   console.log('SKIP HOLD 原文 SW 矩陣（未設 CHASING_HOLD_SOURCE 私有 fixture）');
   process.exit(okv ? 0 : 1);
@@ -47,7 +47,7 @@ const hasHold = (text) => holdIds.some((id) => text.includes(id)) || text.includ
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const guard = fs.readFileSync(path.join(root, 'assets/founder-approved.mjs'), 'utf8');
   const hashes = (t) => [...t.matchAll(/'([0-9a-f]{16})'/g)].map((m) => m[1]);
-  ok('SW v88 above #115 v85', sw.includes("'chasing-v88'") && !sw.includes("'chasing-v85'"));
+  ok('SW v88 above #115 v85', sw.includes("'chasing-v89'") && !sw.includes("'chasing-v85'"));
   ok('SW HOLD hash list mirrors founder-approved.mjs',
     JSON.stringify(hashes(sw)) === JSON.stringify(hashes(guard)),
     `${hashes(sw).length} hashes`);
@@ -159,16 +159,16 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
     seed: { 'chasing-v84': { './index.html': new Response('old-v84') } },
   });
   await sw.fire('install');
-  const cached = await sw.cachedText('chasing-v88', './data/events.json');
+  const cached = await sw.cachedText('chasing-v89', './data/events.json');
   const data = JSON.parse(cached);
   ok('PM11-1 install 190 -> v88 cache holds clean 186 only',
     data.events.length === 186 && !hasHold(cached));
   await sw.fire('activate');
   ok('PM11-1 activate deletes old v84 after verify',
-    !sw.stores.has('chasing-v84') && sw.stores.has('chasing-v88') && sw.claims() === 1);
+    !sw.stores.has('chasing-v84') && sw.stores.has('chasing-v89') && sw.claims() === 1);
   const ready = await sw.queryReady();
   ok('PM11-1 offline-ready true with clean 186',
-    ready.ready === true && ready.eventCount === 186 && ready.cache === 'chasing-v88');
+    ready.ready === true && ready.eventCount === 186 && ready.cache === 'chasing-v89');
 }
 
 // PM11 counterexample 2: installed clean, then network 200 returns 190.
@@ -183,7 +183,7 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
   ok('PM11-2 network 190 -> visitor response clean 186, quarantined=4',
     res.status === 200 && data.events.length === 186 && !hasHold(text)
     && res.headers.get('X-Chasing-Hold-Quarantined') === '4');
-  const cached = await sw.cachedText('chasing-v88', './data/events.json');
+  const cached = await sw.cachedText('chasing-v89', './data/events.json');
   ok('PM11-2 network 190 -> v88 cache clean 186 only',
     JSON.parse(cached).events.length === 186 && !hasHold(cached));
   // Offline reopen still serves the clean snapshot with stale marking.
@@ -199,7 +199,7 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
   const sw = runSw();
   await sw.fire('install');
   await sw.fire('activate');
-  const cleanVenues = await sw.cachedText('chasing-v88', './data/venues.json');
+  const cleanVenues = await sw.cachedText('chasing-v89', './data/venues.json');
   sw.setOverride('data/venues.json', { body: cleanVenues + holdIds[0] });
   const res = await sw.fetchViaSw(SCOPE + 'data/venues.json');
   const text = await res.text();
@@ -207,9 +207,9 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
     res.status === 200 && text === cleanVenues && !hasHold(text)
     && res.headers.get('X-Chasing-Stale') === '1');
   ok('venues rollback -> cache unchanged clean',
-    (await sw.cachedText('chasing-v88', './data/venues.json')) === cleanVenues);
+    (await sw.cachedText('chasing-v89', './data/venues.json')) === cleanVenues);
 
-  const cleanIndex = await sw.cachedText('chasing-v88', './index.html');
+  const cleanIndex = await sw.cachedText('chasing-v89', './index.html');
   sw.setOverride('index.html', { body: cleanIndex + holdIds[1] });
   const nav = await sw.fetchViaSw(SCOPE, 'navigate');
   const navText = await nav.text();
@@ -238,7 +238,7 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
     res.status === 503 && !hasHold(text)
     && res.headers.get('X-Chasing-Hold-Quarantined') === '1');
   ok('founder-approved never enters v88 cache',
-    !sw.stores.get('chasing-v88').has('./data/founder-approved.json'));
+    !sw.stores.get('chasing-v89').has('./data/founder-approved.json'));
 }
 
 // Static ICS rollback: quarantined 503, never cached or returned.
@@ -253,7 +253,7 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
   ok('ICS rollback -> 503 quarantine, no HOLD UID in response',
     res.status === 503 && !hasHold(text));
   ok('ICS rollback -> not written to v88 cache',
-    ![...sw.stores.get('chasing-v88').keys()].some((k) => k.includes('all.ics')));
+    ![...sw.stores.get('chasing-v89').keys()].some((k) => k.includes('all.ics')));
 }
 
 // Poisoned cache reads self-heal (events) or purge (other payloads).
@@ -261,7 +261,7 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
   const sw = runSw();
   await sw.fire('install');
   await sw.fire('activate');
-  sw.stores.get('chasing-v88').set('./data/events.json',
+  sw.stores.get('chasing-v89').set('./data/events.json',
     new Response(JSON.stringify(rolledBack), { headers: { 'content-type': 'application/json' } }));
   sw.goOffline();
   const res = await sw.fetchViaSw(SCOPE + 'data/events.json');
@@ -269,16 +269,16 @@ const json = (obj) => ({ body: JSON.stringify(obj), headers: { 'content-type': '
   ok('poisoned cached events -> offline fallback clean 186 stale',
     JSON.parse(text).events.length === 186 && !hasHold(text)
     && res.headers.get('X-Chasing-Stale') === '1');
-  const cached = await sw.cachedText('chasing-v88', './data/events.json');
+  const cached = await sw.cachedText('chasing-v89', './data/events.json');
   ok('poisoned cached events -> cache self-healed to clean 186',
     JSON.parse(cached).events.length === 186 && !hasHold(cached));
 
-  const venues = await sw.cachedText('chasing-v88', './data/venues.json');
-  sw.stores.get('chasing-v88').set('./data/venues.json', new Response(venues + holdIds[0]));
+  const venues = await sw.cachedText('chasing-v89', './data/venues.json');
+  sw.stores.get('chasing-v89').set('./data/venues.json', new Response(venues + holdIds[0]));
   const vres = await sw.fetchViaSw(SCOPE + 'data/venues.json');
   ok('poisoned cached venues offline -> 503 hint, entry purged, no HOLD',
     vres.status === 503 && !hasHold(await vres.text())
-    && !sw.stores.get('chasing-v88').has('./data/venues.json'));
+    && !sw.stores.get('chasing-v89').has('./data/venues.json'));
   const ready = await sw.queryReady();
   ok('offline-ready false after poisoned venues purge', ready.ready === false);
 }
@@ -294,7 +294,7 @@ for (const seedOld of [true, false]) {
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
   ok(`install poisoned index fails, no v88 cache (old=${seedOld})`,
-    failed && !sw.stores.has('chasing-v88')
+    failed && !sw.stores.has('chasing-v89')
     && (seedOld ? sw.stores.has('chasing-v84') : true));
 }
 // Events payload that is only HOLD rows refuses install, old retained.
@@ -306,7 +306,7 @@ for (const seedOld of [true, false]) {
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
   ok('install HOLD-only events refused, old v84 retained',
-    failed && !sw.stores.has('chasing-v88') && sw.stores.has('chasing-v84'));
+    failed && !sw.stores.has('chasing-v89') && sw.stores.has('chasing-v84'));
 }
 
 // Activate boundary: poisoned non-events entry deletes new cache and
@@ -314,21 +314,21 @@ for (const seedOld of [true, false]) {
 {
   const sw = runSw({ seed: { 'chasing-v84': { './index.html': new Response('old-v84') } } });
   await sw.fire('install');
-  const venues = await sw.cachedText('chasing-v88', './data/venues.json');
-  sw.stores.get('chasing-v88').set('./data/venues.json', new Response(venues + holdIds[0]));
+  const venues = await sw.cachedText('chasing-v89', './data/venues.json');
+  sw.stores.get('chasing-v89').set('./data/venues.json', new Response(venues + holdIds[0]));
   let refused = false;
   try { await sw.fire('activate'); } catch { refused = true; }
   ok('activate poisoned venues refused, v88 deleted, old v84 kept, no claim',
-    refused && !sw.stores.has('chasing-v88') && sw.stores.has('chasing-v84')
+    refused && !sw.stores.has('chasing-v89') && sw.stores.has('chasing-v84')
     && sw.claims() === 0);
 }
 {
   const sw = runSw({ seed: { 'chasing-v84': { './index.html': new Response('old-v84') } } });
   await sw.fire('install');
-  sw.stores.get('chasing-v88').set('./data/events.json',
+  sw.stores.get('chasing-v89').set('./data/events.json',
     new Response(JSON.stringify(rolledBack), { headers: { 'content-type': 'application/json' } }));
   await sw.fire('activate');
-  const cached = await sw.cachedText('chasing-v88', './data/events.json');
+  const cached = await sw.cachedText('chasing-v89', './data/events.json');
   ok('activate poisoned events self-heals to 186, old deleted, claimed',
     JSON.parse(cached).events.length === 186 && !hasHold(cached)
     && !sw.stores.has('chasing-v84') && sw.claims() === 1);
@@ -421,7 +421,7 @@ for (const seedOld of [true, false]) {
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
   ok('R02 upgrade 503: install fails, no v88 cache, v83 retained',
-    failed && !sw.stores.has('chasing-v88') && sw.stores.has('chasing-v83'));
+    failed && !sw.stores.has('chasing-v89') && sw.stores.has('chasing-v83'));
   const evText = await sw.cachedText('chasing-v83', './data/events.json');
   ok('R02 upgrade 503: retained v83 events entry itself healed to 186 (no 190)',
     JSON.parse(evText).events.length === 186 && !hasHold(evText));
@@ -459,10 +459,10 @@ for (const seedOld of [true, false]) {
   await sw.fire('install');
   await sw.fire('activate');
   const oldApproved = { events: holdSource.records.map((r) => r.founderApprovedRecord) };
-  sw.stores.get('chasing-v88').set('./data/founder-approved.json',
+  sw.stores.get('chasing-v89').set('./data/founder-approved.json',
     new Response(JSON.stringify(oldApproved), { headers: { 'content-type': 'application/json' } }));
   const res = await sw.fetchViaSw(SCOPE + 'data/founder-approved.json');
-  const faText = await sw.cachedText('chasing-v88', './data/founder-approved.json');
+  const faText = await sw.cachedText('chasing-v89', './data/founder-approved.json');
   const fa = faText ? JSON.parse(faText) : null;
   ok('R02 preset after activate: fetch returns clean 1 and Cache Storage entry backfilled clean',
     res.status === 200 && fa !== null && fa.events.length === 1 && !hasHold(faText));
@@ -479,7 +479,7 @@ for (const seedOld of [true, false]) {
     { body: `BEGIN:VCALENDAR\r\nSUMMARY:${title}\r\nEND:VCALENDAR\r\n` });
   const r1 = await sw.fetchViaSw(SCOPE + 'calendar/all.ics');
   ok('R02 title-only ICS -> 503 quarantine, not cached',
-    r1.status === 503 && ![...sw.stores.get('chasing-v88').keys()].some((k) => k.includes('all.ics')));
+    r1.status === 503 && ![...sw.stores.get('chasing-v89').keys()].some((k) => k.includes('all.ics')));
   sw.setOverride('data/venues.json', { body: JSON.stringify({ venues: [{ sourceUrl }] }) });
   const r2 = await sw.fetchViaSw(SCOPE + 'data/venues.json');
   const t2 = await r2.text();
