@@ -195,6 +195,8 @@
       throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
     storeSession(next,issued); return session;
   }
+  // Keep retry credentials private to this module, never on the thrown error.
+  const rejectedRetry=new WeakMap();
   async function authed(path,opts={}){
     requireCurrent();
     if(!session)throw Object.assign(new Error('no session'),{code:'session_expired'});
@@ -207,7 +209,14 @@
     catch(e){
       if(e.status!==401)throw e;
       check(); if(sameCredentials(issued))await refreshSession(); check(); // 只重試一次
-      const result=await request(path,{...opts,bearer:session.access_token}); check(); return result;
+      const retry=session;
+      try{
+        const result=await request(path,{...opts,bearer:retry.access_token});
+        check(); return result;
+      }catch(error){
+        if(error.status===401)rejectedRetry.set(error,retry);
+        throw error;
+      }
     }
   }
 
@@ -289,7 +298,7 @@
       syncState='failed';
       notice=e.code==='session_expired'?t('登入已過期，請重新登入。'):errorText(e);
       noticeKind='error';
-      if((e.code==='session_expired'||e.status===401)&&storeSession(null,issued)){
+      if((e.code==='session_expired'||e.status===401)&&storeSession(null,rejectedRetry.get(e)??issued)){
         generation++; syncState='idle'; switchOwner('guest');
       }
       renderAll(); return false;

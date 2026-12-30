@@ -210,4 +210,29 @@ for(const fault of ['epoch','remove','bothSessionOps']){
   t('old refresh failure preserves rotated session and owner',
     a.api.session?.access_token==='rotated'&&a.cloud.A.includes('after')&&!a.bucket('guest').length);
 }
+// A retry can use a newer token than the sync that started it.
+for(const rotateAgain of [false,true]){
+  const a=makeEnv({cloud:{A:['private']}});await tick();
+  await a.api.signIn('A@x.test','pw');
+  const sent=[];
+  let resume;
+  a.sandbox.fetch=async(url,opts)=>{
+    const denied={ok:false,status:401,text:async()=>'{}'};
+    if(url.includes('grant_type=refresh_token'))return {ok:true,status:200,text:async()=>
+      JSON.stringify({user:{id:'A'},access_token:'second',refresh_token:'next',expires_in:3600})};
+    sent.push(opts.headers.Authorization);
+    if(sent.length===1)return denied;
+    return new Promise(resolve=>{resume=()=>resolve(denied);});
+  };
+  const pending=a.api.syncFavorites('cloud');await tick();
+  if(rotateAgain)a.store.set(sessionKey,JSON.stringify({...a.api.session,access_token:'third',refresh_token:'newest'}));
+  resume();
+  const ok=await pending;
+  t('one retry uses refreshed bearer',!ok&&sent.join(',')==='Bearer tok-A,Bearer second');
+  if(rotateAgain)t('delayed retry 401 cannot clear third credentials',
+    a.api.session?.access_token==='third'&&a.sandbox.saved.has('private')&&a.api.activeOwner==='A');
+  else t('current retry 401 clears session and masks private favorites',
+    !a.api.session&&!a.store.has(sessionKey)&&a.api.activeOwner==='guest'&&!a.sandbox.saved.size);
+  t('failed retry preserves both buckets',!a.bucket('guest').length&&a.bucket('user:A')[0]==='private');
+}
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
