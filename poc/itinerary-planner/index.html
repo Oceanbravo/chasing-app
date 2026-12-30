@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHASING · 智能行程功能原型</title>
+<style>
+:root{--paper:#F4F1EA;--ink:#16130E;--blue:#567ACE;--mute:#6E685A;--line:#DAD4C6;color-scheme:light}
+:root[data-theme=dark]{--paper:#16130E;--ink:#F4F1EA;--mute:#C2BAAC;--line:#494339;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:910px;margin:auto;padding:20px}header{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.wordmark{font-size:24px;font-weight:900;font-style:italic;color:var(--blue)}h1{font-size:28px;margin:24px 0 6px}h2{font-size:19px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:26px}
+p{line-height:1.55}.note{color:var(--mute);font-size:14px}.notice{border-left:3px solid var(--blue);padding:8px 12px}fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font-weight:bold;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:flex;flex-direction:column;gap:6px;font-size:14px;min-width:0}input,select,button{font:inherit;border:1px solid var(--line);border-radius:0;background:transparent;color:inherit;min-height:44px;padding:8px;width:100%;min-width:0}
+button{cursor:pointer;font-weight:600;width:auto}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.row{border-top:1px solid var(--line);padding:12px 0}.timeline li{padding:12px 0;border-bottom:1px solid var(--line)}.timeline{padding-left:20px}.tag{color:var(--blue);font-size:13px;font-weight:700}.error{font-weight:bold;color:var(--ink)}[hidden]{display:none!important}
+@media(max-width:520px){main{padding:14px}.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:24px}}
+</style>
+<main>
+<header><span class="wordmark">CHASING*</span><button id="theme" type="button">切換深淺色</button></header>
+<h1>智能行程</h1>
+<p class="note">功能原型 · 活動 → 地圖 → 搜尋框旁（正式入口尚未接線）</p>
+<p class="notice">本頁不連接真實交通、地圖、機票、酒店或 AI。合成示例不代表任何真實車次、費用或住宿建議。實際資料模式只顯示可證欄位，未知不猜。</p>
+<form id="planner">
+<fieldset><legend>01 · 規劃條件</legend><div class="grid">
+<label>模式<select id="mode"><option value="day">單場當日追星</option><option value="trip">跨城多日旅行</option></select></label>
+<label>資料模式<select id="source"><option value="unknown">真實資料未接入（UNKNOWN）</option><option value="synthetic">合成示例（非真實交通）</option></select></label>
+<label>目的地<select id="city"><option value="HK">香港</option><option value="SEL">首爾</option></select></label>
+<label>出發地所在城市<select id="originCity"><option value="HK">香港</option><option value="SEL">首爾</option></select></label>
+<label>手動出發地<input id="origin" maxlength="120" placeholder="自填地點" required></label>
+<label>偏好<select id="pref"><option value="time">時間優先</option><option value="transfers">少轉乘</option><option value="cost">費用優先</option></select></label>
+</div><div class="actions"><button type="button" id="locate">自願取得定位</button><button type="button" id="example">載入合成示例</button></div>
+<p class="note" id="geo" aria-live="polite">手動輸入不需要定位權限。定位尚無地點解析服務，取得後只確認成功，不保留座標。</p></fieldset>
+<fieldset><legend>02 · 活動時間錨點（自填，非官方）</legend><div class="grid">
+<label>活動名稱<input id="title" maxlength="120" required></label><label>場館／地點<input id="venue" maxlength="120" required></label>
+<label>開始（目的地當地時間）<input type="datetime-local" id="start" required></label><label>結束（可留空）<input type="datetime-local" id="end"></label>
+<label>提前入場分鐘<input type="number" id="buffer" min="0" max="240" required value="60"></label><label>自訂最晚回程抵達時間（非官方末班）<input type="datetime-local" id="returnLimit"></label>
+</div></fieldset>
+<fieldset id="trip" hidden><legend>03 · 跨城行程（自己選定的航班／住宿錨點，非預訂）</legend><div class="grid">
+<label>到達時間（目的地當地）<input type="datetime-local" id="arrival"></label><label>抵達地點<input id="arrivalPlace" maxlength="120"></label>
+<label>離開時間（目的地當地）<input type="datetime-local" id="departure"></label><label>離開地點<input id="departurePlace" maxlength="120"></label>
+<label>已選住宿地點（自填）<input id="stay" maxlength="120"></label>
+</div><p class="note">機票、具體酒店仍由既有獨立入口處理；此處僅接收已選安排。</p></fieldset>
+<fieldset><legend>時間表可編輯事項</legend><div id="extras"></div><div class="actions"><button type="button" id="add">＋新增事項</button></div></fieldset>
+<button type="submit" class="primary" id="generate">生成／重新計算</button><p id="error" class="error" role="alert"></p>
+</form>
+<section id="output" aria-live="polite" hidden><h2>04 · 時間表</h2><p id="modeText" class="tag"></p><p id="warnings" class="note"></p><ol id="timeline" class="timeline"></ol><h2>回程及時間管理</h2><p id="back"></p><p id="official" class="notice"></p><h2>住宿區域建議</h2><p id="lodging"></p></section>
+</main><script type="module" src="ui.mjs"></script></html>
