@@ -7,57 +7,23 @@ X-WR-CALNAME:CHASING · IVE · i-dle · aespa · NAYEON
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
-UID:ive-mbc-gayo-prerec-yujin-1229@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:IVE MBC歌谣大祭典事前录制·安俞真
-DTSTART:20261229T040000Z
-DTEND:20261229T060000Z
-LOCATION:一山 MBC Dream Center · 高阳一山
-URL:https://berriz.in/en/IVE/notice/3030/
-DESCRIPTION:2026 MBC 歌谣大祭典事前录制 1：安俞真个人舞台
- ，2026-12-29 13:00 一山 MBC Dream Center（官方公告写 1PM & 3PM 
- 两场，未另标时区，为韩国当地时间；本条为第一场）
- 。与同日 15:00 团体事前录制、12-31 20:50 KST 电视生放送是
- 三件分开的事。参与名额共 560 名（预备 10 名），名单 1
- –460 号参加本场。申请已于 2026-12-22 19:00–19:30 KST 截止
- ，中选结果已公布、在 Berriz app 内查看，本站不提供申
- 请入口。\nhttps://berriz.in/en/IVE/notice/3030/
-END:VEVENT
-BEGIN:VEVENT
-UID:ive-mbc-gayo-prerec-group-1229@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:IVE MBC歌谣大祭典事前录制·团体
-DTSTART:20261229T060000Z
-DTEND:20261229T080000Z
-LOCATION:一山 MBC Dream Center · 高阳一山
-URL:https://berriz.in/en/IVE/notice/3030/
-DESCRIPTION:2026 MBC 歌谣大祭典事前录制 2：IVE 团体舞台，202
- 6-12-29 15:00 一山 MBC Dream Center（官方公告写 1PM & 3PM 两场
- ，未另标时区，为韩国当地时间；本条为第二场）。与
- 同日 13:00 安俞真事前录制、12-31 20:50 KST 电视生放送是三
- 件分开的事。参与名额共 560 名（预备 10 名），名单 1 
- 号至最后号参加本场。申请已于 2026-12-22 19:00–19:30 KST 
- 截止，中选结果已公布、在 Berriz app 内查看，本站不提
- 供申请入口。\nhttps://berriz.in/en/IVE/notice/3030/
-END:VEVENT
-BEGIN:VEVENT
 UID:auto-berriz-cal-6b1f49f07cf2033aa3c8369c@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE MBC歌謠大祭典
 DTSTART:20261231T115000Z
 DTEND:20261231T135000Z
 LOCATION:待确认 · 待确认
 DESCRIPTION:分开看三件事：事前录制 2026-12-29 一山 MBC Dream C
  enter（13:00 安俞真、15:00 团体，见 12-29 两条）；本条是 2
- 026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC 
- 歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一
+ 026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC
+  歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一
  山观众席能否现场看到 IVE 官方未公布，不要按「12-31 现
- 场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST 
- 截止，本站不提供申请链接；勿买来路不明的旁听券。
+ 场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST
+  截止，本站不提供申请链接；勿买来路不明的旁听券。
 END:VEVENT
 BEGIN:VEVENT
 UID:ive-starship-week-nyc-0103@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE·STARSHIP WEEK纽约展
 DTSTART:20270103T160000Z
 DTEND:20270103T180000Z
@@ -73,8 +39,24 @@ DESCRIPTION:Starship × DearU bubble HOUSE 合作展览 STARSHIP WEEK，202
  ://www.instagram.com/p/DhJx7nNH0ru/
 END:VEVENT
 BEGIN:VEVENT
+UID:idle-city-of-sense-bangkok-0110@chasing
+DTSTAMP:20261230T161055Z
+SUMMARY:i-dle i-dle曼谷展
+DTSTART:20270110T040000Z
+DTEND:20270110T060000Z
+LOCATION:EM TOWER 1F\, EMSPHERE\, Bangkok · 曼谷
+URL:https://www.bestwarinticket.com/
+DESCRIPTION:i-dle MEDIA EXHIBITION〈CITY of SENSE〉曼谷站，2027-01-10
+ –2027-02-10 每日 11:00–21:00（GMT+7），EM TOWER 1F\, EMSPHERE\, B
+ angkok。票价 Early Bird THB 490（2026-12-27 10:00–2027-01-05 23:59 G
+ MT+7）／General THB 590（2027-01-06 10:00 起）／VIP THB 790（2026-1
+ 2-27 10:00 起，含专属纪念品）；另加每票 THB 50 系统费。
+ 每日10个1小时时段，购票时选日期与时段；每单1–4张同
+ 日同\nhttps://www.bestwarinticket.com/
+END:VEVENT
+BEGIN:VEVENT
 UID:auto-berriz-cal-6b16146202675887c25a5186@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE 金唱片大獎（河內）
 DTSTART:20270110T110000Z
 DTEND:20270110T130000Z
@@ -89,14 +71,14 @@ DESCRIPTION:金唱片大獎頒獎禮，2027-01-09 至 01-10 兩日於越南
 END:VEVENT
 BEGIN:VEVENT
 UID:auto-ivejp-OF10443-2027-01-16@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE東京序號抽選活動
 DTSTART;VALUE=DATE:20270116
 DTEND;VALUE=DATE:20270117
 LOCATION:東京ポートシティ竹芝 ポートホール · 東京
 URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443
-DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks 
- Can Kill》3\,900 日圓（含稅，共 4 版），序號附於指定店
+DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks
+  Can Kill》3\,900 日圓（含稅，共 4 版），序號附於指定店
  舗販售商品：タワーレコード / TOWERmini全店 / HMV / タワ
  ーレコード オンライン / Sony Music Shop / A!SMART。① 指定
  成員個別雙人攝影會每成員 15 名；②③④ 名額官方未公
@@ -108,14 +90,14 @@ DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks
 END:VEVENT
 BEGIN:VEVENT
 UID:auto-ivejp-OF10443-2027-01-17@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE大阪序號抽選活動
 DTSTART;VALUE=DATE:20270117
 DTEND;VALUE=DATE:20270118
 LOCATION:梅田クリスタルホール · 大阪
 URL:https://ive-official.jp/mob/news/newsShw.php?site=DIVE&cd=OF10443
-DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks 
- Can Kill》3\,900 日圓（含稅，共 4 版），序號附於指定店
+DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks
+  Can Kill》3\,900 日圓（含稅，共 4 版），序號附於指定店
  舗販售商品：タワーレコード / TOWERmini全店 / HMV / タワ
  ーレコード オンライン / Sony Music Shop / A!SMART。① 指定
  成員個別雙人攝影會每成員 15 名；②③④ 名額官方未公
@@ -127,7 +109,7 @@ DESCRIPTION:共四場，請依中選項目報到。指定商品 EP《Looks
 END:VEVENT
 BEGIN:VEVENT
 UID:ive-fansign-yizhiyu-beijing-0123@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE北京簽售會（一直娛）
 DTSTART;VALUE=DATE:20270123
 DTEND;VALUE=DATE:20270124
@@ -145,8 +127,26 @@ DESCRIPTION:一直娛北京場線下簽名會 2027-01-23，北京非公開
  //berriz.in/zh-Hans/IVE/notice/3049/
 END:VEVENT
 BEGIN:VEVENT
+UID:nayeon-mg-tokyo-20270123@chasing
+DTSTAMP:20261230T161055Z
+SUMMARY:NAYEON NAYEON東京粉絲見面會
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+LOCATION:東京都内某所 · 東京
+URL:https://www.twicejapan.com/news/detail/2059
+DESCRIPTION:NAYEON 個人活動（非 TWICE 全團出演）：2027-01-23
+  於東京都内某所舉行，確切地點、各場次時間與順序僅
+ 通知當選者。名額：姓名／暱稱記載簽名會 50 名、簽名
+ 會 50 名、雙人攝影會 30 名（以參加者自己的手機拍攝）
+ 、送別會 200 名。對象商品為 NAYEON SINGLE『NA-sty』（兩版
+ 本各 ¥2\,640 含稅，2 張套裝 ¥5\,280），限 ONCE JAPAN OFFICIAL
+  SHOP 與 JYP JAPAN ONLINE STORE；序號對象購買已於 2026-12-20 23:
+ 59 截止，現在購買已無抽選序號。官方公告：https://www.tw
+ ice\nhttps://www.twicejapan.com/news/detail/2059
+END:VEVENT
+BEGIN:VEVENT
 UID:ive-encore-0129@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE首爾安可演唱會
 DTSTART:20270129T103000Z
 DTEND:20270129T123000Z
@@ -159,7 +159,7 @@ DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
 END:VEVENT
 BEGIN:VEVENT
 UID:ive-encore-0130@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE首爾安可演唱會
 DTSTART:20270130T090000Z
 DTEND:20270130T110000Z
@@ -172,7 +172,7 @@ DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
 END:VEVENT
 BEGIN:VEVENT
 UID:ive-encore-0131@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE首爾安可演唱會
 DTSTART:20270131T070000Z
 DTEND:20270131T090000Z
@@ -185,7 +185,7 @@ DESCRIPTION:IVE 首爾安可演唱會。所屬社 2026-12-19 宣布三場
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-seoul-0131@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:i-dle 美延FAN-CON·首尔
 DTSTART:20270131T090000Z
 DTEND:20270131T110000Z
@@ -194,15 +194,15 @@ URL:https://berriz.in/en/i-dle/notice/3015/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
  1-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132\,000 韩元（含税
  ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
- ，结束时间可能延后。巡演版海报已公布东京（2027-02-11 
- Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
+ ，结束时间可能延后。巡演版海报已公布东京（2027-02-11
+  Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
  对应条目。售票节点据 YES24 官方页（IdPerf 61661）核实：
  粉丝俱乐部认证、预售与一般售票时间及限购见本条 node
  s。据 Cube Berriz 官方公告 \nhttps://berriz.in/en/i-dle/notice/3015/
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-tokyo-0211@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:i-dle 美延FAN-CON·东京
 DTSTART:20270211T080000Z
 DTEND:20270211T100000Z
@@ -210,103 +210,32 @@ LOCATION:Toyosu PIT（豊洲PIT） · 东京
 URL:https://neverland-japan.com/information/thisismyscene1225/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉东京站
  ，2027-02-11（周四）东京 Toyosu PIT（豊洲PIT），16:00 开场
- 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方 
- Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND J
- APAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示票
- 价与售票详情后日发表，尚未公布，本站不猜测，公布
- 后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMENT /
-  CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/this
- ismyscene1225/
+ 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方
+  Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND
+  JAPAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示
+ 票价与售票详情后日发表，尚未公布，本站不猜测，公
+ 布后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMEN
+ T / CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/t
+ hisismyscene1225/
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-macau-0220@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:i-dle 美延FAN-CON·澳门
-DTSTART;VALUE=DATE:20270220
-DTEND;VALUE=DATE:20270221
+DTSTART:20270220T100000Z
+DTEND:20270220T120000Z
 LOCATION:Broadway Theatre（Broadway Macau） · 澳门
 URL:https://www.instagram.com/p/DhU5ck0TDXA/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉澳门站
- ，2027-02-20（周六）澳门 Broadway Theatre（Broadway Macau）。日
- 期与场馆据 i-dle 官方 Instagram 巡演海报帖逐场核实；开
- 演时间、票价与售票节点官方尚未公布，本站不猜测，
- 公布后本站再补。\nhttps://www.instagram.com/p/DhU5ck0TDXA/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270306-synk-complaexity-japan-tokyo@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·东京
-DTSTART:20270306T093000Z
-DTEND:20270306T113000Z
-LOCATION:东京巨蛋 · 东京
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』东京站，2027-03-06 16:30开场 / 18:30开演，东
- 京巨蛋。全席指定 ¥14\,800（含税）/枚，另系统手续费 ¥
- 1\,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行
- 者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 
- 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官
- 方未明示时区；本受付为プレミアム（升级）票对象外
- 、仅手机电子票，须注册 ticket board（免费）。当落公布
- 与入金时间官\nhttps://aespa-official.jp/news/dometour2027-general2/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270307-synk-complaexity-japan-tokyo@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·东京
-DTSTART:20270307T070000Z
-DTEND:20270307T090000Z
-LOCATION:东京巨蛋 · 东京
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』东京站，2027-03-07 14:00开场 / 16:00开演，东
- 京巨蛋。全席指定 ¥14\,800（含税）/枚，另系统手续费 ¥
- 1\,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行
- 者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 
- 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官
- 方未明示时区；本受付为プレミアム（升级）票对象外
- 、仅手机电子票，须注册 ticket board（免费）。当落公布
- 与入金时间官\nhttps://aespa-official.jp/news/dometour2027-general2/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270403-synk-complaexity-japan-osaka@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·大阪
-DTSTART:20270403T093000Z
-DTEND:20270403T113000Z
-LOCATION:京セラドーム大阪（大阪巨蛋） · 大阪
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』大阪站，2027-04-03 16:30开场 / 18:30开演，京
- セラドーム大阪（大阪巨蛋）。全席指定 ¥14\,800（含税
- ）/枚，另系统手续费 ¥1\,000（含税）/枚；每人每场限申
-  1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 
- 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:
- 00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミア
- ム（升级）票对象外、仅手机电子票，须注册 ticket board
- （免费）。\nhttps://aespa-official.jp/news/dometour2027-general2/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270404-synk-complaexity-japan-osaka@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·大阪
-DTSTART:20270404T070000Z
-DTEND:20270404T090000Z
-LOCATION:京セラドーム大阪（大阪巨蛋） · 大阪
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』大阪站，2027-04-04 14:00开场 / 16:00开演，京
- セラドーム大阪（大阪巨蛋）。全席指定 ¥14\,800（含税
- ）/枚，另系统手续费 ¥1\,000（含税）/枚；每人每场限申
-  1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 
- 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:
- 00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミア
- ム（升级）票对象外、仅手机电子票，须注册 ticket board
- （免费）。\nhttps://aespa-official.jp/news/dometour2027-general2/
+ ，2027-02-20 18:00 HKT，Broadway Theatre（Broadway Macau）。票价 VI
+ P HKD/MOP 1\,699 / A 1\,299 / B 899；公开售票 2027-01-14 12:00 HKT（
+ OFFGRID／银河票务／大麦，售票直链未核实，本站留空不
+ 猜）；福利细则未核实，不列。来源：主办海报公告与 i
+ -dle 官方巡演海报。\nhttps://www.instagram.com/p/DhU5ck0TDXA/
 END:VEVENT
 BEGIN:VEVENT
 UID:auto-ivejp-OF10449-2027-07-03@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE東京國立競技場演唱會
 DTSTART:20270703T080000Z
 DTEND:20270703T100000Z
@@ -325,7 +254,7 @@ DESCRIPTION:IVE 東京國立競技場單獨公演第一場：2027-07-03（
 END:VEVENT
 BEGIN:VEVENT
 UID:auto-ivejp-OF10449-2027-07-04@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:IVE IVE東京國立競技場演唱會
 DTSTART:20270704T080000Z
 DTEND:20270704T100000Z

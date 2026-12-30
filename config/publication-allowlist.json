@@ -1,0 +1,1185 @@
+{
+  "version": 2,
+  "default": "deny",
+  "baseline_note": "sha256 pins are exact; any source change fails the build until re-pinned (--update-pins) and re-approved per file by the founder.",
+  "generated_outputs": [
+    {
+      "path": "publication-manifest.json",
+      "mime": "application/json",
+      "location": "outside-public-root",
+      "public": false
+    },
+    {
+      "path": "SHA256SUMS",
+      "mime": "text/plain",
+      "location": "outside-public-root",
+      "public": false
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/catalog.mjs",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html import",
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "fda15130dbcc5a49eb3ff12ee6c31577967005e23dc882b650a4e791e0f1f7a3",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/cloud-favorites.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "1ee64848c2f91d2b2880724ce761a20530396eea48025b0a76c9f6d9f6f52241",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/code-entry.css",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/css",
+      "sha256": "b619a2fcea56748fd0ed068ebc577074f0e1bc2c8708c150c318c9005c1e9aec",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/event-tips.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "0004c313321657c5002d8b0fe812be562d39e82f2cd85f4b55aa76a8f5193829",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/fan-spots.css",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/css",
+      "sha256": "be6b531f17e50817abd89e11d2b7df0887753c9bf80799facb406f6ccf502dd2",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/fan-spots.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "a40dd0488d020af43a4a398331b0d78be15fb62f98e50fa811d2d9e55d91b349",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/fanhub-submit.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "4018cb4438a0b22790879c812d1e07232a07dbdba80fd39ec7c15d771c83077b",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/founder-approved.mjs",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "assets/catalog.mjs import",
+        "data-layer/adapter.mjs import",
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "d58fe7f6211598f7daec6d5e73c8350eafc002f2d815bc16f9d356761ca4465b",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/layout.css",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/css",
+      "sha256": "9a3e827b28608e41dfdaeb6fa50ad13dc92f11c5159c5262ac93362f6be3f434",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/me-settings.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "ed200f3bb569c369d5673377321188a41b043d2af04d19c926a69b2305fd4a89",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/profile-cloud.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "dbca0dd03f67c53611e1ad5db4f43485443beebd825646d3cde86701b7af167c",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/r04-integration.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "ea1db358db094d8ec3bad1b0d8ddef4ea13985464ec792b6edef6fe706858100",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/r04.css",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/css",
+      "sha256": "2f74c7a575a7905ccfca4c5b78ffeec38cf38b3936e386fc4bdb7daaa0f9dfa8",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/travel.css",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/css",
+      "sha256": "ebf98405f73a14d5bc12649d6489d6e81ff41a61fed466547a92632d61642da3",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/travel.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "b264384ab6e79f5623df52c060e9dcb9768814431abb31a7f2b591a8d0c030bf",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/ui-v2-contract.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "4dcb59b7de4d81ca33f8f00885464475ecc9301f28fcb09a2e586006b30667f2",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/ui-v2-coordination.css",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/css",
+      "sha256": "57eb6c2a68b4fabb7e3aaf6576ee84752a000fbe7cc039c5951bb1f45adb4879",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/ui-v2-coordination.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "98244de3a045c5c0fdd8da3c38a1f01f1a63738baa465ea751ad086fc3bc3828",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/ui-v2-language.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "cd5ac39f0d0d69b390508fb7f622209808498529a35cb40493a0c1df63ffe6ce",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/venue-map.css",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/css",
+      "sha256": "ae933aa2b478cee4676ab674e8e3dc028c9e9c4cd0ba721de5acf932234a7fa9",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "assets/venue-map.js",
+      "category": "asset",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "9b88487b36e4cb621574181ea1f061fefdc56fa9ffd2b38c30aab4cd12a31d58",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "32f5e69cb84babf192eb937cb24ba2cba7a3066ba5a35520f9a9350410ed6bd4",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "3d960cab057bc08e4a7713b732f5080298ddb8df97c972aeea41e043d5983f60",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/all.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "98b91137deb5cfae30b5c73b8c13268a03a73e739de8469657a2629665121210",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "9c02c562f6b7d7b0f971e987b15752c263144989f59647a96cecc20579a0f79c",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "1f5ae1b6016dffbec7beee077535ae058631de2cc4e538ce213015df21b2bf84",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "36b085ff46e690821ca74b605caba2c0eef443d736f9ffdfb6084a6484c9aca1",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "0ade240db3a9245d436d559e62fe0dcd7c1692d40dbb36ab58a01443877b4b15",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "4e32feefe2854dca995454a45e163a50a4ca5e9ab71174f2743c06ef3087f3ec",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "b0889c29e630c5220bd664086920aaedb0a1ea0089ef3ac4bf0045251b7b57be",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "09cdc2484c7cadcee9f9c25429ff0972b0b0918e1ea3617cc25eefa7a8d1df1f",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "979847444f3f2b41fb3c64a308bd96c12a7930c8c3fb1d158dce634029765e81",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "ddd788ca85113fee8f16f820e0a2909ebc0fd98a5fda8c941d3a973b26c3e31c",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "8da7f6771e1fd527a44b7d48318a92252d90a6939a96f5151fcbaeec1f5b5ad1",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "7fcd213311cd08be573b180526e76fce830108634183be70ad042f4d598be387",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "1cb4cc14997e1d78d8177aabfe119c2ae1b846810a77018cd49e1cc996183270",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "8b92f1e2a7cbfebcfa230652762a2fb2feb6e490328e5d069017b5846bc6264d",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "6fe9f0824f1c47378b0f0876efdc548f6a819fd9c1b4994c53aeb87ac2770227",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "d07ef3779e27dd8ea7dced505e835c91bf85c62951329a7f67d1c8a60417a346",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/i-dle_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "77e5912ea7acb1ec386a6f3febb66f684d77797da711b06cdcf00b4dd01a1370",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "6d57f3c54109accfbb2f514c34d368d6ff5d2e4d1ca2185e28cc17a60eb69365",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "a1e93d1d9e524898138ead0e308639f0457437336726e7c8d0f86e516b66b912",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "42a580e2a69c598708ece6834651511b2a94750cc239a631180d50b3662a9ee4",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "7d32a2670a08f829d681371346980cd8757199292b96a06c094ba8943a578849",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "727c4c509eda4d617c09d51323c7c22a92bbd016191bd5bd011d3c1858769d05",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "de74b542cc66428a1c134ce333457d783423da7453269c8fb1ead4959d5e93e8",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "3c17675d80c4bdf27da56fcab010fbc58b74530ee1d3dee613a1cff73b0fda2d",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "b44b70f7d826f886d16f68250237e0fbd33b6abe8edfabe4e7588f89c1d21cae",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "30bf21edea2ec428834d3e3d27a912ccc2fbba87b8fe190e61cb094d05896cf8",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "f7849a681d001f23e6d271e4833165e3a64be55effea54f6725646e3cf33d4c5",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "880f92c3e0ca55b830f6223eb13d92c3e1e3506eeed17d31f742017fb833ad51",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "656498bc43ec59228330c2c000ec4ddbd8f34b28025ce28488de6c4bfb8d83b5",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "00ae2914505043adbc66f21467ecbaac6de172922740ff9206cc64bfcb008f5c",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "9c6577ea2901fbf168809dc5d532d688020b3b3619a70b38359074a3dd6c3d93",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "1868d105de814625c33000f8925daf26a3baf61a9edaed29817173f45d436a94",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "6efca780ed3d7bea7c213ef009c731b197bc3a58c5dafee5cc192f441b97d74d",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "526f4396023b338fc226386799fc1aa07b8406243c2bf75e305cf8ec73787217",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "9ba2f640c4b1c0a5797327a4d22fdef2a1642492ea7a8beb8fcae92c37ca0af6",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "0aceb7ab616fa0cf4f0ddc9ff454635d485d1f3536307765dba498a4a195f475",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "39347e320f7404c160fb97c578e25dbd34a14731f092d2b8819a06ef431c4dc1",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "6648f179740532d026e474def36be214ce5b30bff15372d3e6655e9071bcc911",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_i-dle_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "7512dc24347d2460d57b6ad3e3b465818d3de11f3ab78be136e82ee15659a14e",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "48117ceee47a8a3c058be6d14ae3d267504cd51c89d94f5936bbadb1801c70b6",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "2c632078ebb1ef6929a6956ee5788e787689aa8da4c1bedc03afbb68d422d59a",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "21605ce3dc3a1554a9f20642063ca3090695a826fc1fd4f50001e422c07b4b59",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "33f3735edc2e51dc8f45f9af1c204cccc20ef381c169db16550fdd32c28a1f60",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "9bcf63033b2294b2bd82bdff63e79937fafbfb1b9b93525ab6460f1979bec63e",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "53b2a880466f88355967782164afb4dce86b23389e834aa4fcc40d1da4777759",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "160516e04090155a46dfede0f74fee3bd8192abc30a76602b361b332ce0eed8d",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "2ebddd9f0851e37ed3a0ae92a48d030113df52a12d125c7da3a241471499db58",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "9c01c9ea5f603d6b4e51a072bb83a31349380af4d7b5c2b70ce36dd0f42a529d",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "0e676c2364472bf59f54d85475e77def5ae6f15f35839c1479361c9a3c642a3a",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "77d6ceb192b8118bce8e6e9e02eb7003c2f8262cf4be3ea922f74ba4d277f24f",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "2e10486eaae14d8deeb66f6c3db72b31e89481619f03568d4da90f3e43848fa7",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/ive_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "026dc0bd380cd757a4921075da232883560f8975f38de0f984abe42d99408dba",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "80520a364c9366456aa7a71bff8a7752974e0172209870e376cedd8dd14d9a5a",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "ce8b90f3635c28e300d4c15a3a1b8eae7806a8317baba944e9faf4a3afcc2c2f",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "5ee36c2c228c76240a5af3928149550731135c36b6d89e5eb62c770874b335a9",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "1e9f3fe13b52e82a466826e3f0e449cc0a921e034db849be0b118af6b80bbf93",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "d7c37730d2bdb8b87b263c8cd09aae4fa77ba0f4c8296e9b1059f40db4f989ec",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "5838f74568aa20b72fbf704e0fdb73576aca449fc6233a5f8fa4e3255734b2d4",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "eb0e0eefc1783ea0b8e71bbce91ff8d8e694cb32691ec86f82be523f91354538",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "694d529c0abd9d243b46517347b3decd057d3bfbb650db1a19516270838e582f",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "calendar/nayeon.ics",
+      "category": "calendar",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html calSubscriptionSlug"
+      ],
+      "mime": "text/calendar",
+      "sha256": "65cfbaa08c6882096b7d49997caa6f0f363160f57864a93916634eac8d7896aa",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data-layer/adapter.mjs",
+      "category": "data-layer",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "assets/catalog.mjs import",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "b895087725835fbd8acd5d5334482ac30321b81a92e12b2d07a9c3383e717255",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data-layer/multi-artist.mjs",
+      "category": "data-layer",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "assets/founder-approved.mjs import",
+        "data-layer/adapter.mjs import",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "238f4bf7dc65e0e7077ce7cfc4a0475be59d290abf319493c5cf8b18c8362d86",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data-layer/registry.mjs",
+      "category": "data-layer",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "data-layer/adapter.mjs import",
+        "data-layer/multi-artist.mjs import",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/javascript",
+      "sha256": "7177ea7c9ce129456b8b43df72e2d90f7708f145e625889495c348caf13770e4",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data/events.json",
+      "category": "data",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "assets/catalog.mjs new URL(import.meta.url)",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "application/json",
+      "sha256": "595f653c5f960195b21250d27c918a9610ff7ac84f0f400cf7601cea0e4e0f6b",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data/fan-spots.json",
+      "category": "data",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "assets/fan-spots.js fetch (page-relative)",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "application/json",
+      "sha256": "bae01fe6b8edd41329e57a9f4672859fa2974ce93c2f8fb7e1eef4373c3f0be5",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data/founder-approved.json",
+      "category": "data",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "assets/catalog.mjs new URL(import.meta.url)"
+      ],
+      "mime": "application/json",
+      "sha256": "5d22930192d297f0437598cbbb6a3fe8ed7caf40681627ab2f027fc751ca99b9",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data/groups.json",
+      "category": "data",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html fetch (page-relative)",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "application/json",
+      "sha256": "caf108089c5afd5d861460d7ba74a3a042baf3a93beea984c6e6553c68ee9a6b",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data/stage1-supplement.json",
+      "category": "data",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html fetch (page-relative)",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "application/json",
+      "sha256": "22b6e2f273126f85b701af105fe6389854d4661cace33b33cb81f2fcfe9c3029",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data/tickets.json",
+      "category": "data",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html fetch (page-relative)"
+      ],
+      "mime": "application/json",
+      "sha256": "2af1ecf6fdb0b4bb657fb801c3400aa5bf54d5fda771c90df984173d37366667",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "data/venues.json",
+      "category": "data",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "assets/venue-map.js fetch (page-relative)",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "application/json",
+      "sha256": "3f6f8a1f1f402415b24de81824191a64d266e83bca40ab39dcff3c3af6aacc8b",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "icons/icon-180.png",
+      "category": "pwa-icon",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "image/png",
+      "sha256": "b0df4f88621e93e83b66e55921bd6b23a0a01b10db05200b7969cc1b9ec94b48",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "category": "pwa-icon",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html src/href",
+        "manifest.webmanifest icons",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "image/png",
+      "sha256": "a9cb1606bf3448a7fe47cd4bd93f25cedf847ba7652f92230290b7e92456f533",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "icons/icon-512-maskable.png",
+      "category": "pwa-icon",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "manifest.webmanifest icons",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "image/png",
+      "sha256": "d32d6214fda3e8163ad5fb282fb7dcd35a16d6079b65857dde490b4c2abbba7f",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "category": "pwa-icon",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "manifest.webmanifest icons",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "image/png",
+      "sha256": "6223a20d662a3acf3ae97993b4cd85a849975b0b90edd9e34efdfb6d2c7e363e",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "index.html",
+      "category": "entry",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "(entry)",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "text/html",
+      "sha256": "c7920ecb3ceaeb42689411ae7122f9df0c919d3f2f0a90bdedf664ab8625c5ce",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "logo.png",
+      "category": "entry",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "image/png",
+      "sha256": "d4373d7a01310d54a00c8769a226a5fa1ddb0f63b2ca393f4db7f8aa3285d39d",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "category": "entry",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html link[rel=manifest]",
+        "index.html src/href",
+        "sw.js CORE/DATA precache"
+      ],
+      "mime": "application/manifest+json",
+      "sha256": "9a0eaebf50d728c67080e173f1d948ea714090b1826989bfa89615f235dcb6ca",
+      "review_status": "pending-founder-approval"
+    },
+    {
+      "path": "sw.js",
+      "category": "entry",
+      "purpose": "runtime dependency closure",
+      "required_by": [
+        "index.html serviceWorker.register"
+      ],
+      "mime": "text/javascript",
+      "sha256": "c6393337a1857d7a983f35604f93ac7bc253e81d1d2408e9fbe7ec0bfd24d52a",
+      "review_status": "pending-founder-approval"
+    }
+  ]
+}
