@@ -64,7 +64,7 @@ function fanPostBlockedKind(server){
 
 const esc=window.escapeHtml||(s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 const t=(k,v)=>window.ChasingLocale?.t(k,v)??(v?k.replace(/\{(\w+)\}/g,(s,n)=>Object.prototype.hasOwnProperty.call(v,n)?String(v[n]):s):k);
-let rows=[], imageBlob=null, imageUrl='', busy=false, reportType='give', checkinParent=null;
+let rows=[], imageBlob=null, imageUrl='', reportType='give', checkinParent=null;
 const field=id=>document.getElementById(id);
 function close(){ if(typeof window.closeModal==='function')window.closeModal('fanhubSubmitModal');
   else field('fanhubSubmitModal')?.classList.remove('show');}
@@ -194,7 +194,10 @@ async function onImage(){
   }catch(_){ showError(t('無法讀取這張圖片')); }
 }
 async function publish(){
-  if(busy)return;
+  // Each render creates a new button. A late response belongs to the old form.
+  const btn=field('fsPublish');
+  if(!btn||btn.disabled)return;
+  const current=()=>field('fsPublish')===btn;
   const cloud=window.ChasingCloud, session=cloud?.session?.();
   if(!session){ close(); const cp=checkinParent; cloud?.openAuth(()=>cp?open('',cp):open(field('fsEvent')?.value||'')); return; }
   const finalType=reportType==='checkin'?(imageBlob&&checkinParent?.isSupport?'checkin':'comment'):reportType;
@@ -218,12 +221,13 @@ async function publish(){
     if(r.errors.some(e=>['sourceUrl','place','city','startDate','endDate'].includes(e)))field('fsMore').open=true;
     return;
   }
-  busy=true; const btn=field('fsPublish'); btn.disabled=true; btn.textContent=t('發布中…'); showError('');
+  btn.disabled=true; btn.textContent=t('發布中…'); showError('');
   try{
     let uploaded=null;
     if(imageBlob){
       try{ uploaded=await cloud.uploadFanImage(imageBlob); }
       catch(e){
+        if(!current())return;
         showError(t('圖片未能上傳（管理員可能還未開通圖片空間）。內容還在：可移除圖片先發文字，或稍後再試。')
           +(e.server?'（'+e.server+'）':'')); return;
       }
@@ -235,18 +239,20 @@ async function publish(){
       if(!Array.isArray(inserted)||!inserted[0]?.id||inserted[0].status!=='published')
         throw Object.assign(new Error('insert-not-visible'),{server:'insert-not-visible'});
     }catch(e){
+      if(!current())return;
       if(fanPostBlockedKind(e.server)==='not-open'||e.status===401||e.status===403)
         showError(t('還未開通直接發布：管理員需先貼一段 SQL。你的內容還在，沒有假裝發出。')
           +(e.server?'（'+e.server+'）':''));
       else showError(cloud.errorText?cloud.errorText(e):t('雲端操作未完成，請稍後再試。'));
       return;
     }
+    if(!current())return;
     try{ localStorage.setItem('chasing-fanhub-nickname',r.value.nickname);}catch(_){}
     imageBlob=null; close();
     window.toast?.(t('已發布。'));
     if(document.getElementById('page-fanhub')?.classList.contains('active'))await window.ChasingFanSpots?.refresh();
     else window.switchPage?.('fanhub');
-  }finally{ busy=false; const b=field('fsPublish'); if(b){b.disabled=false; b.textContent=t('發布');} }
+  }finally{ btn.disabled=false; btn.textContent=t('發布'); }
 }
 function open(eventId,checkin){
   if(!window.ChasingCloud?.session?.()){ window.ChasingCloud?.openAuth(()=>open(eventId,checkin)); return; }
