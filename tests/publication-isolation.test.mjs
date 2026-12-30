@@ -1,8 +1,10 @@
 // PUBLICATION-ISOLATION-REPAIR-03 — builder / allowlist / SW atomic upgrade.
 // Mechanism proof uses a SYNTHETIC approved fixture: the real closure files
 // copied to a temp root with review_status flipped to "approved" ONLY inside
-// the fixture. The committed allowlist stays pending-founder-approval and
-// the real build must BLOCK (asserted below). No founder approval is claimed.
+// the fixture. The committed allowlist records Founder approval for 30
+// unchanged A-group pins only (RELEASE-APPROVAL-120-R01-B; sw.js changed
+// for the v90 cache bump and returned to pending, B group stays pending),
+// so the real build must still BLOCK (asserted below).
 import {resolvePublicRequest} from '../scripts/publication-path.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -30,8 +32,9 @@ ok('closure calendar expansion = 63', closurePaths.filter((p) => p.startsWith('c
 const realAllow = JSON.parse(fs.readFileSync('config/publication-allowlist.json', 'utf8'));
 ok('real allowlist default deny', realAllow.default === 'deny');
 ok('real allowlist == closure set', JSON.stringify(realAllow.files.map((f) => f.path).sort()) === JSON.stringify([...closurePaths].sort()));
-ok('real allowlist all pending-founder-approval (no founder approval claimed)',
-  realAllow.files.every((f) => f.review_status === 'pending-founder-approval'));
+ok('real allowlist 30 approved A pins / 72 pending (B + sw.js)',
+  realAllow.files.filter((f) => f.review_status === 'approved').length === 30 &&
+  realAllow.files.filter((f) => f.review_status === 'pending-founder-approval').length === 72);
 ok('real allowlist every entry pinned sha256+mime',
   realAllow.files.every((f) => /^[0-9a-f]{64}$/.test(f.sha256) && f.mime));
 ok('generated outputs contract: manifest+sums outside public root, public:false',
@@ -43,7 +46,7 @@ ok('generated outputs contract: manifest+sums outside public root, public:false'
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pubiso-real-'));
   const r = spawnSync('node', [builder, '--out', path.join(tmp, 'dist/public')], { encoding: 'utf8' });
   ok('real build BLOCKED exit 2', r.status === 2, `exit ${r.status}`);
-  ok('real build lists pending files', /BLOCKED: 102/.test(r.stderr));
+  ok('real build lists pending files', /BLOCKED: 72/.test(r.stderr));
   ok('real build leaves no dist/public', !fs.existsSync(path.join(tmp, 'dist/public')));
   fs.rmSync(tmp, { recursive: true, force: true });
 }
@@ -291,29 +294,29 @@ async function runSw({ failUrl = null } = {}) {
   let installFailed = false;
   try { await sw.fire('install'); } catch { installFailed = true; }
   ok('SW core 503 -> install fails', installFailed);
-  ok('SW core 503 -> no half-built new cache', !sw.stores.has('chasing-v89'));
+  ok('SW core 503 -> no half-built new cache', !sw.stores.has('chasing-v90'));
   ok('SW core 503 -> old caches v81-v85 intact', sw.stores.has('chasing-v81') && sw.stores.has('chasing-v82') && sw.stores.has('chasing-v83') && sw.stores.has('chasing-v84') && sw.stores.has('chasing-v85'));
   ok('SW install never skipWaiting', sw.stats().skipWaitingCalls === 0);
 }
 {
   const sw = await runSw();
   await sw.fire('install');
-  const core = sw.stores.get('chasing-v89');
+  const core = sw.stores.get('chasing-v90');
   ok('SW install caches all core assets', core && core.size >= 30, `size ${core && core.size}`);
   ok('SW old cache kept until activate', sw.stores.has('chasing-v81'));
   await sw.fire('activate');
-  ok('SW activate deletes old caches v81/v82/v83/v84/v85 only after verify', !sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v82') && !sw.stores.has('chasing-v83') && !sw.stores.has('chasing-v84') && !sw.stores.has('chasing-v85') && !sw.stores.has('chasing-v86') && sw.stores.has('chasing-v89'));
+  ok('SW activate deletes old caches v81/v82/v83/v84/v85 only after verify', !sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v82') && !sw.stores.has('chasing-v83') && !sw.stores.has('chasing-v84') && !sw.stores.has('chasing-v85') && !sw.stores.has('chasing-v86') && sw.stores.has('chasing-v90'));
   ok('SW activate claims clients', sw.stats().claimCalls === 1);
 }
 {
   // Activate with incomplete new cache must refuse and keep old cache.
   const sw = await runSw();
-  sw.stores.set('chasing-v89', new Map([['./index.html', { ok: true }]]));
+  sw.stores.set('chasing-v90', new Map([['./index.html', { ok: true }]]));
   let refused = false;
   try { await sw.fire('activate'); } catch { refused = true; }
   ok('SW activate refuses incomplete cache, old kept', refused && sw.stores.has('chasing-v81'));
 }
-ok('SW version chasing-v89 above main v81, #111 v82, #113 v83, #114 v84 and #115 v85', fs.readFileSync('sw.js', 'utf8').includes("'chasing-v89'"));
+ok('SW version chasing-v90 above main v81, #111 v82, #113 v83, #114 v84 and #115 v85', fs.readFileSync('sw.js', 'utf8').includes("'chasing-v90'"));
 
 
 // ---- REPAIR-03: builder case/alias faults ----
@@ -497,7 +500,7 @@ for (const scope of ['https://example.test/', 'https://example.test/chasing-app/
     ok(`offline reopen ${d} (${label})`, !!r && r.status === 200);
   }
   // Incomplete cache must not report ready.
-  sw.stores.get('chasing-v89').delete('./data/events.json');
+  sw.stores.get('chasing-v90').delete('./data/events.json');
   const notReady = await sw.queryReady();
   ok(`offline-ready false when data missing (${label})`, !!notReady && notReady.ready === false && notReady.missing.length > 0);
 }
@@ -506,14 +509,14 @@ for (const scope of ['https://example.test/', 'https://example.test/chasing-app/
   const sw = await runSwReal({ scope: 'https://example.test/', failData: true });
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
-  ok('SW data 503 -> install fails, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v89'));
+  ok('SW data 503 -> install fails, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v90'));
 }
 {
   // Empty events payload: refuse upgrade, never ready with zero events.
   const sw = await runSwReal({ scope: 'https://example.test/', emptyEvents: true });
   let failed = false;
   try { await sw.fire('install'); } catch { failed = true; }
-  ok('SW empty events -> install refused, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v89'));
+  ok('SW empty events -> install refused, old snapshot retained', failed && sw.stores.has('chasing-v81') && !sw.stores.has('chasing-v90'));
 }
 
 console.log(`RESULT ${pass} pass ${fail} fail`);

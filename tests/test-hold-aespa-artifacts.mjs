@@ -33,10 +33,11 @@ const closure = JSON.parse(execFileSync("node",
 const closurePaths = closure.map((c) => c.path).sort();
 const allow = rd("config/publication-allowlist.json");
 
-t("閉包恰 102 且與白名單相等、全 pending、0 approved", () => {
+t("閉包恰 102 且與白名單相等、30 approved A pin、72 pending", () => {
   assert.equal(closurePaths.length, 102);
   assert.deepEqual(allow.files.map((f) => f.path).sort(), closurePaths);
-  assert.ok(allow.files.every((f) => f.review_status === "pending-founder-approval"));
+  assert.equal(allow.files.filter((f) => f.review_status === "approved").length, 30);
+  assert.equal(allow.files.filter((f) => f.review_status === "pending-founder-approval").length, 72);
 });
 
 t("留存包不在候選樹／閉包／白名單，curated 不在閉包", () => {
@@ -121,16 +122,16 @@ t("同一份守衛接線：列表／票務／日曆／離線／收藏／管線�
     assert.ok(fs.readFileSync(path.join(root, p), "utf8").includes("isHoldEventId"), p);
   }
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  assert.ok(sw.includes("'chasing-v89'"));
+  assert.ok(sw.includes("'chasing-v90'"));
   assert.ok(!sw.includes("founder-hold-source"));
 });
 
-t("真實構建未授權拒絕：BLOCKED exit 2（102 pending）", () => {
+t("真實構建未授權拒絕：BLOCKED exit 2（72 pending）", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "chasing-hold-build-"));
   const r = spawnSync("node", ["scripts/build-public-release.mjs", "--out", path.join(out, "dist/public")],
     { cwd: root, encoding: "utf8" });
   assert.equal(r.status, 2, r.stdout + r.stderr);
-  assert.ok((r.stdout + r.stderr).includes("BLOCKED: 102"));
+  assert.ok((r.stdout + r.stderr).includes("BLOCKED: 72"));
   assert.ok(!fs.existsSync(path.join(out, "dist/public")));
   fs.rmSync(out, { recursive: true, force: true });
 });

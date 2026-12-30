@@ -2,7 +2,7 @@
   "updatedAt": "2026-12-30T16:10:55.000Z",
   "autoFetchedAt": "2026-12-29T11:48:02.682Z",
   "manualVerifiedAt": "2026-12-31",
-  "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／aespa 日本官方網站 NEWS／TWICE 官方網站 Notice（JYP）／Berriz 日曆（IVE/KiiiKiii/IU）／IVE 日本官方網站／Berriz 公告（IVE/i-dle/KiiiKiii/IU）／KOPIS 韩国官方演出库；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
+  "source": "行程事實以各活動官方公告與官方售票頁為準；未明示時區者不換算。",
   "stars": [
     "IVE"
   ],
@@ -4767,7 +4767,7 @@
         "年末舞台",
         "出演已确认"
       ],
-      "desc": "分开看三件事：事前录制 2026-12-29 一山 MBC Dream Center（13:00 安俞真、15:00 团体，见 12-29 两条）；本条是 2026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC 歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一山观众席能否现场看到 IVE 官方未公布，不要按「12-31 现场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST 截止，本站不提供申请链接；勿买来路不明的旁听券。",
+      "desc": "分开看三件事：事前录制 2026-12-29 一山 MBC Dream Center（13:00 安俞真、15:00 团体，见 12-29 两条）；本条是 2026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC 歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一山观众席能否现场看到 IVE 官方未公布，不要按「12-31 现场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST 截止，本站不提供申请链接；勿买来路不明的旁听券。官方來源僅證明播出與出演，不證明現場觀眾資格。",
       "address": "待确认",
       "route": [],
       "ticket_url": "",
@@ -4779,7 +4779,11 @@
         "security": [
           "勿买旁听券，不要向陌生人转账"
         ]
-      }
+      },
+      "official_url": "https://program.imbc.com/Enews/Detail/2026gayo?idx=528027",
+      "sourceUrl": "https://program.imbc.com/Enews/Detail/2026gayo?idx=528027",
+      "timezone": "Asia/Seoul",
+      "platform": "MBC"
     },
     {
       "id": "kiiikiii-mbc-gayo-1231",

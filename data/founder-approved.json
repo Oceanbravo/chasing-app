@@ -3,7 +3,6 @@
   "decidedBy": "founder",
   "decidedAt": "2026-12-20T17:11:00+08:00",
   "scope": "public",
-  "note": "創始人限定簽核公開列：本檔只公開已放行列。維持 HOLD 的簽核紀錄不撤銷、不改寫，保存在明確排除於公開產物的來源層（data/hold/founder-hold-source.json），不進訪客可讀 JSON、ICS 或預快取。手工自撰客觀事實加官方深鏈，不轉載正文、圖片或會員內容；一切以官方為準。其餘 PENDING 與 ALLOW 台帳不變，MCP 仍 NO-GO。官方未明示時區者不換算。",
   "events": [
     {
       "eventId": "nayeon-mg-tokyo-20270123",

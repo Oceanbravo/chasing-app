@@ -1,8 +1,5 @@
-// 創始人限定簽核公開台帳（程式側明示，不信任資料檔自報）。
-// 2026-12-20 17:11 簽核範圍原為 5 筆；2026-12-30 founder 決定其中 4 筆
-// 維持 HOLD：簽核不撤銷、不改寫，原 ID／來源紀錄／歷史 ICS UID 只保存在
-// 私有證據倉的留存包，不進公開候選倉／公開產物（2026-12-30 R02 遷移）。
-// 公開台帳因此只剩已放行的 NAYEON 1 筆；HOLD 身份只以 ID 雜湊守衛，
+// 公開台帳與 HOLD 守衛（程式側明示，不信任資料檔自報）。
+// 公開台帳只含已放行的 NAYEON 1 筆；HOLD 身份只以 ID 雜湊守衛，
 // 公開產物不含 HOLD 原 ID、UID 或任何活動欄位。同一份守衛供列表、
 // 票務、日曆 ICS、離線恢復與發布構建共用，避免各處名單漂移。
 import { validateEvent } from '../data-layer/multi-artist.mjs';
@@ -15,7 +12,7 @@ export const FOUNDER_DECISION = Object.freeze({
 });
 
 // HOLD 身份守衛：FNV-1a 64-bit ID 雜湊（僅作身份比對，不是安全邊界；
-// 原 ID 與雜湊的對照只在來源層／私有證據）。含拆筆前的舊收藏／連結
+// 含拆筆前的舊收藏／連結
 // 別名 1 個，舊身份解析為 HOLD 佔位，不顯示內容、不遷移到公開 ID。
 export const FOUNDER_HOLD_COUNT = 4;
 export const HOLD_EVENT_ID_HASHES = Object.freeze([
