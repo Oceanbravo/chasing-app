@@ -1,6 +1,8 @@
 // 來源只能是固定同源路徑；不把可改的全域 events、訪客快照或任意事件當成發布證據。
-import {updatePublicCatalog,PUBLISHED_SNAPSHOT_SOURCE_ID} from '../data-layer/adapter.mjs';
-import {FOUNDER_DECISION,FOUNDER_LEDGER,validateFounderApproved,uiArtistIds} from './founder-approved.mjs';
+import {updatePublicCatalog,PUBLISHED_SNAPSHOT_SOURCE_ID,publicationBlock} from '../data-layer/adapter.mjs';
+import {FOUNDER_DECISION,validateFounderApproved,uiArtistIds} from './founder-approved.mjs';
+// The classic bootstrap runs on DOMContentLoaded, after this module loads.
+window.chasingCachedRowAllowed = row => !!row && !publicationBlock(row);
 const owner=window.ChasingUIV2.attach('catalog',{version:1});
 const url=new URL('../data/events.json',import.meta.url);
 let previous;
@@ -23,9 +25,12 @@ export async function readPublished(){
  if(!result.ok)throw Error('INVALID_ROWS');
  // 只併通過閘門者的顯示列進頁面行程陣列；withheld 永不併。離線快取存的是
  // 併後已驗證版本，restore() 精確比對後重驗，是恢復已驗證渲染而非重新准入。
- const published=result.catalog.events.filter(e=>Object.hasOwn(FOUNDER_LEDGER,e.eventId)&&e.legacy);
- if(result.catalog.events.length!==snapshot.events.length+published.length)throw Error('INVALID_ROWS');
- const data={...snapshot,events:[...snapshot.events,...published.map(e=>e.legacy)]};
+ // Use the validated projection exactly once, including in the absence of a
+ // valid ledger response. Never append signed IDs to an unfiltered snapshot.
+ const events=result.catalog.events.map(e=>e.legacy);
+ if(!events.length || events.some(e=>!e?.id || publicationBlock(e)) ||
+    new Set(events.map(e=>e.id.toLowerCase())).size!==events.length)throw Error('INVALID_ROWS');
+ const data={...snapshot,events};
  return {data,commit(){
   project(result.catalog);
   // 離線只恢復已驗證且成功渲染的同一版本，不信任任意本機新增列。
