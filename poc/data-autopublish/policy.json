@@ -1,0 +1,13 @@
+{
+  "environment": "fixture-only",
+  "policyVersion": "fixture-v1",
+  "schemaVersion": "events-1",
+  "approvedSources": {
+    "official-public": {
+      "methods": ["manual-fixture"],
+      "rights": "self-authored-facts",
+      "allowedHosts": ["example.test", "example.com"],
+      "fields": ["id", "title", "artist", "date", "timezone", "venue", "ticketUrl", "status"]
+    }
+  }
+}
