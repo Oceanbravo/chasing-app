@@ -1,0 +1,26 @@
+# CHASING — DATA-AUTOPUBLISH-01 isolated PoC
+
+This is a **fixture-only implementation**, not an active collector, production policy, deployment, or authorization. It adds a single canonical directory; the existing site, workflow and release allowlist are unchanged. Production rollout is a separate Founder decision.
+
+## One-time policy, then data-only releases
+
+- Code releases retain the fixed per-file publication allowlist. The data writer produces only an independent public data generation: the minimal facts projection, 63 matching calendars, and a manifest containing schema/policy fingerprints, per-file hashes/sizes, revision, timestamp and previous generation. Private source records, review/deny information, and withdrawal state remain in a separate private root. No code deployment is performed by the data writer.
+- The test policy is fixture-only and accepts a named synthetic acquisition method and allowed fields/hosts; production adapters must supply trusted provenance and an explicitly approved source+method+rights+field list. A self-reported public URL is not production rights evidence. Unclear records go to REVIEW; restricted, withdrawn or HOLD records are excluded; only verified cancellation/withdrawal may remove an already observed row. Omitted records, REVIEW, incomplete inputs, and source failure retain the last good data. The same check operates on actual historical HOLD fingerprints, without embedding private originals.
+- A separate lock per channel serializes writes; CAS and prior integrity checks take place inside the lock. Immutable generation data + private state are staged and verified before an atomic current.json replacement. Identical data is a byte-for-byte no-op. Interrupted, uncommitted generations are not routable; an exact retry can reuse verified immutable bytes. The lock is never stolen solely because time elapsed. A real crash with an orphan lock or missing current pointer requires authorised recovery; production storage-specific fencing/durability must be independently tested.
+- The browser fixture pins the policy hash, verifies exact same-origin paths, HTTP status, manifest/content hashes and size, schema, count, and monotonic revision. It keeps the last verified generation in the running reader on 503/tamper, with a visible stale state and no claimed calendar URL. Known withdrawals cannot be reintroduced by an older generation. Calendar time is converted from unambiguous local timezone to UTC, escaped and folded at 75 UTF-8 bytes. Unknown/ambiguous time is REVIEW. Existing offline devices that have never seen a revocation cannot be remotely erased; cached subscriptions may refresh on the calendar client's own schedule.
+- The loopback test router serves only the current committed generation and stable /data/calendar/<slug>.ics; private, stale, and orphan generation paths are denied. A real hosting design must reproduce this route boundary, not expose the storage tree or raw repository. The current site and SW have not yet been connected to this data reader.
+
+## Run with Node 20 or 24
+
+```sh
+node poc/data-autopublish/tests/run.mjs
+node poc/data-autopublish/demo.mjs
+```
+
+The demo prints a localhost URL. Send `update` on stdin, then refresh via the local demo's `window.qaRefresh()`; send `503`, `restore`, or `exit` to exercise the fixture outage. No credentials, external acquisition or public deployment. Private HOLD original fixtures are optional for local tests via `CHASING_HOLD_SOURCE`; absent fixtures are explicitly NOT RUN.
+
+## Proposed zero-extra-cost production path (not enabled)
+
+- Prefer separate data-only publishing permissions, not a token with product main or source-code write access. Public artifacts are only allowed facts and subscription versions; private evidence and source collection are never placed in the public data repo. Existing source/publish/rollback contracts should be integrated with this channel before making it live. For a 15-minute target, 30 days × 24 × 4 = 2,880 runs. Standard GitHub-hosted runners in public repos are free; private-runner usage is quota-based and rounded per job, so do not promise a free 2,880-run private pipeline without actual owner quota/runtime evidence. [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage), [job execution time](https://docs.github.com/en/actions/how-tos/monitor-workflows/view-job-execution-time).
+- Cloudflare Workers free CPU/request/cron constraints must be measured; do not assume the full 63-feed collection/generation workload fits the cron limit. [Workers limits](https://developers.cloudflare.com/workers/platform/limits/). Validate actual free capacity and owner-approved no-charge settings, rate limits, source permission and scheduler efficacy before enabling. If 15 minutes cannot fit free capacity, report options (e.g. change-driven or 30 minutes) rather than paying or silently reducing cadence.
+- NOT RUN: actual production source rights and autonomous collection, storage service and access policy, actual host/cache behavior, actual GitHub/Workers quota, token creation/rotation, cron activation, code merge/deploy. No new service, permissions or spending approval implied.
