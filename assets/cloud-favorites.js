@@ -17,6 +17,24 @@
   const t=(k,v)=>window.ChasingLocale?.t(k,v)??k;
   const esc=s=>window.escapeHtml(String(s??''));
   let session=null, syncState='idle', notice='', noticeKind='', recovery=false, busy=false, generation=0;
+  // Bind readSaved and all local writers directly to this tab's owner.
+  const legacyKey='chasing-local-favorites-v1';
+  let activeOwner='guest', favQueue=Promise.resolve();
+  const bucketKey=owner=>legacyKey+':'+(owner==='guest'?'guest':'user:'+owner);
+  function readBucket(owner){
+    const raw=localStorage.getItem(bucketKey(owner));
+    if(raw===null)return null;
+    const entries=JSON.parse(raw);
+    if(!Array.isArray(entries))throw Error('bad bucket');
+    return entries;
+  }
+  function switchOwner(owner){
+    activeOwner=owner;
+    savedKey=bucketKey(owner);
+    try{ saved=readSaved(); }catch(_){ saved=new Map(); }
+    rerenderFavorites();
+  }
+  const enqueueFav=fn=>{ const run=favQueue.then(fn,fn); favQueue=run.catch(()=>{}); return run; };
 
   function loadSession(){
     try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
@@ -24,9 +42,88 @@
          typeof s.user?.id==='string'&&s.user.id)return s;}catch(_){}
     return null;
   }
-  function storeSession(s){
-    session=s;
-    try{s?localStorage.setItem(SESSION_KEY,JSON.stringify(s)):localStorage.removeItem(SESSION_KEY);}catch(_){}
+  // Keep the current tab pinned. Never reinterpret a stale action as B or guest.
+  const epochKey=SESSION_KEY+':epoch';
+  let epoch=null, locked=false, ready=false;
+  let channel,watch;
+  try{
+    channel=new BroadcastChannel('chasing-auth-change-v1');
+    // No identity or tokens on the channel. Always check authoritative storage.
+    channel.onmessage=()=>current();
+  }catch(_){ /* storage and visible-tab checks remain */ }
+  function watchOwner(){
+    clearTimeout(watch);
+    if(!locked&&session&&document.visibilityState==='visible'){
+      watch=setTimeout(()=>{if(current())watchOwner();},500);
+    }
+  }
+  function lockTab(){
+    clearTimeout(watch);
+    if(locked)return false;
+    locked=true; generation++; session=null; recovery=false; authCallback=null;
+    activeOwner=null; saved=new Map(); savedKey=null; syncState='idle';
+    // Hide all open dialogs and keep late render callbacks inside the inert tree.
+    document.body.inert=true;
+    document.body.style.setProperty('display','none','important');
+    const reload=document.createElement('button');
+    reload.id='sessionReload';
+    reload.textContent=t('帳號狀態已變更，請重新載入。');
+    reload.onclick=()=>location.reload();
+    document.documentElement.append(reload);
+    return false;
+  }
+  function current(){
+    if(locked)return false;
+    if(!ready)return true;
+    try{
+      const disk=loadSession();
+      // A pending logout marker outranks any credentials left behind on disk.
+      if((disk&&epoch?.startsWith('out:'))||
+         localStorage.getItem(epochKey)!==epoch||disk?.user.id!==session?.user.id)return lockTab();
+      // Same owner, same epoch: follow a sibling's token rotation.
+      session=disk;
+      return true;
+    }catch(_){return lockTab();}
+  }
+  function requireCurrent(gen=generation){
+    if(gen!==generation||!current())throw Error('session changed');
+  }
+  window.addEventListener?.('storage',e=>{
+    if(e.key===null||e.key===SESSION_KEY||e.key===epochKey)current();
+  });
+  for(const event of ['pageshow','focus'])window.addEventListener?.(event,current);
+  document.addEventListener('visibilitychange',()=>{if(current())watchOwner();});
+  function storeSession(s,expected){
+    requireCurrent();
+    if(expected&&!sameCredentials(expected))return false;
+    const nonce=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random();
+    try{
+      if(!s){
+        // Independent operations: quota/security failure on one must not skip the other.
+        const marker='out:'+nonce();
+        try{localStorage.setItem(epochKey,marker);epoch=marker;}catch(_){}
+        try{localStorage.removeItem(SESSION_KEY);}catch(_){
+          localStorage.setItem(SESSION_KEY,'null');
+        }
+        const residual=localStorage.getItem(SESSION_KEY);
+        if(residual!==null&&residual!=='null')
+          throw Error('logout storage unavailable');
+      }else{
+        if(s.user.id!==session?.user.id){
+          epoch=nonce();
+          localStorage.setItem(epochKey,epoch);
+        }
+        localStorage.setItem(SESSION_KEY,JSON.stringify(s));
+      }
+      session=s;
+      watchOwner();
+      return true;
+    }catch(e){lockTab();throw e;}
+    finally{try{channel?.postMessage('recheck');}catch(_){}}
+  }
+  function sameCredentials(issued){
+    return session?.user.id===issued.user.id&&session.access_token===issued.access_token&&
+      session.refresh_token===issued.refresh_token&&session.expires_at===issued.expires_at;
   }
   function sessionFrom(data){
     if(!data||typeof data.access_token!=='string'||typeof data.refresh_token!=='string'||!data.user?.id)return null;
@@ -37,12 +134,13 @@
   const redirectTo=()=>location.origin+location.pathname;
   const googleOAuthUrl=()=>SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirectTo());
   function signInWithGoogle(){
-    if(busy)return;
+    if(busy||!current())return;
     location.assign(googleOAuthUrl());
   }
   const emitAuth=mode=>window.dispatchEvent(new CustomEvent('chasing-auth-change',{detail:{mode}}));
 
   async function request(path,{method='GET',body,bearer,headers={}}={}){
+    requireCurrent();
     const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),15000);
     let res;
     try{
@@ -78,42 +176,62 @@
   }
   async function refreshSession(){
     if(!session?.refresh_token)throw Object.assign(new Error('no session'),{code:'session_expired'});
-    const data=await request('/auth/v1/token?grant_type=refresh_token',
-      {method:'POST',body:{refresh_token:session.refresh_token}});
+    const gen=generation;
+    const issued=session;
+    let data;
+    try{
+      data=await request('/auth/v1/token?grant_type=refresh_token',
+        {method:'POST',body:{refresh_token:issued.refresh_token}});
+    }catch(e){
+      requireCurrent(gen);
+      // The same owner rotated credentials while the old refresh was in flight.
+      if(!sameCredentials(issued))return session;
+      throw e;
+    }
+    requireCurrent(gen);
+    if(!sameCredentials(issued))return session;
     const next=sessionFrom(data);
-    if(!next)throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
-    storeSession(next); return next;
+    if(!next||next.user.id!==issued.user.id)
+      throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
+    storeSession(next,issued); return session;
   }
   async function authed(path,opts={}){
+    requireCurrent();
     if(!session)throw Object.assign(new Error('no session'),{code:'session_expired'});
+    const gen=generation;
+    const check=()=>requireCurrent(gen);
     if(session.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)await refreshSession();
-    try{ return await request(path,{...opts,bearer:session.access_token}); }
+    check();
+    const issued=session;
+    try{ const result=await request(path,{...opts,bearer:session.access_token}); check(); return result; }
     catch(e){
       if(e.status!==401)throw e;
-      await refreshSession(); // 只重試一次
-      return request(path,{...opts,bearer:session.access_token});
+      check(); if(sameCredentials(issued))await refreshSession(); check(); // 只重試一次
+      const result=await request(path,{...opts,bearer:session.access_token}); check(); return result;
     }
   }
 
   /* ---------- 收藏雲端（4 欄表，只送 user_id/event_id） ---------- */
   const favPath='/rest/v1/user_favorites';
-  async function cloudIds(){
-    const rows=await authed(favPath+'?select=event_id&user_id=eq.'+encodeURIComponent(session.user.id));
+  async function cloudIds(uid){
+    const rows=await authed(favPath+'?select=event_id&user_id=eq.'+encodeURIComponent(uid));
     if(!Array.isArray(rows)||rows.some(r=>typeof r?.event_id!=='string'))throw new Error('bad favorites shape');
     return [...new Set(rows.map(r=>r.event_id))];
   }
-  async function cloudUpsert(ids){
+  async function cloudUpsert(ids,uid){
     if(!ids.length)return;
     await authed(favPath+'?on_conflict=user_id,event_id',{method:'POST',
       headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-      body:ids.map(event_id=>({user_id:session.user.id,event_id}))});
+      body:ids.map(event_id=>({user_id:uid,event_id}))});
   }
-  async function cloudDelete(id){
-    await authed(favPath+'?user_id=eq.'+encodeURIComponent(session.user.id)+
+  async function cloudDelete(id,uid){
+    await authed(favPath+'?user_id=eq.'+encodeURIComponent(uid)+
       '&event_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}});
   }
   function persistLocal(map){
-    localStorage.setItem(savedKey,JSON.stringify([...map].map(([k,item])=>item||k)));
+    const raw=JSON.stringify([...map].map(([k,item])=>item||k));
+    requireCurrent();
+    localStorage.setItem(savedKey,raw);
     saved=map;
   }
   function rerenderFavorites(id){
@@ -125,46 +243,55 @@
       b.textContent=t(now?'取消收藏':'收藏'); b.setAttribute('aria-pressed',String(now));
     }
   }
-  /* merge＝明確登入：雲端為準＋本機獨有上傳（聯集）。
+  /* merge＝明確登入：僅匯入已同意的訪客收藏。
      cloud＝session 恢復（同一帳號）：雲端為準取代本機，免別台刪掉的又被復活。 */
-  async function syncFavorites(mode){
+  function syncFavorites(mode,importIds){
     const gen=generation;
+    return enqueueFav(()=>current()&&gen===generation&&syncFavoritesInner(mode,importIds)); }
+  async function syncFavoritesInner(mode,importIds){
+    const gen=generation, uid=session?.user?.id;
+    if(!uid||activeOwner!==uid)return false;
+    const issued=session;
+    const stale=()=>!current()||gen!==generation||session?.user?.id!==uid||activeOwner!==uid;
     syncState='syncing'; renderAll();
     try{
-      let remote=await cloudIds();
-      if(gen!==generation)return false;
+      let remote=await cloudIds(uid);
+      if(stale())return false;
       // aespa 拆筆：雲端舊 id 遷移到 3/6 筆（先寫新再刪舊；失敗就整輪失敗、不假裝同步）
       if(typeof migrateEventId==='function'&&remote.some(id=>migrateEventId(id)!==id)){
         const olds=remote.filter(id=>migrateEventId(id)!==id);
-        await cloudUpsert(olds.map(migrateEventId));
-        for(const id of olds)await cloudDelete(id);
-        if(gen!==generation)return false;
+        await cloudUpsert(olds.map(migrateEventId),uid);
+        for(const id of olds){ if(stale())return false; await cloudDelete(id,uid); }
+        if(stale())return false;
         remote=[...new Set(remote.map(migrateEventId))];
       }
       // 已下架 id：雲端列刪掉、不上傳、不當行程；本機保留 id 讓 MY PLAN 明示已下架。
       const removedIds=typeof REMOVED_EVENT_IDS!=='undefined'?REMOVED_EVENT_IDS:new Set();
-      for(const id of remote.filter(x=>removedIds.has(x)))await cloudDelete(id);
-      if(gen!==generation)return false;
+      for(const id of remote.filter(x=>removedIds.has(x))){ if(stale())return false; await cloudDelete(id,uid); }
+      if(stale())return false;
       remote=remote.filter(x=>!removedIds.has(x));
-      const local=readSaved(); // 本機損壞會 throw：不覆寫原件、不上傳
+      /* D01：merge 只上傳呼叫端明確傳入且經使用者同意匯入的訪客 id，
+         絕不讀當前工作副本（可能是前一帳號殘留）。 */
+      const importList=mode==='merge'&&Array.isArray(importIds)?importIds:[];
       let finalIds=remote;
-      if(mode==='merge'){
-        const localOnly=[...local.keys()].filter(id=>!remote.includes(id)&&!removedIds.has(id));
-        await cloudUpsert(localOnly);
-        if(gen!==generation)return false;
+      if(importList.length){
+        const localOnly=[...new Set(importList)].filter(id=>!remote.includes(id)&&!removedIds.has(id));
+        await cloudUpsert(localOnly,uid);
+        if(stale())return false;
         finalIds=[...new Set([...remote,...localOnly])];
       }
       const map=new Map();
       for(const id of finalIds)map.set(id,null); // 收藏只留 id，顯示以站上資料為準
-      for(const id of local.keys())if(removedIds.has(id))map.set(id,null);
       persistLocal(map); rerenderFavorites();
       syncState='synced'; renderAll(); return true;
     }catch(e){
-      if(gen!==generation)return false;
+      if(stale())return false;
       syncState='failed';
       notice=e.code==='session_expired'?t('登入已過期，請重新登入。'):errorText(e);
       noticeKind='error';
-      if(e.code==='session_expired'||e.status===401){ storeSession(null); syncState='idle'; }
+      if((e.code==='session_expired'||e.status===401)&&storeSession(null,issued)){
+        generation++; syncState='idle'; switchOwner('guest');
+      }
       renderAll(); return false;
     }
   }
@@ -173,19 +300,21 @@
   const originalToggle=window.toggleSaved;
   if(typeof originalToggle==='function'){
     window.toggleSaved=function(id){
-      if(!session||recovery)return originalToggle.apply(this,arguments);
+      if(!current())return;
+      if(!session||recovery){ const r=originalToggle.apply(this,arguments); return r; }
       let before=null;
       try{ before=localStorage.getItem(savedKey); }catch(_){}
       const had=saved.has(id);
       originalToggle.apply(this,arguments);
-      if(saved.has(id)===had)return; // 本機寫入失敗（原函數已 toast），不碰雲端
-      const gen=generation, nowHas=saved.has(id);
+      if(!current()||saved.has(id)===had)return; // 本機寫入失敗（原函數已 toast），不碰雲端
+      const gen=generation, uid=session.user.id, nowHas=saved.has(id);
+      if(activeOwner!==uid)return;
       syncState='syncing'; renderAll();
-      (nowHas?cloudUpsert([id]):cloudDelete(id)).then(()=>{
-        if(gen!==generation)return;
+      enqueueFav(()=>current()&&gen===generation&&(nowHas?cloudUpsert([id],uid):cloudDelete(id,uid))).then(()=>{
+        if(gen!==generation||!current()||session?.user?.id!==uid)return;
         syncState='synced'; renderAll();
       }).catch(e=>{
-        if(gen!==generation)return;
+        if(gen!==generation||!current()||session?.user?.id!==uid||activeOwner!==uid)return;
         try{ before===null?localStorage.removeItem(savedKey):localStorage.setItem(savedKey,before);
              saved=readSaved(); }catch(_){}
         rerenderFavorites(id);
@@ -198,6 +327,7 @@
   // 「無法解析的收藏項目」移除鈕原本直寫本機；登入時改走 toggleSaved 才會刪雲端。
   document.addEventListener('click',e=>{
     const rem=e.target.closest?.('[data-remove-saved]');
+    if(rem&&!current()){ e.stopImmediatePropagation(); return; }
     if(rem&&session&&saved.has(rem.dataset.removeSaved)){
       e.preventDefault(); e.stopPropagation(); window.toggleSaved(rem.dataset.removeSaved);
     }
@@ -206,14 +336,19 @@
 
   /* FanHub 圖片：Storage fan-spots，自己資料夾 {uid}/{uuid}.jpg。bucket 未建如實 throw。 */
   async function uploadFanImage(blob){
+    requireCurrent();
     if(!session)throw Object.assign(new Error('no session'),{code:'session_expired'});
+    const gen=generation;
+    const check=()=>requireCurrent(gen);
     if(session.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)await refreshSession();
     const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2));
+    check();
     const path=session.user.id+'/'+id+'.jpg';
     let res;
     try{ res=await fetch(SUPABASE_URL+'/storage/v1/object/fan-spots/'+path,{method:'POST',cache:'no-store',
       headers:{apikey:PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob}); }
     catch(_){ const e=new Error('network'); e.code='network'; throw e; }
+    check();
     if(!res.ok){
       const text=await res.text().catch(()=>''); let d=null; try{d=JSON.parse(text);}catch(_){}
       const e=new Error('http '+res.status); e.status=res.status; e.code=d?.error||d?.code||'';
@@ -224,13 +359,18 @@
   /* 頭像：avatars bucket，自己資料夾，時間戳檔名（不靠覆寫 policy）。回路徑（profiles.avatar_path
      守衛要求 avatars/<uid>/…）＋公開 URL。 */
   async function uploadAvatar(blob){
+    requireCurrent();
     if(!session)throw Object.assign(new Error('no session'),{code:'session_expired'});
+    const gen=generation;
+    const check=()=>requireCurrent(gen);
     if(session.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)await refreshSession();
+    check();
     const path=session.user.id+'/avatar-'+Date.now()+'.jpg';
     let res;
     try{ res=await fetch(SUPABASE_URL+'/storage/v1/object/avatars/'+path,{method:'POST',cache:'no-store',
       headers:{apikey:PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob}); }
     catch(_){ const e=new Error('network'); e.code='network'; throw e; }
+    check();
     if(!res.ok){
       const text=await res.text().catch(()=>''); let d=null; try{d=JSON.parse(text);}catch(_){}
       const e=new Error('http '+res.status); e.status=res.status; e.code=d?.error||d?.code||'';
@@ -241,15 +381,34 @@
 
   /* ---------- Auth 動作 ---------- */
   async function signIn(email,password){
+    requireCurrent();
+    const gen=generation;
     const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    requireCurrent(gen);
     await finishLogin(data);
+  }
+  async function activateSession(s){
+    generation++; recovery=false; storeSession(s);
+    let guestIds=[];
+    try{ guestIds=(readBucket('guest')||[]).filter(x=>typeof x==='string'); }catch(_){}
+    switchOwner(s.user.id);
+    let importIds=[];
+    if(guestIds.length&&typeof window.confirm==='function'&&
+       window.confirm(t('要把此裝置上的訪客收藏匯入這個帳號嗎？取消則訪客收藏保持獨立，不會上傳。'))){
+      importIds=guestIds;
+    }
+    const gen=generation;
+    const ok=await syncFavorites('merge',importIds);
+    if(gen!==generation||!current())return false;
+    if(ok&&importIds.length){ try{ localStorage.setItem(bucketKey('guest'),'[]'); }catch(_){} }
+    emitAuth('merge');
+    return ok;
   }
   async function finishLogin(data){
     const s=sessionFrom(data);
     if(!s)throw new Error('bad session shape');
     otpEmail=''; resendAt=0;
-    generation++; recovery=false; storeSession(s);
-    const ok=await syncFavorites('merge'); emitAuth('merge');
+    const ok=await activateSession(s);
     if(ok){ notice=t('登入成功，收藏已同步。'); noticeKind='ok'; renderAll(); }
   }
   let otpEmail='', resendAt=0, countdown;
@@ -264,7 +423,10 @@
     document.getElementById('cloudCode').focus();
   }
   async function verifyOtp(token){
+    requireCurrent();
+    const gen=generation;
     const data=await request('/auth/v1/verify',{method:'POST',body:{email:otpEmail,token,type:'email'}});
+    requireCurrent(gen);
     await finishLogin(data);
   }
   function tickResend(){
@@ -281,17 +443,21 @@
     notice=t('重設密碼信已寄出（若郵箱有帳號）。請點信中連結設定新密碼。'); noticeKind='ok';
   }
   async function signOut(){
+    if(!current())return;
     const token=session?.access_token;
     generation++; recovery=false; storeSession(null); syncState='idle';
-    notice=t('已登出。收藏仍留在此裝置；雲端收藏沒有刪。'); noticeKind='ok'; renderAll(); emitAuth('out');
+    switchOwner('guest'); // A 的收藏留在 A 桶，畫面回到訪客收藏
+    notice=t('已登出。此帳號收藏已收起，畫面回到訪客收藏；雲端收藏沒有刪。'); noticeKind='ok'; renderAll(); emitAuth('out');
     if(token){ try{ await request('/auth/v1/logout',{method:'POST',bearer:token}); }catch(_){ /* 本機已登出，遠端撤銷未確認不謊稱 */ } }
   }
   async function updatePassword(password){
+    const gen=generation;
     await authed('/auth/v1/user',{method:'PUT',body:{password}});
+    requireCurrent(gen);
     if(!recovery){
       notice=t('密碼已更新。'); noticeKind='ok'; return;
     }
-    generation++; recovery=false; storeSession(null); syncState='idle';
+    generation++; recovery=false; storeSession(null); syncState='idle'; switchOwner('guest');
     notice=t('密碼已更新，請用新密碼登入。'); noticeKind='ok'; emitAuth('out');
   }
 
@@ -348,7 +514,7 @@
     try{
       busy=true; renderAll();
       if(action==='signout')await signOut();
-      else if(action==='retry')await syncFavorites('merge');
+      else if(action==='retry')await syncFavorites('cloud');
     }catch(e){ notice=e.plain||errorText(e); noticeKind='error'; }
     finally{ busy=false; renderAll(); }
   }
@@ -576,18 +742,20 @@
     }
     const token=p.get('access_token'); if(!token)return false;
     try{
+      const gen=generation;
       const user=await request('/auth/v1/user',{bearer:token});
+      requireCurrent(gen);
       if(!user?.id)throw new Error('bad user');
-      generation++;
-      storeSession({access_token:token,refresh_token:p.get('refresh_token')||'',
+      const s={access_token:token,refresh_token:p.get('refresh_token')||'',
         expires_at:Number(p.get('expires_at'))||Math.floor(Date.now()/1000)+(Number(p.get('expires_in'))||3600),
-        user:{id:String(user.id),email:String(user.email||'')}});
-      recovery=p.get('type')==='recovery';
-      if(recovery){ renderAll(); openAccountLayer(); }
-      else {
+        user:{id:String(user.id),email:String(user.email||'')}};
+      if(p.get('type')==='recovery'){
+        generation++; storeSession(s); recovery=true; switchOwner(s.user.id);
+        renderAll(); openAccountLayer();
+      } else {
         const fromOAuth=p.has('provider_token')||!p.get('type');
         notice=t(fromOAuth?'已登入，收藏已同步。':'郵箱已確認，已登入。');
-        noticeKind='ok'; await syncFavorites('merge'); emitAuth('merge');
+        noticeKind='ok'; await activateSession(s);
       }
     }catch(e){ notice=errorText(e); noticeKind='error'; }
     return true;
@@ -598,7 +766,21 @@
       openPassword();
     });
     function openPassword(){ layerMode='set'; renderLayer(); showLayer(); }
-    session=loadSession(); renderAll();
+    try{ epoch=localStorage.getItem(epochKey); }catch(_){lockTab();return;}
+    session=loadSession(); ready=true;
+    if(!current())return;
+    watchOwner();
+    // Preserve ambiguous signed-in legacy data outside all buckets.
+    try{
+      const raw=localStorage.getItem(legacyKey);
+      if(!session&&raw!==null&&readBucket('guest')===null){
+        readSaved(legacyKey); // validate before migration
+        localStorage.setItem(bucketKey('guest'),raw);
+      }else if(readBucket('guest')===null)localStorage.setItem(bucketKey('guest'),'[]');
+    }catch(_){}
+
+    switchOwner(session?session.user.id:'guest');
+    renderAll();
     if(await consumeHash()){
       renderAll();
       if(noticeKind==='error'){ openAccountLayer(); layerNotice(t('確認或重設連結已失效，請重新寄一封。'),'error'); }
@@ -609,8 +791,8 @@
       await new Promise(r=>setTimeout(r,250)); // 等活動載入，雲端獨有收藏才有快照
     await syncFavorites('cloud'); if(session)emitAuth('cloud');
   }
-  window.ChasingCloud={renderAccount:renderAll,session:()=>session,authed,request,errorText,uploadFanImage,uploadAvatar,url:SUPABASE_URL,openAuth,openAccountLayer,signOut,signInWithGoogle,
-    _test:{errorText,sessionFrom,googleOAuthUrl,get session(){return session;},get syncState(){return syncState;}}};
+  window.ChasingCloud={renderAccount:renderAll,current,session:()=>current()?session:null,authed,request,errorText,uploadFanImage,uploadAvatar,url:SUPABASE_URL,openAuth,openAccountLayer,signOut,signInWithGoogle,
+    _test:{errorText,sessionFrom,googleOAuthUrl,signIn,signOut,syncFavorites,switchOwner,get activeOwner(){return activeOwner;},get session(){return session;},get syncState(){return syncState;}}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
   else init();
 })();
