@@ -50,7 +50,7 @@
     return out;
   }
   function fanSpotEventDates(ev){
-    // 前端 legacy 形狀：ev.date ＋ sessions[].date（aespa 四場靠這條；legacy session 無 sessionId）
+    // 前端 legacy 形狀：ev.date ＋ sessions[].date（多日活動靠這條；legacy session 無 sessionId）
     const dates=[ev&&ev.date,...((ev&&Array.isArray(ev.sessions))?ev.sessions.map(s=>s&&s.date):[])]
       .filter(fanSpotDateOk);
     return [...new Set(dates)].sort();
