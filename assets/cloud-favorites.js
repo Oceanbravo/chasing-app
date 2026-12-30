@@ -45,7 +45,20 @@
   // Keep the current tab pinned. Never reinterpret a stale action as B or guest.
   const epochKey=SESSION_KEY+':epoch';
   let epoch=null, locked=false, ready=false;
+  let channel,watch;
+  try{
+    channel=new BroadcastChannel('chasing-auth-change-v1');
+    // No identity or tokens on the channel. Always check authoritative storage.
+    channel.onmessage=()=>current();
+  }catch(_){ /* storage and visible-tab checks remain */ }
+  function watchOwner(){
+    clearTimeout(watch);
+    if(!locked&&session&&document.visibilityState==='visible'){
+      watch=setTimeout(()=>{if(current())watchOwner();},500);
+    }
+  }
   function lockTab(){
+    clearTimeout(watch);
     if(locked)return false;
     locked=true; generation++; session=null; recovery=false; authCallback=null;
     activeOwner=null; saved=new Map(); savedKey=null; syncState='idle';
@@ -64,7 +77,9 @@
     if(!ready)return true;
     try{
       const disk=loadSession();
-      if(localStorage.getItem(epochKey)!==epoch||disk?.user.id!==session?.user.id)return lockTab();
+      // A pending logout marker outranks any credentials left behind on disk.
+      if((disk&&epoch?.startsWith('out:'))||
+         localStorage.getItem(epochKey)!==epoch||disk?.user.id!==session?.user.id)return lockTab();
       // Same owner, same epoch: follow a sibling's token rotation.
       session=disk;
       return true;
@@ -77,19 +92,38 @@
     if(e.key===null||e.key===SESSION_KEY||e.key===epochKey)current();
   });
   for(const event of ['pageshow','focus'])window.addEventListener?.(event,current);
-  document.addEventListener('visibilitychange',current);
-  function storeSession(s){
+  document.addEventListener('visibilitychange',()=>{if(current())watchOwner();});
+  function storeSession(s,expected){
     requireCurrent();
+    if(expected&&!sameCredentials(expected))return false;
+    const nonce=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random();
     try{
-      // Detect logout/relogin even if a suspended tab misses both storage events.
-      if(!s||s.user.id!==session?.user.id){
-        epoch=crypto.randomUUID?.()||Date.now()+'-'+Math.random();
-        localStorage.setItem(epochKey,epoch);
+      if(!s){
+        // Independent operations: quota/security failure on one must not skip the other.
+        const marker='out:'+nonce();
+        try{localStorage.setItem(epochKey,marker);epoch=marker;}catch(_){}
+        try{localStorage.removeItem(SESSION_KEY);}catch(_){
+          localStorage.setItem(SESSION_KEY,'null');
+        }
+        const residual=localStorage.getItem(SESSION_KEY);
+        if(residual!==null&&residual!=='null')
+          throw Error('logout storage unavailable');
+      }else{
+        if(s.user.id!==session?.user.id){
+          epoch=nonce();
+          localStorage.setItem(epochKey,epoch);
+        }
+        localStorage.setItem(SESSION_KEY,JSON.stringify(s));
       }
-      if(s)localStorage.setItem(SESSION_KEY,JSON.stringify(s));
-      else localStorage.removeItem(SESSION_KEY);
       session=s;
+      watchOwner();
+      return true;
     }catch(e){lockTab();throw e;}
+    finally{try{channel?.postMessage('recheck');}catch(_){}}
+  }
+  function sameCredentials(issued){
+    return session?.user.id===issued.user.id&&session.access_token===issued.access_token&&
+      session.refresh_token===issued.refresh_token&&session.expires_at===issued.expires_at;
   }
   function sessionFrom(data){
     if(!data||typeof data.access_token!=='string'||typeof data.refresh_token!=='string'||!data.user?.id)return null;
@@ -143,14 +177,23 @@
   async function refreshSession(){
     if(!session?.refresh_token)throw Object.assign(new Error('no session'),{code:'session_expired'});
     const gen=generation;
-    const previous=session.refresh_token;
-    const data=await request('/auth/v1/token?grant_type=refresh_token',
-      {method:'POST',body:{refresh_token:session.refresh_token}});
+    const issued=session;
+    let data;
+    try{
+      data=await request('/auth/v1/token?grant_type=refresh_token',
+        {method:'POST',body:{refresh_token:issued.refresh_token}});
+    }catch(e){
+      requireCurrent(gen);
+      // The same owner rotated credentials while the old refresh was in flight.
+      if(!sameCredentials(issued))return session;
+      throw e;
+    }
+    requireCurrent(gen);
+    if(!sameCredentials(issued))return session;
     const next=sessionFrom(data);
-    if(!next)throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
-    if(gen!==generation||!current()||session?.user?.id!==next.user.id)throw Object.assign(new Error('session changed'),{code:'session_expired'});
-    if(previous!==session.refresh_token)return session;
-    storeSession(next); return next;
+    if(!next||next.user.id!==issued.user.id)
+      throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
+    storeSession(next,issued); return session;
   }
   async function authed(path,opts={}){
     requireCurrent();
@@ -159,10 +202,11 @@
     const check=()=>requireCurrent(gen);
     if(session.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)await refreshSession();
     check();
+    const issued=session;
     try{ const result=await request(path,{...opts,bearer:session.access_token}); check(); return result; }
     catch(e){
       if(e.status!==401)throw e;
-      check(); await refreshSession(); check(); // 只重試一次
+      check(); if(sameCredentials(issued))await refreshSession(); check(); // 只重試一次
       const result=await request(path,{...opts,bearer:session.access_token}); check(); return result;
     }
   }
@@ -207,6 +251,7 @@
   async function syncFavoritesInner(mode,importIds){
     const gen=generation, uid=session?.user?.id;
     if(!uid||activeOwner!==uid)return false;
+    const issued=session;
     const stale=()=>!current()||gen!==generation||session?.user?.id!==uid||activeOwner!==uid;
     syncState='syncing'; renderAll();
     try{
@@ -244,7 +289,9 @@
       syncState='failed';
       notice=e.code==='session_expired'?t('登入已過期，請重新登入。'):errorText(e);
       noticeKind='error';
-      if(e.code==='session_expired'||e.status===401){ generation++; storeSession(null); syncState='idle'; switchOwner('guest'); }
+      if((e.code==='session_expired'||e.status===401)&&storeSession(null,issued)){
+        generation++; syncState='idle'; switchOwner('guest');
+      }
       renderAll(); return false;
     }
   }
@@ -722,6 +769,7 @@
     try{ epoch=localStorage.getItem(epochKey); }catch(_){lockTab();return;}
     session=loadSession(); ready=true;
     if(!current())return;
+    watchOwner();
     // Preserve ambiguous signed-in legacy data outside all buckets.
     try{
       const raw=localStorage.getItem(legacyKey);

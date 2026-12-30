@@ -43,6 +43,8 @@ function makeEnv({confirmAnswer=false,cloud={},preset={}}={}){
       localStorage.setItem(sandbox.savedKey,JSON.stringify([...m.keys()])); sandbox.saved=m; }};
   sandbox.window=sandbox; sandbox.window.confirm=()=>confirmAnswer;
   sandbox.window.dispatchEvent=()=>true; sandbox.window.ChasingLocale={t:k=>k};
+  sandbox.document.body={style:{setProperty(){}}};
+  sandbox.document.documentElement={append(){}};
   vm.createContext(sandbox); vm.runInContext(src,sandbox);
   return {sandbox,store,calls,cloud,api:sandbox.window.ChasingCloud._test,
     savedIds:()=>JSON.parse(store.get(sandbox.savedKey)||'[]'),
@@ -168,5 +170,44 @@ function mockLock(e){
   e.store.set(sessionKey+':epoch','another-login');
   e.sandbox.toggleSaved('blocked');await tick();
   t('missed logout and relogin to same uid invalidates old epoch',!e.api.session&&!e.cloud.A.includes('blocked'));
+}
+// Logout must tolerate a failed marker or deletion independently.
+for(const fault of ['epoch','remove','bothSessionOps']){
+  const a=makeEnv({cloud:{A:['private']}});mockLock(a);await tick();
+  await a.api.signIn('A@x.test','pw');
+  const storage=a.sandbox.localStorage, write=storage.setItem;
+  storage.setItem=(key,value)=>{
+    if((fault==='epoch'&&key===sessionKey+':epoch')||
+       (fault==='bothSessionOps'&&key===sessionKey))throw Error('blocked');
+    write(key,value);
+  };
+  if(fault!=='epoch')storage.removeItem=()=>{throw Error('blocked');};
+  await a.api.signOut().catch(()=>{});
+  const b=makeEnv({preset:Object.fromEntries(a.store),cloud:a.cloud});
+  await tick();
+  t(fault+' cannot restore on reload',!b.api.session&&!b.sandbox.saved.has('private')&&!b.calls.length);
+  if(fault==='bothSessionOps'){
+    t('marker blocks residual credentials',a.store.has(sessionKey)&&b.sandbox.document.body.inert);
+  }else{
+    t(fault+' still attempts logout',a.calls.some(c=>c.url.endsWith('/logout')));
+  }
+}
+{
+  const a=makeEnv({cloud:{A:['private']}});await tick();
+  await a.api.signIn('A@x.test','pw');
+  const original=a.sandbox.fetch;
+  let resume;
+  a.sandbox.fetch=async(url,opts)=>{
+    const denied={ok:false,status:401,text:async()=>'{}'};
+    if(url.includes('grant_type=refresh_token'))return new Promise(resolve=>{resume=()=>resolve(denied);});
+    if(opts.headers.Authorization==='Bearer tok-A')return denied;
+    return original(url,opts);
+  };
+  const pending=a.api.syncFavorites('cloud');await tick();
+  a.store.set(sessionKey,JSON.stringify({...a.api.session,access_token:'rotated',refresh_token:'next'}));
+  resume();await pending;
+  a.sandbox.toggleSaved('after');await tick();
+  t('old refresh failure preserves rotated session and owner',
+    a.api.session?.access_token==='rotated'&&a.cloud.A.includes('after')&&!a.bucket('guest').length);
 }
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
