@@ -4,8 +4,8 @@ const text=(id,value)=>{$(id).textContent=value;};
 const cities={HK:'香港',SEL:'首爾'};
 let nextId=0,geoGeneration=0;
 function placeLabel(city,place){return cities[city]+' · '+place;}
-const flags={ARRIVAL_UNKNOWN:'跨城到達時間未知',DEPARTURE_UNKNOWN:'跨城離開時間未知',ARRIVAL_AFTER_EVENT_OR_WRONG_CITY:'到達錨點與活動不相容',DEPARTURE_BEFORE_EVENT_END_OR_UNKNOWN:'離開時間與活動結束不相容或未知',CUSTOM_BEFORE_ARRIVAL:'事項在到達前',CUSTOM_AFTER_DEPARTURE_OR_UNKNOWN:'事項超出離開時間或結束未知'};
-const formatFlag=s=>{const [k,id]=s.split(':');return flags[k]||(({TIME_CONFLICT:'時間衝突',PREVIOUS_END_UNKNOWN:'上個事項結束時間未知',ROUTE_UNKNOWN:'交通資料未知'})[k]||k)+(id?'（'+id+'）':'');};
+const flags={ARRIVAL_UNKNOWN:'跨城到達時間未知',DEPARTURE_UNKNOWN:'跨城離開時間未知',ARRIVAL_AFTER_EVENT_OR_WRONG_CITY:'到達錨點與活動不相容',DEPARTURE_BEFORE_EVENT_END_OR_UNKNOWN:'離開時間與活動結束不相容或未知',CUSTOM_BEFORE_ARRIVAL:'事項在到達前',CUSTOM_AFTER_DEPARTURE_OR_UNKNOWN:'事項超出離開時間或結束未知',RETURN_AFTER_DEPARTURE:'回程抵達超出跨城離開時間'};
+const formatFlag=s=>{const [k,id]=s.split(':');return flags[k]||(({TIME_CONFLICT:'時間衝突',PREVIOUS_END_UNKNOWN:'上個事項結束時間未知',ROUTE_UNKNOWN:'交通資料未知',TRIP_WINDOW_CONFLICT:'事項超出行程時間範圍',UPSTREAM_UNRESOLVED:'前置行程未確認或有衝突'})[k]||k)+(id?'（'+id+'）':'');};
 function changed(){ $('output').hidden=true; text('error',''); }
 $('planner').addEventListener('input',changed);
 $('planner').addEventListener('change',changed);
@@ -71,9 +71,11 @@ function render(p){
    li.append(title,line,detail);$('timeline').append(li);
  });
  const b=p.back;
- text('back','回程至 '+placeLabel(b.to.city,b.to.place)+'｜'+statusLabel[b.status]+'｜預計抵達 '+showTime(b.arrival,b.to.city)+'｜自訂時限 '+({NOT_SET:'未設定',UNKNOWN:'無法判斷',WITHIN_USER_LIMIT:'時限內（依所選資料）',AFTER_USER_LIMIT:'超過自訂時限'}[b.returnCheck]));
+ const backReason={PREREQUISITE_CONFLICT:'前置行程有時間衝突',PREREQUISITE_END_UNKNOWN:'前置事項結束時間未知',PREREQUISITE_ROUTE_UNKNOWN:'前置交通路線未知',TRIP_RETURN_OUTSIDE_WINDOW:'回程超出跨城離開時間'}[b.route.reason];
+ text('back','回程至 '+placeLabel(b.to.city,b.to.place)+'｜'+statusLabel[b.status]+'｜預計抵達 '+showTime(b.arrival,b.to.city)+'｜自訂時限 '+({NOT_SET:'未設定',UNKNOWN:'無法判斷',WITHIN_USER_LIMIT:'時限內（依所選資料）',AFTER_USER_LIMIT:'超過自訂時限'}[b.returnCheck])+(backReason?'｜'+backReason:''));
  text('official','官方末班：未知；末班提醒已停用。自訂時限與合成出發提示不是官方時刻表，亦未發送系統通知。');
  text('lodging',p.staySuggestions.length?p.staySuggestions.map(x=>x.area+'（'+x.reason+'，非真實推薦）').join('；'):'缺少已驗證的住宿區域交通證據，不推薦真實區域。');
  $('output').hidden=false;
 }
 $('planner').addEventListener('submit',e=>{e.preventDefault();changed();try{render(plan(input(),val('source')==='synthetic'?syntheticProvider:unknownProvider));}catch(err){text('error','無法規劃：'+err.message);}});
+

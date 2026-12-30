@@ -81,7 +81,7 @@ export function plan(input, provider=unknownProvider) {
     if(dep&&items.some(x=>x.type==='custom'&&(x.end===null||x.end>dep.start)))warnings.push('CUSTOM_AFTER_DEPARTURE_OR_UNKNOWN');
   }
   const origin={place:input.origin.place.trim(),city:input.origin.city};
-  let prev=null;
+  let prev=null,chainBlock=null;
   for(const a of items){
     const from=prev?point(prev):origin;
     const deadline=a.start-(a.type==='event'?input.buffer:0);
@@ -90,18 +90,39 @@ export function plan(input, provider=unknownProvider) {
     const conflict=prev!==null&&prev.end!==null&&(
       prev.end>deadline || (leave!==null&&prev.end>leave));
     const blocked=prev!==null&&prev.end===null;
+    // An explicit arrival is a user-supplied local starting anchor, not a claim
+    // that the unknown inbound cross-city transport is feasible.
+    const independentArrival=a.type==='arrival'&&prev===null&&a.city===event.city;
+    const outsideWindow=input.mode==='trip'&&(
+      (a.type!=='arrival'&&arr&&(a.start<arr.start||arr.city!==event.city)) ||
+      (a.type!=='departure'&&dep&&(a.start>=dep.start||(a.end!==null&&a.end>dep.start)||dep.city!==event.city))
+    );
+    const upstream=chainBlock;
     if(conflict)warnings.push('TIME_CONFLICT:'+a.id);
     if(blocked)warnings.push('PREVIOUS_END_UNKNOWN:'+a.id);
     if(r.status==='UNKNOWN')warnings.push('ROUTE_UNKNOWN:'+a.id);
-    legs.push({toId:a.id,from,to:point(a),deadline,leave:blocked||conflict?null:leave,
-      status:blocked?'UNKNOWN':conflict?'CONFLICT':r.status,route:r,
+    if(outsideWindow)warnings.push('TRIP_WINDOW_CONFLICT:'+a.id);
+    if(upstream)warnings.push('UPSTREAM_UNRESOLVED:'+a.id);
+    const hold=outsideWindow||conflict||blocked||upstream!==null;
+    const status=outsideWindow||conflict?'CONFLICT':blocked||upstream?'UNKNOWN':r.status;
+    legs.push({toId:a.id,from,to:point(a),deadline,leave:hold?null:leave,
+      status,route:r,
       // Local timeline cue only, not an OS notification. No service claim.
-      cue:!blocked&&!conflict&&leave!==null?{at:leave,status:r.status}:null});
+      cue:!hold&&leave!==null?{at:leave,status:r.status}:null});
+    if(!chainBlock){
+      if(outsideWindow||conflict)chainBlock='PREREQUISITE_CONFLICT';
+      else if(blocked||a.end===null)chainBlock='PREREQUISITE_END_UNKNOWN';
+      else if(r.status==='UNKNOWN'&&!independentArrival)chainBlock='PREREQUISITE_ROUTE_UNKNOWN';
+    }
     prev=a;
   }
   const last=items.filter(x=>x.type!=='departure').at(-1);
   const back=input.stay&&isText(input.stay.place)?{place:input.stay.place.trim(),city:input.city}:origin;
-  const ret=last.end===null?unknown('END_UNKNOWN'):route(provider,{from:point(last),to:back,departAfter:last.end,arriveBy:null,preference:input.preference});
+  let ret=chainBlock?unknown(chainBlock):last.end===null?unknown('END_UNKNOWN'):route(provider,{from:point(last),to:back,departAfter:last.end,arriveBy:null,preference:input.preference});
+  if(dep&&ret.minutes!==null&&last.end+ret.minutes>dep.start){
+    warnings.push('RETURN_AFTER_DEPARTURE');
+    ret=unknown('TRIP_RETURN_OUTSIDE_WINDOW');
+  }
   const returnArrival=ret.minutes===null||last.end===null?null:last.end+ret.minutes;
   const userLimit=input.returnLimit?localMinute(input.returnLimit,input.city):null;
   const returnCheck=userLimit===null?'NOT_SET':returnArrival===null?'UNKNOWN':returnArrival<=userLimit?'WITHIN_USER_LIMIT':'AFTER_USER_LIMIT';
@@ -112,3 +133,4 @@ export function plan(input, provider=unknownProvider) {
       reason:'OFFICIAL_LAST_SERVICE_UNKNOWN'},
     staySuggestions,sourceMode:provider===syntheticProvider?'SYNTHETIC':'UNKNOWN'};
 }
+
