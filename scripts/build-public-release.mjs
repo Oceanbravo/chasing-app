@@ -17,11 +17,11 @@
 //    case conflicts, archives, hidden segments, state.json and server-side
 //    file types all abort.
 //  * Transactional output: files are copied to a unique staging directory
-//    next to the target, fully verified there (exact set + hashes), and only
-//    then rename-swapped into place. Any failure/interruption removes the
-//    staging dir and quarantines any previous output away from the
-//    consumable path, so a failed build never leaves a partial dist and a
-//    stale success can never masquerade as this build. A status file outside
+//    next to the target, fully verified there (exact set + hashes), and activated
+//    with their checksums by one atomic directory-link replacement. Caught
+//    errors quarantine the old output. After abrupt termination, consumers
+//    must check the build ID and success status before taking a snapshot.
+//    Only the private output parent uses links. A status file outside
 //    the public root records building/blocked/failed/success + build id.
 //  * publication-manifest.json and SHA256SUMS are generated OUTSIDE the
 //    public root (siblings of dist/public) per the allowlist
@@ -48,8 +48,15 @@ const allowlistPath = path.resolve(opt('--allowlist', path.join(root, 'config/pu
 const out = path.resolve(opt('--out', path.join(root, 'dist/public')));
 const outParent = path.dirname(out);
 const buildId = `${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
-const staging = path.join(outParent, `.${path.basename(out)}.staging-${buildId}`);
-const statusPath = path.join(outParent, `.${path.basename(out)}.build-status.json`);
+const outputName = path.basename(out);
+const stagingRoot = path.join(outParent, `.${outputName}.staging-${buildId}`);
+const staging = path.join(stagingRoot, 'files');
+const release = path.join(outParent, `.${outputName}.release-${buildId}`);
+const current = path.join(outParent, `.${outputName}.current`);
+const next = current + '-' + buildId;
+const claim = path.join(outParent, '.publication-writer-' + buildId);
+const statusPath = path.join(outParent, `.${outputName}.build-status.json`);
+let previousRelease = null;
 const manifestPath = path.join(outParent, 'publication-manifest.json');
 const sumsPath = path.join(outParent, 'SHA256SUMS');
 
@@ -65,25 +72,65 @@ const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 
 function writeStatus(state, extra = {}) {
-  try {
-    fs.mkdirSync(outParent, { recursive: true });
-    fs.writeFileSync(statusPath, JSON.stringify({ build_id: buildId, state, at: new Date().toISOString(), ...extra }, null, 2) + '\n');
-  } catch { /* status is evidence, never a reason to publish */ }
+  const temp = statusPath + '-' + buildId;
+  const record = { build_id: buildId, state, at: new Date().toISOString(), previous_release: previousRelease, ...extra };
+  fs.writeFileSync(temp, JSON.stringify(record, null, 2) + '\n', { flag: 'wx' });
+  fs.renameSync(temp, statusPath);
 }
 
-// On any non-success exit: drop staging, quarantine previous output away from
-// the consumable path (preserved for inspection/rollback, not servable).
-function quarantine(reason) {
-  try { fs.rmSync(staging, { recursive: true, force: true }); } catch {}
-  let quarantined = null;
-  try {
-    if (fs.existsSync(out)) {
-      quarantined = path.join(outParent, `${path.basename(out)}.quarantine-${buildId}`);
-      fs.renameSync(out, quarantined);
+// A directory has one pair of metadata files. Advertise our unique claim
+// before checking peers, so concurrent builds cannot both enter the swap.
+function claimOutput() {
+  fs.mkdirSync(outParent, { recursive: true });
+  fs.writeFileSync(claim, '', { flag: 'wx' });
+  for (const name of fs.readdirSync(outParent)) {
+    const match = /^\.publication-writer-(\d+)-[0-9a-f]{12}$/.exec(name);
+    if (!match || name === path.basename(claim)) continue;
+    try {
+      process.kill(Number(match[1]), 0);
+    } catch (e) {
+      if (e.code !== 'ESRCH') throw e;
+      fs.rmSync(path.join(outParent, name), { force: true });
+      continue;
     }
-  } catch {}
-  writeStatus(reason === 'blocked' ? 'blocked' : 'failed', { quarantined: quarantined ? path.basename(quarantined) : null });
-  return quarantined;
+    throw new Error('another publication build is using this output directory');
+  }
+}
+
+function alias(file, member) {
+  const target = path.join(path.basename(current), member);
+  if (fs.lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink() &&
+      fs.readlinkSync(file) === target) return;
+  const temp = file + '.link-' + buildId;
+  fs.symlinkSync(target, temp, member === 'files' ? 'dir' : 'file');
+  fs.renameSync(temp, file);
+}
+
+// Pin the quarantine directly to the old generation, never through "current".
+function detachOutput() {
+  const old = fs.lstatSync(out, { throwIfNoEntry: false });
+  if (!old) return null;
+  const q = path.join(outParent, `${outputName}.quarantine-${buildId}`);
+  if (old.isSymbolicLink() && fs.readlinkSync(out) === path.join(path.basename(current), 'files')) {
+    if (!fs.existsSync(out)) {
+      fs.unlinkSync(out);
+      return null;
+    }
+    fs.symlinkSync(path.join(fs.readlinkSync(current), 'files'), q, 'dir');
+    fs.unlinkSync(current);
+    fs.unlinkSync(out);
+  } else {
+    fs.renameSync(out, q);
+  }
+  return q;
+}
+
+function quarantine(reason) {
+  fs.rmSync(stagingRoot, { recursive: true, force: true });
+  fs.rmSync(next, { force: true });
+  const q = detachOutput();
+  writeStatus(reason, { quarantined: q && path.basename(q) });
+  return q;
 }
 class BuildError extends Error { constructor(msg, code = 1) { super(msg); this.code = code; } }
 const fail = (msg) => { throw new BuildError(msg, 1); };
@@ -359,13 +406,10 @@ function updatePins(allow, closure) {
 }
 
 function build(allow) {
-  writeStatus('building');
-  // Clean stale staging dirs from interrupted earlier builds (never consumable).
-  if (fs.existsSync(outParent)) {
-    for (const name of fs.readdirSync(outParent)) {
-      if (name.startsWith(`.${path.basename(out)}.staging-`)) {
-        fs.rmSync(path.join(outParent, name), { recursive: true, force: true });
-      }
+  // No other writer is active. Recover unfinished copies, never releases.
+  for (const name of fs.readdirSync(outParent)) {
+    if (name.startsWith(`.${outputName}.staging-`)) {
+      fs.rmSync(path.join(outParent, name), { recursive: true, force: true });
     }
   }
   fs.mkdirSync(staging, { recursive: true });
@@ -397,23 +441,28 @@ function build(allow) {
   const want = manifest.map((m) => m.path).sort();
   if (JSON.stringify(staged.sort()) !== JSON.stringify(want)) fail('staging set != approved set');
 
-  // Manifest + sums outside the public root, deterministic.
-  fs.writeFileSync(manifestPath, JSON.stringify({ files: manifest }, null, 2) + '\n');
-  fs.writeFileSync(sumsPath, manifest.map((m) => `${m.sha256}  ${m.path}`).join('\n') + '\n');
+  // Keep each verified generation self-contained. A killed process can
+  // leave a complete but uncommitted generation, never mixed A/B metadata.
+  fs.writeFileSync(path.join(stagingRoot, 'publication-manifest.json'), JSON.stringify({ files: manifest }, null, 2) + '\n');
+  fs.writeFileSync(path.join(stagingRoot, 'SHA256SUMS'), manifest.map((m) => `${m.sha256}  ${m.path}`).join('\n') + '\n');
+  fs.renameSync(stagingRoot, release);
+  fs.symlinkSync(path.basename(release), next, 'dir');
 
-  // Atomic swap: old -> quarantine, staging -> out, then drop old.
-  let oldQuarantine = null;
-  if (fs.existsSync(out)) {
-    oldQuarantine = path.join(outParent, `${path.basename(out)}.quarantine-${buildId}`);
-    fs.renameSync(out, oldQuarantine);
+  // Preserve a legacy, real output directory on first conversion.
+  const old = fs.lstatSync(out, { throwIfNoEntry: false });
+  if (old && !old.isSymbolicLink()) {
+    const archive = detachOutput();
+    for (const name of [manifestPath, sumsPath]) {
+      if (fs.lstatSync(name, { throwIfNoEntry: false })?.isFile()) {
+        fs.renameSync(name, archive + '.' + path.basename(name));
+      }
+    }
   }
-  try { fs.renameSync(staging, out); }
-  catch (e) {
-    if (oldQuarantine && !fs.existsSync(out)) fs.renameSync(oldQuarantine, out);
-    throw e;
-  }
-  if (oldQuarantine) fs.rmSync(oldQuarantine, { recursive: true, force: true });
-  writeStatus('success', { files: manifest.length });
+  alias(manifestPath, 'publication-manifest.json');
+  alias(sumsPath, 'SHA256SUMS');
+  alias(out, 'files');
+  fs.renameSync(next, current);
+  writeStatus('success', { files: manifest.length, release: path.basename(release) });
   console.log(`OK built ${manifest.length} approved files to ${rel(out) || out} (manifest+sums outside public root)`);
 }
 
@@ -433,13 +482,31 @@ function main() {
   build(allow);
 }
 
-try { main(); }
-catch (e) {
+const producing = !args.includes('--print-closure') && !args.includes('--update-pins');
+let ownsOutput = false;
+try {
+  if (producing) {
+    claimOutput();
+    ownsOutput = true;
+    if (fs.existsSync(statusPath)) {
+      const previous = JSON.parse(fs.readFileSync(statusPath, 'utf8'));
+      previousRelease = (previous.state === 'success' ? previous.release : previous.previous_release) ?? null;
+    }
+    writeStatus('building');
+  }
+  main();
+} catch (e) {
   const code = e instanceof BuildError ? e.code : 1;
-  if (!args.includes('--print-closure') && !args.includes('--update-pins')) {
-    const q = quarantine(code === 2 ? 'blocked' : 'failed');
-    if (q) console.error(`previous output quarantined to ${path.basename(q)} (not consumable)`);
+  if (ownsOutput) {
+    try {
+      const q = quarantine(code === 2 ? 'blocked' : 'failed');
+      if (q) console.error(`previous output quarantined to ${path.basename(q)} (not consumable)`);
+    } catch (cleanupError) {
+      console.error(`QUARANTINE FAIL: ${cleanupError.message}`);
+    }
   }
   console.error(code === 2 ? e.message : `BUILD FAIL: ${e.message}`);
-  process.exit(code);
+  process.exitCode = code;
+} finally {
+  if (producing) fs.rmSync(claim, { force: true });
 }
