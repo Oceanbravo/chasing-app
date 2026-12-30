@@ -1,0 +1,917 @@
+{
+  "version": 1,
+  "baseline": "e35e31b",
+  "latest_main": "8ad58f1",
+  "default": "deny",
+  "files": [
+    {
+      "path": "index.html",
+      "category": "entry",
+      "purpose": "site runtime dependency",
+      "mime": "text/html",
+      "required_by": "index.html/sw.js",
+      "source_hash": "279b7a32eca30ff0dc3dfe90a408da53882ff4b02aa5af258fc9c9dfc8ab9a06",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "category": "pwa",
+      "purpose": "site runtime dependency",
+      "mime": "application/manifest+json",
+      "required_by": "index.html/sw.js",
+      "source_hash": "9a0eaebf50d728c67080e173f1d948ea714090b1826989bfa89615f235dcb6ca",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "sw.js",
+      "category": "pwa",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "5dc49028a265802b9c97f98f61af342ead706f8c6ce1ca2a2bcc85ed1717e27b",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "logo.png",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "image/png",
+      "required_by": "index.html/sw.js",
+      "source_hash": "d4373d7a01310d54a00c8769a226a5fa1ddb0f63b2ca393f4db7f8aa3285d39d",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "logo-black.png",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "image/png",
+      "required_by": "index.html/sw.js",
+      "source_hash": "c6c12e23c7a98b1701326b3694e804d7a5da365928a78a42393dcaba23def2e5",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "icons/icon-180.png",
+      "category": "pwa",
+      "purpose": "site runtime dependency",
+      "mime": "image/png",
+      "required_by": "index.html/sw.js",
+      "source_hash": "b0df4f88621e93e83b66e55921bd6b23a0a01b10db05200b7969cc1b9ec94b48",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "category": "pwa",
+      "purpose": "site runtime dependency",
+      "mime": "image/png",
+      "required_by": "index.html/sw.js",
+      "source_hash": "a9cb1606bf3448a7fe47cd4bd93f25cedf847ba7652f92230290b7e92456f533",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "icons/icon-512-maskable.png",
+      "category": "pwa",
+      "purpose": "site runtime dependency",
+      "mime": "image/png",
+      "required_by": "index.html/sw.js",
+      "source_hash": "d32d6214fda3e8163ad5fb282fb7dcd35a16d6079b65857dde490b4c2abbba7f",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "category": "pwa",
+      "purpose": "site runtime dependency",
+      "mime": "image/png",
+      "required_by": "index.html/sw.js",
+      "source_hash": "6223a20d662a3acf3ae97993b4cd85a849975b0b90edd9e34efdfb6d2c7e363e",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/catalog.mjs",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "aa667e4e4a6f110b98c2ff1122cdf9df6c0bceb9f3398eaea51e564e0c04086e",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/cloud-favorites.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "77e2b51c6d6230777f75f191d7c493e13cb47c1f9c823941486d48fdd36ef607",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/code-entry.css",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/css",
+      "required_by": "index.html/sw.js",
+      "source_hash": "b619a2fcea56748fd0ed068ebc577074f0e1bc2c8708c150c318c9005c1e9aec",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/event-tips.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "0004c313321657c5002d8b0fe812be562d39e82f2cd85f4b55aa76a8f5193829",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/fan-spots.css",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/css",
+      "required_by": "index.html/sw.js",
+      "source_hash": "be6b531f17e50817abd89e11d2b7df0887753c9bf80799facb406f6ccf502dd2",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/fan-spots.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "6eabff980e863c2795aff5fa5aeef45848b7cadd26f128b1ddc5e5a5de991d74",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/fanhub-submit.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "4018cb4438a0b22790879c812d1e07232a07dbdba80fd39ec7c15d771c83077b",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/founder-approved.mjs",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "e60a61062ebea42bab258d62b024e74e916d525de879434e4cbb0627667cf667",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/layout.css",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/css",
+      "required_by": "index.html/sw.js",
+      "source_hash": "9a3e827b28608e41dfdaeb6fa50ad13dc92f11c5159c5262ac93362f6be3f434",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/me-settings.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "ed200f3bb569c369d5673377321188a41b043d2af04d19c926a69b2305fd4a89",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/profile-cloud.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "dbca0dd03f67c53611e1ad5db4f43485443beebd825646d3cde86701b7af167c",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/r04-integration.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "103778a1aa7c33d2830cebd8f2cf66f182527aeae97f4dc028554df896baa5e9",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/r04.css",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/css",
+      "required_by": "index.html/sw.js",
+      "source_hash": "2f74c7a575a7905ccfca4c5b78ffeec38cf38b3936e386fc4bdb7daaa0f9dfa8",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/travel.css",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/css",
+      "required_by": "index.html/sw.js",
+      "source_hash": "ebf98405f73a14d5bc12649d6489d6e81ff41a61fed466547a92632d61642da3",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/travel.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "b264384ab6e79f5623df52c060e9dcb9768814431abb31a7f2b591a8d0c030bf",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/ui-v2-contract.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "4dcb59b7de4d81ca33f8f00885464475ecc9301f28fcb09a2e586006b30667f2",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/ui-v2-coordination.css",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/css",
+      "required_by": "index.html/sw.js",
+      "source_hash": "57eb6c2a68b4fabb7e3aaf6576ee84752a000fbe7cc039c5951bb1f45adb4879",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/ui-v2-coordination.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "98244de3a045c5c0fdd8da3c38a1f01f1a63738baa465ea751ad086fc3bc3828",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/ui-v2-language.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "cd5ac39f0d0d69b390508fb7f622209808498529a35cb40493a0c1df63ffe6ce",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/venue-map.css",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/css",
+      "required_by": "index.html/sw.js",
+      "source_hash": "ae933aa2b478cee4676ab674e8e3dc028c9e9c4cd0ba721de5acf932234a7fa9",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "assets/venue-map.js",
+      "category": "asset",
+      "purpose": "site runtime dependency",
+      "mime": "text/javascript",
+      "required_by": "index.html/sw.js",
+      "source_hash": "9b88487b36e4cb621574181ea1f061fefdc56fa9ffd2b38c30aab4cd12a31d58",
+      "review_status": "approved-20261228"
+    },
+    {
+      "path": "calendar/aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/all.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/i-dle_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_i-dle_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/ive_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii_iu.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii_iu_aespa.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii_iu_aespa_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii_iu_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/kiiikiii_nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "calendar/nayeon.ics",
+      "category": "calendar",
+      "purpose": "site runtime dependency",
+      "mime": "text/calendar",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/curated-events.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/events.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/fan-spots.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/founder-approved.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/groups.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/stage1-supplement.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/tickets.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    },
+    {
+      "path": "data/venues.json",
+      "category": "data",
+      "purpose": "site runtime dependency",
+      "mime": "application/json",
+      "required_by": "index.html/sw.js",
+      "source_hash": null,
+      "review_status": "approved-volatile-bot-updated"
+    }
+  ]
+}
