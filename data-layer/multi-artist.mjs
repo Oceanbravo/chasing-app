@@ -22,6 +22,7 @@ export const ERROR_CODES = Object.freeze({
   INVALID_EVENT: "INVALID_EVENT",
   INVALID_EVENT_ID: "INVALID_EVENT_ID",
   UNKNOWN_EVENT: "UNKNOWN_EVENT",
+  SESSION_RECONFIRM_REQUIRED: "SESSION_RECONFIRM_REQUIRED",
   UNKNOWN_SESSION: "UNKNOWN_SESSION",
   UNTRUSTED_SNAPSHOT: "UNTRUSTED_SNAPSHOT",
   SNAPSHOT_MISMATCH: "SNAPSHOT_MISMATCH",
@@ -134,6 +135,7 @@ export function normalizeEvent(event) {
     dateEnd: e.dateEnd ?? null,
     sessions: (e.sessions ?? []).map((s) => ({
       sessionId: s.sessionId,
+      ...(s.reminderReview === true ? { reminderReview: true } : {}),
       date: s.date ?? null,
       startTime: s.startTime ?? null,
       timezone: s.timezone ?? null, // 明示才有；null = 未公布／未知
@@ -163,7 +165,7 @@ export const countEvents = (events) => new Set(events.map((e) => e.eventId)).siz
 // 時區：只有 date+startTime+timezone 三者明示才回傳可排程的時間描述；
 // 缺 timezone 一律 null（不假設 KST／使用者時區）。偏移換算由 UI／provider 以 IANA 名處理。
 export function sessionSchedule(session) {
-  if (!session?.date || !session?.startTime || !session?.timezone) return null;
+  if (session?.reminderReview || !session?.date || !session?.startTime || !session?.timezone) return null;
   return { date: session.date, startTime: session.startTime, timezone: session.timezone };
 }
 
@@ -333,7 +335,7 @@ export function diffEvents(before, after) {
 const LEGACY_STAR_TO_ARTIST = Object.freeze({ IVE: "ive", aespa: "aespa", TWICE: "twice", "i-dle": "i-dle", KiiiKiii: "kiiikiii", IU: "iu" });
 
 // 穩定子場次 ID（RC2-CLOSURE P0-2）：以父 eventId + label 的 FNV-1a 雜湊組成，
-// 同一資料重跑、子場次重新排序都不變；開始時間／note 日後更新也不換 ID。
+// 唯一標籤的子場次重新排序不變；開始時間／note 日後更新也不換 ID。
 // 同一活動內 label 完全相同（或雜湊碰撞）才依出現次序加 -2、-3，確保唯一。
 // label 本身被官方改寫時 ID 會變——舊資料無原生場次 ID，這是明示的已知界線，
 // 不假裝有上游穩定鍵。雜湊只作識別，不作安全用途。
@@ -359,11 +361,25 @@ function legacySessionId(eventId, label, used) {
 function legacySessions(legacy, dateStart) {
   if (!Array.isArray(legacy.sessions)) return [];
   const used = new Set();
+  // 保留既有 ID 供歷史記錄查找，出現順序不構成提醒身份。
+  const keys = legacy.sessions.map((s, i) => isNonEmptyString(s?.label)
+    ? s.label.normalize("NFKC").trim().replace(/\s+/gu, " ") : `session-${i + 1}`);
+  const hasUnnamed = legacy.sessions.some(s => !isNonEmptyString(s?.label));
+  const seen = new Set(), repeated = new Set();
+  for (const key of keys) {
+    if (seen.has(key)) repeated.add(key);
+    seen.add(key);
+  }
   return legacy.sessions.map((s, i) => {
+    const conflict = s?.date != null && s.date !== dateStart;
+    // 真標籤也可能與換序前的無名場次位置鍵相同。
+    const positional = hasUnnamed && /^session-[1-9]\d*$/.test(keys[i]);
+    const review = conflict || positional || !isNonEmptyString(s?.label) || repeated.has(keys[i]);
     const label = isNonEmptyString(s?.label) ? s.label : null;
     return {
       sessionId: legacySessionId(legacy.id, label ?? `session-${i + 1}`, used),
-      date: dateStart,
+      date: conflict ? null : dateStart,
+      ...(review ? { reminderReview: true } : {}),
       startTime: TIME_RE.test(s?.start_time ?? "") ? s.start_time : null,
       timezone: null,
       venue: legacy.location ?? null,
@@ -420,12 +436,31 @@ export function validateReminderRequest(catalog, request, { trustedSnapshots = [
   if (!isNonEmptyString(eventId) || !EVENT_ID_RE.test(eventId)) {
     return reject(ERROR_CODES.INVALID_EVENT_ID, "eventId 格式不合法");
   }
+  function checkEvent(event, basis) {
+    if (sessionId != null) {
+      const matches = (event.sessions ?? []).filter(s => s.sessionId === sessionId);
+      if (!matches.length) return reject(ERROR_CODES.UNKNOWN_SESSION, "sessionId 不屬於該活動");
+      // 舊快照未帶標記，從受信任的 legacy 原件重算，絕不依請求自報。
+      const original = event.legacy?.sessions
+        ? legacySessions(event.legacy, event.dateStart).find(s => s.sessionId === sessionId)
+        : null;
+      if (matches.length !== 1 || matches[0].reminderReview || original?.reminderReview) {
+        return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "子場次待重新確認");
+      }
+    }
+    return { ok: true, dispatch: true, basis, errorCode: null, event, sessionId };
+  }
   const known = (catalog?.events ?? []).find((e) => e.eventId === eventId);
   if (known) {
-    if (sessionId != null && !(known.sessions ?? []).some((s) => s.sessionId === sessionId)) {
-      return reject(ERROR_CODES.UNKNOWN_SESSION, "sessionId 不屬於該活動");
+    // 即使新版只剩一場，舊快照中的同名提醒仍不能自動移交給它。
+    if (sessionId != null && historicalSnapshot?.snapshotId) {
+      const prior = trustedSnapshots.find(t => t.snapshotId === historicalSnapshot.snapshotId);
+      if (prior?.event?.eventId === eventId) {
+        const old = checkEvent(prior.event, "historical-snapshot");
+        if (!old.ok) return old;
+      }
     }
-    return { ok: true, dispatch: true, basis: "catalog", errorCode: null, event: known, sessionId };
+    return checkEvent(known, "catalog");
   }
   if (historicalSnapshot) {
     const snap = historicalSnapshot;
@@ -438,10 +473,7 @@ export function validateReminderRequest(catalog, request, { trustedSnapshots = [
     if (trusted.event?.eventId !== eventId) {
       return reject(ERROR_CODES.SNAPSHOT_MISMATCH, "快照 eventId 與請求不一致");
     }
-    if (sessionId != null && !(trusted.event.sessions ?? []).some((s) => s.sessionId === sessionId)) {
-      return reject(ERROR_CODES.UNKNOWN_SESSION, "sessionId 不屬於快照活動");
-    }
-    return { ok: true, dispatch: true, basis: "historical-snapshot", errorCode: null, event: trusted.event, sessionId };
+    return checkEvent(trusted.event, "historical-snapshot");
   }
   return reject(ERROR_CODES.UNKNOWN_EVENT, "eventId 不在 catalog，且無受信任歷史快照");
 }

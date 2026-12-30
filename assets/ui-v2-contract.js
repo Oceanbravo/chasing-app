@@ -35,7 +35,7 @@
       const sessions=(Array.isArray(e.sessions)?e.sessions.slice(0,64):[]).filter(s=>{
         if(!obj(s)||!id(s.id)||!text(s.label,150)||seen.has(s.id))return false;
         seen.add(s.id);return true;
-      }).map(s=>({id:s.id,label:text(s.label,150),timeLabel:text(s.timeLabel,150),note:text(s.note,2000),startTime:text(s.startTime,5)||null,timezone:text(s.timezone,100)||null,artistIds:ids(s.artistIds).filter(x=>artists.has(x))}));
+      }).map(s=>({...(s.reminderReview===true?{reminderReview:true}:{}),id:s.id,label:text(s.label,150),timeLabel:text(s.timeLabel,150),note:text(s.note,2000),startTime:text(s.startTime,5)||null,timezone:text(s.timezone,100)||null,artistIds:ids(s.artistIds).filter(x=>artists.has(x))}));
       const n=e.change;
       const change=obj(n)&&id(n.id)&&['cancelled','postponed','updated'].includes(n.kind)&&text(n.summary)?
         {id:n.id,kind:n.kind,summary:text(n.summary)}:null;
@@ -91,6 +91,8 @@
         const ev=c?.events.get(payload.eventId);
         if(!id(payload.eventId)||!ev||ev.change?.kind==='cancelled'||typeof payload.enabled!=='boolean'||
           (payload.sessionId!==undefined&&(!id(payload.sessionId)||!ev.sessions.some(s=>s.id===payload.sessionId))))throw new Error('Invalid reminder');
+        if(payload.enabled && payload.sessionId && ev.sessions.some(s=>s.id===payload.sessionId && s.reminderReview))
+          throw new Error('SESSION_RECONFIRM_REQUIRED');
       }
     }
     try{check();}catch(e){return Promise.reject(e);}
