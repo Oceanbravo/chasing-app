@@ -65,17 +65,19 @@ function render(p){
    title.textContent=a.title+' · '+placeLabel(a.city,a.place);
    line.textContent=showTime(a.start,a.city)+' → '+(a.end===null?'結束未知':showTime(a.end,a.city));
    detail.className='note';
-   detail.textContent='從 '+placeLabel(l.from.city,l.from.place)+'｜'+statusLabel[l.status]+(l.route.status==='SYNTHETIC'?' · '+l.route.name+' · '+l.route.minutes+' 分鐘 · '+l.route.transfers+' 次轉乘 · '+l.route.cost+' 示例單位':'')+
+   detail.textContent=(a.type==='departure'&&p.back.continuity==='ALTERNATIVE_NOT_CHAINED'?'直接赴離開點（獨立於備選回程）｜':'')+'從 '+placeLabel(l.from.city,l.from.place)+'｜'+statusLabel[l.status]+(l.route.status==='SYNTHETIC'?' · '+l.route.name+' · '+l.route.minutes+' 分鐘 · '+l.route.transfers+' 次轉乘 · '+l.route.cost+' 示例單位':'')+
     (l.cue?'｜建議出發 '+showTime(l.cue.at,a.city)+'（'+statusLabel[l.cue.status]+'）':'｜不提供出發提醒')+
     (a.type==='event'?'｜自訂提前入場 '+showTime(p.entryCue.at,a.city):'');
    li.append(title,line,detail);$('timeline').append(li);
  });
  const b=p.back;
+ const separate=b.continuity==='ALTERNATIVE_NOT_CHAINED';
  const backReason={PREREQUISITE_CONFLICT:'前置行程有時間衝突',PREREQUISITE_END_UNKNOWN:'前置事項結束時間未知',PREREQUISITE_ROUTE_UNKNOWN:'前置交通路線未知',TRIP_RETURN_OUTSIDE_WINDOW:'回程超出跨城離開時間'}[b.route.reason];
- text('back','回程至 '+placeLabel(b.to.city,b.to.place)+'｜'+statusLabel[b.status]+'｜預計抵達 '+showTime(b.arrival,b.to.city)+'｜自訂時限 '+({NOT_SET:'未設定',UNKNOWN:'無法判斷',WITHIN_USER_LIMIT:'時限內（依所選資料）',AFTER_USER_LIMIT:'超過自訂時限'}[b.returnCheck])+(backReason?'｜'+backReason:''));
+ text('back',(separate?'獨立備選回程（與直接赴離開點分開）至 ':'回程至 ')+placeLabel(b.to.city,b.to.place)+'｜'+statusLabel[b.status]+'｜預計抵達 '+showTime(b.arrival,b.to.city)+'｜自訂時限 '+({NOT_SET:'未設定',UNKNOWN:'無法判斷',WITHIN_USER_LIMIT:'時限內（依所選資料）',AFTER_USER_LIMIT:'超過自訂時限'}[b.returnCheck])+(backReason?'｜'+backReason:'')+(separate?'｜兩路線未串接，不是同一可行行程；若先到住宿再赴離開點，後續交通及可達性未知。':''));
  text('official','官方末班：未知；末班提醒已停用。自訂時限與合成出發提示不是官方時刻表，亦未發送系統通知。');
  text('lodging',p.staySuggestions.length?p.staySuggestions.map(x=>x.area+'（'+x.reason+'，非真實推薦）').join('；'):'缺少已驗證的住宿區域交通證據，不推薦真實區域。');
  $('output').hidden=false;
 }
 $('planner').addEventListener('submit',e=>{e.preventDefault();changed();try{render(plan(input(),val('source')==='synthetic'?syntheticProvider:unknownProvider));}catch(err){text('error','無法規劃：'+err.message);}});
+
 

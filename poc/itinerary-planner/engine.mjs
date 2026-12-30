@@ -126,11 +126,16 @@ export function plan(input, provider=unknownProvider) {
   const returnArrival=ret.minutes===null||last.end===null?null:last.end+ret.minutes;
   const userLimit=input.returnLimit?localMinute(input.returnLimit,input.city):null;
   const returnCheck=userLimit===null?'NOT_SET':returnArrival===null?'UNKNOWN':returnArrival<=userLimit?'WITHIN_USER_LIMIT':'AFTER_USER_LIMIT';
+  // Return and the final departure leg are independently estimated from the
+  // last appointment. They are not a checked sequence through lodging.
+  const continuity=dep?(back.city===dep.city&&back.place===dep.place?'SAME_DESTINATION':'ALTERNATIVE_NOT_CHAINED'):'SINGLE_RETURN';
   const staySuggestions=provider===syntheticProvider?provider.lodging({city:input.city}):[];
   return {mode:input.mode,city:input.city,items,legs,warnings,entryCue:{at:event.start-input.buffer,status:'USER_BUFFER'},
-    back:{to:back,status:ret.status,route:ret,arrival:returnArrival,userLimit,returnCheck,
+    back:{to:back,status:ret.status,route:ret,arrival:returnArrival,userLimit,returnCheck,continuity,
+      combinedReachability:continuity==='ALTERNATIVE_NOT_CHAINED'?'UNKNOWN':null,
       officialLastDeparture:null,officialLastServiceReminder:false,
       reason:'OFFICIAL_LAST_SERVICE_UNKNOWN'},
     staySuggestions,sourceMode:provider===syntheticProvider?'SYNTHETIC':'UNKNOWN'};
 }
+
 

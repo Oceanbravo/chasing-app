@@ -64,6 +64,19 @@ with sync_playwright() as p:
  check('repair hides stale output before recompute',not page.locator('#output').is_visible())
  page.locator('#generate').click()
  check('repaired dates restore synthetic plan','時限內（依所選資料）' in page.locator('#back').inner_text() and '建議出發' in page.locator('#timeline li').nth(1).inner_text())
+ # R03: separate direct departure and hotel estimates, not an ordered journey.
+ page.locator('#pref').select_option('time')
+ page.locator('#departure').fill('2027-01-16T23:00')
+ page.locator('#generate').click()
+ check('23:00 case displays direct and return as alternative estimates','直接赴離開點（獨立於備選回程）' in page.locator('#timeline li').last.inner_text() and '22:25' in page.locator('#timeline li').last.inner_text() and '22:50' in page.locator('#back').inner_text() and '不是同一可行行程' in page.locator('#back').inner_text())
+ check('hotel onward route explicitly unknown','後續交通及可達性未知' in page.locator('#back').inner_text())
+ page.locator('#departure').fill('2027-01-16T23:24')
+ page.locator('#generate').click()
+ check('23:24 case retains no combined claim','23:24' in page.locator('#timeline li').last.inner_text() and '不是同一可行行程' in page.locator('#back').inner_text())
+ page.locator('#departure').fill('')
+ page.locator('#departurePlace').fill('')
+ page.locator('#generate').click()
+ check('missing departure no false branch label','獨立備選回程' not in page.locator('#back').inner_text())
  page.locator('#theme').click()
  check('dark theme straight corners', page.locator('html').get_attribute('data-theme')=='dark' and page.locator('#generate').evaluate('(e)=>getComputedStyle(e).borderRadius')=='0px')
  page.screenshot(path=os.environ.get('PLANNER_OUTPUT','/tmp')+'/planner-mobile.png',full_page=True)
@@ -78,4 +91,5 @@ with sync_playwright() as p:
  check('denied location manual origin remains usable',d.locator('#origin').is_editable())
  b.close()
 print(n,'cases passed')
+
 
