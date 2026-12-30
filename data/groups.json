@@ -1,5 +1,4 @@
 {
-  "note": "CHASING 文字包：加一個團 = 在 groups 陣列加一條記錄（團資料+成員+別名），網站程式碼不用改。common 是全團通用的活動類型與城市別名。",
   "version": 1,
   "common": {
     "typeAliases": [

@@ -7,8 +7,24 @@ X-WR-CALNAME:CHASING · i-dle
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
+UID:idle-city-of-sense-bangkok-0110@chasing
+DTSTAMP:20261230T161055Z
+SUMMARY:i-dle i-dle曼谷展
+DTSTART:20270110T040000Z
+DTEND:20270110T060000Z
+LOCATION:EM TOWER 1F\, EMSPHERE\, Bangkok · 曼谷
+URL:https://www.bestwarinticket.com/
+DESCRIPTION:i-dle MEDIA EXHIBITION〈CITY of SENSE〉曼谷站，2027-01-10
+ –2027-02-10 每日 11:00–21:00（GMT+7），EM TOWER 1F\, EMSPHERE\, B
+ angkok。票价 Early Bird THB 490（2026-12-27 10:00–2027-01-05 23:59 G
+ MT+7）／General THB 590（2027-01-06 10:00 起）／VIP THB 790（2026-1
+ 2-27 10:00 起，含专属纪念品）；另加每票 THB 50 系统费。
+ 每日10个1小时时段，购票时选日期与时段；每单1–4张同
+ 日同\nhttps://www.bestwarinticket.com/
+END:VEVENT
+BEGIN:VEVENT
 UID:idle-miyeon-fancon-seoul-0131@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:i-dle 美延FAN-CON·首尔
 DTSTART:20270131T090000Z
 DTEND:20270131T110000Z
@@ -17,15 +33,15 @@ URL:https://berriz.in/en/i-dle/notice/3015/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
  1-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132\,000 韩元（含税
  ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
- ，结束时间可能延后。巡演版海报已公布东京（2027-02-11 
- Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
+ ，结束时间可能延后。巡演版海报已公布东京（2027-02-11
+  Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
  对应条目。售票节点据 YES24 官方页（IdPerf 61661）核实：
  粉丝俱乐部认证、预售与一般售票时间及限购见本条 node
  s。据 Cube Berriz 官方公告 \nhttps://berriz.in/en/i-dle/notice/3015/
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-tokyo-0211@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:i-dle 美延FAN-CON·东京
 DTSTART:20270211T080000Z
 DTEND:20270211T100000Z
@@ -33,26 +49,27 @@ LOCATION:Toyosu PIT（豊洲PIT） · 东京
 URL:https://neverland-japan.com/information/thisismyscene1225/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉东京站
  ，2027-02-11（周四）东京 Toyosu PIT（豊洲PIT），16:00 开场
- 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方 
- Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND J
- APAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示票
- 价与售票详情后日发表，尚未公布，本站不猜测，公布
- 后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMENT /
-  CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/this
- ismyscene1225/
+ 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方
+  Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND
+  JAPAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示
+ 票价与售票详情后日发表，尚未公布，本站不猜测，公
+ 布后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMEN
+ T / CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/t
+ hisismyscene1225/
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-macau-0220@chasing
-DTSTAMP:20261229T114802Z
+DTSTAMP:20261230T161055Z
 SUMMARY:i-dle 美延FAN-CON·澳门
-DTSTART;VALUE=DATE:20270220
-DTEND;VALUE=DATE:20270221
+DTSTART:20270220T100000Z
+DTEND:20270220T120000Z
 LOCATION:Broadway Theatre（Broadway Macau） · 澳门
 URL:https://www.instagram.com/p/DhU5ck0TDXA/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉澳门站
- ，2027-02-20（周六）澳门 Broadway Theatre（Broadway Macau）。日
- 期与场馆据 i-dle 官方 Instagram 巡演海报帖逐场核实；开
- 演时间、票价与售票节点官方尚未公布，本站不猜测，
- 公布后本站再补。\nhttps://www.instagram.com/p/DhU5ck0TDXA/
+ ，2027-02-20 18:00 HKT，Broadway Theatre（Broadway Macau）。票价 VI
+ P HKD/MOP 1\,699 / A 1\,299 / B 899；公开售票 2027-01-14 12:00 HKT（
+ OFFGRID／银河票务／大麦，售票直链未核实，本站留空不
+ 猜）；福利细则未核实，不列。来源：主办海报公告与 i
+ -dle 官方巡演海报。\nhttps://www.instagram.com/p/DhU5ck0TDXA/
 END:VEVENT
 END:VCALENDAR

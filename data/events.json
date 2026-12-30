@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-29T11:48:02.682Z",
+  "updatedAt": "2026-12-30T16:10:55.000Z",
   "autoFetchedAt": "2026-12-29T11:48:02.682Z",
-  "manualVerifiedAt": "2026-12-29",
-  "source": "CHASING 共享行程數據：人工核實文件（data/curated-events.json）為主，本輪自動抓取成功運行的來源：YouTube @IVEstarship／aespa 日本官方網站 NEWS／TWICE 官方網站 Notice（JYP）／Berriz 日曆（IVE/KiiiKiii/IU）／IVE 日本官方網站／Berriz 公告（IVE/i-dle/KiiiKiii/IU）／KOPIS 韩国官方演出库；人工條目優先，新自動筆先進待核不直接發布。更新節奏不保證；自動抓取最後成功見 autoFetchedAt，人工核實日見 manualVerifiedAt。未成功運行的來源不列入；Weverse／Threads 不在來源內（IVE 沒有這兩個的官方帳號）。",
+  "manualVerifiedAt": "2026-12-31",
+  "source": "行程事實以各活動官方公告與官方售票頁為準；未明示時區者不換算。",
   "stars": [
     "IVE"
   ],
@@ -4767,7 +4767,7 @@
         "年末舞台",
         "出演已确认"
       ],
-      "desc": "分开看三件事：事前录制 2026-12-29 一山 MBC Dream Center（13:00 安俞真、15:00 团体，见 12-29 两条）；本条是 2026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC 歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一山观众席能否现场看到 IVE 官方未公布，不要按「12-31 现场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST 截止，本站不提供申请链接；勿买来路不明的旁听券。",
+      "desc": "分开看三件事：事前录制 2026-12-29 一山 MBC Dream Center（13:00 安俞真、15:00 团体，见 12-29 两条）；本条是 2026-12-31 20:50 KST 电视生放送。出演已确认：IVE 在 2026 MBC 歌谣大祭典出演阵容内（12-14 公布）。未确认：12-31 一山观众席能否现场看到 IVE 官方未公布，不要按「12-31 现场见 IVE」安排行程。免费观众申请已于 2026-12-21 23:59 KST 截止，本站不提供申请链接；勿买来路不明的旁听券。官方來源僅證明播出與出演，不證明現場觀眾資格。",
       "address": "待确认",
       "route": [],
       "ticket_url": "",
@@ -4779,7 +4779,11 @@
         "security": [
           "勿买旁听券，不要向陌生人转账"
         ]
-      }
+      },
+      "official_url": "https://program.imbc.com/Enews/Detail/2026gayo?idx=528027",
+      "sourceUrl": "https://program.imbc.com/Enews/Detail/2026gayo?idx=528027",
+      "timezone": "Asia/Seoul",
+      "platform": "MBC"
     },
     {
       "id": "kiiikiii-mbc-gayo-1231",
@@ -5007,6 +5011,80 @@
       },
       "official_url": "https://www.goldendisc.co.kr/ko/about",
       "steps": "購票：MAISEAT 官方票務平台一般售票已於 2026-12-10 開售；當前餘票核不到，不保證有票，以平台即時庫存為準。"
+    },
+    {
+      "id": "idle-city-of-sense-bangkok-0110",
+      "shortTitle": "i-dle曼谷展",
+      "star": "i-dle",
+      "title": "i-dle MEDIA EXHIBITION〈CITY of SENSE〉曼谷站",
+      "date": "2027-01-10",
+      "time": "11:00–21:00（GMT+7，每日）",
+      "location": "EM TOWER 1F, EMSPHERE, Bangkok",
+      "scope": "亚洲",
+      "city": "曼谷",
+      "category": "Kpop",
+      "tags": [
+        "展览",
+        "已官宣"
+      ],
+      "desc": "i-dle MEDIA EXHIBITION〈CITY of SENSE〉曼谷站，2027-01-10–2027-02-10 每日 11:00–21:00（GMT+7），EM TOWER 1F, EMSPHERE, Bangkok。票价 Early Bird THB 490（2026-12-27 10:00–2027-01-05 23:59 GMT+7）／General THB 590（2027-01-06 10:00 起）／VIP THB 790（2026-12-27 10:00 起，含专属纪念品）；另加每票 THB 50 系统费。每日10个1小时时段，购票时选日期与时段；每单1–4张同日同时段。官方唯一授权售票 BESTWARIN TICKET（Best Warin Co., Ltd. 运营）。",
+      "address": "EM TOWER 1F, EMSPHERE, Bangkok",
+      "route": [],
+      "ticket_url": "https://www.bestwarinticket.com/",
+      "guide": {
+        "checklist": [
+          "以官方公告與售票平台最新通知为准"
+        ],
+        "security": [
+          "只走官方售票渠道，警惕倒卖与来路不明票源"
+        ]
+      },
+      "platform": "BESTWARIN TICKET（官方唯一授权）",
+      "sourceUrl": "https://www.bestwarinticket.com/",
+      "status": "已核",
+      "timezone": "Asia/Bangkok",
+      "verifiedAt": "2026-12-31",
+      "eligibility": "须注册 BESTWARIN TICKET 会员购票；电子票 QR 入场，按所选日期与1小时时段入场，建议提前15–30分钟到场。",
+      "deadline": "早鸟截止 2027-01-05 23:59 ICT（GMT+7）；General 开售 2027-01-06 10:00 ICT（GMT+7）",
+      "price": {
+        "official": "Early Bird THB 490 / General THB 590 / VIP THB 790",
+        "note": "另加每票 THB 50 系统费及支付手续费；VIP 含专属纪念品"
+      },
+      "steps": "注册 BESTWARIN TICKET 会员后选日期、1小时时段与票种购票（每单1–4张）；电子票 QR 入场。",
+      "nodes": [
+        {
+          "name": "Early Bird 售票",
+          "start": "2026-12-27 10:00",
+          "end": "2027-01-05 23:59",
+          "timezone": "Asia/Bangkok",
+          "status": "已核",
+          "note": "GMT+7；THB 490"
+        },
+        {
+          "name": "VIP 售票",
+          "start": "2026-12-27 10:00",
+          "end": "2027-02-10",
+          "timezone": "Asia/Bangkok",
+          "status": "已核",
+          "note": "GMT+7；THB 790，含专属纪念品"
+        },
+        {
+          "name": "General 开售",
+          "start": "2027-01-06 10:00",
+          "end": "2027-02-10",
+          "timezone": "Asia/Bangkok",
+          "status": "已核",
+          "note": "GMT+7；THB 590"
+        },
+        {
+          "name": "展览",
+          "start": "2027-01-10 11:00",
+          "end": "2027-02-10 21:00",
+          "timezone": "Asia/Bangkok",
+          "status": "已核",
+          "note": "每日 11:00–21:00 GMT+7，10个1小时时段"
+        }
+      ]
     },
     {
       "id": "auto-ivejp-OF10443-2027-01-16",
@@ -5979,7 +6057,7 @@
       "star": "i-dle",
       "title": "2027 MIYEON FAN-CON〈this is MY scene〉澳门站",
       "date": "2027-02-20",
-      "time": "未公布",
+      "time": "18:00（HKT）",
       "location": "Broadway Theatre（Broadway Macau）",
       "scope": "亚洲",
       "city": "澳门",
@@ -5988,7 +6066,7 @@
         "粉丝见面会",
         "已官宣"
       ],
-      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉澳门站，2027-02-20（周六）澳门 Broadway Theatre（Broadway Macau）。日期与场馆据 i-dle 官方 Instagram 巡演海报帖逐场核实；开演时间、票价与售票节点官方尚未公布，本站不猜测，公布后本站再补。",
+      "desc": "i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉澳门站，2027-02-20 18:00 HKT，Broadway Theatre（Broadway Macau）。票价 VIP HKD/MOP 1,699 / A 1,299 / B 899；公开售票 2027-01-14 12:00 HKT（OFFGRID／银河票务／大麦，售票直链未核实，本站留空不猜）；福利细则未核实，不列。来源：主办海报公告与 i-dle 官方巡演海报。",
       "address": "Broadway Theatre（Broadway Macau）",
       "route": [],
       "ticket_url": "",
@@ -6000,21 +6078,35 @@
           "只走官方售票渠道，警惕倒卖与来路不明票源"
         ]
       },
-      "platform": "Instagram（i-dle 官方账号）",
+      "platform": "OFFGRID／银河票务／大麦（直链未核实）",
       "sourceUrl": "https://www.instagram.com/p/DhU5ck0TDXA/",
       "status": "已核",
       "timezone": "Asia/Macau",
-      "verifiedAt": "2026-12-28",
-      "steps": "开演时间、票价与售票节点官方尚未公布，公布后本站再补；只走官方售票渠道。",
+      "verifiedAt": "2026-12-31",
+      "steps": "2027-01-14 12:00 HKT 公开售票（OFFGRID／银河票务／大麦）；售票直链未核实，只走官方渠道公布的链接。",
       "nodes": [
         {
-          "name": "演出",
-          "start": "2027-02-20",
-          "end": "2027-02-20",
+          "name": "公开售票",
+          "start": "2027-01-14 12:00",
+          "end": "2027-01-14 12:00",
           "timezone": "Asia/Macau",
-          "status": "已核"
+          "status": "已核",
+          "note": "HKT；OFFGRID／银河票务／大麦，直链未核实留空"
+        },
+        {
+          "name": "演出",
+          "start": "2027-02-20 18:00",
+          "end": "2027-02-20 18:00",
+          "timezone": "Asia/Macau",
+          "status": "已核",
+          "note": "HKT；Broadway Theatre"
         }
-      ]
+      ],
+      "price": {
+        "official": "VIP HKD/MOP 1,699 / A 1,299 / B 899",
+        "note": "福利细则未核实，未列"
+      },
+      "deadline": "公开售票 2027-01-14 12:00 HKT"
     },
     {
       "id": "iu-known-person-sydney-0227",
@@ -6127,59 +6219,6 @@
       ]
     },
     {
-      "id": "aespa-20270306-synk-complaexity-japan-tokyo",
-      "shortTitle": "aespa巨蛋·东京",
-      "star": "aespa",
-      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 东京站",
-      "date": "2027-03-06",
-      "time": "18:30开演（16:30开场，日本当地时间）",
-      "location": "东京巨蛋",
-      "scope": "日本",
-      "city": "东京",
-      "category": "Kpop",
-      "tags": [
-        "演唱会",
-        "巡演",
-        "已官宣"
-      ],
-      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』东京站，2027-03-06 16:30开场 / 18:30开演，东京巨蛋。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。据 aespa 日本官方网站公告逐场核实。",
-      "address": "东京巨蛋",
-      "route": [],
-      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
-      "guide": {
-        "checklist": [
-          "以官方公告與售票平台最新通知为准"
-        ],
-        "security": [
-          "只走官方售票渠道，警惕倒卖与来路不明票源"
-        ]
-      },
-      "platform": "aespa日本官网",
-      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
-      "status": "已核",
-      "timezone": "Asia/Tokyo",
-      "verifiedAt": "2026-12-29",
-      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。",
-      "nodes": [
-        {
-          "name": "一般2次先行受付（抽选）",
-          "start": "2026-12-25 12:00",
-          "end": "2027-01-11 23:59",
-          "status": "已核",
-          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
-          "timezone": "官方未明示时区"
-        },
-        {
-          "name": "演出",
-          "start": "2027-03-06 18:30",
-          "end": "2027-03-06 18:30",
-          "timezone": "Asia/Tokyo",
-          "status": "已核",
-          "note": "16:30开场"
-        }
-      ]
-    },
-    {
       "id": "iu-known-person-singapore-0307",
       "shortTitle": "IU世巡·新加坡",
       "star": "IU",
@@ -6220,59 +6259,6 @@
           "end": "2027-03-07",
           "timezone": "Asia/Singapore",
           "status": "已核"
-        }
-      ]
-    },
-    {
-      "id": "aespa-20270307-synk-complaexity-japan-tokyo",
-      "shortTitle": "aespa巨蛋·东京",
-      "star": "aespa",
-      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 东京站",
-      "date": "2027-03-07",
-      "time": "16:00开演（14:00开场，日本当地时间）",
-      "location": "东京巨蛋",
-      "scope": "日本",
-      "city": "东京",
-      "category": "Kpop",
-      "tags": [
-        "演唱会",
-        "巡演",
-        "已官宣"
-      ],
-      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』东京站，2027-03-07 14:00开场 / 16:00开演，东京巨蛋。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。据 aespa 日本官方网站公告逐场核实。",
-      "address": "东京巨蛋",
-      "route": [],
-      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
-      "guide": {
-        "checklist": [
-          "以官方公告與售票平台最新通知为准"
-        ],
-        "security": [
-          "只走官方售票渠道，警惕倒卖与来路不明票源"
-        ]
-      },
-      "platform": "aespa日本官网",
-      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
-      "status": "已核",
-      "timezone": "Asia/Tokyo",
-      "verifiedAt": "2026-12-29",
-      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。",
-      "nodes": [
-        {
-          "name": "一般2次先行受付（抽选）",
-          "start": "2026-12-25 12:00",
-          "end": "2027-01-11 23:59",
-          "status": "已核",
-          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
-          "timezone": "官方未明示时区"
-        },
-        {
-          "name": "演出",
-          "start": "2027-03-07 16:00",
-          "end": "2027-03-07 16:00",
-          "timezone": "Asia/Tokyo",
-          "status": "已核",
-          "note": "14:00开场"
         }
       ]
     },
@@ -6361,112 +6347,6 @@
           "end": "2027-03-28",
           "timezone": "Asia/Kuala_Lumpur",
           "status": "已核"
-        }
-      ]
-    },
-    {
-      "id": "aespa-20270403-synk-complaexity-japan-osaka",
-      "shortTitle": "aespa巨蛋·大阪",
-      "star": "aespa",
-      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 大阪站",
-      "date": "2027-04-03",
-      "time": "18:30开演（16:30开场，日本当地时间）",
-      "location": "京セラドーム大阪（大阪巨蛋）",
-      "scope": "日本",
-      "city": "大阪",
-      "category": "Kpop",
-      "tags": [
-        "演唱会",
-        "巡演",
-        "已官宣"
-      ],
-      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』大阪站，2027-04-03 16:30开场 / 18:30开演，京セラドーム大阪（大阪巨蛋）。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。据 aespa 日本官方网站公告逐场核实。",
-      "address": "京セラドーム大阪（大阪巨蛋）",
-      "route": [],
-      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
-      "guide": {
-        "checklist": [
-          "以官方公告與售票平台最新通知为准"
-        ],
-        "security": [
-          "只走官方售票渠道，警惕倒卖与来路不明票源"
-        ]
-      },
-      "platform": "aespa日本官网",
-      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
-      "status": "已核",
-      "timezone": "Asia/Tokyo",
-      "verifiedAt": "2026-12-29",
-      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。",
-      "nodes": [
-        {
-          "name": "一般2次先行受付（抽选）",
-          "start": "2026-12-25 12:00",
-          "end": "2027-01-11 23:59",
-          "status": "已核",
-          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
-          "timezone": "官方未明示时区"
-        },
-        {
-          "name": "演出",
-          "start": "2027-04-03 18:30",
-          "end": "2027-04-03 18:30",
-          "timezone": "Asia/Tokyo",
-          "status": "已核",
-          "note": "16:30开场"
-        }
-      ]
-    },
-    {
-      "id": "aespa-20270404-synk-complaexity-japan-osaka",
-      "shortTitle": "aespa巨蛋·大阪",
-      "star": "aespa",
-      "title": "2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN 大阪站",
-      "date": "2027-04-04",
-      "time": "16:00开演（14:00开场，日本当地时间）",
-      "location": "京セラドーム大阪（大阪巨蛋）",
-      "scope": "日本",
-      "city": "大阪",
-      "category": "Kpop",
-      "tags": [
-        "演唱会",
-        "巡演",
-        "已官宣"
-      ],
-      "desc": "aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMPLaeXITY in JAPAN』大阪站，2027-04-04 14:00开场 / 16:00开演，京セラドーム大阪（大阪巨蛋）。全席指定 ¥14,800（含税）/枚，另系统手续费 ¥1,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミアム（升级）票对象外、仅手机电子票，须注册 ticket board（免费）。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。据 aespa 日本官方网站公告逐场核实。",
-      "address": "京セラドーム大阪（大阪巨蛋）",
-      "route": [],
-      "ticket_url": "https://ticket.tickebo.jp/sn/aespa_dome2027_ip02",
-      "guide": {
-        "checklist": [
-          "以官方公告與售票平台最新通知为准"
-        ],
-        "security": [
-          "只走官方售票渠道，警惕倒卖与来路不明票源"
-        ]
-      },
-      "platform": "aespa日本官网",
-      "sourceUrl": "https://aespa-official.jp/news/dometour2027-general2/",
-      "status": "已核",
-      "timezone": "Asia/Tokyo",
-      "verifiedAt": "2026-12-29",
-      "steps": "一般 2 次先行受付（抽选）2026-12-25 12:00–2027-01-11 23:59（官方未明示时区），ticket board 受付，每人每场限申 1 次、最多 4 枚；全席指定 ¥14,800（含税）/枚 + 系统手续费 ¥1,000（含税）/枚。一般 2 次先行当落 2027-01-16 20:00、入金期限 2027-01-20 23:59（ticket board 受付页，官方未明示时区）。",
-      "nodes": [
-        {
-          "name": "一般2次先行受付（抽选）",
-          "start": "2026-12-25 12:00",
-          "end": "2027-01-11 23:59",
-          "status": "已核",
-          "note": "官方未明示时区；每人每场限申1次、最多4枚，ticket board受付",
-          "timezone": "官方未明示时区"
-        },
-        {
-          "name": "演出",
-          "start": "2027-04-04 16:00",
-          "end": "2027-04-04 16:00",
-          "timezone": "Asia/Tokyo",
-          "status": "已核",
-          "note": "14:00开场"
         }
       ]
     },
@@ -6564,8 +6444,8 @@
       "star": "IU",
       "title": "2027 IU WORLD TOUR CONCERT〈A Known Person〉台北站",
       "date": "2027-04-17",
-      "time": "未公布",
-      "location": "台北（场馆未公布）",
+      "time": "18:30（官方未明示时区）",
+      "location": "台北大巨蛋",
       "scope": "亚洲",
       "city": "台北",
       "category": "Kpop",
@@ -6574,10 +6454,10 @@
         "巡演",
         "已官宣"
       ],
-      "desc": "IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-04-17。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场馆、开演时间、票价与售票节点官方尚未公布，公布后本站再补，不猜测。",
-      "address": "台北（场馆未公布）",
+      "desc": "IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-04-17 18:30 台北大巨蛋（官方未明示时区）。票价 NT$7,980/7,680/6,980/5,980/4,980/3,980/2,980，全场实名制，每证件每场限1张，每拓元会员每场限4张（含优先购）。UAENA 9期优先购登记 2026-12-31 11:00–2027-01-06 22:59（官方未明示时区，不换算提醒；登记办法以 Berriz 官方公告为准，待确认）；优先购 2027-01-16 10:00–17:59:59 限2张/场；全面开卖 2027-01-17 12:00 拓元。来源：拓元售票页与 EDAM Berriz 公告 2850。",
+      "address": "台北大巨蛋",
       "route": [],
-      "ticket_url": "",
+      "ticket_url": "https://tixcraft.com/activity/detail/27_iutpe",
       "guide": {
         "checklist": [
           "以官方公告與售票平台最新通知为准"
@@ -6586,21 +6466,47 @@
           "只走官方售票渠道，警惕倒卖与来路不明票源"
         ]
       },
-      "platform": "Berriz",
-      "sourceUrl": "https://berriz.in/en/iu/notice/2850/",
+      "platform": "拓元售票（tixCraft）",
+      "sourceUrl": "https://tixcraft.com/activity/detail/27_iutpe",
       "status": "已核",
-      "timezone": "Asia/Taipei",
-      "verifiedAt": "2026-12-27",
-      "steps": "场馆与售票节点待 EDAM 后续官方公告，公布后补。",
+      "verifiedAt": "2026-12-31",
+      "steps": "1）2026-12-31 11:00–2027-01-06 22:59 完成 UAENA 9期优先购登记（官方未明示时区，办法以 Berriz 公告为准）；2）备妥16码优先购码与拓元会员手机验证；3）2027-01-16 10:00–17:59:59 优先购（限2张/场）或 2027-01-17 12:00 全面开卖，拓元购票。",
       "nodes": [
         {
+          "name": "UAENA9期优先购登记",
+          "start": "2026-12-31 11:00",
+          "end": "2027-01-06 22:59",
+          "status": "已核",
+          "note": "官方未明示时区，不生成精确UTC提醒；登记办法以 Berriz 官方公告为准，待确认"
+        },
+        {
+          "name": "UAENA9期优先购",
+          "start": "2027-01-16 10:00",
+          "end": "2027-01-16 17:59:59",
+          "status": "已核",
+          "note": "官方未明示时区；限2张/场，含身障席"
+        },
+        {
+          "name": "全面开卖",
+          "start": "2027-01-17 12:00",
+          "end": "2027-01-17 12:00",
+          "status": "已核",
+          "note": "官方未明示时区；拓元售票"
+        },
+        {
           "name": "演出",
-          "start": "2027-04-17",
-          "end": "2027-04-17",
-          "timezone": "Asia/Taipei",
-          "status": "已核"
+          "start": "2027-04-17 18:30",
+          "end": "2027-04-17 18:30",
+          "status": "已核",
+          "note": "台北大巨蛋；官方未明示时区"
         }
-      ]
+      ],
+      "eligibility": "UAENA 9期优先购须先完成登记；优先购码为12码会员号+Berriz登记手机后4码共16码（中间不留空格）；首张绑本人不可改；外籍以护照号（补0规则以拓元原文为准）；拓元会员须手机验证；身障席同步开放。",
+      "deadline": "UAENA9期优先购登记截止 2027-01-06 22:59（官方未明示时区）；优先购 2027-01-16 10:00；全面开卖 2027-01-17 12:00（官方未明示时区）",
+      "price": {
+        "official": "NT$7,980/7,680/6,980/5,980/4,980/3,980/2,980",
+        "note": "全场实名制；每证件每场1张，每拓元会员每场限4张含优先购"
+      }
     },
     {
       "id": "iu-known-person-taipei-0418",
@@ -6608,8 +6514,8 @@
       "star": "IU",
       "title": "2027 IU WORLD TOUR CONCERT〈A Known Person〉台北站",
       "date": "2027-04-18",
-      "time": "未公布",
-      "location": "台北（场馆未公布）",
+      "time": "17:00（官方未明示时区）",
+      "location": "台北大巨蛋",
       "scope": "亚洲",
       "city": "台北",
       "category": "Kpop",
@@ -6618,10 +6524,10 @@
         "巡演",
         "已官宣"
       ],
-      "desc": "IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-04-18。日期据 EDAM Berriz 官方巡演公告 2850 逐场核实；场馆、开演时间、票价与售票节点官方尚未公布，公布后本站再补，不猜测。",
-      "address": "台北（场馆未公布）",
+      "desc": "IU 2027 WORLD TOUR CONCERT〈A Known Person〉台北站，2027-04-18 17:00 台北大巨蛋（官方未明示时区）。票价 NT$7,980/7,680/6,980/5,980/4,980/3,980/2,980，全场实名制，每证件每场限1张，每拓元会员每场限4张（含优先购）。UAENA 9期优先购登记 2026-12-31 11:00–2027-01-06 22:59（官方未明示时区，不换算提醒；登记办法以 Berriz 官方公告为准，待确认）；优先购 2027-01-16 10:00–17:59:59 限2张/场；全面开卖 2027-01-17 12:00 拓元。来源：拓元售票页与 EDAM Berriz 公告 2850。",
+      "address": "台北大巨蛋",
       "route": [],
-      "ticket_url": "",
+      "ticket_url": "https://tixcraft.com/activity/detail/27_iutpe",
       "guide": {
         "checklist": [
           "以官方公告與售票平台最新通知为准"
@@ -6630,21 +6536,47 @@
           "只走官方售票渠道，警惕倒卖与来路不明票源"
         ]
       },
-      "platform": "Berriz",
-      "sourceUrl": "https://berriz.in/en/iu/notice/2850/",
+      "platform": "拓元售票（tixCraft）",
+      "sourceUrl": "https://tixcraft.com/activity/detail/27_iutpe",
       "status": "已核",
-      "timezone": "Asia/Taipei",
-      "verifiedAt": "2026-12-27",
-      "steps": "场馆与售票节点待 EDAM 后续官方公告，公布后补。",
+      "verifiedAt": "2026-12-31",
+      "steps": "1）2026-12-31 11:00–2027-01-06 22:59 完成 UAENA 9期优先购登记（官方未明示时区，办法以 Berriz 公告为准）；2）备妥16码优先购码与拓元会员手机验证；3）2027-01-16 10:00–17:59:59 优先购（限2张/场）或 2027-01-17 12:00 全面开卖，拓元购票。",
       "nodes": [
         {
+          "name": "UAENA9期优先购登记",
+          "start": "2026-12-31 11:00",
+          "end": "2027-01-06 22:59",
+          "status": "已核",
+          "note": "官方未明示时区，不生成精确UTC提醒；登记办法以 Berriz 官方公告为准，待确认"
+        },
+        {
+          "name": "UAENA9期优先购",
+          "start": "2027-01-16 10:00",
+          "end": "2027-01-16 17:59:59",
+          "status": "已核",
+          "note": "官方未明示时区；限2张/场，含身障席"
+        },
+        {
+          "name": "全面开卖",
+          "start": "2027-01-17 12:00",
+          "end": "2027-01-17 12:00",
+          "status": "已核",
+          "note": "官方未明示时区；拓元售票"
+        },
+        {
           "name": "演出",
-          "start": "2027-04-18",
-          "end": "2027-04-18",
-          "timezone": "Asia/Taipei",
-          "status": "已核"
+          "start": "2027-04-18 17:00",
+          "end": "2027-04-18 17:00",
+          "status": "已核",
+          "note": "台北大巨蛋；官方未明示时区"
         }
-      ]
+      ],
+      "eligibility": "UAENA 9期优先购须先完成登记；优先购码为12码会员号+Berriz登记手机后4码共16码（中间不留空格）；首张绑本人不可改；外籍以护照号（补0规则以拓元原文为准）；拓元会员须手机验证；身障席同步开放。",
+      "deadline": "UAENA9期优先购登记截止 2027-01-06 22:59（官方未明示时区）；优先购 2027-01-16 10:00；全面开卖 2027-01-17 12:00（官方未明示时区）",
+      "price": {
+        "official": "NT$7,980/7,680/6,980/5,980/4,980/3,980/2,980",
+        "note": "全场实名制；每证件每场1张，每拓元会员每场限4张含优先购"
+      }
     },
     {
       "id": "iu-known-person-hong-kong-0424",

@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21",
-  "note": "場外粉絲物料（編輯整理帖）：公開帖文人工整理進 FanHub 超話流，標「編輯整理」；用戶帖走雲端 posts 登入即發。地點只寫公開地標、無即時個人定位。整份驗證 fail-closed。",
+  "updatedAt": "2026-12-31",
+  "note": "場外粉絲物料（編輯整理帖）：只列已獲同意公開的物料；地點只寫公開地標、無即時個人定位。",
   "schema": {
     "id": "必填，唯一，建議 事件縮寫-發布者-序號",
     "eventId": "必填，必須是 data/events.json 或 founder-approved 顯示列的活動 id（未知 id 前端丟該筆，測試對真檔嚴查）",
     "sessionId": "可空(null)，場次識別預留；前端 legacy session 無 sessionId，多日活動請用 date",
-    "date": "可空，YYYY-MM-DD，物料所屬場次日；多日活動（如 aespa 四場）必填，須為該活動其中一場的日期",
+    "date": "可空，YYYY-MM-DD，物料所屬場次日；多日活動必填，須為該活動其中一場的日期",
     "publisher": "必填，發布者暱稱（照原帖，勿填真實姓名／聯絡方式）",
     "sourceUrl": "必填，原帖連結，只允許 https",
     "title": "必填，物料名稱",
@@ -24,36 +24,5 @@
     "eventIds": "可空，活動級多場（如安可三場日期未定）：≥2、唯一、須含 eventId，三場都顯示",
     "dateTbd/expiresAt": "dateTbd=true 表示日期待站子公告：date/startsAt/endsAt 必須為空、須有 eventIds 與 expiresAt（自帶時區的下架時刻，通常活動結束後）；note 可空，補充說明自由文字"
   },
-  "spots": [
-    {
-      "id": "ive-encore-luxuvila-foodtruck-1",
-      "eventId": "ive-encore-0129",
-      "eventIds": [
-        "ive-encore-0129",
-        "ive-encore-0130",
-        "ive-encore-0131"
-      ],
-      "sessionId": null,
-      "date": null,
-      "dateTbd": true,
-      "expiresAt": "2027-02-01T00:00:00+09:00",
-      "publisher": "@luxuvila（Threads）",
-      "sourceUrl": "https://www.threads.com/@luxuvila/post/DgVL_oCGrY6",
-      "title": "圓秋 CP 站場館外免費餐車",
-      "member": "張元英 × 金秋天",
-      "quantity": null,
-      "kind": "free",
-      "note": "2026-11-29 發布。菜單：拿鐵、檸檬蘇打、炸雞、鯛魚燒等；暖寶寶 50 份，一人一份、向餐車老闆領取。安可為 2027-01-29 至 01-31 三場，哪一天、時段與具體地點均未公布，等站子後續公告。",
-      "conditions": "領取條件見微博 YoungFall_Archive（原帖未列完整條件）",
-      "status": "announced",
-      "placeText": null,
-      "startsAt": null,
-      "endsAt": null,
-      "timezone": "Asia/Seoul",
-      "verified": true,
-      "updatedAt": "2026-12-21",
-      "lat": null,
-      "lng": null
-    }
-  ]
+  "spots": []
 }
