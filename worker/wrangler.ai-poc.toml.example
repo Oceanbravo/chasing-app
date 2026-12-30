@@ -1,0 +1,14 @@
+# Workers AI POC 参考配置（示例，未部署）
+# 并入现有 chasing-app Worker 时不需要新 wrangler.toml，
+# 只需在控制台加 AI binding + AI_POC_TOKEN Secret，见 AI-POC-README.md。
+name = "chasing-app"
+main = "ai-prescreen-poc.mjs"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+AI_DAILY_SOFT_CAP = "8000"
+# AI_POC_TOKEN 用 Secret 设置，绝不写进仓库：
+#   wrangler secret put AI_POC_TOKEN
