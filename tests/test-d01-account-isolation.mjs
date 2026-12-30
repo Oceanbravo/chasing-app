@@ -1,0 +1,135 @@
+// D01 共享設備跨帳號收藏污染：行為測試（Mock fetch/localStorage/DOM，真帳號 NOT RUN）。
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const src=readFileSync(new URL('../assets/cloud-favorites.js',import.meta.url),'utf8');
+let n=0,f=0; const t=(name,c,x='')=>{n++;if(!c){f++;console.log('FAIL',name,x);}};
+const tick=()=>new Promise(r=>setTimeout(r,20));
+
+function makeEnv({confirmAnswer=false,cloud={},preset={}}={}){
+  const store=new Map(Object.entries(preset));
+  const localStorage={getItem:k=>store.has(k)?store.get(k):null,
+    setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
+  const calls=[];
+  const fetch=async(url,opts={})=>{
+    calls.push({url,method:opts.method||'GET',body:opts.body?JSON.parse(opts.body):null});
+    const json=(data,status=200)=>({ok:status<300,status,text:async()=>JSON.stringify(data)});
+    if(url.includes('grant_type=password')){
+      const email=JSON.parse(opts.body).email, uid=email.split('@')[0];
+      return json({access_token:'tok-'+uid,refresh_token:'ref-'+uid,expires_in:3600,user:{id:uid,email}});
+    }
+    if(url.includes('/auth/v1/logout'))return json({});
+    if(url.includes('/rest/v1/user_favorites')){
+      const uid=decodeURIComponent(url.match(/user_id=eq\.([^&]+)/)?.[1]||'');
+      if((opts.method||'GET')==='GET')return json((cloud[uid]||[]).map(event_id=>({event_id})));
+      if(opts.method==='POST'){ for(const r of JSON.parse(opts.body))
+        cloud[r.user_id]=[...new Set([...(cloud[r.user_id]||[]),r.event_id])]; return json(null,201); }
+      if(opts.method==='DELETE'){ const id=decodeURIComponent(url.match(/event_id=eq\.([^&]+)/)[1]);
+        cloud[uid]=(cloud[uid]||[]).filter(x=>x!==id); return json(null,204); }
+    }
+    return json({},404);
+  };
+  const sandbox={console,setTimeout,clearTimeout,AbortController,URLSearchParams,
+    CustomEvent:class{constructor(ty,o){this.type=ty;this.detail=o?.detail;}},
+    localStorage,fetch,location:{origin:'https://x.test',pathname:'/',hash:'',search:'',assign(){}},
+    history:{replaceState(){}},crypto:{randomUUID:()=>'u1'},
+    document:{readyState:'complete',addEventListener(){},getElementById:()=>null,
+      querySelector:()=>null,querySelectorAll:()=>[],
+      createElement:()=>({addEventListener(){},classList:{add(){},remove(){}}})},
+    savedKey:'chasing-local-favorites-v1:guest',saved:new Map(),
+    readSaved(key=sandbox.savedKey){ const e=JSON.parse(localStorage.getItem(key)||'[]');
+      return new Map(e.map(x=>[typeof x==='string'?x:x.id,null])); },
+    renderEvents(){},escapeHtml:s=>s,toast(){},ChasingDatabase:{events:[{id:'e1'}]},
+    toggleSaved(id){ const m=sandbox.readSaved(); m.has(id)?m.delete(id):m.set(id,null);
+      localStorage.setItem(sandbox.savedKey,JSON.stringify([...m.keys()])); sandbox.saved=m; }};
+  sandbox.window=sandbox; sandbox.window.confirm=()=>confirmAnswer;
+  sandbox.window.dispatchEvent=()=>true; sandbox.window.ChasingLocale={t:k=>k};
+  vm.createContext(sandbox); vm.runInContext(src,sandbox);
+  return {sandbox,store,calls,cloud,api:sandbox.window.ChasingCloud._test,
+    savedIds:()=>JSON.parse(store.get(sandbox.savedKey)||'[]'),
+    bucket:o=>JSON.parse(store.get('chasing-local-favorites-v1:'+o)||'null')};
+}
+
+// 1 原 D01：A 登入收藏登出 → B 登入不得讀/傳 A（confirm=false）
+{
+  const env=makeEnv({cloud:{A:[],B:['b-cloud']}}); await tick();
+  await env.api.signIn('A@x.test','pw');
+  env.sandbox.window.toggleSaved('a-secret'); await tick();
+  t('A cloud has a-secret', env.cloud.A.includes('a-secret'));
+  await env.api.signOut(); await tick();
+  t('after A signout screen=guest(empty)', env.savedIds().length===0, env.savedIds());
+  t('A bucket retained', JSON.stringify(env.bucket('user:A'))===JSON.stringify(['a-secret']));
+  await env.api.signIn('B@x.test','pw'); await tick();
+  t('B screen only b-cloud', JSON.stringify(env.savedIds())===JSON.stringify(['b-cloud']), env.savedIds());
+  t('B cloud not polluted', !env.cloud.B.includes('a-secret'), env.cloud.B);
+  const bPosts=env.calls.filter(c=>c.method==='POST'&&Array.isArray(c.body)&&c.body.some(r=>r.user_id==='B'));
+  t('no POST uploading a-secret to B', !bPosts.some(c=>c.body.some(r=>r.event_id==='a-secret')));
+}
+// 2 訪客獨立暫存 + 拒絕匯入不上传、訪客桶保留
+{
+  const env=makeEnv({cloud:{B:[]}}); await tick();
+  env.sandbox.window.toggleSaved('g1'); await tick();
+  t('guest bucket has g1', JSON.stringify(env.bucket('guest'))===JSON.stringify(['g1']));
+  await env.api.signIn('B@x.test','pw'); await tick();
+  t('declined import: B cloud empty', env.cloud.B.length===0);
+  t('declined import: guest bucket kept', JSON.stringify(env.bucket('guest'))===JSON.stringify(['g1']));
+  await env.api.signOut(); await tick();
+  t('signout back to guest g1', JSON.stringify(env.savedIds())===JSON.stringify(['g1']));
+}
+// 3 同意匯入才上傳且清訪客桶
+{
+  const env=makeEnv({confirmAnswer:true,cloud:{B:['b1']}}); await tick();
+  env.sandbox.window.toggleSaved('g1'); await tick();
+  await env.api.signIn('B@x.test','pw'); await tick();
+  t('consented import uploaded', env.cloud.B.includes('g1')&&env.cloud.B.includes('b1'));
+  t('guest bucket cleared after import', JSON.stringify(env.bucket('guest'))===JSON.stringify([]));
+}
+// 4 session 恢復（刷新）：只載入該帳號桶，雲端為準
+{
+  const preset={'chasing-local-favorites-v1:guest':JSON.stringify(['g1']),
+    'chasing-local-favorites-v1:user:A':JSON.stringify(['a-old']),
+    'chasing-local-favorites-v1':JSON.stringify(['g1']),
+    'chasing-cloud-session-v1':JSON.stringify({access_token:'tok-A',refresh_token:'ref-A',
+      expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'A',email:'A@x.test'}})};
+  const env=makeEnv({cloud:{A:['a-cloud']},preset}); await tick(); await tick();
+  t('restore shows A cloud only', JSON.stringify(env.savedIds())===JSON.stringify(['a-cloud']),env.savedIds());
+  t('restore does not upload guest', !env.cloud.A.includes('g1'));
+}
+// 5 逆序：A 同步中登出→B 登入，舊同步不得寫回
+{
+  const env=makeEnv({cloud:{A:['a1'],B:['b1']}}); await tick();
+  await env.api.signIn('A@x.test','pw');
+  const p=env.api.syncFavorites('cloud');
+  await env.api.signOut();
+  await env.api.signIn('B@x.test','pw'); await p; await tick();
+  t('reverse order ends on B', JSON.stringify(env.savedIds())===JSON.stringify(['b1']),env.savedIds());
+  t('reverse order B cloud clean', JSON.stringify(env.cloud.B)===JSON.stringify(['b1']));
+}
+// 6 並行 toggle：串行佇列，兩筆都落雲端且歸 A
+{
+  const env=makeEnv({cloud:{A:[]}}); await tick();
+  await env.api.signIn('A@x.test','pw');
+  env.sandbox.window.toggleSaved('x1'); env.sandbox.window.toggleSaved('x2'); await tick(); await tick();
+  t('parallel toggles both in A cloud', env.cloud.A.includes('x1')&&env.cloud.A.includes('x2'),env.cloud.A);
+}
+// Reload with A's working copy must never replace the guest bucket.
+{
+  const a=makeEnv({cloud:{A:['private']}});
+  await tick();
+  a.sandbox.toggleSaved('guest-only');
+  await a.api.signIn('A@x.test','pw');
+  const b=makeEnv({preset:Object.fromEntries(a.store),cloud:a.cloud});
+  await tick();
+  await b.api.signOut();
+  t('reload then logout preserves guest', JSON.stringify(b.savedIds())==='["guest-only"]',b.savedIds());
+}
+{
+  const e=makeEnv({cloud:{A:[],B:[]}});
+  await tick();
+  await e.api.signIn('A@x.test','pw');
+  const p=e.api.syncFavorites('merge',['guest-consent-A']);
+  await e.api.signOut();
+  await e.api.signIn('B@x.test','pw');
+  await p;
+  t('expired queued import cancelled', !e.cloud.A.length&&!e.cloud.B.length);
+}
+console.log(`\n${n-f}/${n}`); process.exit(f?1:0);
