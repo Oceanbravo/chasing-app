@@ -3,7 +3,7 @@
    （頭像圓形、消息紅點除外）；整頁極少線條，分組靠留白與字重。
    說明：
    - 消息中心讀取 public.notifications 表；若表尚未執行 SQL，靜默降級為空態，不報錯、不偽造數據。
-   - 註銷帳號前端二次確認後呼叫 Edge Function /functions/v1/delete-account；service role 只在服務端。 */
+   - 刪帳終態尚無法驗證，停用送出，避免呼叫舊版服務。 */
 (function(){
   'use strict';
 
@@ -31,8 +31,6 @@
   let notifOwner = null, notifRequest = 0;
   let notifPollTimer = null;
   let lastPageBeforeSettings = 'profile';
-  let deleteStep = 1;
-  let deleteBusy = false;
 
   const session = () => window.ChasingCloud?.session?.() || null;
 
@@ -326,14 +324,21 @@
     syncLabels();
   }
 
-  /* ---------- 註銷帳號二次確認 ---------- */
+  /* ---------- 註銷帳號暫停受理 ---------- */
   function openDeleteAccountModal(){
     if(!session()){
       window.ChasingCloud?.openAuth?.();
       return;
     }
-    deleteStep = 1;
-    renderDeleteStep();
+    // Also handle previously cached markup with the two-step dialog.
+    const step = document.getElementById('deleteAccountStep1');
+    const warning = step?.querySelector('.delete-warn-text');
+    if(warning){
+      warning.removeAttribute('data-ui-text');
+      warning.textContent = t('帳號註銷暫時無法使用，未送出申請。');
+    }
+    const next = document.getElementById('deleteAccountNextBtn');
+    if(next) next.hidden = true;
     if(typeof window.openModal === 'function') window.openModal('deleteAccountModal');
     else document.getElementById('deleteAccountModal')?.classList.add('show');
   }
@@ -341,63 +346,6 @@
     if(typeof window.closeModal === 'function') window.closeModal('deleteAccountModal');
     else document.getElementById('deleteAccountModal')?.classList.remove('show');
   }
-  function renderDeleteStep(){
-    const step1 = document.getElementById('deleteAccountStep1');
-    const step2 = document.getElementById('deleteAccountStep2');
-    const err = document.getElementById('deleteAccountError');
-    const input = document.getElementById('deleteAccountConfirmInput');
-    if(err){ err.hidden = true; err.textContent = ''; }
-    if(step1) step1.hidden = deleteStep !== 1;
-    if(step2) step2.hidden = deleteStep !== 2;
-    if(deleteStep === 2 && input){
-      input.value = '';
-      setTimeout(() => input.focus({ preventScroll: true }), 40);
-    }
-  }
-  async function confirmDeleteAccount(){
-    if(deleteBusy) return;
-    const err = document.getElementById('deleteAccountError');
-    const showErr = msg => { if(err){ err.textContent = msg; err.hidden = false; } };
-    const input = document.getElementById('deleteAccountConfirmInput');
-    if(!input || input.value.trim().toUpperCase() !== 'DELETE'){
-      showErr(t('請輸入 DELETE 以確認註銷。'));
-      return;
-    }
-    const cloud = window.ChasingCloud;
-    const sess = session();
-    if(!cloud || !sess?.access_token){
-      showErr(t('請先登入後再操作。'));
-      return;
-    }
-    deleteBusy = true;
-    const btn = document.getElementById('deleteAccountFinalBtn');
-    if(btn) btn.disabled = true;
-    try{
-      const res = await fetch(cloud.url + '/functions/v1/delete-account', {
-        method: 'POST',
-        cache: 'no-store',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + sess.access_token
-        },
-        body: JSON.stringify({ confirm: 'DELETE' })
-      });
-      if(!res.ok){
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data?.error || ('http ' + res.status));
-      }
-      await cloud.signOut?.();
-      closeDeleteAccountModal();
-      window.toast?.(t('帳號已註銷。'));
-      window.switchPage?.('discover');
-    }catch(_){
-      showErr(t('註銷服務尚未開通或暫時不可用，帳號未刪除。'));
-    }finally{
-      deleteBusy = false;
-      if(btn) btn.disabled = false;
-    }
-  }
-
   /* ---------- 子分頁邊緣右滑返回 ---------- */
   let swipeStart = null;
   function handleSubpageBack(){
@@ -482,8 +430,6 @@
       return;
     }
     if(target.closest('#settingsDeleteAccount')){ openDeleteAccountModal(); return; }
-    if(target.closest('#deleteAccountNextBtn')){ deleteStep = 2; renderDeleteStep(); return; }
-    if(target.closest('#deleteAccountFinalBtn')){ confirmDeleteAccount(); return; }
     if(target.closest('[data-delete-close]')){ closeDeleteAccountModal(); return; }
   });
 

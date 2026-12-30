@@ -519,6 +519,7 @@
     "永久註銷":["永久注销", "Delete permanently", "영구 삭제"],
     "請輸入 DELETE 以確認註銷。":["请输入 DELETE 以确认注销。", "Type DELETE to confirm.", "확인을 위해 DELETE를 입력하세요."],
     "註銷服務尚未開通或暫時不可用，帳號未刪除。":["注销服务尚未开通或暂时不可用，账号未删除。", "Account deletion service is unavailable. Your account was not deleted.", "계정 삭제 서비스를 사용할 수 없습니다. 계정이 삭제되지 않았습니다."],
+    "帳號註銷暫時無法使用，未送出申請。":["账号注销暂时无法使用，未提交申请。", "Account deletion is temporarily unavailable. No request was sent.", "현재 계정을 삭제할 수 없습니다. 요청이 전송되지 않았습니다."],
     "帳號已註銷。":["账号已注销。", "Account deleted.", "계정이 삭제되었습니다."],
     "剛剛":["刚刚", "Just now", "방금"],
     "用戶":["用户", "User", "사용자"],

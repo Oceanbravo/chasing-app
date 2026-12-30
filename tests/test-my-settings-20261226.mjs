@@ -57,16 +57,16 @@ t('notifications SQL 存在且含 RLS',
   && rd('supabase/notifications.sql').includes('notifications_select_own'));
 
 // 註銷帳號 + Edge Function
-t('註銷帳號二次確認彈窗與前端不帶 service role',
+t('註銷暫停送出，前端不帶 service role',
   html.includes('id="deleteAccountModal"') && html.includes('id="deleteAccountStep1"')
   && html.includes('id="deleteAccountStep2"') && html.includes('id="deleteAccountConfirmInput"')
-  && js.includes('/functions/v1/delete-account')
+  && !js.includes('/functions/v1/delete-account') && js.includes('未送出申請')
   && !js.includes('SERVICE_ROLE') && !html.includes('SERVICE_ROLE') && !cloud.includes('SERVICE_ROLE'));
 t('delete-account Edge Function 存在且驗證 JWT',
   existsSync(new URL('supabase/functions/delete-account/index.ts', R))
   && rd('supabase/functions/delete-account/index.ts').includes('/auth/v1/user')
-  && rd('supabase/functions/delete-account/index.ts').includes('SUPABASE_SERVICE_ROLE_KEY')
-  && rd('supabase/functions/delete-account/index.ts').includes('/auth/v1/admin/users/'));
+  && rd('supabase/functions/delete-account/index.ts').includes('deletion_unavailable')
+  && !rd('supabase/functions/delete-account/index.ts').includes('/auth/v1/admin/users/'));
 
 // SW + 四語 + data 未改
 t('SW v55 含 me-settings.js',
