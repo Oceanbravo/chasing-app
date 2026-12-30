@@ -3846,7 +3846,7 @@ function loadDatabase(){
     // 失敗時也不得顯示，等站上資料載入覆蓋；清假後寫入的快取才可離線用，且仍濾下架 id。
     const staleVersion = localStorage.getItem('chasing-db-ver') !== DB_VERSION;
     if(Array.isArray(data.events) && !staleVersion)
-      ChasingDatabase.events = data.events.filter(e => !REMOVED_EVENT_IDS.has(e.id)
+      ChasingDatabase.events = data.events.filter(e => window.chasingCachedRowAllowed?.(e) && !REMOVED_EVENT_IDS.has(e.id)
         && !(e.id in EVENT_ID_MIGRATIONS));
     state.dbCorruptLocked = false;
     try{

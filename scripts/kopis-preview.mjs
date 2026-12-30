@@ -3,7 +3,9 @@ import {readFile,writeFile,copyFile,cp,mkdir,mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {publish} from './publish-events.mjs';
+import {isDeepStrictEqual} from 'node:util';
+import {publish,readPair} from './publish-events.mjs';
+import {publicationBlock} from '../data-layer/adapter.mjs';
 import {dedupe} from './fetch-events.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
@@ -27,7 +29,8 @@ function card(k,ids){
 export async function preview(batch,prior){
   if(!batch.records?.length) throw Error('EMPTY_NO_WRITE');
   if(batch.afterdate&&!prior) throw Error('INCREMENT_REQUIRES_PREVIOUS');
-  const old=prior?await read(join(prior,'data/events.json')):null;
+  const old=prior?readPair(await readFile(join(prior,'data/events.json')),
+    await readFile(join(prior,'data/state.json'))).events:null;
   const byId=new Map((old?.kopis||[]).map(x=>[x.mt20id,x]));
   for(const k of batch.records){
     if(!/^[A-Za-z0-9_-]+$/.test(k.mt20id)||!k.artists?.length||!k.prfnm||!k.verifiedAt)throw Error('INVALID');
@@ -44,13 +47,20 @@ export async function preview(batch,prior){
       duplicates.push({source:k.mt20id,possibleIds:matches.map(e=>e.id)});continue;
     }
     if(k.artists.length!==1||!['공연예정','공연중','공연완료'].includes(k.prfstate)){review.push(k.mt20id);continue}
+    if (publicationBlock(ev)) throw Error('PREVIEW_HOLD');
     added.push(ev);
   }
   const dir=await mkdtemp(join(tmpdir(),'chasing-kopis-'));
   await mkdir(join(dir,'data'));
   for(const name of ['data/events.json','data/state.json','data/groups.json','data/tickets.json','data/stage1-supplement.json','logo.png','logo-black.png','manifest.webmanifest','sw.js']) await copyFile(join(root,name),join(dir,name));
   await cp(join(root,'icons'),join(dir,'icons'),{recursive:true});
-  await publish(join(dir,'data/events.json'),join(dir,'data/state.json'),async prev=>({...prev,updatedAt:new Date().toISOString(),events:[...prev.events,...added],kopis:[...byId.values()]}));
+  await publish(join(dir,'data/events.json'),join(dir,'data/state.json'),async prev=>{
+    const next={...prev,events:[...prev.events,...added],kopis:[...byId.values()]};
+    // A replay creates a separate preview directory, not a new data version.
+    // Compare the full projection, including the current trusted base.
+    if(old && isDeepStrictEqual({...old,updatedAt:prev.updatedAt},next))return old;
+    return {...next,updatedAt:new Date().toISOString()};
+  });
   const html=await readFile(join(root,'index.html'),'utf8');
   const marker='<div class="event-list" id="eventList">';
   if(!html.includes(marker))throw Error('VIEW_MISSING');

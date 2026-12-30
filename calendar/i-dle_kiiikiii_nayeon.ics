@@ -61,6 +61,24 @@ DESCRIPTION:KiiiKiii 出演 D AWARDS 2027，2027-01-16（日期与出演据
  公布后补，不猜测）。\nhttps://berriz.in/en/kiiikiii/calendar/
 END:VEVENT
 BEGIN:VEVENT
+UID:nayeon-mg-tokyo-20270123@chasing
+DTSTAMP:20261229T114802Z
+SUMMARY:NAYEON NAYEON東京粉絲見面會
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+LOCATION:東京都内某所 · 東京
+URL:https://www.twicejapan.com/news/detail/2059
+DESCRIPTION:NAYEON 個人活動（非 TWICE 全團出演）：2027-01-23
+  於東京都内某所舉行，確切地點、各場次時間與順序僅
+ 通知當選者。名額：姓名／暱稱記載簽名會 50 名、簽名
+ 會 50 名、雙人攝影會 30 名（以參加者自己的手機拍攝）
+ 、送別會 200 名。對象商品為 NAYEON SINGLE『NA-sty』（兩版
+ 本各 ¥2\,640 含稅，2 張套裝 ¥5\,280），限 ONCE JAPAN OFFICIAL
+  SHOP 與 JYP JAPAN ONLINE STORE；序號對象購買已於 2026-12-20 23:
+ 59 截止，現在購買已無抽選序號。官方公告：https://www.tw
+ ice\nhttps://www.twicejapan.com/news/detail/2059
+END:VEVENT
+BEGIN:VEVENT
 UID:idle-miyeon-fancon-seoul-0131@chasing
 DTSTAMP:20261229T114802Z
 SUMMARY:i-dle 美延FAN-CON·首尔
@@ -71,8 +89,8 @@ URL:https://berriz.in/en/i-dle/notice/3015/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
  1-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132\,000 韩元（含税
  ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
- ，结束时间可能延后。巡演版海报已公布东京（2027-02-11 
- Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
+ ，结束时间可能延后。巡演版海报已公布东京（2027-02-11
+  Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
  对应条目。售票节点据 YES24 官方页（IdPerf 61661）核实：
  粉丝俱乐部认证、预售与一般售票时间及限购见本条 node
  s。据 Cube Berriz 官方公告 \nhttps://berriz.in/en/i-dle/notice/3015/
@@ -87,13 +105,13 @@ LOCATION:Toyosu PIT（豊洲PIT） · 东京
 URL:https://neverland-japan.com/information/thisismyscene1225/
 DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉东京站
  ，2027-02-11（周四）东京 Toyosu PIT（豊洲PIT），16:00 开场
- 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方 
- Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND J
- APAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示票
- 价与售票详情后日发表，尚未公布，本站不猜测，公布
- 后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMENT /
-  CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/this
- ismyscene1225/
+ 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方
+  Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND
+  JAPAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示
+ 票价与售票详情后日发表，尚未公布，本站不猜测，公
+ 布后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMEN
+ T / CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/t
+ hisismyscene1225/
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-macau-0220@chasing

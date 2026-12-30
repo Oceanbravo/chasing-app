@@ -3,6 +3,7 @@
 // 整合方式：由 Codex 在共用檔合成時引入（見 INTERFACE.md），本模組不改 index.html。
 
 import { REGISTRY } from "./registry.mjs";
+import { FOUNDER_LEDGER } from "../assets/founder-approved.mjs";
 import { ADMISSION, CONTRACT_VERSION, EVENT_ID_RE, legacyToEvent, publicOutput, validateEvent } from "./multi-artist.mjs";
 
 export const ADAPTER_VERSION = "2.0.0";
@@ -79,6 +80,28 @@ export function toUiCatalog(
 //   ALLOW 仍須完整 proof + PM 台帳（見 publicOutput）。准入不因本修復放寬。
 export const PUBLISHED_SNAPSHOT_SOURCE_ID = "legacy-events-json";
 
+// A signed record can still be on publication hold. Keep this decision
+// independent of the immutable proof and apply it before projecting a row.
+const heldDates = new Set(Object.values(FOUNDER_LEDGER)
+  .filter(entry => entry.star === 'aespa').map(entry => entry.date));
+const withdrawn = new Set([
+  'ive-sg-1223', 'ive-minive-hk-1204',
+  'auto-berriz-cal-6b07a23690ffb213e402bf5d', 'auto-berriz-cal-6b18bbf102675887c25a518c',
+]);
+export function publicationBlock(row) {
+  const id = String(row?.id ?? row?.eventId ?? '').trim().toLowerCase();
+  if (withdrawn.has(id)) return 'HISTORICAL_HOLD';
+  if (FOUNDER_LEDGER[id]?.star === 'aespa') return 'FOUNDER_HOLD';
+  // A renamed event or a multi-session entry must not bypass the date hold.
+  if (String(row?.star).toLowerCase() === 'aespa') {
+    if (heldDates.has(row.date) || (Array.isArray(row.sessions) &&
+        row.sessions.some(s => heldDates.has(s?.date)))) return 'FOUNDER_HOLD';
+    for (const date of heldDates)
+      if (row.date <= date && row.endDate >= date) return 'FOUNDER_HOLD';
+  }
+  return null;
+}
+
 const KNOWN_LEGACY_STARS = new Set(["IVE", "aespa", "TWICE", "i-dle", "KiiiKiii", "IU"]) // 2026-12-27 第一批6团;
 
 // 整份快照校驗：回傳 { ok, errors[], events[] }。空快照視為錯誤來源（保護舊索引），
@@ -126,17 +149,26 @@ export function updatePublicCatalog(
   if (!checked.ok) {
     return { ok: false, catalog: previousCatalog ?? null, retainedPrevious: Boolean(previousCatalog), errors: checked.errors };
   }
-  const legacyIds = new Set(checked.events.map((e) => e.eventId));
   const extraWithheld = [];
+  const legacy = checked.events.filter(e => {
+    const reason = publicationBlock(e.legacy) ||
+      (Object.hasOwn(FOUNDER_LEDGER,e.eventId.toLowerCase()) ? 'RESERVED_ID' : null);
+    if (reason) extraWithheld.push({eventId:e.eventId, reason});
+    return !reason;
+  });
+  const legacyIds = new Set(legacy.map(e => e.eventId));
   const internal = [];
   for (const e of internalEvents) {
-    if (e?.admission === ADMISSION.LEGACY) {
+    const reason = publicationBlock(e) || publicationBlock(e?.legacy);
+    if (reason) {
+      extraWithheld.push({eventId:e.eventId, reason});
+    } else if (e?.admission === ADMISSION.LEGACY) {
       extraWithheld.push({ eventId: e.eventId, reason: "internalEvents 自稱 LEGACY 不放行（legacy 只來自公開 loader 快照）" });
     } else if (legacyIds.has(e?.eventId)) {
       extraWithheld.push({ eventId: e.eventId, reason: "與公開快照 id 重複，公開快照為準" });
     } else internal.push(e);
   }
-  const catalog = toUiCatalog([...checked.events, ...internal], {
+  const catalog = toUiCatalog([...legacy, ...internal], {
     registry, includeLegacyPublished: true, admissionLedger,
   });
   catalog.withheld = [...catalog.withheld, ...extraWithheld];
