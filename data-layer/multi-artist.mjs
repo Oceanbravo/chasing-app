@@ -438,33 +438,58 @@ export function validateReminderRequest(catalog, request, { trustedSnapshots = [
     return reject(ERROR_CODES.INVALID_EVENT_ID, "eventId 格式不合法");
   }
   function checkEvent(event, basis) {
+    if (!event || typeof event !== "object") return reject(ERROR_CODES.INVALID_EVENT, "活動資料不合法");
     if (sessionId != null) {
-      const matches = (event.sessions ?? []).filter(s => s.sessionId === sessionId);
+      const sessions = event.sessions ?? [];
+      if (!Array.isArray(sessions) || sessions.some(s => !s || typeof s !== "object" || !isNonEmptyString(s.sessionId))) {
+        return reject(ERROR_CODES.INVALID_EVENT, "子場次資料不合法");
+      }
+      const matches = sessions.filter(s => s.sessionId === sessionId);
       if (!matches.length) return reject(ERROR_CODES.UNKNOWN_SESSION, "sessionId 不屬於該活動");
-      // 舊快照未帶標記，從受信任的 legacy 原件重算，絕不依請求自報。
-      const original = event.legacy?.sessions
-        ? legacySessions(event.legacy, event.dateStart).find(s => s.sessionId === sessionId)
-        : null;
-      if (matches.length !== 1 || matches[0].reminderReview || original?.reminderReview) {
+      if (matches.length !== 1 || matches[0].reminderReview) {
         return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "子場次待重新確認");
+      }
+      // Legacy raw and projected identities must describe the same session
+      // within each snapshot. A contradictory or missing raw key is not proof.
+      if (event.admission === ADMISSION.LEGACY || event.legacy?.sessions != null) {
+        if (!Array.isArray(event.legacy?.sessions)) return reject(ERROR_CODES.INVALID_EVENT, "舊場次原件缺失");
+        const originals = legacySessions(event.legacy, event.dateStart).filter(s => s.sessionId === sessionId);
+        const projected = matches[0], original = originals[0];
+        if (originals.length !== 1 || original.reminderReview ||
+            original.label !== projected.label || original.startTime !== projected.startTime ||
+            original.date !== projected.date || original.timezone !== projected.timezone) {
+          return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "舊子場次原件與投影不一致或仍有歧義");
+        }
       }
     }
     return { ok: true, dispatch: true, basis, errorCode: null, event, sessionId };
   }
+  function validCapturedAt(value) {
+    // Existing date-only historical records are accepted; timestamps must
+    // have an explicit UTC zone and a real calendar date and clock.
+    if (typeof value !== "string") return false;
+    const parts = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?Z)?$/.exec(value);
+    if (!parts || !Number.isFinite(Date.parse(value))) return false;
+    const normalized = new Date(Date.parse(value)).toISOString();
+    return normalized.slice(0,10) === parts[1] &&
+      (parts[2] === undefined || normalized.slice(11,19) === [parts[2],parts[3],parts[4]].join(":"));
+  }
   function trustedPrior(snap) {
-    if (snap?.source !== "historical-snapshot" || !isNonEmptyString(snap?.snapshotId) || !isNonEmptyString(snap?.capturedAt)) {
-      return { error: reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "歷史快照標記不完整（source/snapshotId/capturedAt）") };
+    if (snap?.source !== "historical-snapshot" || !isNonEmptyString(snap?.snapshotId) || !validCapturedAt(snap?.capturedAt)) {
+      return { error: reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "歷史快照標記不完整或時間不合法") };
     }
-    const matches = trustedSnapshots.filter(t => t?.snapshotId === snap.snapshotId);
-    if (matches.length !== 1 || matches[0].capturedAt !== snap.capturedAt) {
-      return { error: reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "snapshotId 或取得時間不在唯一受信任快照清單") };
+    const matches = Array.isArray(trustedSnapshots) ? trustedSnapshots.filter(t => t?.snapshotId === snap.snapshotId) : [];
+    if (matches.length !== 1 || matches[0].capturedAt !== snap.capturedAt ||
+        !validCapturedAt(matches[0].capturedAt) ||
+        (matches[0].source !== undefined && matches[0].source !== "historical-snapshot")) {
+      return { error: reject(ERROR_CODES.UNTRUSTED_SNAPSHOT, "snapshotId、來源或取得時間不在唯一受信任快照清單") };
     }
     if (matches[0].event?.eventId !== eventId) {
       return { error: reject(ERROR_CODES.SNAPSHOT_MISMATCH, "快照 eventId 與請求不一致") };
     }
     return { event: matches[0].event };
   }
-  const known = (catalog?.events ?? []).find((e) => e.eventId === eventId);
+  const known = (Array.isArray(catalog?.events) ? catalog.events : []).find((e) => e?.eventId === eventId);
   if (known) {
     const current = checkEvent(known, "catalog");
     if (!current.ok) return current;
