@@ -29,7 +29,8 @@ t("重新排序 ID 不變", JSON.stringify(idByLabel(rc)) === JSON.stringify(Obj
 const timeChanged = JSON.parse(JSON.stringify(fixture)); timeChanged.events[0].sessions[0].start_time = "15:00";
 t("時間更新不換 ID", toUiCatalog(fromLegacyEventsJson(timeChanged),{includeLegacyPublished:true}).events[0].sessions[0].sessionId === cat.events[0].sessions[0].sessionId);
 t("子場次不增加父活動計數／校驗全過", cat.events.length === 3 && fromLegacyEventsJson(fixture).every(e => validateEvent(e).ok));
-t("reminder 接受真實子場次 ID、拒絕偽造", validateReminderRequest(cat,{eventId:cat.events[0].eventId,sessionId:cat.events[0].sessions[0].sessionId}).ok
+const selectedSnapshot={source:"historical-snapshot",snapshotId:"explicit-selection",capturedAt:"2026-12-31T00:00:00Z"};
+t("reminder 接受有可信選場快照的真實子場次 ID、拒絕偽造", validateReminderRequest(cat,{eventId:cat.events[0].eventId,sessionId:cat.events[0].sessions[0].sessionId,historicalSnapshot:selectedSnapshot},{trustedSnapshots:[{...selectedSnapshot,event:cat.events[0]}]}).ok
   && !validateReminderRequest(cat,{eventId:cat.events[0].eventId,sessionId:"fake-session"}).ok);
 const dupLabel = fromLegacyEventsJson({events:[{id:"synthetic-dup-001",star:"IVE",title:"S",date:"2027-01-01",location:"x",city:"y",
   sessions:[{label:"同名",start_time:"10:00",note:"a"},{label:"同名",start_time:"11:00",note:"b"},{label:"壞時間",start_time:"下午",note:null}]}]})[0];
