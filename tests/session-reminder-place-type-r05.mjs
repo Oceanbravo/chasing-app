@@ -23,6 +23,19 @@ for(const [field,value] of [['city',42],['location',false],['city',{}],['locatio
     await test(`${field}=${JSON.stringify(value)} ${how} prior`,good,event);
   }
 }
+const blanks = [9,10,11,12,13,32,0x85,0xa0,0x1680,
+  ...Array.from({length:11},(_,i)=>0x2000+i),0x2028,0x2029,0x202f,0x205f,0x3000,0xfeff];
+for (const field of ['city','location']) {
+  for (const cp of [...blanks,null]) {
+    const value=cp===null?String.fromCodePoint(...blanks):String.fromCodePoint(cp);
+    const event=legacyToEvent({...base,[field]:value});
+    const label=field+' '+(cp===null?'mixed':'U+'+cp.toString(16));
+    await test(label+' prior',good,event);
+    await test(label+' current',event,good);
+  }
+  const text=legacyToEvent({...base,[field]:'서울\u0085São Paulo　東京'});
+  await test(field+' internal whitespace',text,text,true);
+}
 await test('known Unicode city and venue',good,good,true);
 const missing=legacyToEvent({...base,city:undefined,location:undefined});
 await test('missing locations remain unknown, no invented values',missing,missing,true);

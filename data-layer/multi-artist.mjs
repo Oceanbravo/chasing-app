@@ -458,7 +458,7 @@ export function validateReminderRequest(catalog, request, { trustedSnapshots = [
         // its identity/date/place first, then derive children from raw facts.
         // Missing place is historically allowed as unknown. Matching malformed
         // raw/projected values are not evidence: explicit places must be text.
-        const validPlace = value => value == null || isNonEmptyString(value);
+        const validPlace = value => value == null || (typeof value === "string" && /[^\p{White_Space}\uFEFF]/u.test(value));
         if (raw.id !== event.eventId || typeof raw.date !== "string" ||
             !DATE_RE.test(raw.date) || !validCapturedAt(raw.date) || raw.date !== event.dateStart ||
             !validPlace(raw.location) || !validPlace(raw.city) ||
