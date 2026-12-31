@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {readPair} from './scripts/publish-events.mjs';
 import {validateSnapshot,checkQueueForGit} from './scripts/pipeline-integrity.mjs';
-import {classify} from './poc/data-autopublish/lib/admission.mjs';
+import {checkHistory,acknowledge} from './history.mjs';
+import {classify,project} from './poc/data-autopublish/lib/admission.mjs';
 import {policyHash,readCurrent,publish} from './poc/data-autopublish/lib/publish.mjs';
 
 const policy=JSON.parse(readFileSync(new URL('./poc/data-autopublish/policy.json',import.meta.url)));
@@ -23,8 +24,7 @@ for(const title of ['Demo A','Demo B']){
 }
 const root=fileURLToPath(new URL('./output',import.meta.url));
 const issued=new WeakMap();
-const committed=new Set();
-let latest,latestDigest;
+
 export const current=()=>readCurrent(root,policyDigest);
 export async function verify({revision,events,state,source}){
   if(revision!==base||typeof events!=='string'||typeof state!=='string')throw Error('base-or-bytes');
@@ -54,17 +54,13 @@ export async function consume(receipt){
   issued.delete(receipt); // burn synchronously, including failed CAS
   const now=Date.now();
   if(now<receipt.issuedAt||now>=receipt.expiresAt||performance.now()>=item.deadline)throw Error('expired');
-  if(committed.has(receipt.projection)){
-    const head=await current();
-    if(head?.manifest.generation!==receipt.expectedPrev)throw Error('CAS-mismatch');
-    if(head.manifest.generation!==latest)throw Error('unexpected-head');
-    if(receipt.projection!==latestDigest)throw Error('historical-replay');
-  }
+  const head=await current();
+  if((head?.manifest.generation??null)!==receipt.expectedPrev)throw Error('CAS-mismatch');
+  await checkHistory(root,head,policyDigest,project(item.record,policy));
+  if(Date.now()>=receipt.expiresAt||performance.now()>=item.deadline)throw Error('expired');
   const result=await publish({root,policy,records:[item.record],expectedPrev:receipt.expectedPrev,now:new Date(now).toISOString()});
   if(result.review.length||result.deny.length)throw Error('writer-rejected');
   if(result.unchanged)throw Error('duplicate-digest');
-  committed.add(receipt.projection);
-  latest=result.manifest.generation;
-  latestDigest=receipt.projection;
-  return latest;
+  await acknowledge(root,result.manifest);
+  return result.manifest.generation;
 }

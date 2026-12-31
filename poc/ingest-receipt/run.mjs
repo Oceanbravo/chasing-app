@@ -18,7 +18,8 @@ try{
       writeFileSync(dest,git('show',sha+':'+file));
     }
   }
-  for(const name of ['bridge.mjs','test.mjs'])copyFileSync(new URL(name,import.meta.url),join(dir,name));
+  for(const name of ['bridge.mjs','test.mjs','history.mjs'])copyFileSync(new URL(name,import.meta.url),join(dir,name));
   console.log(process.version,{ingest,writer});
   await import(pathToFileURL(join(dir,'test.mjs')));
+  await (await import('./restart.mjs')).exercise(dir);
 }finally{rmSync(dir,{recursive:true,force:true})}
