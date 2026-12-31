@@ -452,12 +452,22 @@ export function validateReminderRequest(catalog, request, { trustedSnapshots = [
       // Legacy raw and projected identities must describe the same session
       // within each snapshot. A contradictory or missing raw key is not proof.
       if (event.admission === ADMISSION.LEGACY || event.legacy?.sessions != null) {
-        if (!Array.isArray(event.legacy?.sessions)) return reject(ERROR_CODES.INVALID_EVENT, "舊場次原件缺失");
-        const originals = legacySessions(event.legacy, event.dateStart).filter(s => s.sessionId === sessionId);
+        const raw = event.legacy;
+        if (!Array.isArray(raw?.sessions)) return reject(ERROR_CODES.INVALID_EVENT, "舊場次原件缺失");
+        // A raw parent is not verified by reusing its projected date. Validate
+        // its identity/date/place first, then derive children from raw facts.
+        if (raw.id !== event.eventId || typeof raw.date !== "string" ||
+            !DATE_RE.test(raw.date) || !validCapturedAt(raw.date) || raw.date !== event.dateStart ||
+            (raw.location ?? null) !== (event.venue ?? null) ||
+            (raw.city ?? null) !== (event.city ?? null)) {
+          return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "舊活動原件與父投影不一致或日期未知");
+        }
+        const originals = legacySessions(raw, raw.date).filter(s => s.sessionId === sessionId);
         const projected = matches[0], original = originals[0];
         if (originals.length !== 1 || original.reminderReview ||
             original.label !== projected.label || original.startTime !== projected.startTime ||
-            original.date !== projected.date || original.timezone !== projected.timezone) {
+            original.date !== projected.date || original.timezone !== projected.timezone ||
+            original.venue !== projected.venue || original.city !== projected.city) {
           return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "舊子場次原件與投影不一致或仍有歧義");
         }
       }
