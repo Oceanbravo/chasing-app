@@ -274,4 +274,55 @@ for(const [scenario,sequence,expected] of [
       disk?.access_token===(scenario==='third-wins'?'access3':'access2')&&a.sandbox.saved.has('private')));
   t(scenario+' buckets unchanged',!a.bucket('guest').length&&a.bucket('user:A').join()==='private');
 }
+// A remote error payload cannot assert local expiry. Replay the actual attempt
+// sequence, including a concurrent same-owner rotation before a failed refresh.
+for(const [name,sequence,status,expected] of [
+  ['GET 503','G1',503,1],
+  ['GET 403','G1',403,1],
+  ['GET network','G1',0,1],
+  ['proactive 500','R1',500,1],
+  ['reactive 503','G1 R1',503,1],
+  ['second refresh 503','R1 G2 R2',503,2],
+  ['retry 503','G1 R1 G2',503,2],
+  ['third GET 599','R1 G2 R2 G3',599,3],
+  ['late 503','G1 R1 G3',503,3],
+  ['local expiry','',null,0],
+  ['wrong refresh owner','R1',200,0],
+  ['actual refresh denial','R1',401,0],
+  ['actual retry denial','G1 R1 G2',401,0]
+]){
+  const a=makeEnv({cloud:{A:['private']}});await tick();
+  await a.api.signIn('A@x.test','pw');
+  const version=i=>({user:{id:'A'},access_token:'access'+i,refresh_token:'refresh'+i,
+    expires_at:Math.floor(Date.now()/1000)+900});
+  const first=version(1);
+  if(sequence.startsWith('R')||status===null)first.expires_at=1;
+  if(status===null)first.refresh_token='';
+  a.store.set(sessionKey,JSON.stringify(first));
+  const sent=[];
+  a.sandbox.fetch=async(url,opts)=>{
+    const refresh=url.includes('grant_type=refresh_token');
+    const v=Number((refresh?JSON.parse(opts.body).refresh_token:opts.headers.Authorization).slice(-1));
+    sent.push((refresh?'R':'G')+v);
+    const reply=(code,data)=>({ok:code===200,status:code,text:async()=>JSON.stringify(data)});
+    const expired={code:'session_expired',error_code:'session_expired',error:'session_expired'};
+    if(name==='late 503'&&refresh){
+      a.store.set(sessionKey,JSON.stringify(version(3)));
+      return reply(503,expired);
+    }
+    if(sent.join(' ')!==sequence)return refresh?reply(200,version(v+1)):reply(401,{});
+    if(!status)throw Object.assign(Error('offline'),{status:401,code:'session_expired'});
+    if(name==='late 503')return reply(200,[{event_id:'private'}]);
+    if(status===200)return reply(200,{...version(2),user:{id:'B'}});
+    return reply(status,status===401?{code:'unavailable'}:
+      {[status===500?'error_code':status===599?'error':'code']:'session_expired'});
+  };
+  const ok=await a.api.syncFavorites('cloud');
+  const disk=JSON.parse(a.store.get(sessionKey)||'null');
+  t(name+' order and result',sent.join(' ')===sequence&&ok===(name==='late 503'),sent);
+  t(name+' identity and selection',expected?
+    a.api.activeOwner==='A'&&disk?.access_token==='access'+expected&&a.sandbox.saved.has('private'):
+    a.api.activeOwner==='guest'&&!disk&&!a.sandbox.saved.size);
+  t(name+' preserves buckets',a.bucket('user:A').join()==='private'&&!a.bucket('guest').length);
+}
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

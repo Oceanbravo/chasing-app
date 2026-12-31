@@ -139,6 +139,12 @@
   }
   const emitAuth=mode=>window.dispatchEvent(new CustomEvent('chasing-auth-change',{detail:{mode}}));
 
+  // Transport status and local validation are authoritative. Response body
+  // codes are diagnostic only and must not impersonate a local expiry.
+  class HttpFailure extends Error {}
+  class LocalSessionExpiry extends Error {
+    constructor(reason){ super(reason); this.code='session_expired'; }
+  }
   async function request(path,{method='GET',body,bearer,headers={}}={}){
     requireCurrent();
     const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),15000);
@@ -153,9 +159,10 @@
     const text=await res.text().catch(()=> '');
     let data=null; try{ data=text?JSON.parse(text):null; }catch(_){}
     if(!res.ok){
-      const e=new Error('http '+res.status);
+      const e=new HttpFailure('http '+res.status);
       e.status=res.status;
       e.code=data?.error_code||data?.code||data?.error||'';
+      if(e.code==='session_expired'&&res.status!==401)e.code='http_'+res.status;
       e.server=String(data?.msg||data?.message||data?.error_description||data?.hint||text||'').slice(0,200);
       throw e;
     }
@@ -181,10 +188,10 @@
   async function authAttempt(gen,path,opts){
     requireCurrent(gen);
     const issued=session, refreshing=path===refreshPath;
-    if(!issued)throw Object.assign(new Error('no session'),{code:'session_expired'});
+    if(!issued)throw new LocalSessionExpiry('no session');
     try{
       if(refreshing&&!issued.refresh_token)
-        throw Object.assign(new Error('no refresh token'),{code:'session_expired'});
+        throw new LocalSessionExpiry('no refresh token');
       const data=await request(path,refreshing
         ? {method:'POST',body:{refresh_token:issued.refresh_token}}
         : {...opts,bearer:issued.access_token});
@@ -193,13 +200,13 @@
       if(!sameCredentials(issued))return session;
       const next=sessionFrom(data);
       if(!next||next.user.id!==issued.user.id)
-        throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
+        throw new LocalSessionExpiry('bad refresh');
       storeSession(next,issued);
       return session;
     }catch(error){
       requireCurrent(gen);
       if(refreshing&&!sameCredentials(issued))return session;
-      if(error.status===401||error.code==='session_expired')
+      if(error instanceof LocalSessionExpiry||(error instanceof HttpFailure&&error.status===401))
         deniedAttempts.set(error,{gen,issued});
       throw error;
     }
