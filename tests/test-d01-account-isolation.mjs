@@ -235,4 +235,43 @@ for(const rotateAgain of [false,true]){
     !a.api.session&&!a.store.has(sessionKey)&&a.api.activeOwner==='guest'&&!a.sandbox.saved.size);
   t('failed retry preserves both buckets',!a.bucket('guest').length&&a.bucket('user:A')[0]==='private');
 }
+// The sequence is the contract: R = refresh, G = favorites GET, digit = version.
+// The initial session is close to expiry. Simulate a sibling during refresh #2.
+for(const [scenario,sequence,expected] of [
+  ['deny-first','R1','guest'],
+  ['deny-second','R1 G2 R2','guest'],
+  ['deny-third-read','R1 G2 R2 G3','guest'],
+  ['third-wins','R1 G2 R2 G3','A'],
+  ['switch','R1 G2 R2',null],
+  ['new-epoch','R1 G2 R2',null],
+  ['unavailable','R1 G2 R2','A']
+]){
+  const a=makeEnv({cloud:{A:['private']}}); await tick();
+  await a.api.signIn('A@x.test','pw');
+  const version=n=>({...a.api.session,access_token:'access'+n,refresh_token:'refresh'+n,
+    expires_at:Math.floor(Date.now()/1000)+(n===1?30:300)});
+  a.store.set(sessionKey,JSON.stringify(version(1)));
+  const trace=[];
+  a.sandbox.fetch=async(url,opts)=>{
+    const refresh=url.includes('grant_type=refresh_token');
+    const v=(refresh?JSON.parse(opts.body).refresh_token:opts.headers.Authorization).slice(-1);
+    trace.push((refresh?'R':'G')+v);
+    const reply=(status,data={})=>({status,ok:status===200,text:async()=>JSON.stringify(data)});
+    if(!refresh)return scenario==='third-wins'&&v==='3'?reply(200,[{event_id:'private'}]):reply(401);
+    if(v==='1')return scenario==='deny-first'?reply(401):reply(200,version(2));
+    if(scenario==='deny-third-read')return reply(200,version(3));
+    if(scenario==='third-wins')a.store.set(sessionKey,JSON.stringify(version(3)));
+    if(scenario==='switch')sibling(a,'B');
+    if(scenario==='new-epoch')a.store.set(sessionKey+':epoch','replacement');
+    return reply(scenario==='unavailable'?503:401);
+  };
+  const ok=await a.api.syncFavorites('cloud');
+  const disk=JSON.parse(a.store.get(sessionKey)||'null');
+  t(scenario+' attempt order',trace.join(' ')===sequence&&ok===(scenario==='third-wins'),trace);
+  t(scenario+' ownership',a.api.activeOwner===expected&&
+    (expected==='guest'?!disk&&!a.sandbox.saved.size:
+      expected===null?disk?.user.id===(scenario==='switch'?'B':'A')&&!a.sandbox.saved.size:
+      disk?.access_token===(scenario==='third-wins'?'access3':'access2')&&a.sandbox.saved.has('private')));
+  t(scenario+' buckets unchanged',!a.bucket('guest').length&&a.bucket('user:A').join()==='private');
+}
 console.log(`\n${n-f}/${n}`); process.exit(f?1:0);

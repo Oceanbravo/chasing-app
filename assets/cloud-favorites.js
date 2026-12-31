@@ -174,49 +174,51 @@
     else msg=t('雲端操作未完成，請稍後再試。');
     return includeServer&&server&&code!=='network'?msg+'（'+server+'）':msg;
   }
-  async function refreshSession(){
-    if(!session?.refresh_token)throw Object.assign(new Error('no session'),{code:'session_expired'});
-    const gen=generation;
-    const issued=session;
-    let data;
-    try{
-      data=await request('/auth/v1/token?grant_type=refresh_token',
-        {method:'POST',body:{refresh_token:issued.refresh_token}});
-    }catch(e){
-      requireCurrent(gen);
-      // The same owner rotated credentials while the old refresh was in flight.
-      if(!sameCredentials(issued))return session;
-      throw e;
-    }
+  // Bind every authenticated attempt (including refresh) to what it actually
+  // sends. Never put credentials on a public error or infer them at sync start.
+  const deniedAttempts=new WeakMap();
+  const refreshPath='/auth/v1/token?grant_type=refresh_token';
+  async function authAttempt(gen,path,opts){
     requireCurrent(gen);
-    if(!sameCredentials(issued))return session;
-    const next=sessionFrom(data);
-    if(!next||next.user.id!==issued.user.id)
-      throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
-    storeSession(next,issued); return session;
+    const issued=session, refreshing=path===refreshPath;
+    if(!issued)throw Object.assign(new Error('no session'),{code:'session_expired'});
+    try{
+      if(refreshing&&!issued.refresh_token)
+        throw Object.assign(new Error('no refresh token'),{code:'session_expired'});
+      const data=await request(path,refreshing
+        ? {method:'POST',body:{refresh_token:issued.refresh_token}}
+        : {...opts,bearer:issued.access_token});
+      requireCurrent(gen);
+      if(!refreshing)return data;
+      if(!sameCredentials(issued))return session;
+      const next=sessionFrom(data);
+      if(!next||next.user.id!==issued.user.id)
+        throw Object.assign(new Error('bad refresh'),{code:'session_expired'});
+      storeSession(next,issued);
+      return session;
+    }catch(error){
+      requireCurrent(gen);
+      if(refreshing&&!sameCredentials(issued))return session;
+      if(error.status===401||error.code==='session_expired')
+        deniedAttempts.set(error,{gen,issued});
+      throw error;
+    }
   }
-  // Keep retry credentials private to this module, never on the thrown error.
-  const rejectedRetry=new WeakMap();
+  function refreshSession(gen=generation){
+    return authAttempt(gen,refreshPath);
+  }
   async function authed(path,opts={}){
     requireCurrent();
-    if(!session)throw Object.assign(new Error('no session'),{code:'session_expired'});
     const gen=generation;
-    const check=()=>requireCurrent(gen);
-    if(session.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)await refreshSession();
-    check();
-    const issued=session;
-    try{ const result=await request(path,{...opts,bearer:session.access_token}); check(); return result; }
-    catch(e){
-      if(e.status!==401)throw e;
-      check(); if(sameCredentials(issued))await refreshSession(); check(); // 只重試一次
-      const retry=session;
-      try{
-        const result=await request(path,{...opts,bearer:retry.access_token});
-        check(); return result;
-      }catch(error){
-        if(error.status===401)rejectedRetry.set(error,retry);
-        throw error;
-      }
+    if(session?.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)
+      await refreshSession(gen);
+    try{ return await authAttempt(gen,path,opts); }
+    catch(error){
+      const denied=deniedAttempts.get(error);
+      if(error.status!==401||denied?.gen!==gen)throw error;
+      requireCurrent(gen);
+      if(sameCredentials(denied.issued))await refreshSession(gen);
+      return authAttempt(gen,path,opts); // one retry, outside the first attempt's catch
     }
   }
 
@@ -260,7 +262,6 @@
   async function syncFavoritesInner(mode,importIds){
     const gen=generation, uid=session?.user?.id;
     if(!uid||activeOwner!==uid)return false;
-    const issued=session;
     const stale=()=>!current()||gen!==generation||session?.user?.id!==uid||activeOwner!==uid;
     syncState='syncing'; renderAll();
     try{
@@ -298,7 +299,8 @@
       syncState='failed';
       notice=e.code==='session_expired'?t('登入已過期，請重新登入。'):errorText(e);
       noticeKind='error';
-      if((e.code==='session_expired'||e.status===401)&&storeSession(null,rejectedRetry.get(e)??issued)){
+      const denied=deniedAttempts.get(e);
+      if(denied?.gen===gen&&storeSession(null,denied.issued)){
         generation++; syncState='idle'; switchOwner('guest');
       }
       renderAll(); return false;
