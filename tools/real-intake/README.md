@@ -95,3 +95,20 @@ without revisions, distributed locks and hardware failures are outside the
 guarantee. No signature, publication capability, daemon or automatic retry.
 Run offline tests with node --test tools/real-intake/{continuity.test,test}.mjs
 in Bash. Tests use simulated transport, fresh processes and synthetic state.
+
+### History format 2
+
+Only the private comparison digest uses recursive Unicode NFC and sorted JSON
+object keys. The original pair and IDs retain their supplied spelling. Arrays,
+case, accents, spaces and compatibility differences remain significant unless
+canonically equivalent. Duplicate normalized keys or IDs and an ID spelling
+change against a current equivalent ID block the transaction. A representation
+change of the current facts consumes no new history entry. Returning to an
+older equivalent row after a revision is blocked.
+
+Version 1 holds only byte-sensitive digests. Lost prior forms cannot be
+reconstructed from them. Resume refuses v1 before collection, even with its
+correct pin. Retain the original store and pin for review. There is no automatic
+migration. Never relabel the version, initialize over it or route an existing
+stream to an empty store. A migration would require independent complete
+ordered original rows and verified lineage. The rollback limits above remain.

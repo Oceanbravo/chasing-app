@@ -4,10 +4,38 @@ import { open, mkdir, realpath, rename, constants } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { isDeepStrictEqual } from 'node:util';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const requireValid = ok => { if (!ok) throw Error('CONTINUITY_BLOCKED'); };
+
+// Compare parsed JSON only. Preserve array order and JSON types. Construct
+// sorted object entries without assigning arbitrary keys to a prototype.
+function canonical(value) {
+  if (typeof value === 'string') return JSON.stringify(value.normalize('NFC'));
+  if (value === null || typeof value !== 'object') {
+    requireValid(typeof value !== 'number' || Number.isFinite(value));
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  const fields = new Map();
+  for (const [key, child] of Object.entries(value)) {
+    const name = key.normalize('NFC');
+    requireValid(!fields.has(name));
+    fields.set(name, canonical(child));
+  }
+  return '{' + [...fields.keys()].sort().map(name =>
+    JSON.stringify(name) + ':' + fields.get(name)).join(',') + '}';
+}
+
+function versions(pair) {
+  const rows = new Map();
+  for (const row of JSON.parse(pair[1]).pendingReview) {
+    const id = row.id.normalize('NFC');
+    requireValid(!rows.has(id));
+    rows.set(id, {rawId:row.id, key:digest(canonical(row))});
+  }
+  return rows;
+}
 
 export async function withStore(args, work) {
   const [mode, root, expected] = args;
@@ -38,22 +66,23 @@ export async function withStore(args, work) {
       } finally { await handle.close(); }
     };
     const prior = init ? null : await read();
-    requireValid(init || prior?.version === 1);
+    requireValid(init || prior?.version === 2);
     const next = await work(prior);
     if (!next) return;
     const {pair, report} = next;
     const history = prior?.history ?? [];
     // Fence old versions by pending ID even when unrelated IDs are added.
-    const previous = new Map((prior ? JSON.parse(prior.pair[1]).pendingReview : []).map(x => [x.id,x]));
-    for (const row of JSON.parse(pair[1]).pendingReview) {
-      if (isDeepStrictEqual(previous.get(row.id),row)) continue;
-      const key = digest(JSON.stringify(row));
+    const previous = prior ? versions(prior.pair) : new Map();
+    for (const [id, {rawId, key}] of versions(pair)) {
+      const current = previous.get(id);
+      requireValid(!current || current.rawId === rawId);
+      if (current?.key === key) continue;
       requireValid(!history.includes(key));
       history.push(key);
     }
     const generation = (prior?.generation ?? -1) + 1;
     requireValid(Number.isSafeInteger(generation));
-    const bytes = JSON.stringify({version:1, store:prior?.store ?? randomUUID(), generation,
+    const bytes = JSON.stringify({version:2, store:prior?.store ?? randomUUID(), generation,
       parent:expected ?? null, history, report, pair}) + '\n';
     const tmp = root + '/.stage-' + randomUUID();
     const stage = await open(tmp,'wx',0o600);
