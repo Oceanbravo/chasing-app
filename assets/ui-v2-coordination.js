@@ -58,9 +58,20 @@
     if(calendar)calendar.disabled=blocked;
 
     const sessions=!ev.sessions?.length&&info?.sessions.length?`<details class="ui-v2-detail-fold"><summary data-ui-text="子場次詳情">子場次詳情</summary>
-      ${info.sessions.map(s=>`<details class="ui-v2-session"><summary>${esc(s.label)}</summary><p>${esc(s.timeLabel||t('時間待官方確認'))}</p>${s.artistIds.length?`<p>${names(s.artistIds)}</p>`:''}${kind==='cancelled'?'':reminder(ev,s.id,account)}</details>`).join('')}</details>`:'';
-    host.innerHTML=`${kind?`<div class="ui-v2-change"><b>${t(label[kind])}</b>${notice?.summary?`<p>${esc(notice.summary)}</p>`:''}</div>`:''}
+      ${info.sessions.map(s=>`<details class="ui-v2-session"><summary>${esc(s.label)}</summary><p>${esc(s.timeLabel||t('時間待官方確認'))}</p>${s.artistIds.length?`<p>${names(s.artistIds)}</p>`:''}${kind==='cancelled'?'':s.reminderReview?'':reminder(ev,s.id,account)}</details>`).join('')}</details>`:'';
+    const review=info?.sessions.filter(s=>(s.reminderReview||s.reminderContinuityRequired) &&
+      account.reminderSessionIds.some(r=>r.eventId===ev.id&&r.sessionId===s.id))||[];
+    // Legacy raw sessions are already presented elsewhere in the detail,
+    // but their normalized reminder actions still need a real UI entry.
+    const currentRows=ev.sessions?.length&&info&&kind!=='cancelled'?info.sessions
+      .filter(s=>!s.reminderReview&&!review.some(r=>r.id===s.id))
+      .map(s=>`<p>${esc(s.label)} · ${esc(s.timeLabel||t('時間待官方確認'))} ${reminder(ev,s.id,account)}</p>`).join(''):'';
+    const orphan=info?account.reminderSessionIds.filter(r=>r.eventId===ev.id&&!info.sessions.some(s=>s.id===r.sessionId)):[];
+    const orphanWarning=orphan.map(r=>`<p>${esc(t('待重新確認'))} · ${esc(r.sessionId)} ${kind==='cancelled'?'':reminder(ev,r.sessionId,account)}</p>`).join('');
+    const warning=review.map(s=>`<p>${esc(s.label)} · ${esc(t('待重新確認'))} ${kind==='cancelled'?'':reminder(ev,s.id,account)}</p>`).join('');
+    host.innerHTML=`${warning}${orphanWarning}${kind?`<div class="ui-v2-change"><b>${t(label[kind])}</b>${notice?.summary?`<p>${esc(notice.summary)}</p>`:''}</div>`:''}
       ${sessions}
+      ${currentRows}
       ${info&&kind!=='cancelled'?`<div class="ui-v2-action-row">${reminder(ev,null,account)}</div>`:''}`;
   }
   window.renderChasingUIV2Event=function(ev,current){
