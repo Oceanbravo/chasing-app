@@ -1,4 +1,5 @@
 // Private, one-shot operational check. No public sink or external receipt input.
+import { withStore } from './continuity.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
@@ -80,14 +81,23 @@ async function collect(api, uniqueBatch, sources) {
   return providers;
 }
 
-async function run(dir, report) {
+async function run(dir, report, prior, init, staged) {
   const input = await checkout(dir);
   const api = await import(dir + '/scripts/fetch-events.mjs');
   const {publish, readPair, readRegular} = await import(dir + '/scripts/publish-events.mjs');
   const {uniqueBatch, validateQueue, validateSnapshot} = await import(dir + '/scripts/pipeline-integrity.mjs');
   const names = ['data/events.json','data/state.json'];
   const files = names.map(name => dir + '/' + name);
-  const initial = names.map(name => input[name]);
+  const baseline = names.map(name => input[name]);
+  const original = readPair(...baseline);
+  const initial = prior ? prior.pair.map(s => Buffer.from(s)) : baseline;
+  if (prior) {
+    const last = prior.report;
+    check(last.base === base && last.instrumented === report.instrumented &&
+      last.publication === 'BLOCKED' && last.policy === hash(encode(pins)) &&
+      same(last.pairHashes, initial.map(hash)) && Date.parse(report.startedAt) > Date.parse(last.checkedAt));
+    for (const i of [0,1]) await writeFile(files[i], initial[i]);
+  }
   const before = readPair(...initial);
   const validate = pair => {
     validateQueue(pair.state.pendingReview);
@@ -95,6 +105,12 @@ async function run(dir, report) {
     check(!pair.events.events.some(api.isQuarantined));
   };
   validate(before);
+  check(same(before.events.events, original.events.events) &&
+    before.events.manualVerifiedAt === original.events.manualVerifiedAt);
+  if (init) {
+    staged.pair = initial;
+    return 'INITIALIZED';
+  }
   const providers = await collect(api, uniqueBatch, report.sources);
   const count = Object.keys(providers).length;
   if (count !== Object.keys(scopes).length) return count ? 'SOURCE_FAILURE' : 'ALL_FAILED';
@@ -134,13 +150,18 @@ async function run(dir, report) {
   const times = [Date.parse(report.startedAt), ...entries.map(s => Date.parse(s.checkedAt)), end];
   check(end - times[0] <= 300000 && times.every((t,i) => !i || t >= times[i-1]));
   const pendingChanged = !same(after.state.pendingReview, before.state.pendingReview);
+  staged.pair = raw;
   report.receipt = {kind:'PRIVATE_CHECK_ONLY', base, inputs:initial.map(hash), staged:raw.map(hash),
     observations:hash(encode(report.sources)), projection:hash(encode(rows)), policy:hash(encode(pins)), rows:rows.length,
     pending:after.state.pendingReview.length, pendingChanged, issuedAt:new Date(end).toISOString()};
   return pendingChanged || report.reviewSignals ? 'REVIEW' : outcome;
 }
 
-if (!same(process.argv.slice(2), ['--collect-private'])) {
+const args = process.argv.slice(2);
+const once = same(args,['--collect-private']);
+const init = args.length === 2 && args[0] === '--init-private';
+const resume = args.length === 3 && args[0] === '--resume-private' && /^[a-f0-9]{64}$/.test(args[2]);
+if (!once && !init && !resume) {
   process.stderr.write('DISABLED\n');
   process.exitCode = 2;
 } else {
@@ -149,10 +170,23 @@ if (!same(process.argv.slice(2), ['--collect-private'])) {
   const report = {base, instrumented:process.execArgv.some(a => /import|require|loader/.test(a)) || !!process.env.NODE_OPTIONS, startedAt:now(), sources:{}, reviewSignals:0, publication:'BLOCKED'};
   try {
     const dir = await mkdtemp('/tmp/chasing-intake-');
-    try { report.status = await run(dir, report); }
-    catch { report.status = 'INVALID_EVIDENCE'; }
+    const work = async prior => {
+      const staged = {};
+      report.status = await run(dir, report, prior, init, staged);
+      if (!staged.pair) return;
+      const pair = staged.pair.map(b => b.toString());
+      return {pair, report:{...report, policy:hash(encode(pins)),
+        checkedAt:report.receipt?.issuedAt ?? report.startedAt, pairHashes:staged.pair.map(hash)}};
+    };
+    try {
+      if (once) await work(null);
+      else report.commit = await withStore(args, work);
+    } catch {
+      delete report.receipt;
+      report.status = once ? 'INVALID_EVIDENCE' : 'CONTINUITY_BLOCKED';
+    }
     await writeFile(dir + '/check.json', encode(report), {flag:'wx', flush:true});
     process.stdout.write(JSON.stringify({dir, ...report}) + '\n');
-    if (!report.receipt) process.exitCode = 1;
+    if (!report.receipt && !report.commit) process.exitCode = 1;
   } catch { process.stderr.write('PRIVATE_STAGE_FAILED\n'); process.exitCode = 1; }
 }

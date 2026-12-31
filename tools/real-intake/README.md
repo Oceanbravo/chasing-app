@@ -46,3 +46,52 @@ field-level approvals and exact release baseline, current HOLD checks, and
 a real admission contract at that handoff with durable replay and writer CAS.
 The existing fixture-only writer cannot accept these checks. Never forward
 the paired files or pass a synthetic envelope in their place.
+
+## Optional local continuity
+
+The command above remains a disposable one-shot. For continuity use a trusted
+local Linux filesystem, util-linux /usr/bin/flock and an owner-controlled
+parent outside all repositories and served directories. Run at repository
+root. A new absolute path is required. Do not preload test code into a real
+run. Initialization is offline with the pinned Git objects available.
+
+```sh
+node tools/real-intake/run.mjs --init-private "$STORE"
+# Explicit network opt-in only. HEAD_DIGEST is the last acknowledged commit.head.
+node tools/real-intake/run.mjs --resume-private "$STORE" "$HEAD_DIGEST"
+```
+
+Keep commit.head and generation in a separate trusted operator record. Never
+derive the expected pin automatically from the store. Each resume holds a
+nonblocking directory lock from before input validation through commit. A
+successful check advances a private sequence even for an empty observation.
+It carries forward the exact pending pair. It never advances a public version.
+Reverting a revised pending ID to a previously seen row digest stops for
+manual review, including legitimate reversions. A failed source check retains
+its disposable diagnostic check.json and leaves the durable pair alone.
+
+Only current.json is committed. This private file contains the raw pair,
+check metadata, prior digest and per-row digest history. Neither it nor
+.stage-* scratch files or disposable checkouts may be uploaded. Use a new
+operator-approved store only for explicit initialization. An existing store
+cannot be reinitialized. The process flushes a new file then atomically
+renames and syncs its directory before acknowledging. Exit 1 without a commit
+may indicate an uncertain commit. Stop other operators and inspect privately.
+
+* If current.json matches the independently recorded digest, retry with that
+  digest. Abandoned stage files are ignored. Never promote a scratch file.
+* If acknowledgement was lost after rename, the old digest blocks. Verify
+  independently the store ID, next sequence, parent, both pair hashes, input
+  continuity and check outcome before recording any new pin. If uncertain,
+  remain blocked. Never repair by blindly hashing whatever file is present.
+* Missing or damaged history needs a trusted exact backup and matching pin.
+  Do not fall back to a fresh baseline. A crash during initialization without
+  an acknowledged first pin also requires manual reconciliation.
+
+Trust assumes one host, cooperating processes, stable directory identity,
+a trusted clock and runtime, and independently retained pins. Simultaneous
+rollback of both pin and store, malicious local writers, upstream stale pages
+without revisions, distributed locks and hardware failures are outside the
+guarantee. No signature, publication capability, daemon or automatic retry.
+Run offline tests with node --test tools/real-intake/{continuity.test,test}.mjs
+in Bash. Tests use simulated transport, fresh processes and synthetic state.
