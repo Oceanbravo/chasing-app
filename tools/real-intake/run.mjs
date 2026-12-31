@@ -1,5 +1,6 @@
 // Private, one-shot operational check. No public sink or external receipt input.
 import { withStore } from './continuity.mjs';
+import { loadPolicy, prepareReview, approvalRequests } from './projection.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
@@ -42,12 +43,29 @@ async function checkout(dir) {
   return data;
 }
 
+// Review-only admission reuses the exact existing public HOLD fingerprint
+// implementation; the older disposable intake does not acquire a new dependency.
+async function reviewHoldGuard(dir) {
+  const base122='b1ee5067cb023bad791df2d738a2d17265fbba85';
+  const oid='1ebd0d57e8e2c394522b660e1b06743ec9e5e5c5';
+  const bytes=execFileSync('git',['--no-replace-objects','cat-file','blob',base122+':poc/data-autopublish/lib/hold.mjs'],
+    {env:{...process.env,GIT_NO_LAZY_FETCH:'1'},stdio:['ignore','pipe','ignore'],maxBuffer:1<<20});
+  check(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')===oid);
+  const path=dir+'/review-hold.mjs';
+  await writeFile(path,bytes,{flag:'wx'});
+  const {isHoldEventId,textHasHoldContent}=await import(path);
+  const held=value=>typeof value==='string'?textHasHoldContent(value):value&&typeof value==='object'?
+    Object.entries(value).some(([k,v])=>held(k)||held(v)):false;
+  return row=>isHoldEventId(String(row.id).toLowerCase())||held(row);
+}
+
 // Serial scopes constrain even detail requests to the selected provider.
 // Preserve source diagnostics on ALL_EXCLUDED without exporting raw warnings.
-async function collect(api, uniqueBatch, sources) {
+async function collect(api, uniqueBatch, sources, observed, selected) {
   const transport = globalThis.fetch;
   const providers = {};
   for (const [name, pattern] of Object.entries(scopes)) {
+    if (!selected.has(name)) continue;
     const status = sources[name] = {http:[], status:'FAILED'};
     const seen = new Set();
     let fault = false;
@@ -74,6 +92,7 @@ async function collect(api, uniqueBatch, sources) {
       status.count = rows.length;
       status.excluded = rows.filter(api.isQuarantined).length;
       status.status = !rows.length ? 'EMPTY' : status.excluded === rows.length ? 'EXCLUDED' : 'OBSERVED';
+      observed.set(name, structuredClone(rows));
       providers[name] = async () => structuredClone(rows);
     } catch { status.status = 'FAILED'; }
     finally { globalThis.fetch = transport; status.checkedAt = now(); }
@@ -81,11 +100,11 @@ async function collect(api, uniqueBatch, sources) {
   return providers;
 }
 
-async function run(dir, report, prior, init, staged) {
+async function run(dir, report, prior, init, staged, admission) {
   const input = await checkout(dir);
   const api = await import(dir + '/scripts/fetch-events.mjs');
   const {publish, readPair, readRegular} = await import(dir + '/scripts/publish-events.mjs');
-  const {uniqueBatch, validateQueue, validateSnapshot} = await import(dir + '/scripts/pipeline-integrity.mjs');
+  const {uniqueBatch, validateQueue, validateSnapshot, checkQueueForGit} = await import(dir + '/scripts/pipeline-integrity.mjs');
   const names = ['data/events.json','data/state.json'];
   const files = names.map(name => dir + '/' + name);
   const baseline = names.map(name => input[name]);
@@ -111,9 +130,12 @@ async function run(dir, report, prior, init, staged) {
     staged.pair = initial;
     return 'INITIALIZED';
   }
-  const providers = await collect(api, uniqueBatch, report.sources);
+  const heldForReview=admission?await reviewHoldGuard(dir):null;
+  const observed = new Map();
+  const selected = admission?.sources ?? new Set(Object.keys(scopes));
+  const providers = await collect(api, uniqueBatch, report.sources, observed, selected);
   const count = Object.keys(providers).length;
-  if (count !== Object.keys(scopes).length) return count ? 'SOURCE_FAILURE' : 'ALL_FAILED';
+  if (count !== selected.size) return count ? 'SOURCE_FAILURE' : 'ALL_FAILED';
 
   check(same(await Promise.all(files.map(f => readRegular(f))), initial));
   let expected = initial;
@@ -151,6 +173,29 @@ async function run(dir, report, prior, init, staged) {
   check(end - times[0] <= 300000 && times.every((t,i) => !i || t >= times[i-1]));
   const pendingChanged = !same(after.state.pendingReview, before.state.pendingReview);
   staged.pair = raw;
+  const requests=approvalRequests(observed,after.state.pendingReview,api.isQuarantined);
+  if (requests.length) {
+    staged.requests=encode({purpose:'PRIVATE_APPROVAL_REQUESTS_ONLY',observations:requests});
+    report.approvalRequests={count:requests.length,sha256:hash(staged.requests)};
+  }
+  if (admission) {
+    const policy=await loadPolicy({...admission.input,instant:new Date(end).toISOString()});
+    // The policy is reread after all sources and raw-pair validation. No
+    // on-disk receipt or approval request is accepted as proof of collection.
+    check(policy.pin===admission.pin && same(policy.policy,admission.policy));
+    const review=prepareReview({policy:policy.policy,observed,pending:after.state.pendingReview,
+      publicRows:rows,quarantined:row=>{
+        if(api.isQuarantined(row)||heldForReview(row))return true;
+        try{checkQueueForGit([row]);return false;}catch{return true;}
+      },checkedAt:new Date(end).toISOString(),
+      fixture:admission.input.fixture});
+    report.projectionReview={status:review.projection?'PRIVATE_REVIEW_READY':'NO_APPROVED_PROJECTION',
+      ...review.counts,policySha256:policy.pin,mode:admission.input.fixture?'FIXTURE':'REVIEW_ONLY'};
+    if(review.projection){
+      staged.review=encode(review.projection);
+      report.projectionReview.sha256=hash(staged.review);
+    }
+  }
   report.receipt = {kind:'PRIVATE_CHECK_ONLY', base, inputs:initial.map(hash), staged:raw.map(hash),
     observations:hash(encode(report.sources)), projection:hash(encode(rows)), policy:hash(encode(pins)), rows:rows.length,
     pending:after.state.pendingReview.length, pendingChanged, issuedAt:new Date(end).toISOString()};
@@ -161,7 +206,10 @@ const args = process.argv.slice(2);
 const once = same(args,['--collect-private']);
 const init = args.length === 2 && args[0] === '--init-private';
 const resume = args.length === 3 && args[0] === '--resume-private' && /^[a-f0-9]{64}$/.test(args[2]);
-if (!once && !init && !resume) {
+const fixtureReview=args[0]==='--resume-private-review-fixture';
+const reviewMode=args.length===5 && (args[0]==='--resume-private-review'||fixtureReview)
+  && /^[a-f0-9]{64}$/.test(args[2]) && /^[a-f0-9]{64}$/.test(args[4]);
+if (!once && !init && !resume && !reviewMode) {
   process.stderr.write('DISABLED\n');
   process.exitCode = 2;
 } else {
@@ -170,20 +218,45 @@ if (!once && !init && !resume) {
   const report = {base, instrumented:process.execArgv.some(a => /import|require|loader/.test(a)) || !!process.env.NODE_OPTIONS, startedAt:now(), sources:{}, reviewSignals:0, publication:'BLOCKED'};
   try {
     const dir = await mkdtemp('/tmp/chasing-intake-');
+    let committedStage, admission;
     const work = async prior => {
       const staged = {};
-      report.status = await run(dir, report, prior, init, staged);
+      report.status = await run(dir, report, prior, init, staged, admission);
       if (!staged.pair) return;
+      committedStage=staged;
       const pair = staged.pair.map(b => b.toString());
       return {pair, report:{...report, policy:hash(encode(pins)),
         checkedAt:report.receipt?.issuedAt ?? report.startedAt, pairHashes:staged.pair.map(hash)}};
     };
     try {
+      if(reviewMode){
+        check(report.instrumented===fixtureReview);
+        const input={path:args[3],pin:args[4],expectedHead:args[2],
+          expectedBase:base,fixture:fixtureReview,instant:report.startedAt};
+        admission={...await loadPolicy(input),input};
+      }
       if (once) await work(null);
-      else report.commit = await withStore(args, work);
+      else report.commit = await withStore(reviewMode?['--resume-private',args[1],args[2]]:args, work);
     } catch {
       delete report.receipt;
+      delete report.approvalRequests;
+      delete report.projectionReview;
+      committedStage=undefined;
       report.status = once ? 'INVALID_EVIDENCE' : 'CONTINUITY_BLOCKED';
+    }
+    // The private store commit is authoritative for continuity, never for
+    // publication. Review files appear only after a successful commit, or
+    // one successful disposable private receipt for the original one-shot.
+    if(committedStage && report.receipt && (once||report.commit)){
+      try{
+        if(committedStage.requests)await writeFile(dir+'/approval-requests.json',committedStage.requests,{flag:'wx',flush:true});
+        if(committedStage.review)await writeFile(dir+'/review-projection.json',committedStage.review,{flag:'wx',flush:true});
+      }catch{
+        report.reviewArtifactStatus='FAILED_PRIVATE_ARTIFACT';
+        delete report.projectionReview;
+        delete report.approvalRequests;
+        process.exitCode=1;
+      }
     }
     await writeFile(dir + '/check.json', encode(report), {flag:'wx', flush:true});
     process.stdout.write(JSON.stringify({dir, ...report}) + '\n');

@@ -112,3 +112,88 @@ correct pin. Retain the original store and pin for review. There is no automatic
 migration. Never relabel the version, initialize over it or route an existing
 stream to an empty store. A migration would require independent complete
 ordered original rows and verified lineage. The rollback limits above remain.
+
+## Operator-pinned review projection (no public writer)
+
+This runs the same pinned intake and continuity store, not a separate
+receipt importer. After a successful private check, an owner-only
+`approval-requests.json` names the fresh pending observations and their
+exact canonical observation digests for a human reviewer. It is private,
+not evidence of permission. Only IVE Japan's pinned **detail** parser has
+an actual scheduled event date. aespa Japan and TWICE listing observations
+remain **discovery-only** (their date is the announcement publication day),
+even if someone attempts to approve a projection for them.
+
+For a separately approved **source method** and exact **event facts** the
+operator can opt in to another private check:
+
+```sh
+# Only after documenting genuine source-method and per-field permission.
+# Store / policy file are outside all checkouts and served directories.
+# Independently retained prior STORE_HEAD and POLICY_SHA256 are mandatory.
+node tools/real-intake/run.mjs --resume-private-review "$STORE" "$STORE_HEAD" "$POLICY_FILE" "$POLICY_SHA256"
+```
+
+No production policy, permission or credentials are included. The supplied
+policy is an owner-only regular non-symlink file, canonical two-space JSON
+with a final newline. Its exact content must be independently approved and
+pinned; a candidate or collector cannot approve itself. Required fields:
+
+- `schema: "private-projection-1"`, `purpose: "OPERATOR_APPROVED_REVIEW_ONLY"`;
+- `expectedPrivateHead`: last acknowledged standalone store pin;
+  `collectorBase`: pinned collector commit from the README;
+- `validFrom`, `validUntil`: UTC ISO with milliseconds, at most 24 hours
+  apart. End time is checked again after collection; the exact policy is
+  reread and compared before the private commit.
+- `sources`: nonempty array of records containing exactly `provider`,
+  `method: "PUBLIC_NOTICE_GET"` and `rightsRef`. An independent operator
+  must verify the method grant and the reference. Only named providers run;
+  no assumption that another provider was healthy or approved.
+- `grants`: array of records with exactly `provider`, `observationSha256`,
+  `decisionRef`, `rightsRef`, `authoredTitle: true` and `facts`.
+  Only `fetchIveJapan` may receive event-date grants. `facts` has required
+  `id`, `artist` (IVE), `date` (date only), `title` (operator-authored,
+  not copied notice content), and optional `city`, `venue`, `sourceUrl`.
+  All ordinary facts/links must exactly match a fresh observation and
+  current pending record; the title is explicitly reviewer-authored. The
+  source URL is an official notice link only, not a ticket URL. No time,
+  eligibility, stock, private text, raw source fields or arbitrary links.
+
+The operator is the trust anchor. The pinned policy proves exact approved
+bytes, not the truth of the references or legal permission; operators must
+establish those independently. Do not automatically derive either pin
+from whatever bytes happen to be present. Absence, expiry, unknown rights,
+known public IDs, stale/duplicate/altered observations, HOLD, source failure
+and cancellations do not create a projection. Existing published rows
+and the signed NAYEON row are not updated by this path. HOLD guard reuses the
+exact extra Git object #122
+`b1ee5067cb023bad791df2d738a2d17265fbba85` and its verified hold blob:
+missing object stops the review before collecting.
+
+The same process checks fresh filtered rows against the raw private staged
+pair, then the independently retained head is checked under the existing
+lock/atomic commit. When one or more rows are eligible, only an owner-only
+`review-projection.json` is emitted **after** a successful private commit.
+It has its own `private-review-1` schema, `REVIEW_ONLY_NOT_PUBLIC` purpose,
+and exact allowed facts; it is NOT valid for the fixture writer or any
+public admission endpoint. No eligible row means no projection artifact or
+public generation. Even if the collector's result is NO_PUBLIC_DELTA,
+new explicitly approved facts may be staged for review only. Failed
+artifact writes return failure without undoing a completed private commit;
+preserve the independently acknowledged head and inspect/reconcile the
+private result before retrying. It is not a cross-host atomic publisher.
+
+`--resume-private-review-fixture` requires test instrumentation and a
+separate `FIXTURE_REVIEW_ONLY` policy. Its output is labelled
+`FIXTURE_NOT_PUBLIC`. The real mode refuses instrumented runs. Neither
+mode accepts serialized receipts or externally submitted observations.
+No public sink, publication, release switch, remote scheduler, key or
+writer is enabled. A separately approved exact release projection,
+authoritative withdrawal handling and real production CAS/host gates are
+still required. All raw pair, receipt, approval files, review projections
+and scratch data are private; do not place them in a served tree or repo.
+
+Run the actual CLI offline tests in Bash:
+```sh
+node --test tools/real-intake/{projection.test,semantic.test,continuity.test,test}.mjs
+```
