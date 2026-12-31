@@ -22,7 +22,7 @@ Additional or duplicate parameters, date/time, caller URLs and coordinates are
 rejected. No inbound headers are forwarded. Responses are no-store. HTTP 200
 contains REFERENCE_ONLY estimated seconds and transfers. Date, last service
 and onward feasibility remain UNKNOWN. Invalid input returns 400, local cap
-429, unavailable dependencies or provider failures 503. No error details,
+or unresolved/blocked circuit 429, unavailable dependencies or provider failures 503. No error details,
 credentials, geometry, stop identifiers or raw routes are returned or logged.
 
 ## Fail-closed integration prerequisites
@@ -36,12 +36,14 @@ credentials, geometry, stop identifiers or raw routes are returned or logged.
 * A separately approved SQLite-backed Durable Object migration and verified
   initialization are required. The expected transit_budget table has exactly
   one row with slot INTEGER PRIMARY KEY equal to 1, bucket TEXT in YYYY-MM-DD
-  Korea Standard Time, and used INTEGER between 0 and 100. There is deliberately
+  Korea Standard Time, used INTEGER between 0 and 100, stamp INTEGER (last transaction Unix
+  milliseconds in that bucket), circuit TEXT and ticket TEXT. A reconciled
+  idle row has circuit idle and an empty ticket. Legacy rows fail closed. There is deliberately
   no automatic creation, seeding or repair. Reconcile prior usage before an
   initial seed or recovery. Restoring an older valid row or replacing the
   namespace can erase usage and requires operational controls.
 * Each request reserves in transactionSync and awaits storage.sync before
-  the only permitted attempt. No refunds, unlocks or retries. A late response
+  the only permitted attempt. No refunds or retries. A late response
   cannot start a timed-out request. A changed day before dispatch burns the
   reservation without making a call. The counter measures reservation day,
   not the provider's eventual processing time.
@@ -51,6 +53,32 @@ credentials, geometry, stop identifiers or raw routes are returned or logged.
   Keep paid fallback disabled. Even rejected traffic can consume Workers and
   Durable Object resources. Require authentication, abuse controls, disabled
   request/header tracing, privacy review and usage rights before routing traffic.
+
+## Shared upstream stop
+
+Allow only one outstanding call per application. Before dispatch, persist
+pending and a random attempt ID in the same transaction as the increment.
+Overlapping requests return local 429 without spending quota. Only an internal
+matching ticket can settle a pending attempt. Keep all object endpoints private.
+No client-supplied ticket, route, key or response body enters the database.
+
+HTTP 429 or the pinned adapter’s QUOTA_OR_RATE_LIMIT (top-level numeric code
+-10) moves pending to blocked. Other HTTP errors go through the adapter’s
+bounded 400 decoder solely for quota detection. Network exceptions before
+a response consume the attempt. An unreadable response, ambiguous timeout,
+crash or failed trip write can leave pending. Neither pending nor blocked
+expires on restart or local midnight. Backward time relative to the persisted
+stamp rejects writes. A local 429 can mean busy, capped or stopped. The
+initial provider failure still returns a redacted 503.
+
+Recovery requires a separate approved operator action. Disable every caller,
+drain in-flight work and verify provider quota, reset window, free-only terms,
+clock and the exact current row. Keep disabled if uncertain. Under exclusive
+control compare the full observed row before restoring idle and clearing the
+ticket. Preserve the current-day count or reconcile conservatively upward.
+Verify durable readback and no other writers before re-enabling. There is no
+reset route, scheduled probe or automatic upstream retry. This assumes one
+authoritative durable store with no rollback or out-of-band changes.
 
 ## Runtime references
 
