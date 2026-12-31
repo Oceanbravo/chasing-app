@@ -456,11 +456,15 @@ export function validateReminderRequest(catalog, request, { trustedSnapshots = [
         if (!Array.isArray(raw?.sessions)) return reject(ERROR_CODES.INVALID_EVENT, "舊場次原件缺失");
         // A raw parent is not verified by reusing its projected date. Validate
         // its identity/date/place first, then derive children from raw facts.
+        // Missing place is historically allowed as unknown. Matching malformed
+        // raw/projected values are not evidence: explicit places must be text.
+        const validPlace = value => value == null || isNonEmptyString(value);
         if (raw.id !== event.eventId || typeof raw.date !== "string" ||
             !DATE_RE.test(raw.date) || !validCapturedAt(raw.date) || raw.date !== event.dateStart ||
+            !validPlace(raw.location) || !validPlace(raw.city) ||
             (raw.location ?? null) !== (event.venue ?? null) ||
             (raw.city ?? null) !== (event.city ?? null)) {
-          return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "舊活動原件與父投影不一致或日期未知");
+          return reject(ERROR_CODES.SESSION_RECONFIRM_REQUIRED, "舊活動原件與父投影不一致、日期未知或地點格式不合法");
         }
         const originals = legacySessions(raw, raw.date).filter(s => s.sessionId === sessionId);
         const projected = matches[0], original = originals[0];
