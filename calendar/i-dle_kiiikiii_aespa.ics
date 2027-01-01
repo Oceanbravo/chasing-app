@@ -7,178 +7,25 @@ X-WR-CALNAME:CHASING · i-dle · KiiiKiii · aespa
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
-UID:kiiikiii-mbc-gayo-1231@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:KiiiKiii KiiiKiii·MBC歌谣大祭典
-DTSTART;VALUE=DATE:20261231
-DTEND;VALUE=DATE:20270101
-LOCATION:一山 MBC Dream Center（电视生放送） · 高阳一山
-URL:https://berriz.in/en/kiiikiii/calendar/
-DESCRIPTION:KiiiKiii 出演 2026 MBC 歌谣大祭典，2026-12-31 电视生
- 放送（出演据 Berriz 官方日历核实）。现场观众安排官方
- 未公布，不要按现场见面安排行程；勿买来路不明的旁
- 听券。\nhttps://berriz.in/en/kiiikiii/calendar/
-END:VEVENT
-BEGIN:VEVENT
-UID:kiiikiii-starship-week-nyc-0103@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:KiiiKiii KiiiKiii·STARSHIP WEEK纽约展
-DTSTART:20270103T160000Z
-DTEND:20270103T180000Z
-LOCATION:bubble HOUSE NYC（24 Union Square East） · 纽约
-URL:https://www.instagram.com/p/DhJx7nNH0ru/
-DESCRIPTION:Starship × DearU bubble HOUSE 合作展览 STARSHIP WEEK，202
- 7-01-03 至 01-23 于 bubble HOUSE NYC（24 Union Square East），参展
- 艺人含 KiiiKiii、IVE（另有 MONSTA X、CRAVITY、IDID、AEN，非本
- 站白名单不单独建条）。每日 11:00–21:00 ET，预约 2026-12-
- 22 12:00 ET 已开放，可 walk-in（视各时段人数）。官方未宣
- 布成员到场，不要按见面行程安排。据 bubble HOUSE 官方 IG
-  @bubblehouse_glb 2026-12-2\nhttps://www.instagram.com/p/DhJx7nNH0ru/
-END:VEVENT
-BEGIN:VEVENT
-UID:kiiikiii-golden-disc-0109@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:KiiiKiii KiiiKiii·金唱片
-DTSTART;VALUE=DATE:20270109
-DTEND;VALUE=DATE:20270110
-LOCATION:未公布 · 首尔
-URL:https://berriz.in/en/kiiikiii/calendar/
-DESCRIPTION:KiiiKiii 出演第41届金唱片奖 with MBBank，2027-01-09（
- 日期与出演据 Berriz 官方日历核实；场馆、时间与票务官
- 方尚未公布，公布后补，不猜测）。\nhttps://berriz.in/en/kii
- ikiii/calendar/
-END:VEVENT
-BEGIN:VEVENT
-UID:kiiikiii-d-awards-0116@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:KiiiKiii KiiiKiii·D AWARDS
-DTSTART;VALUE=DATE:20270116
-DTEND;VALUE=DATE:20270117
-LOCATION:未公布 · 首尔
-URL:https://berriz.in/en/kiiikiii/calendar/
-DESCRIPTION:KiiiKiii 出演 D AWARDS 2027，2027-01-16（日期与出演据
-  Berriz 官方日历核实；场馆、时间与票务官方尚未公布，
- 公布后补，不猜测）。\nhttps://berriz.in/en/kiiikiii/calendar/
+UID:idle-city-of-sense-bangkok-0110@chasing
+DTSTAMP:20261231T125115Z
+SUMMARY:i-dle i-dle CITY of SENSE 媒體展
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270211
+LOCATION:EM TOWER 1F · EMSPHERE · 曼谷
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-seoul-0131@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:i-dle 美延FAN-CON·首尔
+DTSTAMP:20261231T125115Z
+SUMMARY:i-dle MIYEON 首爾歌迷演唱會
 DTSTART:20270131T090000Z
-DTEND:20270131T110000Z
-LOCATION:YES24 LIVE HALL · 首尔
-URL:https://berriz.in/en/i-dle/notice/3015/
-DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉，2027-0
- 1-31 18:00 KST，首尔 YES24 LIVE HALL，全席 132\,000 韩元（含税
- ），7岁以上可观看。演出结束后有艺人送别 Hi-Bye 环节
- ，结束时间可能延后。巡演版海报已公布东京（2027-02-11 
- Toyosu PIT）与澳门（2027-02-20 Broadway Theatre）两站，见本站
- 对应条目。售票节点据 YES24 官方页（IdPerf 61661）核实：
- 粉丝俱乐部认证、预售与一般售票时间及限购见本条 node
- s。据 Cube Berriz 官方公告 \nhttps://berriz.in/en/i-dle/notice/3015/
+LOCATION:YES24 LIVE HALL · 首爾
 END:VEVENT
 BEGIN:VEVENT
 UID:idle-miyeon-fancon-tokyo-0211@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:i-dle 美延FAN-CON·东京
+DTSTAMP:20261231T125115Z
+SUMMARY:i-dle MIYEON 東京歌迷演唱會
 DTSTART:20270211T080000Z
-DTEND:20270211T100000Z
-LOCATION:Toyosu PIT（豊洲PIT） · 东京
-URL:https://neverland-japan.com/information/thisismyscene1225/
-DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉东京站
- ，2027-02-11（周四）东京 Toyosu PIT（豊洲PIT），16:00 开场
- 、17:00 开演（日本当地时间）。日期与场馆据 i-dle 官方 
- Instagram 巡演海报帖逐场核实，开场/开演时间据 NEVERLAND J
- APAN（i-dle 日本官方粉丝俱乐部）公告核实；官方明示票
- 价与售票详情后日发表，尚未公布，本站不猜测，公布
- 后本站再补。主办 iTONY INTERNATIONAL，企划 CUBE ENTERTAINMENT /
-  CUBE ENTERTAINMENT JAPAN。\nhttps://neverland-japan.com/information/this
- ismyscene1225/
-END:VEVENT
-BEGIN:VEVENT
-UID:idle-miyeon-fancon-macau-0220@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:i-dle 美延FAN-CON·澳门
-DTSTART;VALUE=DATE:20270220
-DTEND;VALUE=DATE:20270221
-LOCATION:Broadway Theatre（Broadway Macau） · 澳门
-URL:https://www.instagram.com/p/DhU5ck0TDXA/
-DESCRIPTION:i-dle 美延 2027 MIYEON FAN-CON〈this is MY scene〉澳门站
- ，2027-02-20（周六）澳门 Broadway Theatre（Broadway Macau）。日
- 期与场馆据 i-dle 官方 Instagram 巡演海报帖逐场核实；开
- 演时间、票价与售票节点官方尚未公布，本站不猜测，
- 公布后本站再补。\nhttps://www.instagram.com/p/DhU5ck0TDXA/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270306-synk-complaexity-japan-tokyo@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·东京
-DTSTART:20270306T093000Z
-DTEND:20270306T113000Z
-LOCATION:东京巨蛋 · 东京
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』东京站，2027-03-06 16:30开场 / 18:30开演，东
- 京巨蛋。全席指定 ¥14\,800（含税）/枚，另系统手续费 ¥
- 1\,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行
- 者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 
- 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官
- 方未明示时区；本受付为プレミアム（升级）票对象外
- 、仅手机电子票，须注册 ticket board（免费）。当落公布
- 与入金时间官\nhttps://aespa-official.jp/news/dometour2027-general2/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270307-synk-complaexity-japan-tokyo@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·东京
-DTSTART:20270307T070000Z
-DTEND:20270307T090000Z
-LOCATION:东京巨蛋 · 东京
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』东京站，2027-03-07 14:00开场 / 16:00开演，东
- 京巨蛋。全席指定 ¥14\,800（含税）/枚，另系统手续费 ¥
- 1\,000（含税）/枚；每人每场限申 1 次、最多 4 枚，同行
- 者可为非会员；3 岁以上收费、3 岁未满不可入场。一般 
- 2 次先行受付（抽选）2026-12-25 12:00 至 2027-01-11 23:59，官
- 方未明示时区；本受付为プレミアム（升级）票对象外
- 、仅手机电子票，须注册 ticket board（免费）。当落公布
- 与入金时间官\nhttps://aespa-official.jp/news/dometour2027-general2/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270403-synk-complaexity-japan-osaka@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·大阪
-DTSTART:20270403T093000Z
-DTEND:20270403T113000Z
-LOCATION:京セラドーム大阪（大阪巨蛋） · 大阪
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』大阪站，2027-04-03 16:30开场 / 18:30开演，京
- セラドーム大阪（大阪巨蛋）。全席指定 ¥14\,800（含税
- ）/枚，另系统手续费 ¥1\,000（含税）/枚；每人每场限申
-  1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 
- 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:
- 00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミア
- ム（升级）票对象外、仅手机电子票，须注册 ticket board
- （免费）。\nhttps://aespa-official.jp/news/dometour2027-general2/
-END:VEVENT
-BEGIN:VEVENT
-UID:aespa-20270404-synk-complaexity-japan-osaka@chasing
-DTSTAMP:20261229T114802Z
-SUMMARY:aespa aespa巨蛋·大阪
-DTSTART:20270404T070000Z
-DTEND:20270404T090000Z
-LOCATION:京セラドーム大阪（大阪巨蛋） · 大阪
-URL:https://aespa-official.jp/news/dometour2027-general2/
-DESCRIPTION:aespa 日本巨蛋巡演『2027 aespa LIVE TOUR – SYNK : COMP
- LaeXITY in JAPAN』大阪站，2027-04-04 14:00开场 / 16:00开演，京
- セラドーム大阪（大阪巨蛋）。全席指定 ¥14\,800（含税
- ）/枚，另系统手续费 ¥1\,000（含税）/枚；每人每场限申
-  1 次、最多 4 枚，同行者可为非会员；3 岁以上收费、3 
- 岁未满不可入场。一般 2 次先行受付（抽选）2026-12-25 12:
- 00 至 2027-01-11 23:59，官方未明示时区；本受付为プレミア
- ム（升级）票对象外、仅手机电子票，须注册 ticket board
- （免费）。\nhttps://aespa-official.jp/news/dometour2027-general2/
+LOCATION:Toyosu PIT · 東京
 END:VEVENT
 END:VCALENDAR

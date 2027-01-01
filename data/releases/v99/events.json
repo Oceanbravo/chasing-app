@@ -1,0 +1,645 @@
+{
+  "updatedAt": "2026-12-31T12:51:15.000Z",
+  "autoFetchedAt": "2026-12-29T11:48:02.682Z",
+  "manualVerifiedAt": "2026-12-31",
+  "source": "活動日期及場館摘要，出發前請向主辦確認。",
+  "stars": [
+    "IU",
+    "IVE",
+    "i-dle"
+  ],
+  "events": [
+    {
+      "id": "auto-berriz-cal-6b16146202675887c25a5186",
+      "date": "2027-01-10",
+      "city": "河內",
+      "star": "IVE",
+      "title": "金唱片大獎 · IVE 演出",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Vietnam Exposition Center",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "idle-city-of-sense-bangkok-0110",
+      "date": "2027-01-10",
+      "city": "曼谷",
+      "star": "i-dle",
+      "title": "i-dle CITY of SENSE 媒體展",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "EM TOWER 1F · EMSPHERE",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "endDate": "2027-02-10"
+    },
+    {
+      "id": "auto-ivejp-OF10443-2027-01-16",
+      "date": "2027-01-16",
+      "city": "東京",
+      "star": "IVE",
+      "title": "IVE 專輯序號抽選活動 · 東京",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "東京 Portcity Takeshiba Port Hall",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-bangkok-0116",
+      "date": "2027-01-16",
+      "city": "曼谷",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 曼谷",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Rajamangala National Stadium",
+      "time": "19:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Bangkok"
+    },
+    {
+      "id": "auto-ivejp-OF10443-2027-01-17",
+      "date": "2027-01-17",
+      "city": "大阪",
+      "star": "IVE",
+      "title": "IVE 專輯序號抽選活動 · 大阪",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Umeda Crystal Hall",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-bangkok-0117",
+      "date": "2027-01-17",
+      "city": "曼谷",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 曼谷",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Rajamangala National Stadium",
+      "time": "19:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Bangkok"
+    },
+    {
+      "id": "ive-fansign-yizhiyu-beijing-0123",
+      "date": "2027-01-23",
+      "city": "北京",
+      "star": "IVE",
+      "title": "IVE 一直娛北京簽名會",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "非公開場地（僅按主辦通知）",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "ive-encore-0129",
+      "date": "2027-01-29",
+      "city": "首爾",
+      "star": "IVE",
+      "title": "IVE SHOW WHAT I AM 安可演唱會",
+      "scope": "韩国",
+      "category": "Kpop",
+      "location": "KSPO DOME",
+      "time": "19:30",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Seoul"
+    },
+    {
+      "id": "iu-known-person-bulacan-0130",
+      "date": "2027-01-30",
+      "city": "布拉干",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 布拉干",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Philippine Sports Stadium",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依公開索引整理，日期及場館請再向主辦確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "ive-encore-0130",
+      "date": "2027-01-30",
+      "city": "首爾",
+      "star": "IVE",
+      "title": "IVE SHOW WHAT I AM 安可演唱會",
+      "scope": "韩国",
+      "category": "Kpop",
+      "location": "KSPO DOME",
+      "time": "18:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Seoul"
+    },
+    {
+      "id": "idle-miyeon-fancon-seoul-0131",
+      "date": "2027-01-31",
+      "city": "首爾",
+      "star": "i-dle",
+      "title": "MIYEON 首爾歌迷演唱會",
+      "scope": "韩国",
+      "category": "Kpop",
+      "location": "YES24 LIVE HALL",
+      "time": "18:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Seoul"
+    },
+    {
+      "id": "iu-known-person-bulacan-0131",
+      "date": "2027-01-31",
+      "city": "布拉干",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 布拉干",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Philippine Sports Stadium",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依公開索引整理，日期及場館請再向主辦確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "ive-encore-0131",
+      "date": "2027-01-31",
+      "city": "首爾",
+      "star": "IVE",
+      "title": "IVE SHOW WHAT I AM 安可演唱會",
+      "scope": "韩国",
+      "category": "Kpop",
+      "location": "KSPO DOME",
+      "time": "16:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Seoul"
+    },
+    {
+      "id": "idle-miyeon-fancon-tokyo-0211",
+      "date": "2027-02-11",
+      "city": "東京",
+      "star": "i-dle",
+      "title": "MIYEON 東京歌迷演唱會",
+      "scope": "日本",
+      "category": "Kpop",
+      "location": "Toyosu PIT",
+      "time": "17:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Tokyo"
+    },
+    {
+      "id": "iu-known-person-kaohsiung-0213",
+      "date": "2027-02-13",
+      "city": "高雄",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 高雄",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "高雄國家體育場",
+      "time": "18:30",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Taipei"
+    },
+    {
+      "id": "iu-known-person-kaohsiung-0214",
+      "date": "2027-02-14",
+      "city": "高雄",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 高雄",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "高雄國家體育場",
+      "time": "18:30",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Taipei"
+    },
+    {
+      "id": "iu-known-person-sydney-0227",
+      "date": "2027-02-27",
+      "city": "悉尼",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 悉尼",
+      "scope": "大洋洲",
+      "category": "Kpop",
+      "location": "ENGIE Stadium",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-singapore-0306",
+      "date": "2027-03-06",
+      "city": "新加坡",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 新加坡",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "National Stadium",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依巡演預告整理，出發前請再確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-singapore-0307",
+      "date": "2027-03-07",
+      "city": "新加坡",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 新加坡",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "National Stadium",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依巡演預告整理，出發前請再確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-kuala-lumpur-0327",
+      "date": "2027-03-27",
+      "city": "吉隆坡",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 吉隆坡",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "TM Stadium Nasional",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依巡演預告整理，出發前請再確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-kuala-lumpur-0328",
+      "date": "2027-03-28",
+      "city": "吉隆坡",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 吉隆坡",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "TM Stadium Nasional",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依巡演預告整理，出發前請再確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-tokyo-0407",
+      "date": "2027-04-07",
+      "city": "東京",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 東京",
+      "scope": "日本",
+      "category": "Kpop",
+      "location": "Tokyo Dome",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-tokyo-0408",
+      "date": "2027-04-08",
+      "city": "東京",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 東京",
+      "scope": "日本",
+      "category": "Kpop",
+      "location": "Tokyo Dome",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-taipei-0417",
+      "date": "2027-04-17",
+      "city": "台北",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 台北",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "台北大巨蛋",
+      "time": "18:30",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Taipei"
+    },
+    {
+      "id": "iu-known-person-taipei-0418",
+      "date": "2027-04-18",
+      "city": "台北",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 台北",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "台北大巨蛋",
+      "time": "17:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": "",
+      "timezone": "Asia/Taipei"
+    },
+    {
+      "id": "iu-known-person-hong-kong-0424",
+      "date": "2027-04-24",
+      "city": "香港",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 香港",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "啟德主場館",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依巡演預告整理，出發前請再確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-hong-kong-0425",
+      "date": "2027-04-25",
+      "city": "香港",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 香港",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "啟德主場館",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "依巡演預告整理，出發前請再確認。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-jakarta-0508",
+      "date": "2027-05-08",
+      "city": "雅加達",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 雅加達",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Jakarta International Stadium",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "iu-known-person-jakarta-0509",
+      "date": "2027-05-09",
+      "city": "雅加達",
+      "star": "IU",
+      "title": "IU 世界巡迴演唱會 A Known Person · 雅加達",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "Jakarta International Stadium",
+      "time": "未公布",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "auto-ivejp-OF10449-2027-07-03",
+      "date": "2027-07-03",
+      "city": "東京",
+      "star": "IVE",
+      "title": "IVE 東京演唱會",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "MUFG 國立競技場",
+      "time": "17:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "公告未標明時區，日曆只列日期。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    },
+    {
+      "id": "auto-ivejp-OF10449-2027-07-04",
+      "date": "2027-07-04",
+      "city": "東京",
+      "star": "IVE",
+      "title": "IVE 東京演唱會",
+      "scope": "亚洲",
+      "category": "Kpop",
+      "location": "MUFG 國立競技場",
+      "time": "17:00",
+      "sourceUrl": "",
+      "official_url": "",
+      "desc": "公告未標明時區，日曆只列日期。",
+      "route": [],
+      "guide": {
+        "checklist": [],
+        "security": []
+      },
+      "ticket_url": ""
+    }
+  ]
+}
